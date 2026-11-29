@@ -7749,7 +7749,7 @@ function hurtHero(d,kind){
     S.sukShove=-(_hv?13:7);
     fxImpact(GX()+26*SC,GY-140*SC,_hv);
     fxShards(GX()+26*SC,GY-140*SC,'215,38,61',_hv);
-    flash('fHit'); shake(_hv); SFX.hit(_hv);
+    flash('fHit'); flash('flashRed'); shake(_hv); SFX.hit(_hv);   /* ★ v672 立绘动态化③：受击叠加红色 vignette（白爆点保留） */
   }
   /* ★ v521 致命一击慢放：先记下扣血前的血量，归零那一击给足定格＋缓放，
      让「被腰斩 / 被斩碎」这一下有反应时间（原来是直接切退场演出，太快）。 */
@@ -12042,6 +12042,9 @@ function rikaRelease(){
   [210,470,700,880,990].forEach(function(ms,i){
     setTimeout(function(){ if(!S||S.phase!=='fight') return; try{ shake(i>=3); }catch(e){} }, ms);
   });
+  /* ★ v680 发射两拍：起射(tt=1.00)乙骨后坐 12px + 110ms 后砸实追震 —— 两段式震动替代一记长震 */
+  setTimeout(function(){ if(!S||S.phase!=='fight') return; S.heroShove=-12; try{ shake(); }catch(e){} }, 1000);
+  setTimeout(function(){ if(!S||S.phase!=='fight') return; try{ shake(); }catch(e){} }, 1110);
   /* 立绘解放版 → 球体落在指尖（几何与旧版一致，只是不再延迟 450ms）
      时序（以 addFx 为 0）：蓄力 0~1.00 / 贯穿 1.00~1.55 / 爆散 1.55~2.28 / 余烬 2.28~2.55 */
   if(S.phase==='fight'){
@@ -17240,6 +17243,9 @@ function drawIta68Art(){
     if(_ch) { /* 穿血图没就绪：先用常态立绘顶上，别让画面空着 */ }
   }
   const gx=GX(), gy=GY, scv=SC;
+  /* ★ v672 立绘动态化①：常态待机呼吸（其余角色均有 bob，68 原本纯静止）。
+     仅在「非黑闪窗口 / 非穿血窗口 / 非瞬身中」叠加，避免干扰既有校准位。 */
+  const _idleBob=(!_bfW&&!_ch&&(!('number'===typeof S.i68DashAt)||((_now-S.i68DashAt)/1000)>=(S.i68DashDur||1.15)))?(Math.sin(S.t*1.9)*5*scv):0;
   /* ★ v597 黑闪瞬身：0~0.20 突进、0.20~0.64 定在宿傩身前、0.64~0.88 回位 */
   let _dx=0, _sc=1;
   const _dd=S.i68DashDur||1.15;
@@ -17259,7 +17265,7 @@ function drawIta68Art(){
   /* ★ v596e 与宿傩同高、同脚底基线（GY）：drawImage 顶部=gy-hh、底部=gy
      ★ v599 用户指定：穿血时立绘不再站在原位，而是落到放射图案里那个虚化人形的座位上（红圈处） */
   const hh=sukHeight()*(_ch?0.738:(_bfW?0.92:1)), ww=hh*(im.width/im.height);   /* ★ v649 穿血漫画图案 0.9×（0.82→0.738） */   /* ★ v612 穿血立绘 0.82 */   /* ★ v604 黑闪立绘略小 */
-  let ax=gx-ww/2-10*scv+_dx, ay=gy-hh;
+  let ax=gx-ww/2-10*scv+_dx, ay=gy-hh+_idleBob;   /* ★ v672 待机呼吸叠加 */
   /* ★ v652 穿血：立绘留在自己的站位上 —— 图案的放射中心与空洞都按 i68HeroBox 对齐，
      挪到别处会被图案整个盖住（用户报「立绘看不见」）。 */
   if(_ch){ ax+=16*scv; ay=(gy-sukHeight()*0.5)-hh*0.5-10*scv; }   /* ★ v653 用户指定：立绘再往右上少许 */
@@ -17329,6 +17335,7 @@ function i68OnBlack(fn){
   S.i68BfT=0.5;
   S.i68BfUntil=(typeof performance!=='undefined'?performance.now():Date.now())+500;
   flash('fWhite'); shake(); SFX.black();
+  try{ if(typeof i68BoltFx==='function') i68BoltFx(); }catch(e){}   /* ★ v672 黑闪雷电弧+粒子 */
   try{ if(typeof playBlackFlashSfx==='function') playBlackFlashSfx(); }catch(e){}
   /* ★ v596 普通黑闪大字/特效（S4 毛笔字 + 红晕）统一由 fxBlackCrack 入口播放 */
   bfText();
@@ -17350,6 +17357,27 @@ function i68OnBlack(fn){
     },320);
   }
   if(typeof fn==='function') fn();
+}
+/* ★ v672 立绘动态化②：黑闪命中追加「程序化红黑雷电弧＋朱黑粒子飞溅」。
+   旧版黑闪只有预制裂纹位图（blackcrack），命中点缺少放电与飞溅；
+   本函数按 v672 演示页同款实现，挂在 i68OnBlack（命中统一回调）。
+   文字动画按用户要求不搭载。 */
+function i68BoltFx(){
+  const _bx=SX(), _by=GY-((typeof sukHeight==='function')?sukHeight()*0.45:H*0.28);
+  const _tau=Math.PI*2;
+  const bolts=[];
+  for(let i=0;i<7;i++){
+    const pts=[{x:_bx+rnd(-30,60)*SC,y:_by+rnd(-160,160)*SC}]; const n=6;
+    let ang=rnd(_tau), len=rnd(50,130)*SC;
+    for(let j=0;j<n;j++){ ang+=rnd(-0.9,0.9);
+      pts.push({x:pts[j].x+Math.cos(ang)*len*0.35, y:pts[j].y+Math.sin(ang)*len*0.35}); }
+    bolts.push({pts:pts, life:rnd(0.18,0.34)});
+  }
+  const parts=[];
+  for(let i=0;i<26;i++) parts.push({x:_bx+rnd(-20,50)*SC, y:_by+rnd(-140,140)*SC,
+    vx:rnd(-320,-40)*SC, vy:rnd(-260,260)*SC, g:500*SC, life:rnd(0.3,0.7),
+    c:(Math.random()<0.5?'#d7263d':'#1a1017'), r:rnd(1.5,4)*SC});
+  try{ addFx({type:'i68bolt',dur:0.75,bolts:bolts,parts:parts}); }catch(e){}
 }
 function i68JieFx(boost){
   /* ★ v595b 解立绘接入（复用 #bsCut 大图容器，0.6s 闪现） */
@@ -21037,11 +21065,7 @@ else if(f.type==='kaiSlash'){
             ctx.stroke();
           }
         }
-        /* 墨线外缘（漫画质感）：细墨环 + ink rim 双层 */
-        ctx.globalAlpha=0.50;ctx.strokeStyle='rgba(24,18,30,.60)';ctx.lineWidth=2.0*s;
-        ctx.beginPath();ctx.arc(x0,yy,R*1.02,0,TAUC);ctx.stroke();
-        ctx.globalAlpha=1;
-        fxInkRim(ctx,x0,yy,R*1.02,tt,0.3,s*1.15);
+        /* ★ v681 用户指定：蓄力球体去掉黑边（墨线外缘细墨环 + fxInkRim 已移除，改由紫辉渐变自然收边） */
         /* ⑥ 发射前：向内收的白环 + 最末 4% 的白光框闪 */
         if(squeeze>0){
           ctx.globalAlpha=squeeze*0.75;ctx.strokeStyle='rgba(255,255,255,.95)';
@@ -21054,19 +21078,49 @@ else if(f.type==='kaiSlash'){
         }
         ctx.restore();
       }
-      /* ② 锥形巨砲贯穿（0.50~1.15） */
-      else if(tt<1.55){   /* ★ v437 推进段（蓄力延长到 1.00s 后起射，贯穿 0.55s） */
-        const p=(tt-1.00)/0.55,len=span*Math.min(1,p*1.70),ex=x0+dir*len;
-        const w0=7*s,w1=(34+34*p)*s;   /* 玩家端细、宿傩端粗 */
+      /* ② 锥形巨砲持续喷射（★ v682：起射加速 + 满宽持续 + 渐隐消失；光束几何 x0/x1/y 不变） */
+      else if(tt<2.02){
+        const jet=tt-1.00;
+        const grow=Math.min(1,jet/0.28);                          /* 加速：0.28s 到全长（原 0.32s） */
+        const ga=jet<0.70?1:Math.max(0,1-(jet-0.70)/0.32);        /* 满宽持续到 1.70s，随后 0.32s 渐隐消失 */
+        const p=Math.min(1,jet/0.55),len=span*grow,ex=x0+dir*len; /* p 供发射特效/散开沿用原节奏 */
+        /* ★ v680 发射瞬间宽度爆发：起射后 ~90ms 内从细线「砸」成全宽，给开炮的顿感 */
+        const launch=Math.min(1,p/0.16), kick=1+(1-launch)*1.9;
+        const w0=7*s*kick,w1=(34+34*p)*s*kick;   /* 玩家端细、宿傩端粗（几何与 v437 一致，仅宽度包络叠加） */
         ctx.save();
         /* ★ v437 出膛冲击环：手指端炸开的白环，把「蓄力→发射」那一下顶出去 */
         if(p<0.34){
           const q=1-p/0.34;
-          ctx.globalAlpha=q*0.75;ctx.strokeStyle='rgba(255,255,255,.92)';ctx.lineWidth=(1+5*q)*s;
+          ctx.globalAlpha=q*0.75*ga;ctx.strokeStyle='rgba(255,255,255,.92)';ctx.lineWidth=(1+5*q)*s;
           ctx.beginPath();ctx.arc(x0,yy,(36+150*(1-q))*s,0,TAUC);ctx.stroke();
-          ctx.globalAlpha=q*0.35;ctx.strokeStyle='rgba(196,150,250,.9)';ctx.lineWidth=(1+3*q)*s;
+          ctx.globalAlpha=q*0.35*ga;ctx.strokeStyle='rgba(196,150,250,.9)';ctx.lineWidth=(1+3*q)*s;
           ctx.beginPath();ctx.arc(x0,yy,(20+96*(1-q))*s,0,TAUC);ctx.stroke();
         }
+        /* ★ v680 出膛星芒爆闪（发射后 ~0.13s）：径向白爆 + 六向星芒，压在冲击环之上 */
+        const mf=p<0.24?1-p/0.24:0;
+        if(mf>0){
+          ctx.globalAlpha=mf*ga;
+          ctx.fillStyle=radC(x0,yy,150*s,[[0,'rgba(255,255,255,'+(0.95*mf).toFixed(3)+')'],[0.35,'rgba(226,204,255,'+(0.5*mf).toFixed(3)+')'],[1,'rgba(124,58,237,0)']]);
+          ctx.beginPath();ctx.arc(x0,yy,150*s,0,TAUC);ctx.fill();
+          ctx.strokeStyle='rgba(255,255,255,'+(0.9*mf).toFixed(3)+')';ctx.lineWidth=3*s;ctx.lineCap='round';
+          for(let si=0;si<6;si++){
+            const sa=si/6*TAUC+0.4, sr2=(110+40*Math.sin(tt*30+si))*s;
+            ctx.beginPath();ctx.moveTo(x0+Math.cos(sa)*30*s,yy+Math.sin(sa)*30*s);
+            ctx.lineTo(x0+Math.cos(sa)*sr2,yy+Math.sin(sa)*sr2);ctx.stroke();
+          }
+          ctx.globalAlpha=ga;
+        }
+        /* ★ v680 发射色差重影（前 ~0.15s）：红/青错位锥影，随时间收拢消失 */
+        if(p<0.28){
+          const ca=(1-p/0.28)*7*s;
+          ctx.save();ctx.globalAlpha=0.45*ga;
+          ctx.fillStyle='rgba(255,70,70,.65)';
+          ctx.beginPath();ctx.moveTo(x0+ca,yy-w0*0.42);ctx.lineTo(ex+ca,yy-w1*0.42);ctx.lineTo(ex+ca,yy+w1*0.42);ctx.lineTo(x0+ca,yy+w0*0.42);ctx.closePath();ctx.fill();
+          ctx.fillStyle='rgba(80,220,255,.65)';
+          ctx.beginPath();ctx.moveTo(x0-ca,yy-w0*0.42);ctx.lineTo(ex-ca,yy-w1*0.42);ctx.lineTo(ex-ca,yy+w1*0.42);ctx.lineTo(x0-ca,yy+w0*0.42);ctx.closePath();ctx.fill();
+          ctx.restore();
+        }
+        ctx.globalAlpha=ga;
         /* 外层紫辉光（锥形） */
         const lg=ctx.createLinearGradient(0,yy-w1*1.8,0,yy+w1*1.8);
         lg.addColorStop(0,'rgba(124,58,237,0)');lg.addColorStop(0.34,'rgba(139,92,246,.36)');
@@ -21083,26 +21137,27 @@ else if(f.type==='kaiSlash'){
         ctx.beginPath();ctx.moveTo(x0,yy-w0*0.42);ctx.lineTo(ex,yy-w1*0.42);
         ctx.lineTo(ex,yy+w1*0.42);ctx.lineTo(x0,yy+w0*0.42);ctx.closePath();ctx.fill();
         /* 涡旋纹 + 上下墨线勾边 */
-        ctx.strokeStyle='rgba(109,40,217,.50)';ctx.lineWidth=1.5*s;
-        for(let i=0;i<4;i++){
-          const ph=(i*0.27+tt*1.5)%1,bx=x0+dir*len*ph,hw=w0+(w1-w0)*ph;
-          ctx.beginPath();ctx.ellipse(bx,yy,hw*1.3,hw*0.9,0,0,TAUC);ctx.stroke();
+        /* ★ v680 边缘流光：上下缘高速短划线（弹速感） */
+        ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2*s;
+        for(let li=0;li<4;li++){
+          const ph2=((tt*0.9)+li*0.26)%1, slx=x0+dir*(40*s+span*0.85*ph2), sly=yy+(li<2?-1:1)*w1*(0.55+(li%2)*0.45);
+          ctx.globalAlpha=0.55*launch*ga;
+          ctx.beginPath();ctx.moveTo(slx,sly);ctx.lineTo(slx+dir*90*s,sly);ctx.stroke();
         }
-        ctx.strokeStyle='rgba(24,18,30,.58)';ctx.lineWidth=1.7*s;
-        ctx.beginPath();ctx.moveTo(x0,yy-w0*1.15);ctx.lineTo(ex,yy-w1*1.15);
-        ctx.moveTo(x0,yy+w0*1.15);ctx.lineTo(ex,yy+w1*1.15);ctx.stroke();
+        ctx.globalAlpha=ga;
+        /* ★ v681 用户指定：光束内去掉黑色涡旋环与上下墨线勾边（涡旋纹 4 椭圆 + 墨线已移除，光束改为纯亮锥体） */
         /* 命中端大圆紫球 */
         const R=w1*1.35;
         ctx.fillStyle=radC(ex,yy,R,[[0,'rgba(255,255,255,.98)'],[0.24,'rgba(226,204,255,.88)'],
           [0.6,'rgba(139,92,246,.42)'],[1,'rgba(88,36,180,0)']]);
         ctx.beginPath();ctx.arc(ex,yy,R,0,TAUC);ctx.fill();
-        fxInkRim(ctx,ex,yy,R*0.9,tt,1.1,s);
+        /* ★ v681：命中端紫球不再加墨线外缘（fxInkRim 已移除） */
         /* 命中散开 */
-        if(p>0.55)burst(ex,yy,(p-0.55)/0.45,Math.min(1,(p-0.55)*3));
+        if(p>0.55)burst(ex,yy,(p-0.55)/0.45,Math.min(1,(p-0.55)*3)*ga);
         ctx.restore();
       }
       /* ③ 命中环 + 散开（1.15~1.60） */
-      else if(tt<2.28){   /* ★ v437 爆散段（1.55~2.28） */
+      if(tt>=1.55&&tt<2.28){   /* ★ v682 爆散段与持续喷射尾段重叠绘制（1.55~2.28） */
         const p=(tt-1.55)/0.73,fade=1-p;
         ctx.save();
         burst(x1,yy,p,fade);
@@ -21112,15 +21167,15 @@ else if(f.type==='kaiSlash'){
           ctx.strokeStyle=i%2?'rgba(196,150,250,.9)':'rgba(124,58,237,.9)';
           ctx.lineWidth=(4-i*0.9)*s;
           ctx.beginPath();ctx.arc(x1,yy,R,0,TAUC);ctx.stroke();
-          fxInkRim(ctx,x1,yy,R,tt,i*0.7,s);
+          /* ★ v681：爆散环不再加墨线外缘（fxInkRim 已移除） */
         }
         ctx.globalAlpha=fade*0.42;
         ctx.fillStyle=radC(x1,yy,130*s,[[0,'rgba(255,255,255,.8)'],[0.4,'rgba(196,150,250,.32)'],[1,'rgba(124,58,237,0)']]);
         ctx.beginPath();ctx.arc(x1,yy,130*s,0,TAUC);ctx.fill();
         ctx.restore();
       }
-      /* ④ 紫焰余烬（1.60~2.0，终幕） */
-      else{
+      /* ④ 紫焰余烬（2.28~2.55，终幕） */
+      else if(tt>=2.28){
         const p=Math.min(1,(tt-2.28)/0.27),fade=1-p;
         ctx.save();
         burst(x1,yy,1,fade*0.5);
@@ -23215,6 +23270,26 @@ else if(f.type==='misago'){
         /* ★ v73 再上移：球体顶部对齐「地面线上方一整球」，尽量罩住宿傩全身 */
         ctx.drawImage(im,f.x-w2/2,f.y-f.h*0.99,w2,f.h);
         ctx.restore();
+      }
+    }
+    else if(f.type==='i68bolt'){
+      /* ★ v672 立绘动态化②绘制：朱红雷电弧（红芯白线）＋朱黑双色粒子飞溅。
+         粒子轨迹由 t 参数化（发射时刻起算），不持有独立计时器。 */
+      for(const b of (f.bolts||[])){
+        const a2=1-f.t/b.life; if(a2<=0) continue;
+        ctx.save(); ctx.globalAlpha=a2;
+        ctx.strokeStyle='#d7263d'; ctx.lineWidth=5*SC; ctx.shadowColor='#d7263d'; ctx.shadowBlur=16*SC;
+        ctx.beginPath(); ctx.moveTo(b.pts[0].x,b.pts[0].y);
+        for(let j=1;j<b.pts.length;j++) ctx.lineTo(b.pts[j].x,b.pts[j].y);
+        ctx.stroke();
+        ctx.strokeStyle='#fff'; ctx.lineWidth=1.6*SC; ctx.shadowBlur=0; ctx.stroke();
+        ctx.restore();
+      }
+      for(const p2 of (f.parts||[])){
+        const a3=1-f.t/p2.life; if(a3<=0) continue;
+        const px=p2.x+p2.vx*f.t, py=p2.y+p2.vy*f.t+0.5*p2.g*f.t*f.t;
+        ctx.save(); ctx.globalAlpha=Math.max(0,Math.min(1,a3)); ctx.fillStyle=p2.c;
+        ctx.beginPath(); ctx.arc(px,py,p2.r,0,Math.PI*2); ctx.fill(); ctx.restore();
       }
     }
     else if(f.type==='blackcrack'){
