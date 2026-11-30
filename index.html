@@ -16634,7 +16634,16 @@ var PUP={
   /* 鹿紫云一 / 真希（满血持刀手+刀刃波动） */
   kashimo:     {sl:[130,85,134],  hair:{x0:0.20,x1:0.64,tipsY:0,pivotY:0.21}, hands:[{cx:0.75,cy:0.32,rx:0.13,ry:0.11},{cx:0.66,cy:0.50,rx:0.11,ry:0.09}]},
   maki:        {sl:[60,110,135],  hair:{x0:0.55,x1:0.88,tipsY:0,pivotY:0.24}, hands:[{cx:0.70,cy:0.72,rx:0.14,ry:0.10}], blades:[{cx:0.40,cy:0.79,rx:0.26,ry:0.11,amp:1.15,ph:1.2,wave:7.0}]},
-  makiLow:     {sl:[70,84,134],   hair:{x0:0.53,x1:0.90,tipsY:0.16,pivotY:0.42}, hands:[{cx:0.79,cy:0.53,rx:0.13,ry:0.10}]}
+  makiLow:     {sl:[70,84,134],   hair:{x0:0.53,x1:0.90,tipsY:0.16,pivotY:0.42}, hands:[{cx:0.79,cy:0.53,rx:0.13,ry:0.10}]},
+  /* 宿傩：8 种形态（结印姿/对拼姿的结印手一并做） */
+  suku:        {sl:[136,84,136],  hair:{x0:0.44,x1:0.76,tipsY:0.02,pivotY:0.17}, hands:[{cx:0.16,cy:0.24,rx:0.12,ry:0.08},{cx:0.79,cy:0.37,rx:0.09,ry:0.06}]},
+  sukuTrue:    {sl:[136,84,136],  hair:{x0:0.28,x1:0.76,tipsY:0.02,pivotY:0.24}, hands:[{cx:0.17,cy:0.66,rx:0.10,ry:0.09},{cx:0.36,cy:0.85,rx:0.08,ry:0.07},{cx:0.77,cy:0.77,rx:0.09,ry:0.07}]},
+  sukuSummon:  {sl:[136,0,136],   hair:{x0:0.35,x1:0.73,tipsY:0.02,pivotY:0.15}, hands:[]},
+  sukuDom1:    {sl:[136,86,136],  hair:{x0:0.30,x1:0.96,tipsY:0.01,pivotY:0.24}, hands:[{cx:0.24,cy:0.52,rx:0.22,ry:0.20}]},
+  sukuDom2:    {sl:[136,84,136],  hair:{x0:0.29,x1:0.57,tipsY:0.01,pivotY:0.10}, hands:[{cx:0.07,cy:0.17,rx:0.09,ry:0.05},{cx:0.38,cy:0.14,rx:0.10,ry:0.05},{cx:0.84,cy:0.18,rx:0.13,ry:0.06}]},
+  sukuDomInArt:{sl:[136,84,136],  hair:{x0:0.13,x1:0.31,tipsY:0.19,pivotY:0.30}, hands:[{cx:0.20,cy:0.46,rx:0.06,ry:0.05},{cx:0.59,cy:0.45,rx:0.06,ry:0.05}]},
+  sukuOpenArt: {sl:[136,86,136],  hair:{x0:0.55,x1:0.99,tipsY:0.01,pivotY:0.20}, hands:[{cx:0.23,cy:0.38,rx:0.11,ry:0.16}]},
+  clashSukuArt:{sl:[136,84,136],  hair:{x0:0.23,x1:0.51,tipsY:0.01,pivotY:0.11}, hands:[{cx:0.25,cy:0.13,rx:0.06,ry:0.05},{cx:0.24,cy:0.29,rx:0.05,ry:0.04}]}
 };
 function _pupSmooth(a,b,x){ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); }
 function _pupClamp(v,a,b){ return v<a?a:(v>b?b:v); }
@@ -16725,7 +16734,7 @@ function pupDraw(key,im,dx0,dy0,dw,dh){
   ctx.shadowBlur=0;
   var kH=c.sl[0]/100, kF=c.sl[1]/100;
   var ampK=Math.pow(_pupClamp(Math.max(W0,H0)/1600,0.55,1.2),2);
-  var A=9.5*ampK, AF=6.0*ampK;
+  var A=11.0*ampK, AF=7.0*ampK;   /* ★ v688 幅度略增（原 9.5 / 6.0）；整体左右轻摆 swx 刻意不变 */
   var su=W0/PUP_COLS, sv=H0/PUP_ROWS;
   var scx=dw/W0, scy=dh/H0;
   for(var v=0;v<PUP_ROWS;v++){
@@ -17041,19 +17050,20 @@ function drawSukuna(){
   if(S.sukuSummonForm && (S.mahaDead||!S.maha) && !S.agyo) S.sukuSummonForm=false;
   let cut=(tfNow&&IMGS.sukuTrue)?IMGS.sukuTrue
     :((S.sukuSummonForm&&IMGS.sukuSummon)?IMGS.sukuSummon:IMGS.suku);
+  let pupKey=(tfNow&&IMGS.sukuTrue)?'sukuTrue':((S.sukuSummonForm&&IMGS.sukuSummon)?'sukuSummon':'suku');   /* ★ v688 木偶动画接入点 */
   /* ★ v305 用户指定：伏魔御厨子展开期间换成「领域姿」（一阶段／二阶段各一张，绿幕已抠、边缘已羽化） */
   /* ★ v399 用户指定：宿傩立绘分三态 —— ①领域对拼＝对拼专用立绘 ②领域展开演出＝结印特写（一阶段）
      ③领域成立后＝全身领域姿（一阶段）；原身（二阶段）仍用 sukuDom2。 */
   let _domArt=null, _bust=false, _clashArt=false;
   /* ★ v404 用户指定：对拼专用立绘只在「二阶段（原身）宿傩」对拼时出现；
      一阶段对拼／开启领域演出用回上一版（v396）的领域姿 sukuDom1 + domCutFeather。 */
-  if(S.domClash && tfNow && IMGS.clashSukuArt){ cut=IMGS.clashSukuArt; _clashArt=true; }
+  if(S.domClash && tfNow && IMGS.clashSukuArt){ cut=IMGS.clashSukuArt; _clashArt=true; pupKey='clashSukuArt'; }
   /* ★ v571 用户指定：一阶段（未变身）对拼时，宿傩也要换成「一阶段领域展开」立绘（结印姿），
      原先这条只在 sukuDomArtT>0 时走，而 sukuDomArtT 从来没被赋值 ⇒ 一阶段对拼一直是普通站姿。 */
-  else if(S.domClash && !tfNow && IMGS.sukuDom1){ cut=IMGS.sukuDom1; _clashArt=true; }
-  else if((S.sukuOpenT||0)>0 && !tfNow && IMGS.sukuOpenArt){ _domArt=IMGS.sukuOpenArt; _bust=true; cut=_domArt; }   /* ★ v406 一阶段「领域展开」演出＝上传的结印特写（已去绿幕／水印） */
-  else if(!tfNow && (S.sukuDomArtT||0)>0 && IMGS.sukuDom1){ _domArt=IMGS.sukuDom1; cut=_domArt; }   /* 一阶段对拼仍用 v396 领域姿 */
-  else if(S.sukuDom>0){ _domArt=tfNow?IMGS.sukuDom2:IMGS.sukuDomInArt; if(_domArt) cut=_domArt; }
+  else if(S.domClash && !tfNow && IMGS.sukuDom1){ cut=IMGS.sukuDom1; _clashArt=true; pupKey='sukuDom1'; }
+  else if((S.sukuOpenT||0)>0 && !tfNow && IMGS.sukuOpenArt){ _domArt=IMGS.sukuOpenArt; _bust=true; cut=_domArt; pupKey='sukuOpenArt'; }   /* ★ v406 一阶段「领域展开」演出＝上传的结印特写（已去绿幕／水印） */
+  else if(!tfNow && (S.sukuDomArtT||0)>0 && IMGS.sukuDom1){ _domArt=IMGS.sukuDom1; cut=_domArt; pupKey='sukuDom1'; }   /* 一阶段对拼仍用 v396 领域姿 */
+  else if(S.sukuDom>0){ _domArt=tfNow?IMGS.sukuDom2:IMGS.sukuDomInArt; if(_domArt){ cut=_domArt; pupKey=tfNow?'sukuDom2':'sukuDomInArt'; } }
   /* ★ v399 对拼／特写立绘走「底部羽化」；领域全身姿走左右虚化 */
   if(_clashArt) cut=cutFeatherB(cut,0.80);
   else if(_bust) cut=cutFeatherB(cut,0.86);
@@ -17070,7 +17080,7 @@ function drawSukuna(){
     ctx.restore(); return;
   }
   if(!cut){ drawSukunaBody(); return; }
-  const bob=Math.sin(S.t*2.2+1.1)*9*s;
+  const bob=pupKey?0:Math.sin(S.t*2.2+1.1)*9*s;   /* ★ v688 木偶动画接管宿傩待机浮动 */
   let lunge=0, rot=0;
   if(p==='atk'){ lunge=-26*s; rot=-0.06; }
   else if(p==='cast'){ lunge=-8*s; }
@@ -17097,12 +17107,12 @@ function drawSukuna(){
   ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,cy,h*0.5,0,Math.PI*2); ctx.fill(); ctx.restore();
   ctx.save();
   ctx.translate(x+(S.sukShove||0),baseY+bob*0.25); ctx.rotate(rot);   /* ★ v408 打击感第 2 层：受击/前冲位移 */
-  ctx.drawImage(cut,-w/2,-h,w,h);
+  if(pupKey) pupDraw(pupKey,cut,-w/2,-h,w,h); else ctx.drawImage(cut,-w/2,-h,w,h);   /* ★ v688 木偶动画 */
   /* ★ 受击叠色：原身用 sukuTrueRed，通常态用 sukuRed */
   const redImg=(tfNow&&IMGS.sukuTrue)?IMGS.sukuTrueRed:IMGS.sukuRed;
   if(hurt>0&&redImg){
     ctx.globalAlpha=Math.min(1,hurt*1.7)*0.45;   /* ★ v120 依用户反馈减淡：受击红叠色不再让宿傩整体看起来「变浅」 */
-    ctx.drawImage(redImg,-w/2,-h,w,h);
+    if(pupKey) pupDraw(pupKey,redImg,-w/2,-h,w,h); else ctx.drawImage(redImg,-w/2,-h,w,h);   /* ★ v688 覆盖层同位移场 */
   }
   ctx.restore();
 }
@@ -23823,10 +23833,11 @@ function drawYujiImg(){ const dom=(S.itaDom>0&&IMGS.itaDomArt);
    glowAlpha:()=>Math.min(0.55,0.22+0.06*S.blood+0.05*Math.sin(S.t*3.2)),
    eyeGlow:dom?null:{x:0.4689,y:0.3922}, noShadow:true};   /* ★ v201 红瞳＋蓝闪（领域线稿态无瞳孔不开） */
   if(dom) o.h=()=>itaHeight()*0.72;   /* ★ v309 用户指定：领域姿再缩小（原 0.78，顶到萤幕且压到「领域展开」大字） */        /* ★ v305 用户指定：再缩小，右上气泡不再压到上方数值条 */
-  else if((((typeof curHp==="function"?curHp():S.gojo.hp)/100)>=0.80&&IMGS.itaMid) || (((typeof curHp==="function"?curHp():S.gojo.hp)/100)<0.50&&IMGS.itaLow)) o.h=()=>gojoHeight()*0.70;   /* ★ v326 缩小，避免遮住数值条 */   /* ★ v324 满血～70% 用新形象，高度同五条悟 */
+  else if(((typeof curHp==="function"?curHp():S.gojo.hp)/100)>=0.80&&IMGS.itaMid) o.h=()=>gojoHeight()*0.57;   /* ★ v688 用户指定：普通虎杖满血立绘再缩小一档（0.70→0.57，实测包围盒 416→约 375px） */
+  else if(((typeof curHp==="function"?curHp():S.gojo.hp)/100)<0.50&&IMGS.itaLow) o.h=()=>gojoHeight()*0.70;   /* 低血图维持原尺寸 */
   else o.h=()=>itaHeight()*0.46;           /* ★ v278 常态再缩小 */
   const _yHp=(typeof curHp==="function"?curHp():S.gojo.hp)/100;
-  o.lift=itaLift()-((dom?24:(_yHp>=0.80?10:(_yHp<0.50?30:34))))*SC;   /* ★ v443 用户指定：低血立绘下移 8→30 */   /* ★ v417 满血（itaMid）略微下移（-8 → +10） */   /* ★ v406 用户指定：第二张普通形象（满血 itaMid）与领域姿立绘上移；低血图／常态维持原位 */
+  o.lift=itaLift()-((dom?24:(_yHp>=0.80?0:(_yHp<0.50?30:34))))*SC;   /* ★ v688 满血立绘下移（10→0，原先太靠上） */   /* ★ v443 用户指定：低血立绘下移 8→30 */   /* ★ v406 用户指定：第二张普通形象（满血 itaMid）与领域姿立绘上移；低血图／常态维持原位 */
   if(dom && typeof domCutFeather4==='function') o.cut=domCutFeather4(IMGS.itaDomArt);   /* ★ v452 领域姿四边虚化 */
   return drawCutHero(dom?'itaDomArt':(((typeof curHp==="function"?curHp():S.gojo.hp)/100)>=0.80&&IMGS.itaMid?'itaMid':(((typeof curHp==="function"?curHp():S.gojo.hp)/100)<0.50&&IMGS.itaLow?'itaLow':'itadori')),o); }
 function drawMaki(){

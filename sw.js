@@ -1,4 +1,4 @@
-const CORE_CACHE='jjk-core-v687';
+const CORE_CACHE='jjk-core-v688';
 const ASSET_CACHE='jjk-assets';
 self.addEventListener('install',function(){self.skipWaiting();});
 self.addEventListener('activate',function(e){
