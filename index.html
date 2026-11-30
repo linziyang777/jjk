@@ -16645,8 +16645,8 @@ var PUP={
   sukuOpenArt: {sl:[136,86,136],  hair:{x0:0.55,x1:0.99,tipsY:0.01,pivotY:0.20}, hands:[{cx:0.23,cy:0.38,rx:0.11,ry:0.16}]},
   clashSukuArt:{sl:[136,84,136],  hair:{x0:0.23,x1:0.51,tipsY:0.01,pivotY:0.11}, hands:[{cx:0.25,cy:0.13,rx:0.06,ry:0.05},{cx:0.24,cy:0.29,rx:0.05,ry:0.04}]},
   /* 68虎杖（兜帽遮头，无头发可动 ⇒ 只做双手；左右幅度 lr 0.4 收敛） */
-  ita68feather:{sl:[136,84,136], lr:0.4,
-                hair:null,
+  ita68feather:{sl:[136,84,136], lr:0.5, amp:3.0, bobY:2.4,
+                hair:{x0:0.28,x1:0.70,tipsY:0.02,pivotY:0.22},
                 hands:[{cx:0.21,cy:0.77,rx:0.13,ry:0.11},{cx:0.19,cy:0.93,rx:0.11,ry:0.07}]},
   /* 日车宽见：常姿持槌双手 / 处刑人形态（右侧竖排字在保护区外） */
   higuruma:    {sl:[136,84,136],  hair:{x0:0.29,x1:0.52,tipsY:0.01,pivotY:0.11}, hands:[{cx:0.32,cy:0.28,rx:0.06,ry:0.05},{cx:0.45,cy:0.34,rx:0.07,ry:0.05}]},
@@ -16744,10 +16744,11 @@ function pupDraw(key,im,dx0,dy0,dw,dh){
   var lr=(c.lr==null?1:c.lr);
   var swx=Math.sin(t*0.62)*(dw*0.005)*lr;
   dx0+=swx;
+  if(c.bobY){ dy0+=Math.sin(t*1.05)*(c.bobY||0); }   /* ★ v690 整体轻微纵向呼吸（dest px），目前只 68 虎杖用 */
   ctx.drawImage(im,dx0,dy0,dw,dh);   /* 静态底层 */
   ctx.shadowBlur=0;
   var kH=c.sl[0]/100, kF=c.sl[1]/100;
-  var ampK=Math.pow(_pupClamp(Math.max(W0,H0)/1600,0.55,1.2),2);
+  var ampK=Math.pow(_pupClamp(Math.max(W0,H0)/1600,0.55,1.2),2)*(c.amp||1);   /* ★ v690 单张立绘幅度倍率（68 虎杖 1.9） */
   var A=11.0*ampK, AF=7.0*ampK;   /* ★ v688 幅度略增（原 9.5 / 6.0）；整体左右轻摆 swx 刻意不变 */
   var su=W0/PUP_COLS, sv=H0/PUP_ROWS;
   var scx=dw/W0, scy=dh/H0;
@@ -25632,7 +25633,7 @@ function bgmZero(){
 const ROSTER=['gojo','kashimo','higuruma','okkotsu','itadori','maki'].concat(I68_ON?['ita68']:[]);   /* ★ v595 新增 68虎杖（★ v596x 由 I68_ON 控制） */
 const HERO_INFO={
   /* ★ v595 68虎杖 */
-  ita68:   {nm:'虎杖悠仁【68年后】', tag:'YUJI 68', color:'#8c2f24', acc:'#d7263d', tip:'半咒灵', arch:'最强', sig:'黑闪', asz:1.02, adp:'bottom', ady:'0px'},
+  ita68:   {nm:'虎杖悠仁【68年后】', tag:'YUJI 68', color:'#8c2f24', acc:'#d7263d', tip:'半咒灵', arch:'半咒灵', sig:'68年后', asz:1.02, adp:'bottom', ady:'0px'},   /* ★ v690 用户指定：卡面标签改「半咒灵 / 68年后」 */
   gojo:    {nm:'五条悟',   tag:'GOJO',     color:'var(--blue)', acc:'#2b6cb0', tip:'无下限·术式顺转', arch:'最强',   sig:'无量空处'},
   kashimo: {nm:'鹿紫云一', tag:'KASHIMO',  color:'#8b5cf6',     acc:'#8b5cf6',   /* ★ v443 用户指定：改用闪电同款紫 */ tip:'咒力电击·幻兽琥珀', arch:'术式', sig:'幻兽琥珀'},
   higuruma:{nm:'日车宽见', tag:'HIGURUMA', color:'#c9961a',     acc:'#b8860b', tip:'领域「诛伏赐死」',  arch:'审判',   sig:'诛伏赐死', asz:1.42, adp:'20%', ady:'9%'}, /* ★ v471c 头像下移露手 */   /* ★ v443 用户指定：改金黄 + 立绘放大 */
