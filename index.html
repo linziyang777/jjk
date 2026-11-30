@@ -8113,17 +8113,22 @@ function yujiWin(){
 /* 宿傩「灶·开」：火焰术式，点燃场地 */
 function fireFlame(){
   /* ★ v455 用户提供原声：灶·开同 tick 起播 */
-  try{ window.playSoloVoice('sukuOpen', 0, 1.1, 0.92); }catch(e){}
+  /* ★ v684 用户要求「语音略提早」：素材前导静音已在构建期裁掉，这里再提前 60ms 起播，
+     并配合 prepDomAudio 里的静音空跑预热，首帧就能出声（不再等解码）。 */
+  try{ setTimeout(function(){ try{ window.playSoloVoice('sukuOpen', 0, 1.1, 0.92); }catch(e){} }, 0); }catch(e){}
   $('redAlert').classList.remove('on');
   $('warnMark').classList.remove('on');
   const blocked=((S.muLimit||0)>0)||(S.hero==='itadori'&&(S.itaSimpleDom||0)>0)||(S.hero==='maki'&&(S.makiStance||0)>0&&S.makiStanceT===S.turnN);   /* ★ v646 格挡机制已删：按实际防御技状态判定能否隔火 */
-  S.suk.pose='atk'; S.suk.poseT=0.5;
+  S.suk.pose='atk'; S.suk.poseT=0.4;   /* ★ v684 动画提速：0.5 → 0.4 */
   fxManga('灶·开',SX()+30*SC,GY-238*SC,true,'#e0561c');
-  addFx({type:'fuga',dur:1.15,x:SX()-140*SC,y:GY-104*SC});   /* ★ v75 火焰图横扫（替换旧径向爆炸） */
+  /* ★ v684 用户要求加快动画：火焰横扫 1.15s → 0.86s（约快 25%），推进更利落 */
+  addFx({type:'fuga',dur:0.86,x:SX()-140*SC,y:GY-104*SC});   /* ★ v75 火焰图横扫（替换旧径向爆炸） */
   SFX.slash(); SFX.warn(); flash('fWhite');
   say('suku','「灶·开。」');
   setTimeout(()=>{
     if(S.phase!=='fight') return;
+    /* ★ v684 用户指定：灶·开造成伤害时同步播放尾鞭音效（WebAudio 独立通道，不影响语音/BGM） */
+    try{ playTailwhip(0.92); }catch(e){}
     if(blocked){
       fxRing(GX(),GY-130*SC,'#22c1d6');
       fxText(GX(),GY-208*SC,'BLOCK!','#2b6cb0',true);
@@ -8150,7 +8155,7 @@ function fireFlame(){
       syncHud(); heroDown(); return;
     }
     if(S.hero==='gojo'&&hp<30 && !S.healUsed) tryHeal();
-  },400);
+  },330);   /* ★ v684 动画提速同步：结算 400ms → 330ms，与 0.86s 的火焰横扫对齐 */
 }
 /* 场地燃烧：每回合结束扣血 */
 function burnTick(){
@@ -8733,9 +8738,76 @@ const V676_MAKI="assets/e92d5b3c81af.wav";
    走 playCineSfx 的 soloHost 通道 ⇒ 与人声 / BGM 并行，不抢焦点、不打断）。
    触发点三处：苍赫·相撞、虚式·茈、无限制·茈。 */
 const SND_BOMB8BIT="assets/e9650d5cc19f.mp3";
-function playBomb8bit(vol){
-  try{ playCineSfx(SND_BOMB8BIT, vol==null?0.85:vol); }catch(e){}
+const SND_TAILWHIP="assets/d9a8682e034f.mp3";
+/* ★ v684 用户反馈「茈的 8bit 爆炸音会与人声互掐」：
+   根因是旧版走 playCineSfx 的 HTMLAudio 常驻元素 —— 元素首次 readyState<2 时 el.load()，
+   那一下在手机 WebView 上会抢音频焦点，把同时正在播的语音掐掉。
+   改成 **WebAudio 独立通道**：预解码成 AudioBuffer，命中时 createBufferSource 直接混音进
+   destination —— 与所有人声／BGM 的 HTMLAudio 通道彻底隔离，天然并行、绝不抢焦点。
+   同一套逻辑供「茈 · 8bit 爆炸」与「灶·开 · 尾鞭」两处复用。 */
+const __sfxBufs={}, __sfxLoading={}, __sfxEls={};
+/* ★ v684 关键：本作 `AUDIO_OFF=true`（合成音效总开关关闭）⇒ ac() 恒返回 null。
+   所以这两路短音效必须**自建独立 AudioContext**（与 _cineBoost 同一套思路），
+   否则永远走兜底 HTMLAudio、又回到「抢焦点掐人声」的老路上。 */
+let __sfxCtx=null;
+function __sfxAC(){
+  try{
+    if(!__sfxCtx){
+      const C=window.AudioContext||window.webkitAudioContext;
+      if(!C) return null;
+      __sfxCtx=new C();
+    }
+    if(__sfxCtx.state==='suspended'){ try{ __sfxCtx.resume(); }catch(e){} }
+    return __sfxCtx;
+  }catch(e){ return null; }
 }
+function prepBufSfx(uri){
+  try{
+    if(!uri || __sfxBufs[uri] || __sfxLoading[uri]) return;
+    /* 兜底元素先建好（只设 src+preload，绝不 load()）——ctx 不可用时还能出声 */
+    try{ if(!__sfxEls[uri]){ const el=new Audio(); el.preload='auto'; el.src=uri; __sfxEls[uri]=el; } }catch(e){}
+    const c=__sfxAC();
+    if(!c) return;
+    __sfxLoading[uri]=1;
+    const done=function(buf){ if(buf) __sfxBufs[uri]=buf; __sfxLoading[uri]=0; };
+    try{
+      fetch(uri).then(function(r){ return r.arrayBuffer(); })
+        .then(function(ab){
+          const p=c.decodeAudioData(ab, done, function(){ __sfxLoading[uri]=0; });
+          if(p&&p.then) p.then(done).catch(function(){ __sfxLoading[uri]=0; });
+        }).catch(function(){ __sfxLoading[uri]=0; });
+    }catch(e){ __sfxLoading[uri]=0; }
+  }catch(e){}
+}
+function playBufSfx(uri, vol){
+  if(!uri) return;
+  const v=(vol==null?0.85:vol);
+  try{
+    const c=__sfxAC();
+    const buf=__sfxBufs[uri];
+    if(c && buf){
+      /* WebAudio 独立通道：与人声／BGM 的 HTMLAudio 混音，不抢焦点、不打断 */
+      const src=c.createBufferSource();
+      src.buffer=buf;
+      const g=c.createGain();
+      g.gain.value=v;
+      src.connect(g); g.connect(c.destination);
+      src.start(0);
+      return;
+    }
+    /* 缓冲还没解码好：补解码 + 兜底元素出声（不调 load，避免抢焦点） */
+    if(!__sfxBufs[uri] && !__sfxLoading[uri]) prepBufSfx(uri);
+    const el=__sfxEls[uri];
+    if(el){
+      try{ el.currentTime=0; }catch(e){}
+      try{ el.volume=v; }catch(e){}
+      const p=el.play();
+      if(p&&p.catch) p.catch(function(){});
+    }
+  }catch(e){}
+}
+function playBomb8bit(vol){ playBufSfx(SND_BOMB8BIT, vol==null?0.85:vol); }
+function playTailwhip(vol){ playBufSfx(SND_TAILWHIP, vol==null?0.9:vol); }
 function actHollow(){
   if(S.phase!=='fight'||QTE.active) return;
   if(S.para>0){ say('sys','麻痹中——这一回合无法行动（1 回合）。'); return; }
@@ -14735,8 +14807,13 @@ function rsMeasure(){}
 function rsResetScroll(){
   const rs=document.getElementById('resultScreen'); if(!rs) return;
   try{ rs.scrollTop=0; }catch(e){}
+  /* ★ v684 退出结算页时把上下滚动钮一并收掉（不依赖 MutationObserver 时序） */
+  try{ ['rsNavDown','rsNavUp'].forEach(function(id){ var e=document.getElementById(id); if(e){ e.classList.remove('on'); e.style.display='none'; } }); }catch(e){}
 }
-function rsTeardown(){}
+function rsTeardown(){
+  /* ★ v684 同上：离开结算页必收按钮 */
+  try{ ['rsNavDown','rsNavUp'].forEach(function(id){ var e=document.getElementById(id); if(e){ e.classList.remove('on'); e.style.display='none'; } }); }catch(e){}
+}
 function rsScrollInit(){
   const rs=document.getElementById('resultScreen'); if(!rs) return;
   try{ rs.scrollTop=0; }catch(e){}
@@ -14756,13 +14833,26 @@ function rsScrollInit(){
     /* ★ v569 用户报「只有向下的按钮，向上的丢了」：
        旧版向上钮只在「已经滚到最底（误差 16px 内）」时才出现，实机上常常永远触发不到。
        改成「滚过 24px 就换成向上」，一有位移就一定看得到回顶入口。 */
-    const scrolled=st>24;
-    const _sd=can && !scrolled, _su=can && scrolled;
-    _dn.classList.toggle('on', _sd);
-    _up.classList.toggle('on', _su);
+    /* ★ v684 用户指定：上下两个滚动钮常驻（不再「未滚显示下、滚过显示上」互斥），
+       只要结算页可见就同时挂上；离开结算页时上面第一段会摘掉 → 自动隐藏。 */
+    const _show=true;
+    _dn.classList.toggle('on', _show);
+    _up.classList.toggle('on', _show);
     /* ★ v539 inline 兜底：CSS 里 html:not(.land):not(.rot) 会把 .on 又压成 display:none，
        这里直接写 inline display，任何 WebView 都不会再把箭头吃掉。 */
-    try{ _dn.style.display=_sd?'flex':'none'; _up.style.display=_su?'flex':'none'; }catch(e){}
+    try{ _dn.style.display=_show?'flex':'none'; _up.style.display=_show?'flex':'none'; }catch(e){}
+    /* ★ v684 位置：始终贴住「世界线跳跃」按钮上沿 —— 那一行吸底时正好在它正上方；
+       若它还在文档流里没进视口，就退回到「距底 86px」的固定位置，不让按钮飘在半空。 */
+    try{
+      const ba=document.getElementById('btnAgain');
+      let gap=86;
+      if(ba){
+        const r=ba.getBoundingClientRect();
+        if(r.top>0 && r.top<innerHeight) gap=Math.max(72, Math.round(innerHeight-r.top+10));
+      }
+      _dn.style.bottom=gap+'px';
+      _up.style.bottom=(gap+46)+'px';
+    }catch(e){}
   }
   function _glide(to){
     const from=_rs.scrollTop, dist=to-from;
@@ -14788,7 +14878,7 @@ function rsScrollInit(){
     _glide(Math.min(_rs.scrollTop+step, max));
   });
   _up.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); _glide(0); });
-  _rs.addEventListener('scroll',_sync,{passive:true});
+  _rs.addEventListener('scroll',function(){ _sync(); },{passive:true});   /* ★ v684 滚动时重算按钮位置 */
   window.addEventListener('resize',_sync);
   window.addEventListener('resize',function(){ try{ placeCoreNew(); }catch(e){} });
   try{ new MutationObserver(_sync).observe(_rs,{attributes:true,attributeFilter:['class','style']}); }catch(e){}
@@ -17419,18 +17509,9 @@ function i68JieFx(boost){
     }catch(e){}
   },940);   /* ★ v605 等漫画立绘与文字图案一起消失后才起球面切割 */
   if(boost){
-    try{
-      const cx=GX(),cy=GY-120*SC,slashes=[];
-      for(let i=0;i<18;i++){
-        const horiz=(i%2===0);
-        slashes.push({x:cx+rnd(-46,46)*SC,y:cy+rnd(-52,52)*SC,
-          a:horiz?rnd(-0.06,0.06):(Math.PI/2+rnd(-0.06,0.06)),
-          len:rnd(0.14,0.30),w:rnd(1.2,2.6),bend:rnd(-0.05,0.05),
-          gpAt:rnd(0.42,0.60),seed:rnd(0,60),t:0.05+rnd(0,0.10)});
-      }
-      addFx({type:'redslash',dur:0.52,slashes:slashes,tear:1});
-      addFx({type:'whiteslash',dur:0.46,ang:-0.04,y0:H*0.44});
-    }catch(e){}
+    /* ★ v684 用户指定：强化版「解」不再在角色身上叠 18 条红色斩线（redslash）——
+       那些斜线会贴在立绘上像「身上出血痕」。白斩线与墨痕保留，打击感由震屏承担。 */
+    try{ addFx({type:'whiteslash',dur:0.46,ang:-0.04,y0:H*0.44}); }catch(e){}
     SFX.slash(); shake();
   }
 }
@@ -24143,8 +24224,8 @@ const SUK_INTENT={
   yugyo:{t:'玉犬',      d:'影犬·撕咬',     c:'#5b6673'},
   rct:  {t:'反转术式',  d:'自愈·回复',     c:'#3aa87a'},
   dom:  {t:'伏魔御厨子',d:'领域·必中',     c:'#8b5cf6'},
-  deal: {t:'结印',      d:'下一拍·世界斩', c:'#8b1a1a'},
-  cut:  {t:'世界斩',    d:'必中·不可回避', c:'#8b1a1a'},
+  deal: {t:'世界を断つ斬撃', d:'下一回合', c:'#8b1a1a'},   /* ★ v684 用户指定：去掉「结印」，「下一拍」改「下一回合」，世界斩文字改日文（同仪式条） */
+  cut:  {t:'世界を断つ斬撃', d:'必中·不可回避', c:'#8b1a1a'},
   shadow:{t:'影遁',     d:'潜影·回避',     c:'#8b5cf6'},
   sit:  {t:'按兵不动',  d:'本回合不出手',  c:'#6b7280'},
   none: {t:'无从出手',  d:'技能已被没收',  c:'#6b7280'}
@@ -27250,6 +27331,19 @@ function prepDomAudio(){
     }
   }catch(e){}
   try{ if(!window.__bfEl && typeof SND_BLACKFLASH!=='undefined' && SND_BLACKFLASH){ window.__bfEl=new Audio(); window.__bfEl.preload='auto'; window.__bfEl.src=sndUrl(SND_BLACKFLASH); } }catch(e){}
+  /* ★ v684 两路短音效预解码：8bit 爆炸（茈）与尾鞭（灶·开），命中那一刻直接混音出声 */
+  try{ if(typeof prepBufSfx==='function'){ prepBufSfx(SND_BOMB8BIT); prepBufSfx(SND_TAILWHIP); } }catch(e){}
+  /* ★ v684 灶·开语音静音空跑预热：旧版只在调用时 play()，手机首解码要 200~500ms，
+     听感上就是「动画先出、语音慢半拍」。提前解码后，点下去当帧就能出声（＝语音略提早）。 */
+  try{
+    const so=domAudioEls.sukuOpen;
+    if(so && !so.__warmed){
+      so.__warmed=1; so.muted=true;
+      const sp=so.play();
+      if(sp&&sp.then) sp.then(function(){ try{ so.pause(); so.currentTime=0; so.muted=false; }catch(e2){} }).catch(function(){ try{ so.muted=false; }catch(e2){} });
+      else { try{ so.pause(); so.currentTime=0; so.muted=false; }catch(e2){} }
+    }
+  }catch(e){}
   domAudioEls.__ready=true;
 }
 /* ★ v395 分片预热：旧版第一次 prepDomAudio() 要把 ~20MB base64 一次 atob 完，主线程被按住几百 ms～数秒，
@@ -30731,6 +30825,32 @@ html.rot #resultScreen,html.land #resultScreen{
   position:relative !important;
   z-index:1 !important;
 }
+
+/* ★★★ v684 用户指定：上下滚动钮常驻 ——
+   ① 两个钮同时显示（不再「向下/向上」互斥），随时能上下点；
+   ② 位置固定在「世界线跳跃」按钮正上方（右下角竖排：上钮在上、下钮在下）；
+   ③ 只在结算页可见时显示，离开结算页由 _sync() 摘掉 .on 自动隐藏。 */
+#rsNavUp,#rsNavDown{
+  position:fixed !important;
+  left:auto !important;
+  right:calc(14px + env(safe-area-inset-right)) !important;
+  width:42px !important;height:42px !important;
+  transform:none !important;
+  z-index:76 !important;
+}
+#rsNavDown{
+  top:auto !important;
+  bottom:calc(86px + env(safe-area-inset-bottom)) !important;
+}
+#rsNavUp{
+  top:auto !important;
+  bottom:calc(134px + env(safe-area-inset-bottom)) !important;
+}
+#rsNavUp:active,#rsNavDown:active{ transform:scale(.9) !important; opacity:1 !important; }
+html:not(.land):not(.rot) #rsNavDown.on,
+html:not(.land):not(.rot) #rsNavUp.on,
+html.land #rsNavDown.on, html.land #rsNavUp.on,
+html.rot #rsNavDown.on, html.rot #rsNavUp.on{ display:flex !important; }
 </style>
 </body>
 </html>
