@@ -4697,7 +4697,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     </div>
     <!-- ★ v648 用户要求：删除结算页「接力链」展示（出战顺序不再列出） -->
     <div class="recRow" id="rRec"></div>
-    <div class="secTitle" id="rDexTitle">结局图鉴 <span class="dexCnt" id="rDexCnt">0/12</span></div>
+    <div class="secTitle" id="rDexTitle">结局图鉴 <span class="dexCnt" id="rDexCnt">0/16</span></div>
     <div class="dex" id="rDex"></div>
     <div id="achBlock">
       <div class="secTitle" id="achTitle"><span class="achCap">本局解锁 · 隐藏彩蛋</span><span class="achCnt" id="achCnt"></span></div>
@@ -8697,6 +8697,7 @@ function actHe(){
       if(S.phase!=='fight') return;
       let d=rnd(SUK_MAXHP*0.05,SUK_MAXHP*0.07)*2.0;   /* ★ v574 用户指定：倍率 2.0 */
       if(S.agyo) agyoDown();
+      playBomb8bit(0.80);   /* ★ v683 苍赫·相撞＝茈的融合形态，同样播 8bit 爆炸 */
       hitSukuna(d,true,'hollow',false,false,'gojo_he');
       say('sys','苍赫·相撞 —— 引力锚点被牵引进赫里：伤害 ×2，锚点耗尽（不再留红点）。');
     },520);
@@ -8726,9 +8727,15 @@ function actHe(){
 }
 
 /* ★ v676 新增语音（茈 / 日车三技能 / 真希一技能） */
-const V676_ZI="assets/7a1c0f3d92e5.wav";
-const V676_HIGU="assets/c4b8e61a07d9.wav";
+const V676_ZI="assets/7a1c0f3d92e5.wav";const V676_HIGU="assets/c4b8e61a07d9.wav";
 const V676_MAKI="assets/e92d5b3c81af.wav";
+/* ★ v683 用户指定：五条悟「茈」命中时叠加的 8bit 炸弹爆炸音（独立常驻音频元素，
+   走 playCineSfx 的 soloHost 通道 ⇒ 与人声 / BGM 并行，不抢焦点、不打断）。
+   触发点三处：苍赫·相撞、虚式·茈、无限制·茈。 */
+const SND_BOMB8BIT="assets/e9650d5cc19f.mp3";
+function playBomb8bit(vol){
+  try{ playCineSfx(SND_BOMB8BIT, vol==null?0.85:vol); }catch(e){}
+}
 function actHollow(){
   if(S.phase!=='fight'||QTE.active) return;
   if(S.para>0){ say('sys','麻痹中——这一回合无法行动（1 回合）。'); return; }
@@ -8768,6 +8775,7 @@ function actHollow(){
     if(S.phase!=='fight') return;
     let d=rnd(SUK_MAXHP*0.20,SUK_MAXHP*0.25);   /* ★ v394 对齐文案：虚式·茈＝一阶段 25~30% 最大生命（150 基准 ⇒ 37.5~45 点；先除 HERO_DMG，hitSukuna 入口再乘回） */
     d=applyPubVow(d);                                  /* ★ v243 术式公开兑现（共用） */
+    playBomb8bit(0.85);   /* ★ v683 虚式·茈 命中爆炸音 */
     hitSukuna(d,true,'hollow',false,false,'gojo_hollow');   /* ★ v427 标记「虚式·茈」击杀 */
     say('narr',pick(['旁白：红与蓝相撞，虚构的质量吞没了整条街。','旁白：茈——不存在于这个世界的冲击，正面命中。','旁白：硝烟散去，宿傩的半边身子消失了。']));
   },1040);
@@ -8818,6 +8826,7 @@ function hollowUnlimited(){
     if(S.agyo) agyoDown();                    /* ★ v52 无限制菈连颚吐一起抹除 */
     let _hd=rnd(SUK_MAXHP*0.30,SUK_MAXHP*0.35);   /* ★ v413 46~55% → 36~42%：配术式公开 1.35 后单发上限 85（一阶段 57%），不再一发打空 */   /* ★ v395 用户指定上调：无限制·茈＝46~55% 最大生命（原 46~58 点在 150 基准下只等于 24.5~30.9%，已被普通茈 25~30% 追平） */
     _hd=applyPubVow(_hd);                     /* ★ v243 修 BUG：无限制·茈同样吃「术式公开」×1.8 */
+    playBomb8bit(1.0);   /* ★ v683 无限制·茈 命中爆炸音（最重的一发，音量拉满） */
     hitSukuna(_hd,true,'hollow',false,false,'gojo_hollow');   /* ★ v427 标记「无限制·茈」击杀 */
     /* ★ 代价：解除上限的茈会波及自身 —— ★ v222 用户要求降低反噬：40% → **20%**（现有生命的） */
     const back=Math.round(S.gojo.hp*0.2);
@@ -14770,11 +14779,13 @@ function rsScrollInit(){
     }
     step();
   }
-  /* ★ v673 用户要求：向下按钮分段滚动，不再一按到底 —— 每次走 78% 视口高度 */
+  /* ★ v683 用户要求：向下按钮改为「点 3 次到底」——每次前进「整段可滚距离 ÷ 3」，
+     不再出现「一按就滑到最底、最后的图鉴被按钮挡住根本来不及看」的情况。 */
   _dn.addEventListener('click',function(e){
     e.preventDefault(); e.stopPropagation();
-    const step=Math.round(_rs.clientHeight*0.78);
-    _glide(Math.min(_rs.scrollTop+step, _rs.scrollHeight));
+    const max=Math.max(0,_rs.scrollHeight-_rs.clientHeight);
+    const step=Math.max(48, Math.round(max/3));
+    _glide(Math.min(_rs.scrollTop+step, max));
   });
   _up.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); _glide(0); });
   _rs.addEventListener('scroll',_sync,{passive:true});
@@ -17108,6 +17119,8 @@ function itaUlt(){
     setTimeout(()=>{
       if(S.phase!=='fight') return;
       const d=rnd(SUK_MAXHP*0.15,SUK_MAXHP*0.20);   /* ★ v541 sid 补齐：穿血独立适应 */   /* ★ v394 对齐文案：穿血＝一阶段 15~20% 最大生命（150 基准 ⇒ 22.5~30 点） */
+      /* ★ v683 用户指定：普通虎杖的穿血造成伤害时，播放 68 虎杖穿血同款音效（同帧起音） */
+      try{ playCineSfx(SFX_JIE_URI,2.6); }catch(e){}
       hitSukuna(d,true,'hollow',false,false,'ita_blood');
       /* ★ v671 用户指定：普通虎杖穿血与 68 虎杖一致（剧毒 + 减攻），去掉血契；
          只打本体、不带群体伤害，CD 维持 2 回合。 */
@@ -17243,9 +17256,9 @@ function drawIta68Art(){
     if(_ch) { /* 穿血图没就绪：先用常态立绘顶上，别让画面空着 */ }
   }
   const gx=GX(), gy=GY, scv=SC;
-  /* ★ v672 立绘动态化①：常态待机呼吸（其余角色均有 bob，68 原本纯静止）。
+  /* ★ v683 用户指定：68 待机由「上下浮动」改为「左右轻微浮动」（幅度 4px，比原来 5px 更收敛）。
      仅在「非黑闪窗口 / 非穿血窗口 / 非瞬身中」叠加，避免干扰既有校准位。 */
-  const _idleBob=(!_bfW&&!_ch&&(!('number'===typeof S.i68DashAt)||((_now-S.i68DashAt)/1000)>=(S.i68DashDur||1.15)))?(Math.sin(S.t*1.9)*5*scv):0;
+  const _idleSway=(!_bfW&&!_ch&&(!('number'===typeof S.i68DashAt)||((_now-S.i68DashAt)/1000)>=(S.i68DashDur||1.15)))?(Math.sin(S.t*1.9)*4*scv):0;
   /* ★ v597 黑闪瞬身：0~0.20 突进、0.20~0.64 定在宿傩身前、0.64~0.88 回位 */
   let _dx=0, _sc=1;
   const _dd=S.i68DashDur||1.15;
@@ -17265,7 +17278,7 @@ function drawIta68Art(){
   /* ★ v596e 与宿傩同高、同脚底基线（GY）：drawImage 顶部=gy-hh、底部=gy
      ★ v599 用户指定：穿血时立绘不再站在原位，而是落到放射图案里那个虚化人形的座位上（红圈处） */
   const hh=sukHeight()*(_ch?0.738:(_bfW?0.92:1)), ww=hh*(im.width/im.height);   /* ★ v649 穿血漫画图案 0.9×（0.82→0.738） */   /* ★ v612 穿血立绘 0.82 */   /* ★ v604 黑闪立绘略小 */
-  let ax=gx-ww/2-10*scv+_dx, ay=gy-hh+_idleBob;   /* ★ v672 待机呼吸叠加 */
+  let ax=gx-ww/2-10*scv+_dx+_idleSway, ay=gy-hh;   /* ★ v683 待机改左右轻微浮动 */
   /* ★ v652 穿血：立绘留在自己的站位上 —— 图案的放射中心与空洞都按 i68HeroBox 对齐，
      挪到别处会被图案整个盖住（用户报「立绘看不见」）。 */
   if(_ch){ ax+=16*scv; ay=(gy-sukHeight()*0.5)-hh*0.5-10*scv; }   /* ★ v653 用户指定：立绘再往右上少许 */
@@ -30669,8 +30682,55 @@ html.toy.rot body{background:#000;}
   letter-spacing:2.5px !important;
 }
 #resultScreen #rDexTitle .dexCnt{flex:0 0 auto !important;white-space:nowrap !important;}
+
+/* ★★★ v683 用户指定：图鉴卡片里的黑色名字标题必须横向阅读。
+   根因：.dn 是「名字 + 英文标签」双 span 的 nowrap flex，118px 窄卡里标签抢走宽度，
+   名字被压到只剩一两个字宽 ⇒ 中文逐字换行，看起来就是竖排。
+   修法：允许换行，名字优先独占整行（标签自动落到第二行右对齐），并收窄字距保证长名也尽量一行。 */
+#resultScreen #rDex .dexRow .dn{
+  display:flex !important;
+  flex-wrap:wrap !important;
+  align-items:baseline !important;
+  justify-content:flex-start !important;
+  column-gap:6px !important;
+  row-gap:1px !important;
+}
+#resultScreen #rDex .dexRow .dn > span:first-child{
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  letter-spacing:0 !important;
+  line-height:1.3 !important;
+  word-break:normal !important;
+  overflow-wrap:anywhere !important;
+}
+#resultScreen #rDex .dexRow .dn .dt{
+  flex:0 1 auto !important;
+  margin-left:auto !important;
+  white-space:nowrap !important;
+}
 /* 全服战况：实时更新那行已移除，底部不再留空 */
 #resultScreen #rSrv .srvUpd{display:none !important;}
+</style>
+
+<style id="resultSpacing683">
+/* ★★★ v683 用户指定：结算页底部留白 —— 最下方图鉴内容会被吸底的
+   分享战绩／世界线跳跃按钮行盖住，滚到最底也看不全。
+   ① 给容器补足底部内距（按钮行高度 + 安全区 + 余量），最后的内容能滚到按钮之上；
+   ② 免责声明贴在最底部并单独留出下边距，不被按钮压住；
+   ③ 横屏/竖屏两套规则一起覆盖，避免被前面的 16px 内距压回去。 */
+#resultScreen{
+  padding-bottom:calc(104px + env(safe-area-inset-bottom)) !important;
+  scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom)) !important;
+}
+html.rot #resultScreen,html.land #resultScreen{
+  padding-bottom:calc(96px + env(safe-area-inset-bottom)) !important;
+}
+#resultScreen > .resDisc{
+  margin-top:12px !important;
+  margin-bottom:8px !important;
+  position:relative !important;
+  z-index:1 !important;
+}
 </style>
 </body>
 </html>
