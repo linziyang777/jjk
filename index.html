@@ -16643,11 +16643,23 @@ var PUP={
   sukuDom2:    {sl:[136,84,136],  hair:{x0:0.29,x1:0.57,tipsY:0.01,pivotY:0.10}, hands:[{cx:0.07,cy:0.17,rx:0.09,ry:0.05},{cx:0.38,cy:0.14,rx:0.10,ry:0.05},{cx:0.84,cy:0.18,rx:0.13,ry:0.06}]},
   sukuDomInArt:{sl:[136,84,136],  hair:{x0:0.13,x1:0.31,tipsY:0.19,pivotY:0.30}, hands:[{cx:0.20,cy:0.46,rx:0.06,ry:0.05},{cx:0.59,cy:0.45,rx:0.06,ry:0.05}]},
   sukuOpenArt: {sl:[136,86,136],  hair:{x0:0.55,x1:0.99,tipsY:0.01,pivotY:0.20}, hands:[{cx:0.23,cy:0.38,rx:0.11,ry:0.16}]},
-  clashSukuArt:{sl:[136,84,136],  hair:{x0:0.23,x1:0.51,tipsY:0.01,pivotY:0.11}, hands:[{cx:0.25,cy:0.13,rx:0.06,ry:0.05},{cx:0.24,cy:0.29,rx:0.05,ry:0.04}]}
+  clashSukuArt:{sl:[136,84,136],  hair:{x0:0.23,x1:0.51,tipsY:0.01,pivotY:0.11}, hands:[{cx:0.25,cy:0.13,rx:0.06,ry:0.05},{cx:0.24,cy:0.29,rx:0.05,ry:0.04}]},
+  /* 68虎杖（兜帽遮头，无头发可动 ⇒ 只做双手；左右幅度 lr 0.4 收敛） */
+  ita68feather:{sl:[136,84,136], lr:0.4,
+                hair:null,
+                hands:[{cx:0.21,cy:0.77,rx:0.13,ry:0.11},{cx:0.19,cy:0.93,rx:0.11,ry:0.07}]},
+  /* 日车宽见：常姿持槌双手 / 处刑人形态（右侧竖排字在保护区外） */
+  higuruma:    {sl:[136,84,136],  hair:{x0:0.29,x1:0.52,tipsY:0.01,pivotY:0.11}, hands:[{cx:0.32,cy:0.28,rx:0.06,ry:0.05},{cx:0.45,cy:0.34,rx:0.07,ry:0.05}]},
+  higuSword:   {sl:[136,84,136],  hair:{x0:0.13,x1:0.43,tipsY:0.27,pivotY:0.48}, hands:[{cx:0.50,cy:0.66,rx:0.09,ry:0.06}]},
+  /* 普通虎杖三态 */
+  itadori:     {sl:[136,84,136],  hair:{x0:0.28,x1:0.69,tipsY:0.01,pivotY:0.28}, hands:[{cx:0.19,cy:0.29,rx:0.15,ry:0.14},{cx:0.26,cy:0.60,rx:0.16,ry:0.15}]},
+  itaMid:      {sl:[136,84,136],  hair:{x0:0.29,x1:0.63,tipsY:0.02,pivotY:0.20}, hands:[{cx:0.33,cy:0.31,rx:0.08,ry:0.06},{cx:0.13,cy:0.44,rx:0.09,ry:0.07}]},
+  itaLow:      {sl:[136,84,136],  hair:{x0:0.21,x1:0.46,tipsY:0.04,pivotY:0.26}, hands:[{cx:0.16,cy:0.43,rx:0.06,ry:0.06},{cx:0.82,cy:0.56,rx:0.09,ry:0.07}]}
 };
 function _pupSmooth(a,b,x){ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); }
 function _pupClamp(v,a,b){ return v<a?a:(v>b?b:v); }
 function _pupWHair(c,nx,ny){
+  if(!c) return 0;   /* ★ v689 该立绘没有可动的头发（如 68 虎杖兜帽） */
   if(c.x0w!=null){   /* 虎杖领域姿：演示页原始权重（含气泡保护区） */
     var hx=_pupSmooth(c.x0,c.x0+c.x0w,nx)*(1-_pupSmooth(c.x1e,c.x1,nx));
     var amp=_pupClamp((c.pivotY-ny)/c.pr,0,1);
@@ -16726,9 +16738,11 @@ function pupDraw(key,im,dx0,dy0,dw,dh){
   var c=PUP[key];
   if(!c){ ctx.drawImage(im,dx0,dy0,dw,dh); return; }
   var W0=im.width,H0=im.height;
-  /* ★ v687 ①整体节奏提速 1.9×（用户反馈原速看不出在动）；②叠加极小的左右轻摆（按图宽 0.5%，≈画面上 1~4px） */
+  /* ★ v687 ①整体节奏提速 1.9×（用户反馈原速看不出在动）；②叠加极小的左右轻摆（按图宽 0.5%，≈画面上 1~4px）
+     ★ v689 ③lr：单张立绘的左右幅度系数（68 虎杖 0.4，用户要求左右更收敛） */
   var t=S.t*(c.sl[2]/100)*1.9;
-  var swx=Math.sin(t*0.62)*(dw*0.005);
+  var lr=(c.lr==null?1:c.lr);
+  var swx=Math.sin(t*0.62)*(dw*0.005)*lr;
   dx0+=swx;
   ctx.drawImage(im,dx0,dy0,dw,dh);   /* 静态底层 */
   ctx.shadowBlur=0;
@@ -16749,7 +16763,7 @@ function pupDraw(key,im,dx0,dy0,dw,dh){
       var px=[],py=[];
       for(i=0;i<4;i++){
         var d=_pupDisp(c,cs[i][0]/W0,cs[i][1]/H0,t,kH,kF,A,AF);
-        px.push(dx0+(cs[i][0]+d[0])*scx); py.push(dy0+(cs[i][1]+d[1])*scy);
+        px.push(dx0+(cs[i][0]+d[0]*lr)*scx); py.push(dy0+(cs[i][1]+d[1])*scy);
       }
       _pupTri(im,W0,H0, sx0,sy0, sx1,sy0, sx0,sy1, px[0],py[0],px[1],py[1],px[3],py[3]);
       _pupTri(im,W0,H0, sx1,sy0, sx1,sy1, sx0,sy1, px[1],py[1],px[2],py[2],px[3],py[3]);
@@ -17597,10 +17611,12 @@ function drawIta68Art(){
     _dx=(SX()-132*scv-gx)*f;
     _sc=1+0.05*f;
   }
+  /* ★ v689 木偶动画：常态立绘（feather）接入手/身体微动；黑闪／穿血是瞬态姿势图不接 */
+  const _pup68=(im===i68Img('feather'))?'ita68feather':null;
   /* ★ v596e 与宿傩同高、同脚底基线（GY）：drawImage 顶部=gy-hh、底部=gy
      ★ v599 用户指定：穿血时立绘不再站在原位，而是落到放射图案里那个虚化人形的座位上（红圈处） */
   const hh=sukHeight()*(_ch?0.738:(_bfW?0.92:1)), ww=hh*(im.width/im.height);   /* ★ v649 穿血漫画图案 0.9×（0.82→0.738） */   /* ★ v612 穿血立绘 0.82 */   /* ★ v604 黑闪立绘略小 */
-  let ax=gx-ww/2-10*scv+_dx+_idleSway, ay=gy-hh;   /* ★ v683 待机改左右轻微浮动 */
+  let ax=gx-ww/2-10*scv+_dx+(_pup68?0:_idleSway), ay=gy-hh;   /* ★ v683 待机改左右轻微浮动；★ v689 接木偶后交由 pupDraw（lr 0.4） */
   /* ★ v652 穿血：立绘留在自己的站位上 —— 图案的放射中心与空洞都按 i68HeroBox 对齐，
      挪到别处会被图案整个盖住（用户报「立绘看不见」）。 */
   if(_ch){ ax+=16*scv; ay=(gy-sukHeight()*0.5)-hh*0.5-10*scv; }   /* ★ v653 用户指定：立绘再往右上少许 */
@@ -17617,7 +17633,8 @@ function drawIta68Art(){
     }
     ctx.globalAlpha=Math.max(0,Math.min(1,a));
   }
-  if(_sc!==1){ ctx.translate(ax+ww/2,ay+hh); ctx.scale(_sc,_sc); ctx.drawImage(im,-ww/2,-hh,ww,hh); }
+  if(_sc!==1){ ctx.translate(ax+ww/2,ay+hh); ctx.scale(_sc,_sc); if(_pup68) pupDraw(_pup68,im,-ww/2,-hh,ww,hh); else ctx.drawImage(im,-ww/2,-hh,ww,hh); }
+  else if(_pup68) pupDraw(_pup68,im,ax,ay,ww,hh);   /* ★ v689 木偶动画（仅常态立绘） */
   else ctx.drawImage(im,ax,ay,ww,hh);   /* ★ v596d 直接用图（已在素材阶段虚化），省每帧 feather 开销 */
   /* ★ v649 瞬身过程中渐变为黑闪攻击立绘（起手图垫底，黑闪图淡入覆盖） */
   if(_bfW && _mx>0.003 && _mx<1){
