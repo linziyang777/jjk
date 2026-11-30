@@ -2091,6 +2091,9 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
   font-size:calc(12.5px*var(--k));font-weight:900;letter-spacing:6px;color:#fff;
   text-shadow:2px 2px 0 #000,0 0 14px rgba(0,0,0,.95);}
 #ceCtl .ccTarget span{opacity:.24;transition:opacity .1s linear,color .1s linear;}
+/* ★ v685 目标条分两行（两组各一行），任一行攒满即通过 */
+#ceCtl .ccTarget .ccLine{display:block;line-height:1.5;letter-spacing:8px;}
+#ceCtl .ccTarget .ccLine+.ccLine{opacity:.86;}
 #ceCtl .ccTarget span.done{opacity:1;color:#9ec7ff;text-shadow:0 0 12px rgba(59,130,246,.95),2px 2px 0 #000;}
 #ceCtl .ccTarget span.now{opacity:1;color:#ffe9a8;text-shadow:0 0 14px rgba(245,197,66,.95),2px 2px 0 #000;}
 #ceCtl .ccBar{position:absolute;left:27%;right:27%;top:calc(var(--ccTop) + 57px);height:4px;
@@ -4476,7 +4479,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <div id="trueFocus" aria-hidden="true"></div>
     <div id="ceCtl">
       <div class="ccDim"></div>
-      <div class="ccHead"><b>咒力操控</b><i>3 秒内依次点出「人外魔境·新宿决战」</i></div>
+      <div class="ccHead"><b>咒力操控</b><i>6.5 秒内点出「人外魔境」或「新宿决战」任意一组</i></div>
       <div class="ccTarget" id="ccTarget"></div>
       <div class="ccBar"><i id="ccBarFill"></i></div>
       <div class="ccField" id="ccField"></div>
@@ -11551,9 +11554,13 @@ function tryHeal(){
    奖励：成功 ⇒ 咒力 +2 格、体力 +2 格、本回合行动力 +1（可再出一招）。
    ========================================================= */
 const CE_CTL_P=0.30;
-const CE_CTL_DUR=5.0;
+/* ★ v685 用户指定：时长再 +1.5s（5.0 → 6.5） */
+const CE_CTL_DUR=6.5;
 const CE_CTL_WRONG=0.5;
-const CE_CTL_SEQ='人外魔境新宿决战';
+/* ★ v685 用户指定：判定放宽 —— 只要点出「人外魔境」或「新宿决战」任意一组（不必按序、不必凑满八字）即算完成 */
+const CE_CTL_G1='人外魔境';
+const CE_CTL_G2='新宿决战';
+const CE_CTL_SEQ=CE_CTL_G1+CE_CTL_G2;
 const CE_CTL_DECOY='咒术战斗领域展延反转赫苍狱门伏黑钉崎乙骨真希日车鹿紫';
 function ceCtlShuffle(a){
   for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }
@@ -11592,15 +11599,18 @@ function startCeCtl(cb){
   const el=document.getElementById('ceCtl'), f=document.getElementById('ccField');
   if(!el||!f){ if(typeof cb==='function') cb(false); return; }
   ceCtlAbort();
-  S.ceCtl={on:true,t:0,idx:0,cb:(typeof cb==='function')?cb:null};
+  S.ceCtl={on:true,t:0,cb:(typeof cb==='function')?cb:null,g1:{},g2:{}};
   const tg=document.getElementById('ccTarget');
-  if(tg) tg.innerHTML=CE_CTL_SEQ.split('').map(function(c,i){ return '<span data-i="'+i+'">'+c+'</span>'; }).join('');
-  if(tg&&tg.children[0]) tg.children[0].classList.add('now');
+  /* ★ v685 目标条改成两行，两组各自点亮；随便攒满哪一行都算过 */
+  if(tg) tg.innerHTML=
+    '<div class="ccLine" data-g="1">'+CE_CTL_G1.split('').map(function(c){ return '<span data-g="1" data-c="'+c+'">'+c+'</span>'; }).join('')+'</div>'+
+    '<div class="ccLine" data-g="2">'+CE_CTL_G2.split('').map(function(c){ return '<span data-g="2" data-c="'+c+'">'+c+'</span>'; }).join('')+'</div>';
   const bar=document.getElementById('ccBarFill'); if(bar) bar.style.width='100%';
   let decoys=CE_CTL_DECOY.split('').filter(function(c,i,a){ return CE_CTL_SEQ.indexOf(c)<0 && a.indexOf(c)===i; });
   decoys=ceCtlShuffle(decoys).slice(0,5);
-  const list=CE_CTL_SEQ.split('').map(function(c,i){ return {c:c,tag:i}; })
-    .concat(decoys.map(function(c){ return {c:c,tag:-1}; }));
+  const list=CE_CTL_G1.split('').map(function(c){ return {c:c,g:1}; })
+    .concat(CE_CTL_G2.split('').map(function(c){ return {c:c,g:2}; }))
+    .concat(decoys.map(function(c){ return {c:c,g:0}; }));
   ceCtlShuffle(list);
   /* ★ v666b 标题必须在宿傩血条之下：量一次顶部 HUD 的实际高度，按它决定整块的起点 */
   try{ el.style.setProperty('--ccTop', Math.round(ceCtlTopPx())+'px'); }catch(e){}
@@ -11619,14 +11629,14 @@ function startCeCtl(cb){
     const d=document.createElement('div');
     d.className='ccChip';
     d.textContent=list[k].c;
-    const tgt=(list[k].tag>=0);
+    const tgt=(list[k].g>0);
     d.style.fontSize=(base*(0.82+Math.random()*0.52)).toFixed(1)+'px';
     d.style.setProperty('--rot',((Math.random()-0.5)*44).toFixed(1)+'deg');
     d.style.setProperty('--sk',((Math.random()-0.5)*14).toFixed(1)+'deg');
     d.style.setProperty('--sc',(0.86+Math.random()*0.42).toFixed(2));
     d.style.setProperty('--op',(tgt?(0.82+Math.random()*0.18):(0.52+Math.random()*0.34)).toFixed(2));
     d.style.fontWeight=(Math.random()<0.45?'800':'900');
-    if(tgt) d.setAttribute('data-t',String(list[k].tag));
+    if(tgt){ d.setAttribute('data-g',String(list[k].g)); d.setAttribute('data-c',list[k].c); }
     f.appendChild(d);
     /* 抖动幅度按「格内剩余空间」算，并夹在场地内：既乱又不互相压住 */
     const bw=d.offsetWidth||40, bh=d.offsetHeight||30;
@@ -11639,27 +11649,38 @@ function startCeCtl(cb){
     d.style.top=ty.toFixed(1)+'px';
   }
   try{ SFX.warn(); }catch(e){}
-  try{ pushLog('提示','sys','★ 咒力操控 —— 3 秒内依次点出「人外魔境·新宿决战」八个字（点错 −0.5 秒）。'); }catch(e){}
+  try{ pushLog('提示','sys','★ 咒力操控 —— '+CE_CTL_DUR.toFixed(1)+' 秒内点出「人外魔境」或「新宿决战」任意一组即可（点错 −0.5 秒）。'); }catch(e){}
 }
 function ceCtlTap(node){
   const c=S&&S.ceCtl; if(!c||!c.on||!node) return;
-  const t=node.getAttribute('data-t');
-  if(t!==null && +t===c.idx){
-    c.idx++;
-    node.classList.add('hit');
-    try{ SFX.block(); }catch(e){}
-    const tg=document.getElementById('ccTarget');
-    if(tg){
-      const s=tg.children[c.idx-1]; if(s){ s.classList.remove('now'); s.classList.add('done'); }
-      const nx=tg.children[c.idx]; if(nx) nx.classList.add('now');
+  const g=node.getAttribute('data-g'), ch=node.getAttribute('data-c');
+  /* ★ v685 判定改为「攒字」：只要把某一组的四个字全点到（不限顺序）即通过；
+     同一格重复点、或点到干扰字，仍按点错 −0.5 秒处理。 */
+  if(g && ch && !node.classList.contains('hit')){
+    const key=(g==='1')?'g1':'g2';
+    if(!c[key][ch]){
+      c[key][ch]=1;
+      node.classList.add('hit');
+      try{ SFX.block(); }catch(e){}
+      /* 目标条上把对应字点亮 */
+      try{
+        const tg=document.getElementById('ccTarget');
+        if(tg){
+          const sp=tg.querySelector('span[data-g="'+g+'"][data-c="'+ch+'"]');
+          if(sp){ sp.classList.remove('now'); sp.classList.add('done'); }
+        }
+      }catch(e){}
+      const got=Object.keys(c[key]).length;
+      const full=(key==='g1')?CE_CTL_G1.length:CE_CTL_G2.length;
+      if(got>=full) ceCtlFinish(true);
+      return;
     }
-    if(c.idx>=CE_CTL_SEQ.length) ceCtlFinish(true);
-  }else{
-    node.classList.remove('bad'); void node.offsetWidth; node.classList.add('bad');
-    c.t=Math.min(CE_CTL_DUR+0.001,c.t+CE_CTL_WRONG);
-    try{ SFX.hurt(); }catch(e){}
-    try{ shake(0.4); }catch(e){}
   }
+  /* 点错：干扰字 / 已点过的字 */
+  node.classList.remove('bad'); void node.offsetWidth; node.classList.add('bad');
+  c.t=Math.min(CE_CTL_DUR+0.001,c.t+CE_CTL_WRONG);
+  try{ SFX.hurt(); }catch(e){}
+  try{ shake(0.4); }catch(e){}
 }
 function ceCtlTick(dt){
   const c=S&&S.ceCtl; if(!c||!c.on) return;
@@ -12591,6 +12612,27 @@ function sukunaOpenDomain(force){
      避免 suspendMainBgm 与一连串 DOM 操作把第一拍吃掉。 */
   /* ★ v491 用户指定：五条对拼时宿傩领域展开语音「略微提早」——前导跳过量由 0.15 加到 0.30（早约 0.15s）；
      fallback 4.78 → 5.80，避免时间轴先 resolve 让后续 BGM 盖掉语音尾巴。 */
+  /* ★ v685 修「一阶段宿傩领域展开时语音偶发丢失」：
+     playSoloVoice 有一条保护 —— 同一 key 的音轨若「仍在念」就不重起、只等它念完。
+     宿傩一阶段可能连续展开（或上一发结束时元素停在 currentTime>0.15 的残留态），
+     这条保护会把本次展开的语音整句吞掉。这里在起播前把残留音轨硬归零，
+     让本次语音成为一次干净的新起播。 */
+  try{
+    const _prev=domAudioEls['__solo_sukuDom'];
+    if(_prev){
+      try{ _prev.pause(); }catch(e){}
+      try{ _prev.currentTime=0; }catch(e){}
+      try{ _prev.__guardUntil=0; }catch(e){}
+      try{ _prev.ended=false; }catch(e){}
+    }
+    /* 同时清掉上一发的「领域语音窗口」，否则它会让 domainVoicesBusy() 一直为真，
+       把本次领域曲的每一次起播（含看门狗重试）全部挡掉 —— 这就是「音乐没跟着播」。 */
+    try{
+      const _vm=window.__domVoiceEls||{};
+      if(_vm.sukuDom) delete _vm.sukuDom;
+      window.__domVoiceUntil=0;
+    }catch(e){}
+  }catch(e){}
   const _sfx=window.playSoloVoice('sukuDom', Math.max(0, DOM_LEAD.sukuDom - 0.30), 5.80, 0.92)   /* ★ v224 已做人声分离，不再掐尾 */;
   S.sukuDomUsed=(S.sukuDomUsed||0)+1;
   S.sukuDom=1; S.sukuDomFirst=true; S.sukuOpenT=5.0;
@@ -12613,23 +12655,37 @@ function sukunaOpenDomain(force){
   say('sys','★ 伏魔御厨子展开——领域必中「解」「捌」每回合造成 '+Math.round((DOM_KAI_PCT+DOM_SLASH_PCT)*DOM_HIT_MUL*100)+'% 最大生命伤害（本局剩余可展开 '+Math.max(0,SUKU_DOM_MAX-S.sukuDomUsed)+' 次）。');
   /* ★ v459 startSukuBgm 内部一律 currentTime=0，故此处即「语音毕 → 从头播」；
      音量 0.30/0.35 → 0.50（约 +4dB），用户要求提高一些。 */
-  const _sukuDomBgmStart=function(){
+  const _sukuDomBgmStart=function(force){
     if(S.phase!=='fight'||S.sukuDom<=0) return;
     if(typeof bgmMuted!=='undefined' && bgmMuted) return;   /* ★ v485 静音时不起播 */
-    try{ startSukuBgm(0,0.50); }catch(e){}
+    /* ★ v685 force 时先摘掉本句的语音窗口，避免 busy 判定把这次起播挡回去 */
+    if(force){
+      try{
+        const _vm=window.__domVoiceEls||{};
+        if(_vm.sukuDom){ try{ _vm.sukuDom.__voiceWinUntil=0; }catch(e){} delete _vm.sukuDom; }
+        let _mx=0; for(const _k in _vm){ const _e=_vm[_k]; if(_e&&!_e.ended&&!_e.error) _mx=Math.max(_mx,_e.__voiceWinUntil||0); }
+        window.__domVoiceUntil=_mx;
+      }catch(e){}
+    }
+    try{ startSukuBgm(0,0.50,!!force); }catch(e){}
     try{ sukuBgmWatchStart(); }catch(e){}
   };
   /* ★ v485 修「领域音乐不播」：领域语音的 promise 若被召唤演出／语音仲裁取消，
-     旧写法 .then(成功回调) 直接不执行 ⇒ 整段领域没音乐。改成成功失败都起播。 */
-  try{ _sfx.then(_sukuDomBgmStart, _sukuDomBgmStart); }catch(e){ _sukuDomBgmStart(); }
-  /* ★ v485 兜底改「持续巡检」：语音被吞／切页／静音时，最多补 12 次直到真的响 */
+     旧写法 .then(成功回调) 直接不执行 ⇒ 整段领域没音乐。改成成功失败都起播。
+     ★ v685 这两条回调都代表「本次语音流程已结束」，传 force 保证不被 busy 误挡。 */
+  try{ _sfx.then(function(){ _sukuDomBgmStart(true); }, function(){ _sukuDomBgmStart(true); }); }catch(e){ _sukuDomBgmStart(true); }
+  /* ★ v485 兜底改「持续巡检」：语音被吞／切页／静音时，最多补 12 次直到真的响；
+     ★ v685 第 3 次起（约 8.8s）强制起播，防止语音窗口残留把音乐永久挡死。 */
   (function _sukuDomBgmGuard(n){
     setTimeout(function(){
       try{
+        /* ★ v685 补 hidden 守卫：后台时绝不补起领域曲（旧版只判 phase/paused，
+           切后台后若 phase 仍为 fight、S.paused 被别处重置，音乐就会在后台响起来） */
+        if(document.hidden || window.__appHidden || window.__bgmHardSilenced) return;
         if(S.phase!=='fight'||S.sukuDom<=0) return;
         if(sukuBgmOn && sukuBgmEl && !sukuBgmEl.paused) return;
         if((typeof bgmMuted!=='undefined'&&bgmMuted)||S.paused) return;
-        _sukuDomBgmStart();
+        _sukuDomBgmStart(n>=2);
         if(n<12) _sukuDomBgmGuard(n+1);
       }catch(e){}
     }, 5200+n*1200);
@@ -15201,12 +15257,36 @@ function pauseAllAudio(){
   const els=[];
   try{ if(bgmEl) els.push(bgmEl); }catch(e){}
   try{ if(sukuBgmEl) els.push(sukuBgmEl); }catch(e){}
+  try{ if(typeof okkoBgmEl!=='undefined' && okkoBgmEl) els.push(okkoBgmEl); }catch(e){}   /* ★ v685 补：乙骨领域曲原先漏了 */
   try{ for(const _k in extraBgmEls){ const _e=extraBgmEls[_k]; if(_e&&_e.pause) els.push(_e); } }catch(e){}
   try{ for(const k in domAudioEls){ const e2=domAudioEls[k]; if(e2&&e2.pause) els.push(e2); } }catch(e){}
   try{ if(window.__bfEl) els.push(window.__bfEl); }catch(e){}
   try{ if(musEl) els.push(musEl); }catch(e){}   /* ★ v151 自订歌单 */
+  /* ★ v685 补：playCineSfx 的常驻音效元素（68 技能音 / 穿血音等）原先不在暂停名单里 */
+  try{ for(const _k2 in window.__cineEls){ const _e3=window.__cineEls[_k2]; if(_e3&&_e3.pause) els.push(_e3); } }catch(e){}
   try{ document.querySelectorAll('audio,video').forEach(a=>els.push(a)); }catch(e){}   /* ★ v199 需求①：连 <video>（开场影片）一起暂停 —— 原仅暂停 audio，切页后影片声仍在响 */
   els.forEach(a=>{ try{ if(a&&!a.paused){ if(_audioResumeEls.indexOf(a)<0) _audioResumeEls.push(a); a.pause(); } }catch(e){} });
+  /* ★ v685 用户报「手机退出页面仍在播音乐」：单靠 pause() 不够 ——
+     Android 的媒体会话（MediaSession）会把被暂停的音轨在后台重新拉起，
+     且部分 WebView 在页面冻结后仍继续解码播放。这里对 BGM 层追加**硬静音**
+     （muted=true，浏览器层面保证不出声），回前台由 __unsilenceBgmHard() 摘掉。 */
+  try{ __silenceBgmHard(true); }catch(e){}
+  try{ if(typeof __sfxCtx!=='undefined' && __sfxCtx && __sfxCtx.state==='running'){ __sfxCtx.suspend(); } }catch(e){}
+}
+/* ★ v685 后台硬静音：只动 BGM 层（不碰预热/语音元素，避免打乱 __warming 的 muted 语义） */
+function __silenceBgmHard(on){
+  const list=[];
+  try{ if(bgmEl) list.push(bgmEl); }catch(e){}
+  try{ if(sukuBgmEl) list.push(sukuBgmEl); }catch(e){}
+  try{ if(typeof okkoBgmEl!=='undefined' && okkoBgmEl) list.push(okkoBgmEl); }catch(e){}
+  try{ for(const _k in extraBgmEls){ const _e=extraBgmEls[_k]; if(_e) list.push(_e); } }catch(e){}
+  list.forEach(function(el){
+    try{
+      if(on){ if(!el.__hardSilenced){ el.__hardSilenced=(el.muted?1:0); } el.muted=true; }
+      else{ if(el.__hardSilenced!=null){ el.muted=!!el.__hardSilenced; el.__hardSilenced=null; } }
+    }catch(e){}
+  });
+  window.__bgmHardSilenced=!!on;
 }
 function resumeAllAudio(force){
   if(!_audioPausedByGame && !force) return;   /* ★ v396 force=true：暂停后立即恢复用（可重复呼叫） */
@@ -27333,6 +27413,26 @@ function prepDomAudio(){
   try{ if(!window.__bfEl && typeof SND_BLACKFLASH!=='undefined' && SND_BLACKFLASH){ window.__bfEl=new Audio(); window.__bfEl.preload='auto'; window.__bfEl.src=sndUrl(SND_BLACKFLASH); } }catch(e){}
   /* ★ v684 两路短音效预解码：8bit 爆炸（茈）与尾鞭（灶·开），命中那一刻直接混音出声 */
   try{ if(typeof prepBufSfx==='function'){ prepBufSfx(SND_BOMB8BIT); prepBufSfx(SND_TAILWHIP); } }catch(e){}
+  /* ★ v685 用户要求「五条悟茈的语音再提早点」：
+     旧版在点击那一刻才第一次 play()，手机首次解码要 200~500ms，听起来总慢半拍。
+     这里提前把这个元素建好并做一次静音空跑（解码进缓冲），点下去当帧就能出声。 */
+  try{
+    if(typeof V676_ZI!=='undefined' && V676_ZI && !window.__ziWarmed){
+      window.__ziWarmed=1;
+      window.__cineEls=window.__cineEls||{};
+      let _zi=window.__cineEls[V676_ZI];
+      if(!_zi){
+        _zi=new Audio(V676_ZI); _zi.preload='auto';
+        try{ const _h=soloHost(); if(_h&&!_zi.parentNode) _h.appendChild(_zi); }catch(e){}
+        window.__cineEls[V676_ZI]=_zi;
+      }
+      _zi.muted=true;
+      const _zp=_zi.play();
+      if(_zp&&_zp.then) _zp.then(function(){ try{ _zi.pause(); _zi.currentTime=0; _zi.muted=false; }catch(e){} })
+                          .catch(function(){ try{ _zi.muted=false; }catch(e){} });
+      else { try{ _zi.pause(); _zi.currentTime=0; _zi.muted=false; }catch(e){} }
+    }
+  }catch(e){}
   /* ★ v684 灶·开语音静音空跑预热：旧版只在调用时 play()，手机首解码要 200~500ms，
      听感上就是「动画先出、语音慢半拍」。提前解码后，点下去当帧就能出声（＝语音略提早）。 */
   try{
@@ -28247,8 +28347,11 @@ function sukuBgmWatchStart(){
     }catch(e){}
   },700);
 }
-function startSukuBgm(_try,_vol){
-  if(domainVoicesBusy()) return;   /* ★ v502 语音未念完，领域曲一律不抢播 */
+function startSukuBgm(_try,_vol,_force){
+  /* ★ v685 修「领域音乐没跟着播」：_force=true 时跳过 domainVoicesBusy 的拦截。
+     只在「语音 promise 已 resolve（确认念完）」或「兜底超时」这两条路径上传 true，
+     平时仍由 busy 判定守住「语音念完才起曲」。 */
+  if(!_force && domainVoicesBusy()) return;   /* ★ v502 语音未念完，领域曲一律不抢播 */
   /* ★ v421 用户报「虎杖终结宿傩后结算 BGM 没正常播放」的真正根因：
      宿傩领域语音的 promise / 5.2s 兜底定时器在**进入结算之后**才 resolve，
      它会呼叫 startSukuBgm() → stopAllOtherDomainBgm() 把正在播的 SPECIALZ 直接停掉。
@@ -28470,18 +28573,26 @@ function forceMainBgm(fade){
     pr.then(()=>fadeBGM(BGM_VOL,dur)).catch(()=>{ try{ el.muted=true; const p2=el.play(); if(p2&&p2.catch)p2.catch(()=>{}); }catch(e){} });
   }else{ fadeBGM(BGM_VOL,dur); }
 }
+/* ★ v685 手机端「点世界线跳跃卡死／不跳转」修复：
+   ① 幂等锁：click + pointerup + touchend 三路事件在手机上常常间隔 >420ms（合成 click 迟到），
+      旧版去重窗只有 420ms ⇒ 一次点击会把整段跳转执行两遍，第二次 enterDiff 又强制重排 + 重播动画，
+      观感就是「卡住不动」。现在 2.2s 内只认第一次。
+   ② 顺序重排：同步栈里只做「藏结算层 + 显难度页」两件事，立刻可见地跳过去；
+      停弹幕、重启主 BGM（要 play 一条 25MB 的 data URI 音轨，手机解码是同步阻塞的）全部挪到下一拍。
+   ③ 跳转期间打标记，让 syncStageChrome 不要顺手 togglePause 去成批 play/pause 音频。 */
 function _btnAgainGo(){
-  /* ★ v569：不论随后 resetBattle 是否跑到，先把束缚归零 */
+  try{
+    const _now=Date.now();
+    if(window.__jumpLockUntil && _now < window.__jumpLockUntil) return;
+    window.__jumpLockUntil=_now+2200;
+    window.__jumpingLine=true;
+  }catch(e){}
+  /* ★ v569：不论随后 resetBattle 是否跑到，先把束缚归零（纯内存操作，很轻） */
   try{ vowResetAll(); }catch(e){}
-  /* ★ v663 跳线前收掉手机端上下滚动钮，避免残留遮挡难度页 */
-  try{ ['rsNavDown','rsNavUp'].forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.remove('on'); }); }catch(e){}
+  try{ ['rsNavDown','rsNavUp'].forEach(function(id){ var e=document.getElementById(id); if(e){ e.classList.remove('on'); e.style.display='none'; } }); }catch(e){}
   try{ const _cr=document.querySelector('#app > .ctaRow'); if(_cr) _cr.style.display='none'; }catch(e){}
   try{ const _cn=document.getElementById('coreNewFloat'); if(_cn) _cn.style.display='none'; }catch(e){}
-  try{ dmStop(); }catch(e){}
-  /* ★ v537 用户指定：点击后必须「立即」回到难度模式选择界面。
-     旧版先 forceMainBgm（内部建元素 + 起播）再进 enterDiff，只要中间任一步被卡住、
-     或 .hide 被更高的层级/样式盖住，观感就是「按了没反应」。现在第一件事就是硬藏结算层
-     （inline display:none，压过一切选择器），随后 enterDiff 再把难度页显示出来。 */
+  /* ① 先藏结算层（inline display:none，压过一切选择器）—— 单步同步，最快给出反馈 */
   try{
     var _rs=document.getElementById('resultScreen');
     if(_rs){ _rs.classList.remove('in','dolly'); _rs.classList.add('hide'); _rs.style.display='none'; }
@@ -28489,10 +28600,14 @@ function _btnAgainGo(){
       var e=document.getElementById(id); if(e&&e.classList) e.classList.remove('on');
     });
   }catch(e){}
-  /* ★ v395 用户指定：点「世界线跳跃」⇒ 结算曲立刻停止，换回原背景音乐 */
-  /* ★ v475 改走 forceMainBgm：连宿傩／乙骨领域音轨一起硬停 */
-  try{ forceMainBgm(0.7); }catch(e){}
-  enterDiff('resultScreen');
+  /* ② 立刻显示难度页 */
+  try{ enterDiff('resultScreen'); }catch(e){}
+  /* ③ 收尾（弹幕、音频恢复）放到下一拍，别挡在跳转的同步栈里 */
+  setTimeout(function(){
+    try{ dmStop(); }catch(e){}
+    try{ forceMainBgm(0.7); }catch(e){}
+  }, 60);
+  /* ④ 320ms 再兜一次难度页可见性（防动画被冻结） */
   setTimeout(function(){
     try{
       var d=document.getElementById('diffScreen');
@@ -28502,6 +28617,7 @@ function _btnAgainGo(){
         d.classList.remove('hide'); d.classList.remove('in'); void d.offsetWidth; d.classList.add('in');
       }
     }catch(e){}
+    try{ window.__jumpingLine=false; }catch(e){}
   },320);
 }
 /* ★ v153 结算「再来一局」→ 难度页
@@ -29097,12 +29213,18 @@ function autoPauseOnHide(){
      才真正开始发声 ⇒ 再补停两次；同时把「首页／选人／结算」的 BGM 一并压住。 */
   try{ setTimeout(function(){ try{ pauseAllAudio(); }catch(e){} },180); }catch(e){}
   try{ setTimeout(function(){ try{ pauseAllAudio(); }catch(e){} },620); }catch(e){}
+  /* ★ v685 再补两道：手机 WebView 在冻结后仍可能被媒体会话重新拉起音轨，
+     1.4s / 3s 各再压一次（只在仍处于后台时执行），并在 pagehide 后持续静音。 */
+  try{ setTimeout(function(){ if(document.hidden) { try{ pauseAllAudio(); }catch(e){} } },1400); }catch(e){}
+  try{ setTimeout(function(){ if(document.hidden) { try{ pauseAllAudio(); }catch(e){} } },3000); }catch(e){}
 }
 /* ★ v306 用户指定：回到页面时，只要游戏没被暂停，音乐就接着播（不打断战斗节奏） */
 function autoResumeOnShow() { try{ const _db=document.getElementById('deathBlack'); if(_db&&_db.classList.contains('on')&&typeof window.__dbNext==='function') setTimeout(window.__dbNext,260); }catch(e){}
 window.__appHidden=0;
   if(document.hidden) return;
   if(S.paused) return;
+  /* ★ v685 回前台先把后台硬静音摘掉，否则 resumeAllAudio 之后仍然没声 */
+  try{ if(typeof __silenceBgmHard==='function') __silenceBgmHard(false); }catch(e){}
   /* ★ v462：先硬停所有语音（切走时正在念的对白不该回来续播/叠播），再恢复 BGM */
   try{ hardStopVoices(); }catch(e){}
   try{ resumeAllAudio(); }catch(e){}
@@ -29171,7 +29293,9 @@ function syncStageChrome(){
   st.classList.toggle('screenOn',covered);
   /* ★ v114 inline 双保险：即使 CSS 选择器被更靠后的规则覆盖，也保证覆盖层期间不露出回合列。 */
   const tb=$('turnBar'); if(tb) tb.style.display = covered ? 'none' : 'flex';
-  if(covered && S.paused) togglePause();   /* 覆盖层期间不留暂停态，免得回到战斗仍被冻住 */
+  if(covered && S.paused && !window.__jumpingLine) togglePause();   /* 覆盖层期间不留暂停态，免得回到战斗仍被冻住 */
+  /* ★ v685 世界线跳跃的同步栈里不要顺手 togglePause —— 那会成批 play/pause 音频，
+     手机上（25MB BGM 元素）足以把这一拍卡住，观感就是「点了没反应」。跳转结束时由 320ms 兜底清标记。 */
 }
 ['titleScreen','diffScreen','selectUI','resultScreen'].forEach(function(id){
   const e=$(id); if(!e || !window.MutationObserver) return;
@@ -29394,7 +29518,10 @@ function loop(now){
   try{ syncStageChrome(); }catch(e){ frameErr('chrome',e); }
   try{ v570Tick(); }catch(e){}
   /* ★ v296 幕效轻量模式：降采样中或幕效堆满时，关掉 shadowBlur 这类每帧最贵的操作 */
-  FX_LITE = (PERF<0.9) || (S.fx.length>16);   /* ★ v116 每帧同步回合列显隐 */
+  /* ★ v685 用户报「特效多的时候偶尔发糊」：旧版要等 fx>16 才轻量化，先撑不住的其实是分辨率。
+     现在 fx>12 就先进轻量档（只牺牲辉光/模糊这类装饰，不动立绘与文字），
+     把「降分辨率」留到最后手段 —— 画面清晰度优先。 */
+  FX_LITE = (PERF<0.9) || (S.fx.length>12);   /* ★ v116 每帧同步回合列显隐 */
   try{
     perfCool-=rdt;
     /* ★ v406 庭上强制满解析度：法庭是高密度线稿，一旦降采样整屏就糊；
@@ -29410,9 +29537,12 @@ function loop(now){
       if(perfN>=60){
         const avg=perfAcc/perfN;
         /* ★ v642 滞回自适应：降档下限 0.80、门槛 24ms；回升门槛 19.5ms（60fps 下能达成），
-           连续 3 窗即回升，避免旧版「降得下去、升不回来」把画质钉死在半分辨率。 */
-        if(avg>0.024&&PERF>0.80&&!_court){ PERF=Math.max(0.80,PERF-0.10); resize(); perfCool=2.2; perfGood=0; }
-        else if(avg<0.0195&&PERF<1){ if(++perfGood>=3){ PERF=Math.min(1,PERF+0.10); resize(); perfCool=2.0; perfGood=0; } }
+            连续 3 窗即回升，避免旧版「降得下去、升不回来」把画质钉死在半分辨率。
+           ★ v685 用户报「特效多时偶尔发糊」：降档门槛 24ms→30ms（约 33fps 才降，单帧尖峰不再误伤）、
+            下限 0.80→0.86（最糊也只有 14% 损失，肉眼几乎不可见）、回落门槛 19.5→21ms 且连续 2 窗即回升，
+            冷却 2.2s→1.6s —— 降得少、升得快，画面不再「糊一下就回不来」。 */
+        if(avg>0.030&&PERF>0.86&&!_court){ PERF=Math.max(0.86,PERF-0.08); resize(); perfCool=1.6; perfGood=0; }
+        else if(avg<0.021&&PERF<1){ if(++perfGood>=2){ PERF=Math.min(1,PERF+0.08); resize(); perfCool=1.4; perfGood=0; } }
         else perfGood=0;
         perfAcc=0; perfN=0;
       }
