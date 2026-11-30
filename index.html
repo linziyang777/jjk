@@ -16675,7 +16675,7 @@ function _pupDisp(c,nx,ny,t,kH,kF,A,AF){
     var wf=_pupEll(hs[i],nx,ny);
     if(wf>0.003){
       dy+=Math.sin(t*2.6+i*1.7)*AF*kF*wf;
-      dx+=Math.sin(t*1.3+0.8+i*2.3)*AF*0.30*kF*wf;
+      dx+=Math.sin(t*1.3+0.8+i*2.3)*AF*0.45*kF*wf;   /* ★ v687 0.30→0.45：手部也带一点左右 */
     }
   }
   var bs=c.blades||[];
@@ -16717,9 +16717,13 @@ function pupDraw(key,im,dx0,dy0,dw,dh){
   var c=PUP[key];
   if(!c){ ctx.drawImage(im,dx0,dy0,dw,dh); return; }
   var W0=im.width,H0=im.height;
+  /* ★ v687 ①整体节奏提速 1.9×（用户反馈原速看不出在动）；②叠加极小的左右轻摆（按图宽 0.5%，≈画面上 1~4px） */
+  var t=S.t*(c.sl[2]/100)*1.9;
+  var swx=Math.sin(t*0.62)*(dw*0.005);
+  dx0+=swx;
   ctx.drawImage(im,dx0,dy0,dw,dh);   /* 静态底层 */
   ctx.shadowBlur=0;
-  var t=S.t*(c.sl[2]/100), kH=c.sl[0]/100, kF=c.sl[1]/100;
+  var kH=c.sl[0]/100, kF=c.sl[1]/100;
   var ampK=Math.pow(_pupClamp(Math.max(W0,H0)/1600,0.55,1.2),2);
   var A=9.5*ampK, AF=6.0*ampK;
   var su=W0/PUP_COLS, sv=H0/PUP_ROWS;
