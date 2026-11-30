@@ -3971,7 +3971,7 @@ html.rot #lsWrap{width:min(42dvh,300px);height:auto;aspect-ratio:1100/780;max-wi
 /* ★ v617 手机端暂停页可滑动查看对白 */
 #sayLog{overflow-y:auto !important;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;pointer-events:auto;}
 /* ★ v617 选人页 68 卡片左移，与其余六人的列间距对齐 */
-.selWrap[data-hero="ita68"]{transform:translateX(-56px);}
+/* ★ v691 删除 68 卡片的 -56px 位移（v617 旧补偿）：苦战 3 人布局下会直接贴上前一张卡。卡片宽度已经由 --selw 统一。 */
 
 /* ★ v604 用户指定：68 虎杖技能框一律黑白（只有穿血内部图案是红的），强化后红边 */
 #pad.i68pad .btn{background:#f4f2ec;color:#14110f;border:2px solid #14110f;box-shadow:3px 3px 0 rgba(20,17,15,.9);}
@@ -4679,7 +4679,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <div class="mgHead"><div class="mgBig">术师名簿<em>SHINJUKU ROSTER</em><i class="mgSeal" id="mgSeal">首发</i></div><div class="selTitle" id="selTitle">请选择登场的术师 —— 顺序由你决定</div></div>
     <div id="selHint"><span class="shT">长按头像可查看术师信息</span><span class="shM">滑鼠移到头像上可查看术师信息</span></div>
     <div class="selNote" id="selNote" style="display:none"></div>
-    <div class="selStage"><div id="eggSlot" class="hide" role="button" aria-label="虎杖悠仁 68年后"><div class="egPane"><div class="egArt"></div><div class="egTone"></div><div class="egSeal">彩蛋</div></div><div class="egCap">68 YEARS LATER</div><div class="egNm">虎杖悠仁<span>【68年后】</span></div></div><div class="selRow" id="selRow"></div></div>
+    <div class="selStage"><div id="eggSlot" class="hide" role="button" aria-label="虎杖悠仁 68年后"><div class="egPane"><div class="egArt"></div><div class="egTone"></div><div class="egSeal">彩蛋</div></div><div class="egCap">68 YEARS LATER</div><div class="egNm">虎杖悠仁</div></div><div class="selRow" id="selRow"></div></div>
     <button class="cta" id="btnFinish">直接结算</button>
   </div>
 
@@ -5179,6 +5179,9 @@ try{ customBind(); setTimeout(customBind,600); }catch(e){}
 function HP0(){ try{ if(typeof DIFF_PICK!=='undefined'&&DIFF_PICK==='custom') return Math.max(20,Math.min(999,CUSTOM.my||100)); }catch(e){} return 100; }
 function DF(){ return DIFFS[S.diff]||DIFFS.normal; }
 function isHard(){ return S.diff!=='normal'; }
+/* ★ v691 用户指定：自定义（练习局）的选人页要与原作相同 —— 六位固定候选 + 68 彩蛋卡，
+   不进难度模式的随机池（否则 68 占一个名额 ⇒ 少一个人可选） */
+function isRandRoster(){ try{ return isHard() && !(DF() && DF().custom); }catch(e){ return false; } }
 /* ★ v450 同一术师在场回合数（换棒清零，用回合戳相减，不另外累加） */
 function heroTurnCount(){ return Math.max(0,(S.turnN||0)-(S.heroT0==null?(S.turnN||0):S.heroT0)); }
 /* ★ v652 用户指定：日车宽见「法庭纪律（禁止暴力）」的时限分两档 ——
@@ -10501,7 +10504,7 @@ function eggSlotSync(){
     /* ★ v648 用户指定：68 虎杖一旦登场（含死亡下场）就不再作为可选项出现在选人页 */
     const _used=(typeof S!=='undefined' && S && S.usedHeroes) ? S.usedHeroes.indexOf('ita68')>=0 : false;
     /* ★ v653 困难模式：68 已并入随机池，不再额外显示彩蛋卡（避免同一人两张卡） */
-    const on=eggUnlocked() && !_used && !(typeof isHard==='function' && isHard());
+    const on=eggUnlocked() && !_used && !(typeof isRandRoster==='function' ? isRandRoster() : isHard());
     slot.classList.toggle('hide',!on);
     const stage=slot.parentNode;            /* ★ v585 配重跟随解锁状态，未通关时卡阵居中 */
     if(stage && stage.classList) stage.classList.toggle('hasEgg',on);
@@ -10556,7 +10559,7 @@ function eggTipShow(){
 }
 function showSelect(isFirst){
   try{ stopSummonCine(); }catch(e){}   /* ★ v660 回选人前先收掉召唤演出 */
-  try{ var _sn=document.getElementById('selNote'); if(_sn){ if(isHard()){ _sn.style.display=''; _sn.textContent=DF().label+'模式：本次仅能选择 '+DF().lim+' 位术师 —— 全员倒下或击败宿傩，方进入结算。'; } else { _sn.style.display='none'; } } }catch(e){}   /* __selNoteSync v446 */
+  try{ var _sn=document.getElementById('selNote'); if(_sn){ if(typeof isRandRoster==='function' ? isRandRoster() : isHard()){ _sn.style.display=''; _sn.textContent=DF().label+'模式：本次仅能选择 '+DF().lim+' 位术师 —— 全员倒下或击败宿傩，方进入结算。'; } else { _sn.style.display='none'; } } }catch(e){}   /* __selNoteSync v446 */
   S.phase='select';
   hideDomainAnnounce();   /* ★ v86 选人界面一律收掉「领域展开」大字（这是所有换人路径的必经之地） */
   $('split').classList.remove('on','go');
@@ -16645,9 +16648,9 @@ var PUP={
   sukuOpenArt: {sl:[136,86,136],  hair:{x0:0.55,x1:0.99,tipsY:0.01,pivotY:0.20}, hands:[{cx:0.23,cy:0.38,rx:0.11,ry:0.16}]},
   clashSukuArt:{sl:[136,84,136],  hair:{x0:0.23,x1:0.51,tipsY:0.01,pivotY:0.11}, hands:[{cx:0.25,cy:0.13,rx:0.06,ry:0.05},{cx:0.24,cy:0.29,rx:0.05,ry:0.04}]},
   /* 68虎杖（兜帽遮头，无头发可动 ⇒ 只做双手；左右幅度 lr 0.4 收敛） */
-  ita68feather:{sl:[136,84,136], lr:0.5, amp:3.0, bobY:2.4,
+  ita68feather:{sl:[136,84,136], amp:1.6, handAmp:4.2, hairSpd:0.55,
                 hair:{x0:0.28,x1:0.70,tipsY:0.02,pivotY:0.22},
-                hands:[{cx:0.21,cy:0.77,rx:0.13,ry:0.11},{cx:0.19,cy:0.93,rx:0.11,ry:0.07}]},
+                hands:[{cx:0.20,cy:0.71,rx:0.12,ry:0.10},{cx:0.33,cy:0.87,rx:0.10,ry:0.09}]},   /* ★ v691 修正：第二只手（腕带）实际在 x0.33 */
   /* 日车宽见：常姿持槌双手 / 处刑人形态（右侧竖排字在保护区外） */
   higuruma:    {sl:[136,84,136],  hair:{x0:0.29,x1:0.52,tipsY:0.01,pivotY:0.11}, hands:[{cx:0.32,cy:0.28,rx:0.06,ry:0.05},{cx:0.45,cy:0.34,rx:0.07,ry:0.05}]},
   higuSword:   {sl:[136,84,136],  hair:{x0:0.13,x1:0.43,tipsY:0.27,pivotY:0.48}, hands:[{cx:0.50,cy:0.66,rx:0.09,ry:0.06}]},
@@ -16685,13 +16688,15 @@ function _pupW(c,nx,ny){
 }
 function _pupDisp(c,nx,ny,t,kH,kF,A,AF){
   var dx=0,dy=0,ph,i;
+  var th=t*(c.hairSpd==null?1:c.hairSpd);   /* ★ v691 头发/兜帽单独速度倍率 */
   var wh=_pupWHair(c.hair,nx,ny);
   if(wh>0.003){
-    ph=t*2.0+ny*5.5+nx*2.2;
+    ph=th*2.0+ny*5.5+nx*2.2;
     dx+=Math.sin(ph)*A*kH*wh;
     dy+=Math.sin(ph*0.63+1.7)*A*0.35*kH*wh;
   }
   var hs=c.hands||[];
+  AF*= (c.handAmp==null?1:c.handAmp);   /* ★ v691 手部独立幅度倍率 */
   for(i=0;i<hs.length;i++){
     var wf=_pupEll(hs[i],nx,ny);
     if(wf>0.003){
@@ -17981,7 +17986,7 @@ function startI68(){
   S.para=0; S.heroGen=(S.heroGen||0)+1;
   S.gojo.pose='idle'; S.gojo.poseT=0; S.gojo.hurtFx=0;
   S.suk.pose='idle'; S.suk.poseT=0;
-  $('heroTag').innerHTML='虎杖悠仁【68年后】<small>YUJI 68</small>';
+  $('heroTag').innerHTML='虎杖悠仁<small>YUJI 68</small>';
   $('heroTag').style.background='#8c2f24';
   $('subTag').innerHTML='咒力<small>CE</small>';
   $('gjHp').parentElement.classList.remove('khp');
@@ -25633,7 +25638,7 @@ function bgmZero(){
 const ROSTER=['gojo','kashimo','higuruma','okkotsu','itadori','maki'].concat(I68_ON?['ita68']:[]);   /* ★ v595 新增 68虎杖（★ v596x 由 I68_ON 控制） */
 const HERO_INFO={
   /* ★ v595 68虎杖 */
-  ita68:   {nm:'虎杖悠仁【68年后】', tag:'YUJI 68', color:'#8c2f24', acc:'#d7263d', tip:'半咒灵', arch:'半咒灵', sig:'68年后', asz:1.02, adp:'bottom', ady:'0px'},   /* ★ v690 用户指定：卡面标签改「半咒灵 / 68年后」 */
+  ita68:   {nm:'虎杖悠仁', tag:'YUJI 68', color:'#8c2f24', acc:'#d7263d', tip:'半咒灵', arch:'半咒灵', sig:'68年后', asz:1.02, adp:'bottom', ady:'0px'},   /* ★ v690 用户指定：卡面标签改「半咒灵 / 68年后」 */
   gojo:    {nm:'五条悟',   tag:'GOJO',     color:'var(--blue)', acc:'#2b6cb0', tip:'无下限·术式顺转', arch:'最强',   sig:'无量空处'},
   kashimo: {nm:'鹿紫云一', tag:'KASHIMO',  color:'#8b5cf6',     acc:'#8b5cf6',   /* ★ v443 用户指定：改用闪电同款紫 */ tip:'咒力电击·幻兽琥珀', arch:'术式', sig:'幻兽琥珀'},
   higuruma:{nm:'日车宽见', tag:'HIGURUMA', color:'#c9961a',     acc:'#b8860b', tip:'领域「诛伏赐死」',  arch:'审判',   sig:'诛伏赐死', asz:1.42, adp:'20%', ady:'9%'}, /* ★ v471c 头像下移露手 */   /* ★ v443 用户指定：改金黄 + 立绘放大 */
@@ -25785,15 +25790,15 @@ function heroesLeft(){   /* v373 简单 6 / 困难 3（随机） */
      现在名额与随机池都只按「六人」计算。 */
   const _base=ROSTER.filter(h=>h!=='ita68');
   const _lim=DF().lim;
-  if(isHard() && (!window.__hardPick || !window.__hardPick.length)){
+  if(isRandRoster() && (!window.__hardPick || !window.__hardPick.length)){
     /* ★ v653 用户指定：68 虎杖视为第 7 人 —— 苦战／绝境的随机池里与其他六人同权 */
     const _p=ROSTER.slice();
     for(let i=_p.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=_p[i]; _p[i]=_p[j]; _p[j]=t; }
     window.__hardPick=_p.slice(0,DF().lim);
   }
-  const _src=(isHard() && window.__hardPick)?window.__hardPick:_base;
+  const _src=(isRandRoster() && window.__hardPick)?window.__hardPick:_base;
   /* ★ v653 困难模式里 68 也占名额（他在随机池里）；普通模式他仍是彩蛋卡、不占位 */
-  const _used6=(S.usedHeroes||[]).filter(h=>isHard()||h!=='ita68').length;
+  const _used6=(S.usedHeroes||[]).filter(h=>isRandRoster()||h!=='ita68').length;
   const _left=Math.max(0,_lim-_used6);
   let _cand=_src.filter(h=>S.usedHeroes.indexOf(h)<0);
   /* ★ v395 用户报「鹿紫云一死后误进结算」：困难模式的随机池（__hardPick）用尽、但名额还没用完时，
