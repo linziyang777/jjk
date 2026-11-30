@@ -16607,6 +16607,143 @@ function drawStreetDamage(){
 /* 无下限成功挡下攻击：五条悟形象切成特写图（约 1 秒） */
 function showGuardFace(){ S.gojo.guardT=1.85; }   /* ★ v300 延长特写 1.05→1.85s */
 /* 格挡特写：整张图（含右侧台词气泡）完整落在战场内、水平居中，画在角色与魔虚罗之上 */
+/* ==========================================================
+   ★ v686 立绘木偶动画（网格变形）：头发飘动 / 手部微摆 / 刀刃波动
+   移植自演示页《咒术回战_立绘木偶动画.html》：静态底层整图一次 +
+   仅重画激活网格（权重区包围盒），位移场逐字对齐演示页权重配置。
+   原本的待机上下浮动（bob）由本引擎接管 ⇒ 接入点一律置 0。
+   ========================================================== */
+var PUP_COLS=26, PUP_ROWS=32;
+var PUP={
+  /* 五条悟 */
+  gojo:        {sl:[186,128,111], hair:{x0:0.25,x1:0.53,tipsY:0,pivotY:0.15}, hands:[{cx:0.21,cy:0.21,rx:0.10,ry:0.06},{cx:0.76,cy:0.33,rx:0.16,ry:0.10}]},
+  gojoFist:    {sl:[186,187,176], hair:{x0:0.30,x1:0.97,tipsY:0,pivotY:0.26}, hands:[{cx:0.18,cy:0.57,rx:0.20,ry:0.14},{cx:0.32,cy:0.80,rx:0.14,ry:0.09}]},
+  gojoGuard:   {sl:[186,43,177],  hair:{x0:0.44,x1:1.02,tipsY:0,pivotY:0.32}, hands:[{cx:0.12,cy:0.38,rx:0.12,ry:0.16}]},
+  gojoVoidSign:{sl:[136,86,136],  hair:{x0:0.54,x1:0.95,tipsY:0,pivotY:0.23}, hands:[{cx:0.25,cy:0.63,rx:0.24,ry:0.25},{cx:0.79,cy:0.47,rx:0.09,ry:0.13}]},
+  gojoCang:    {sl:[135,88,136],  hair:{x0:-0.02,x1:0.54,tipsY:0,pivotY:0.28}, hands:[{cx:0.61,cy:0.33,rx:0.12,ry:0.09},{cx:0.81,cy:0.60,rx:0.19,ry:0.22}]},
+  gojoFistPose:{sl:[136,118,136], hair:{x0:0.63,x1:1.02,tipsY:0,pivotY:0.20}, hands:[{cx:0.34,cy:0.72,rx:0.21,ry:0.20},{cx:0.77,cy:0.60,rx:0.10,ry:0.10}]},
+  gojoVoidPose:{sl:[136,90,137],  hair:{x0:0.23,x1:0.46,tipsY:0,pivotY:0.16}, hands:[{cx:0.39,cy:0.36,rx:0.07,ry:0.08}]},
+  /* 虎杖领域姿：演示页原始权重逐字平移（含气泡/竖排字保护区） */
+  itaDomArt:   {sl:[200,84,70],
+                hair:{x0:0.25,x0w:0.11,x1e:0.86,x1:0.985,tipsY:0.148,tipsW:0.037,pivotY:0.45,pr:0.30,protX:0.63,protY:0.24,protS:0.30},
+                hands:[{cx:0.235,cy:0.635,rx:0.165,ry:0.165}]},
+  /* 乙骨忧太（满血持刀手+刀刃波动；低血/解放仅头发） */
+  okko:        {sl:[91,73,135],   hair:{x0:0.16,x1:0.56,tipsY:0,pivotY:0.18}, hands:[{cx:0.49,cy:0.57,rx:0.15,ry:0.12}], blades:[{cx:0.36,cy:0.72,rx:0.17,ry:0.15,amp:1.1,ph:0.9,wave:5.0}]},
+  okkoLow:     {sl:[186,132,134], hair:{x0:0.40,x1:0.80,tipsY:0,pivotY:0.26}, hands:[]},
+  okkoRel:     {sl:[130,40,134],  hair:{x0:-0.02,x1:0.44,tipsY:0,pivotY:0.28}, hands:[]},
+  /* 鹿紫云一 / 真希（满血持刀手+刀刃波动） */
+  kashimo:     {sl:[130,85,134],  hair:{x0:0.20,x1:0.64,tipsY:0,pivotY:0.21}, hands:[{cx:0.75,cy:0.32,rx:0.13,ry:0.11},{cx:0.66,cy:0.50,rx:0.11,ry:0.09}]},
+  maki:        {sl:[60,110,135],  hair:{x0:0.55,x1:0.88,tipsY:0,pivotY:0.24}, hands:[{cx:0.70,cy:0.72,rx:0.14,ry:0.10}], blades:[{cx:0.40,cy:0.79,rx:0.26,ry:0.11,amp:1.15,ph:1.2,wave:7.0}]},
+  makiLow:     {sl:[70,84,134],   hair:{x0:0.53,x1:0.90,tipsY:0.16,pivotY:0.42}, hands:[{cx:0.79,cy:0.53,rx:0.13,ry:0.10}]}
+};
+function _pupSmooth(a,b,x){ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); }
+function _pupClamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function _pupWHair(c,nx,ny){
+  if(c.x0w!=null){   /* 虎杖领域姿：演示页原始权重（含气泡保护区） */
+    var hx=_pupSmooth(c.x0,c.x0+c.x0w,nx)*(1-_pupSmooth(c.x1e,c.x1,nx));
+    var amp=_pupClamp((c.pivotY-ny)/c.pr,0,1);
+    var w=hx*Math.pow(amp,1.4)*_pupSmooth(c.tipsY,c.tipsY+c.tipsW,ny);
+    if(ny<c.protY&&nx>c.protX) w*=c.protS;
+    return w;
+  }
+  var hx2=_pupSmooth(c.x0+0.02,c.x0+0.12,nx)*(1-_pupSmooth(c.x1-0.12,c.x1-0.02,nx));
+  var amp2=_pupClamp((c.pivotY-ny)/(c.pivotY-c.tipsY),0,1);
+  return hx2*Math.pow(amp2,1.4)*_pupSmooth(c.tipsY-0.005,c.tipsY+0.035,ny);
+}
+function _pupEll(h,nx,ny){
+  var dx=(nx-h.cx)/h.rx, dy=(ny-h.cy)/h.ry, d2=dx*dx+dy*dy;
+  return d2>=1?0:(1-d2)*(1-d2);
+}
+function _pupW(c,nx,ny){
+  var w=_pupWHair(c.hair,nx,ny), i,hs,bs;
+  hs=c.hands||[];
+  for(i=0;i<hs.length;i++){ var wf=_pupEll(hs[i],nx,ny); if(wf>w)w=wf; }
+  bs=c.blades||[];
+  for(i=0;i<bs.length;i++){ var bw=_pupEll(bs[i],nx,ny); if(bw>w)w=bw; }
+  return w;
+}
+function _pupDisp(c,nx,ny,t,kH,kF,A,AF){
+  var dx=0,dy=0,ph,i;
+  var wh=_pupWHair(c.hair,nx,ny);
+  if(wh>0.003){
+    ph=t*2.0+ny*5.5+nx*2.2;
+    dx+=Math.sin(ph)*A*kH*wh;
+    dy+=Math.sin(ph*0.63+1.7)*A*0.35*kH*wh;
+  }
+  var hs=c.hands||[];
+  for(i=0;i<hs.length;i++){
+    var wf=_pupEll(hs[i],nx,ny);
+    if(wf>0.003){
+      dy+=Math.sin(t*2.6+i*1.7)*AF*kF*wf;
+      dx+=Math.sin(t*1.3+0.8+i*2.3)*AF*0.30*kF*wf;
+    }
+  }
+  var bs=c.blades||[];
+  for(i=0;i<bs.length;i++){
+    var B=bs[i], bw=_pupEll(B,nx,ny);
+    if(bw>0.003){
+      var bph=t*2.6+(B.ph!=null?B.ph:1.1)+nx*(B.wave||6.0);
+      dy+=Math.sin(bph)*AF*(B.amp||1.0)*kF*bw;
+      dx+=Math.sin(bph*0.5+0.6)*AF*0.35*(B.amp||1.0)*kF*bw;
+    }
+  }
+  return [dx,dy];
+}
+/* 仿射三角贴图（目标三角外扩 0.7px 消缝合线）——纹理=整张立绘 */
+function _pupTri(im,W0,H0,s0x,s0y,s1x,s1y,s2x,s2y,d0x,d0y,d1x,d1y,d2x,d2y){
+  var det=(s1x-s0x)*(s2y-s0y)-(s2x-s0x)*(s1y-s0y);
+  if(!det) return;
+  var a=((d1x-d0x)*(s2y-s0y)-(d2x-d0x)*(s1y-s0y))/det;
+  var b=((d1y-d0y)*(s2y-s0y)-(d2y-d0y)*(s1y-s0y))/det;
+  var c2=((d2x-d0x)*(s1x-s0x)-(d1x-d0x)*(s2x-s0x))/det;
+  var d2=((d2y-d0y)*(s1x-s0x)-(d1y-d0y)*(s2x-s0x))/det;
+  var e=d0x-a*s0x-c2*s0y, f=d0y-b*s0x-d2*s0y;
+  var cx=(d0x+d1x+d2x)/3, cy=(d0y+d1y+d2y)/3;
+  var k=1+0.7/Math.max(1,Math.hypot(d0x-cx,d0y-cy));
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cx+(d0x-cx)*k,cy+(d0y-cy)*k);
+  ctx.lineTo(cx+(d1x-cx)*k,cy+(d1y-cy)*k);
+  ctx.lineTo(cx+(d2x-cx)*k,cy+(d2y-cy)*k);
+  ctx.closePath(); ctx.clip();
+  ctx.transform(a,b,c2,d2,e,f);
+  ctx.drawImage(im,0,0,W0,H0);
+  ctx.restore();
+}
+/* 木偶绘制：参数与 ctx.drawImage(im,dx0,dy0,dw,dh) 完全一致。
+   静态底层（继承调用方的 shadow 设置）后清除 shadow 再画激活网格。 */
+function pupDraw(key,im,dx0,dy0,dw,dh){
+  if(!im||!im.width) return;
+  var c=PUP[key];
+  if(!c){ ctx.drawImage(im,dx0,dy0,dw,dh); return; }
+  var W0=im.width,H0=im.height;
+  ctx.drawImage(im,dx0,dy0,dw,dh);   /* 静态底层 */
+  ctx.shadowBlur=0;
+  var t=S.t*(c.sl[2]/100), kH=c.sl[0]/100, kF=c.sl[1]/100;
+  var ampK=Math.pow(_pupClamp(Math.max(W0,H0)/1600,0.55,1.2),2);
+  var A=9.5*ampK, AF=6.0*ampK;
+  var su=W0/PUP_COLS, sv=H0/PUP_ROWS;
+  var scx=dw/W0, scy=dh/H0;
+  for(var v=0;v<PUP_ROWS;v++){
+    for(var u=0;u<PUP_COLS;u++){
+      var act=false;
+      for(var i=0;i<4&&!act;i++){
+        if(_pupW(c,(u+(i&1))*su/W0,(v+(i>>1))*sv/H0)>0.004) act=true;
+      }
+      if(!act) continue;
+      var sx0=u*su, sy0=v*sv, sx1=sx0+su, sy1=sy0+sv;
+      var cs=[[sx0,sy0],[sx1,sy0],[sx1,sy1],[sx0,sy1]];
+      var px=[],py=[];
+      for(i=0;i<4;i++){
+        var d=_pupDisp(c,cs[i][0]/W0,cs[i][1]/H0,t,kH,kF,A,AF);
+        px.push(dx0+(cs[i][0]+d[0])*scx); py.push(dy0+(cs[i][1]+d[1])*scy);
+      }
+      _pupTri(im,W0,H0, sx0,sy0, sx1,sy0, sx0,sy1, px[0],py[0],px[1],py[1],px[3],py[3]);
+      _pupTri(im,W0,H0, sx1,sy0, sx1,sy1, sx0,sy1, px[1],py[1],px[2],py[2],px[3],py[3]);
+    }
+  }
+}
+
 function drawGuardCutin(){
   const t=Math.max(0,S.gojo.guardT), cut=smartFeather(IMGS.gojoGuard);   /* ★ v538 四边虚化 */
   if(t<=0||!cut) return;
@@ -16620,11 +16757,11 @@ function drawGuardCutin(){
   ctx.globalAlpha=a;
   ctx.translate(x,GY-h*0.5-26*SC);   /* ★ v300 特写图上移 */
   ctx.scale(pop,pop);
-  /* 纯抠图：用贴合轮廓的白色描边保证可读（不再是矩形白底衬） */
-  ctx.shadowColor='#fff'; ctx.shadowBlur=13*SC;
-  for(let i=0;i<3;i++) ctx.drawImage(cut,-w/2,-h/2,w,h);
+  /* ★ v686 木偶动画：白色辉光改由「单次带影底层」承担（3 次静态贴图会在摆动的头发旁露出静态残影），
+     pupDraw 画完底层后自行清除 shadow 再画激活网格 —— 轮廓辉光仍在，头发随网格摆动。 */
+  ctx.shadowColor='#fff'; ctx.shadowBlur=20*SC;
+  pupDraw('gojoGuard',cut,-w/2,-h/2,w,h);
   ctx.shadowBlur=0;
-  ctx.drawImage(cut,-w/2,-h/2,w,h);
   /* 原图右侧那句台词是被裁断的 → 用 canvas 补绘成完整竖排（放在右侧留白一列内） */
   const GS='我的学生们都看着呢。';
   const fs2=h*0.082;
@@ -16646,25 +16783,25 @@ function drawGojo(){
   const _van=Math.max(0,Math.min(1,S.gojoVanish||0));
   if(_van>=0.995) return;
   /* ★ v78 无量空处：结印演出期间＝结印形象，领域持续期间＝解放形象 */
-  let cut=IMGS.gojo;
+  let cut=IMGS.gojo, pupKey='gojo';   /* ★ v686 木偶动画：接入点键名 */
   /* ★ v399 用户指定：领域对拼时五条悟换成对拼专用立绘 */
   const _clashCut=!!(S.domClash && S.trueForm && IMGS.clashGojoArt);   /* ★ v404 仅二阶段宿傩对拼才换对拼立绘 */
-  if(_clashCut) cut=cutFeatherB(IMGS.clashGojoArt,0.82);
-  else if(S.gojoVoidT>0 && IMGS.gojoVoidSign) cut=IMGS.gojoVoidSign;
-  else if(S.gojoDom>0 && IMGS.gojoVoidPose) cut=IMGS.gojoVoidPose;
-  else if(performance.now()<(S.gojoHeUntil||0) && IMGS.gojoCang) cut=IMGS.gojoCang;   /* ★ v584 用户指定：赫改用 gojoCang（拇指握手／左手前伸那张，与参考图同一张）；v580 误接 gojoGuard＝格挡特写（满脸血特写＋台词气泡），完全不是这张 */
+  if(_clashCut){ cut=cutFeatherB(IMGS.clashGojoArt,0.82); pupKey=null; }
+  else if(S.gojoVoidT>0 && IMGS.gojoVoidSign){ cut=IMGS.gojoVoidSign; pupKey='gojoVoidSign'; }
+  else if(S.gojoDom>0 && IMGS.gojoVoidPose){ cut=IMGS.gojoVoidPose; pupKey='gojoVoidPose'; }
+  else if(performance.now()<(S.gojoHeUntil||0) && IMGS.gojoCang){ cut=IMGS.gojoCang; pupKey='gojoCang'; }   /* ★ v584 用户指定：赫改用 gojoCang（拇指握手／左手前伸那张，与参考图同一张）；v580 误接 gojoGuard＝格挡特写（满脸血特写＋台词气泡），完全不是这张 */
   else if(S.hero==='gojo'){
     /* ★ v296 用户指定：立绘跟随「1 技形态」——
        仓·拳（满血）＝现有普通立绘；仓·拳（受伤）＝蓝焰拳姿；仓＝拇指握手立绘。 */
     if(gojoFistMode()){
-      if(S.gojo.hp<S.maxHp-0.01 && IMGS.gojoFistPose) cut=IMGS.gojoFistPose;
-    }else if(IMGS.gojoCang) cut=IMGS.gojoCang;
+      if(S.gojo.hp<S.maxHp-0.01 && IMGS.gojoFistPose){ cut=IMGS.gojoFistPose; pupKey='gojoFistPose'; }
+    }else if(IMGS.gojoCang){ cut=IMGS.gojoCang; pupKey='gojoCang'; }
   }
   if(gojoNegOn()) cut=negOf(cut);   /* ★ v471 世界斩：玩家（五条悟）负片 */
   cut=smartFeather(cut);   /* ★ v538 四边虚化 */
   const s=SC, gy=GY, p=S.gojo.pose;
   if(!cut){ drawGojoBody(); return; }
-  const bob=Math.sin(S.t*1.9)*9*s;
+  const bob=pupKey?0:Math.sin(S.t*1.9)*9*s;   /* ★ v686 木偶动画接管待机浮动 */
   let lunge=0, rot=0;
   if(p==='atk'){ lunge=26*s; }
   else if(p==='cast'){ lunge=12*s; rot=-0.05; }
@@ -16699,10 +16836,10 @@ function drawGojo(){
   /* ★ v299 用户指定：无量空处内的领域姿立绘顺时针旋转10度（绕图像中心旋转，脚下位置不变） */
   if(cut===IMGS.gojoVoidPose){ ctx.translate(0,-h*0.5); ctx.rotate(10*Math.PI/180); ctx.translate(0,h*0.5); }
   if(_van>0) ctx.globalAlpha=1-_van;                 /* ★ v231 瞬身淡出 */
-  ctx.drawImage(cut,-w/2,-h,w,h);
+  if(pupKey) pupDraw(pupKey,cut,-w/2,-h,w,h); else ctx.drawImage(cut,-w/2,-h,w,h);   /* ★ v686 木偶动画 */
   if(hurt>0){
     ctx.globalAlpha=Math.min(1,hurt*1.7);
-    ctx.drawImage(IMGS.gojoRed,-w/2,-h,w,h);
+    if(pupKey) pupDraw(pupKey,IMGS.gojoRed,-w/2,-h,w,h); else ctx.drawImage(IMGS.gojoRed,-w/2,-h,w,h);   /* ★ v686 红闪覆盖层随同一位移场变形，避免穿帮 */
   }
   ctx.restore();
 }
@@ -16972,7 +17109,8 @@ function kashCut(){ return (S.amberOn&&IMGS.kashBeast)?bfFeathered(IMGS.kashBeas
 function kashW(){ const g=kashCut(); return kashHeight()*(g?g.width/g.height:(S.amberOn?1.062:0.887)); }
 function drawKashimo(){
   const s=SC, gy=GY, p=S.gojo.pose;
-  const bob=Math.sin(S.t*2.1)*9*s;
+  const _pupK=(!(S.amberOn&&IMGS.kashBeast))?'kashimo':null;   /* ★ v686 木偶动画（琥珀兽形姿不入表） */
+  const bob=_pupK?0:Math.sin(S.t*2.1)*9*s;   /* ★ v686 木偶动画接管待机浮动 */
   let lunge=0, rot=0;
   if(p==='atk'){ lunge=26*s; }
   else if(p==='cast'){ lunge=12*s; rot=-0.05; }
@@ -17004,7 +17142,7 @@ function drawKashimo(){
   ctx.translate(x,gy+bob*0.25+_fl); ctx.rotate(rot);
   if(cut){
     if(!rel){
-      ctx.drawImage(cut,-w/2,-h,w,h);
+      if(_pupK) pupDraw(_pupK,cut,-w/2,-h,w,h); else ctx.drawImage(cut,-w/2,-h,w,h);   /* ★ v686 木偶动画 */
     }else{
       /* ★ v130 修 BUG：原先 'lighter' 加色叠色 + shadowBlur 粉光晕，在浅色背景上会把整张立绘
          「烧」成粉白雾（用户所见：鹿紫与宿傩立绘都变得极透明）。
@@ -17026,7 +17164,7 @@ function drawKashimo(){
     }
     if(hurt>0&&IMGS.kashimoRed){
       ctx.globalAlpha=Math.min(1,hurt*1.7);
-      ctx.drawImage(IMGS.kashimoRed,-w/2,-h,w,h);
+      if(_pupK) pupDraw(_pupK,IMGS.kashimoRed,-w/2,-h,w,h); else ctx.drawImage(IMGS.kashimoRed,-w/2,-h,w,h);   /* ★ v686 */
       ctx.globalAlpha=1;
     }
   }else{
@@ -20307,7 +20445,7 @@ else if(f.type==='lightPillar'){
         ctx.globalAlpha=Math.max(0,a)*(0.30+0.70*pin);
         ctx.translate(f.x-(1-pin)*46*SC,f.y);
         ctx.rotate(-0.05+0.03*Math.sin(k*11));
-        ctx.drawImage(im,-ww/2,-hh/2,ww,hh);
+        pupDraw('gojoFist',im,-ww/2,-hh/2,ww,hh);   /* ★ v686 木偶动画（苍拳演出图） */
         ctx.restore();
       }
     }
@@ -23533,7 +23671,7 @@ function drawCutHero(key,o){
   const cut=smartFeather(o.cut||IMGS[key]);   /* ★ v538 四边虚化统一入口（已虚化的图原样返回）；v452 允许呼叫端传虚化后的图（不改 IMGS 原图，不影响 syncItaDomTxt 的字样重绘） */
   if(!cut) return false;
   const s=SC, gy=GY, p2=S.gojo.pose;
-  const bob=Math.sin(S.t*(o.bob||2.0))*9*s;
+  const bob=PUP[key]?0:Math.sin(S.t*(o.bob||2.0))*9*s;   /* ★ v686 木偶动画接管待机浮动 */
   let lunge=0, rot=0;
   if(p2==='atk'){ lunge=(o.lunge||26)*s; }
   else if(p2==='cast'){ lunge=14*s; rot=-0.05; }
@@ -23572,11 +23710,11 @@ function drawCutHero(key,o){
   ctx.save();
   try{ ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high'; }catch(e){}
   ctx.translate(x,gy2+bob*0.25); ctx.rotate(rot);
-  ctx.drawImage(cut,-w/2,-h,w,h);
+  if(PUP[key]) pupDraw(key,cut,-w/2,-h,w,h); else ctx.drawImage(cut,-w/2,-h,w,h);   /* ★ v686 木偶动画 */
   if(key==='itaDomArt'){ try{ _itaTxtM={m:ctx.getTransform(),w:w,h:h,a:ctx.globalAlpha}; }catch(e){ _itaTxtM=null; } }
   if(hurt>0&&IMGS[key+'Red']){
     ctx.globalAlpha=Math.min(1,hurt*1.7);
-    ctx.drawImage(IMGS[key+'Red'],-w/2,-h,w,h);
+    if(PUP[key]) pupDraw(key,IMGS[key+'Red'],-w/2,-h,w,h); else ctx.drawImage(IMGS[key+'Red'],-w/2,-h,w,h);   /* ★ v686 */
   }
   /* ★ v201 瞳孔蓝闪（与径庭拳蓝焰同色系 rgba(128,224,255)）：脉动光晕＋白芯 */
   if(o.eyeGlow){
@@ -25462,7 +25600,7 @@ function bgmZero(){
 const ROSTER=['gojo','kashimo','higuruma','okkotsu','itadori','maki'].concat(I68_ON?['ita68']:[]);   /* ★ v595 新增 68虎杖（★ v596x 由 I68_ON 控制） */
 const HERO_INFO={
   /* ★ v595 68虎杖 */
-  ita68:   {nm:'虎杖悠仁【68年后】', tag:'YUJI 68', color:'#8c2f24', acc:'#d7263d', tip:'半咒灵', arch:'最强', sig:'无尽闪', asz:1.02, adp:'bottom', ady:'0px'},
+  ita68:   {nm:'虎杖悠仁【68年后】', tag:'YUJI 68', color:'#8c2f24', acc:'#d7263d', tip:'半咒灵', arch:'最强', sig:'黑闪', asz:1.02, adp:'bottom', ady:'0px'},
   gojo:    {nm:'五条悟',   tag:'GOJO',     color:'var(--blue)', acc:'#2b6cb0', tip:'无下限·术式顺转', arch:'最强',   sig:'无量空处'},
   kashimo: {nm:'鹿紫云一', tag:'KASHIMO',  color:'#8b5cf6',     acc:'#8b5cf6',   /* ★ v443 用户指定：改用闪电同款紫 */ tip:'咒力电击·幻兽琥珀', arch:'术式', sig:'幻兽琥珀'},
   higuruma:{nm:'日车宽见', tag:'HIGURUMA', color:'#c9961a',     acc:'#b8860b', tip:'领域「诛伏赐死」',  arch:'审判',   sig:'诛伏赐死', asz:1.42, adp:'20%', ady:'9%'}, /* ★ v471c 头像下移露手 */   /* ★ v443 用户指定：改金黄 + 立绘放大 */
