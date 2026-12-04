@@ -1158,8 +1158,12 @@ html.land #stage>.hud:not(.bottom){padding-top:calc(2px + 2px*var(--k) + env(saf
 #gdCard[data-side="above"]::before{bottom:-21px;border-top-color:#d7263d;}
 .gdKick{font-size:9.5px;font-weight:800;letter-spacing:2.5px;color:#d7263d;}
 .gdT{font-size:16px;font-weight:900;letter-spacing:1.5px;margin:3px 0 6px;}
+.rpBtn{font:inherit;font-weight:900;font-size:.92em;padding:1px 8px;border:2px solid #111;border-radius:3px;background:#fff;cursor:pointer;box-shadow:2px 2px 0 #111;}
+.rpBtn:active{transform:translate(2px,2px);box-shadow:none;}
+.gdNever{display:flex;flex:1 1 100%;align-items:center;gap:calc(6px*var(--k));margin:0 0 2px 0;white-space:nowrap;font-size:calc(11.5px*var(--k));font-weight:900;color:#2a2a2a;cursor:pointer;user-select:none;}
+.gdNever input{width:calc(14px*var(--k));height:calc(14px*var(--k));accent-color:#111;}
 .gdD{font-size:12.5px;line-height:1.68;color:rgba(255,255,255,.88);font-weight:500;}
-.gdRow{display:flex;gap:8px;justify-content:flex-end;margin-top:11px;}
+.gdRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:11px;align-items:center;}   /* ★ v692 允许「不再显示」占一整行 */
 #gdSkip,#gdNext{font:inherit;font-weight:900;font-size:11.5px;letter-spacing:2px;padding:6px 14px;border-radius:3px;cursor:pointer;}
 #gdSkip{background:transparent;color:rgba(255,255,255,.62);border:1.5px solid rgba(255,255,255,.3);}
 #gdNext{background:#d7263d;color:#fff;border:1.5px solid #d7263d;}
@@ -1604,7 +1608,9 @@ html.rot #resultScreen .srvCard,html.land #resultScreen .srvCard{padding:9px 11p
 /* ★ v219 用户指定：场上有式神（魔虚罗／颚吐）⇒ 血条行出现时，旁述条自动上移避让，不再被压住 */
 /* ★ v234 式神血条行已搬到左上角，旁述条不必再上移避让（规则保留为空，避免历史引用报错） */
 #stage.hasTgt #bubble{bottom:calc(66px + 22px*var(--k));}   /* ★ v269 同步新位置（原 4% 会压到数值条） */
-#bubble.narr{padding-left:calc(12px*var(--k));}   /* ★ v219 旁述去掉「旁白」标签后仍保留左内距 */
+#bubble.narr{padding-left:calc(14px*var(--k));border-left-width:8px;border-left-color:#d7263d;font-size:calc(14.5px*var(--k));}
+#bubble.narr::before{content:///u65c1//u767d/;flex:0 0 auto;font-size:calc(10px*var(--k));font-weight:900;letter-spacing:1px;
+  color:#fff;background:#7a0a12;border-radius:2px;padding:1px 5px;margin-right:calc(6px*var(--k));}
 #bubble.pop{animation:pop .28s cubic-bezier(.2,1.5,.4,1);}
 @keyframes pop{
   0%{transform:translateX(-50%) scale(.5) rotate(-4deg);opacity:0}
@@ -1645,7 +1651,7 @@ body.kashimo-noGuard #pad .btn[data-act="guard"]{}
 #pad.five{gap:calc(6px*var(--k));padding-left:8px;padding-right:8px;}
 #pad.five .btn{font-size:calc(13.5px*var(--k));padding:calc(9px*var(--k)) 2px calc(8px*var(--k));
   box-shadow:4px 4px 0 var(--ink);border-width:2px;letter-spacing:0;}   /* ★ v232 去掉字距，5 钮并排时多留 4~6px 给标题 */
-#pad.five .btn small{font-size:calc(8.5px*var(--k));letter-spacing:-.3px;}
+#pad.five .btn small{font-size:calc(9.4px*var(--k));letter-spacing:-.2px;opacity:.88;}
 .btn{
   flex:1;min-width:0;padding:calc(11px*var(--k)) 4px calc(10px*var(--k));
   border:3px solid var(--ink);background:#fff;border-radius:4px;
@@ -1653,7 +1659,7 @@ body.kashimo-noGuard #pad .btn[data-act="guard"]{}
   color:var(--ink);letter-spacing:1px;line-height:1.1;
   display:flex;flex-direction:column;align-items:center;gap:calc(3px*var(--k));
 }
-.btn small{font-size:calc(10px*var(--k));font-weight:700;opacity:.6;letter-spacing:0;
+.btn small{font-size:calc(11px*var(--k));font-weight:800;opacity:.82;letter-spacing:0;   /* ★ v692 技能效果/消耗小字显眼一档 */
   white-space:nowrap;}
 .btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink);}
 /* ★ v567 技能持续生效中（不可侵／架势／全开等）：金框 + 无斜纹无✕，与 CD 的灰斜纹明确区分 */
@@ -2083,9 +2089,10 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 #ceCtl .ccDim{position:absolute;inset:0;
   background:radial-gradient(ellipse 88% 80% at 50% 52%,rgba(4,5,12,.70) 0%,rgba(2,3,8,.85) 70%,rgba(1,2,6,.92) 100%);}
 #ceCtl .ccHead{position:absolute;left:0;right:0;top:calc(var(--ccTop) + 1px);text-align:center;}
-#ceCtl .ccHead b{display:block;font-size:calc(15px*var(--k));font-weight:900;letter-spacing:.22em;color:#c6ecff;
+#ceCtl .ccHead b{display:block;font-size:calc(20px*var(--k));font-weight:900;letter-spacing:.18em;color:#eaf7ff;
+  text-shadow:0 0 12px rgba(59,130,246,.9),2px 2px 0 #000;
   text-shadow:0 0 10px rgba(56,189,248,.75),2px 2px 0 #000,0 0 20px rgba(0,0,0,.95);}
-#ceCtl .ccHead i{display:block;font-style:normal;font-size:calc(9.5px*var(--k));font-weight:800;letter-spacing:1.6px;
+#ceCtl .ccHead i{display:block;font-style:normal;font-size:calc(12.5px*var(--k));font-weight:900;letter-spacing:.6px;
   color:#fff;opacity:.58;margin-top:2px;text-shadow:1px 1px 0 #000,0 0 10px rgba(0,0,0,.95);}
 #ceCtl .ccTarget{position:absolute;left:0;right:0;top:calc(var(--ccTop) + 32px);text-align:center;
   font-size:calc(12.5px*var(--k));font-weight:900;letter-spacing:6px;color:#fff;
@@ -2553,6 +2560,10 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
   100%{background:#d7263d;color:#fff;transform:scale(1)}}
 .riteSeg.cur{background:#ffd54a;border-color:#111;color:#111;animation:mb .3s steps(1) infinite alternate;}
 #riteRow.danger .riteSeg{box-shadow:0 0 10px rgba(215,38,61,.85),1px 1px 0 rgba(0,0,0,.28);}
+/* ★ v692 世界斩打断提示（用户反馈根本不知道多少伤害能退一格） */
+.riteHint{flex:0 0 auto;white-space:nowrap;font-size:clamp(8px,1.9vw,11px);font-weight:900;letter-spacing:.5px;
+  color:#fff;background:#7a0a12;border:2px solid #111;border-radius:3px;padding:1px 6px;box-shadow:2px 2px 0 rgba(0,0,0,.55);}
+.riteHint.ready{background:#d7263d;color:#fff;animation:mb .5s steps(1) infinite alternate;}
 
 /* ---------- 立束缚面板 ---------- */
 /* ★ v138 适当缩小整个面板：边框内收、卡片行变窄、间距收紧，让文字更满地填进框里 */
@@ -3289,7 +3300,7 @@ html.rot .tContent .tcNote{font-size:clamp(7.5px,calc(var(--aw)*.0115),11px);}
     gap:6px;overflow-y:auto;overflow-x:hidden;
   }
   #resultScreen:not(.hide) > *{flex:0 0 auto;width:100%;max-width:100%;}
-  #resultScreen.cleared{display:flex;}
+  #resultScreen.cleared:not(.hide){display:flex;}
   #rCols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;}
   #resultScreen #rFb{padding:7px 10px;}
   #resultScreen #rFb .fbRow{gap:6px;}
@@ -3313,7 +3324,7 @@ html.land #resultScreen:not(.hide),html.rot #resultScreen:not(.hide){
   gap:6px;overflow-y:auto;overflow-x:hidden;
 }
 html.land #resultScreen:not(.hide) > *,html.rot #resultScreen:not(.hide) > *{flex:0 0 auto;width:100%;max-width:100%;}
-html.land #resultScreen.cleared,html.rot #resultScreen.cleared{display:flex !important;}
+html.land #resultScreen.cleared:not(.hide),html.rot #resultScreen.cleared:not(.hide){display:flex !important;}   /* ★ v692 关键修复：通关后结算层带 .cleared，旧规则的 !important 连内联 display:none 都压不住 ⇒ 手机横屏下世界线跳转后结算层永远盖着难度页 */
 html.land #resultScreen:not(.hide)::before,html.rot #resultScreen:not(.hide)::before{
   background:radial-gradient(130% 58% at 50% -10%,rgba(255,255,255,.5),rgba(255,255,255,0) 72%) !important;opacity:1;}
 html.land #resultScreen > #btnAgain,html.rot #resultScreen > #btnAgain{margin-top:8px;}
@@ -4307,7 +4318,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <p><b>适应</b>　魔虚罗在场时宿傩才有适应：同一招第 1 次正常／第 2 次 80%／第 3 次起 50%（只减伤，不会失效）。魔虚罗死后他改为「解析」你：同一位术师每回合 +10%，每 10% 让他所有攻击 +3%，换人重新算。</p>
     <p><b>式神</b>　魔虚罗在你把宿傩打到 100 以下后的回合末现身，颚吐在 130 以下自动登场。魔虚罗被打空血条时，若不是单发打空，会进入重组倒计时后满血回来（原作 2 回合／苦战·绝境 1 回合），单发打空才永久退场；它还会随同场对手学招 —— 对五条悟学「小型空间斩」，对其他人学「同型返斩」。</p>
     <p><b>影遁</b>　宿傩<b>一阶段的常驻技能</b>（与斩击／斩击波／玉犬同池随机，3 回合冷却、第 2 回合起可用）：他花一个回合沉入影子，<b>下一回合你的攻击全部落空</b> —— <b>黑闪也一样，伤不到他，也打不出僵直</b>。看到他把身体沉进地面那一滩墨黑，这一回合就留给防御或补状态。</p>
-    <p><b>世界斩</b>　宿傩生命跌破门槛（一阶段 25%／原身 40%）时<b>首发</b>结印：该回合他不出手，下一回合直接秒杀当前术师。之后靠血条下方的仪式条 —— 他每次行动<b>二选一</b>：随机放一个技能，或读 1 段仪式（读条回合不出手），读满 5 段就放世界斩。单回合高输出可以打断、回退 1 段。</p>
+    <p><b>世界斩</b>　宿傩生命跌破门槛（一阶段 25%／原身 40%）时<b>首发</b>结印：该回合他不出手，下一回合直接秒杀当前术师（<b>这一发不可打断</b>，只能靠留人／换棒硬吃）。之后靠血条下方的仪式条：他每次行动<b>二选一</b>——随机放一个技能，或读 1 段仪式（读条回合不出手），读满 5 段就放世界斩。<b>打断条件：一个回合内对宿傩打满 30 点伤害，仪式条回退 1 段</b>（每回合最多 1 次，仅原身／接力阶段生效；仪式条右侧会实时显示「打断 X/30」）。</p>
     <p><b>领域与对拼</b>　五条悟展开无量空处后，宿傩立刻以伏魔御厨子对拼：画面自中央裂开，点推挤槽把指针推过去（五条 50%／乙骨 70%，困难 50%／虎杖 100%）。<b>胜</b> ⇒ 无量空处成立：宿傩无法出手、每回合 −7.5 点；<b>败</b> ⇒ 伏魔御厨子成立：每回合必中 21 点（＝我方最大生命的 21%；68 的 150 血 ⇒ 31.5 点）。宿傩本局最多展开 3 次（原身 +1）；宿傩中过一次无量空处后，乙骨的真赝相爱对其必胜。只要魔虚罗还在场，无量空处与真赝相爱都撑不过 2 回合 —— 想保住领域，先破魔虚罗。对拼输掉会<b>术式熔断</b>：除反转术式外无法使用任何术式。</p>
     <p><b>接力·遗志</b>　术师倒下后，下一位登场即继承遗志：<b>1 次受击免伤</b>（只挡 ≥5% 最大生命的实质打击）＋<b>首次攻击 +10%</b>。</p>
     <p><b>结局与重玩</b>　出战顺序由你决定，不同接力顺序会走到不同结局（真结局「宿傩讨伐」、单骑的「孤高之一击」、不含五条悟的「没有最强的一战」、复刻漫画顺位的「原作再现」……）。结算页有结局图鉴，以及「最少出战人数」「最少回合数」两项挑战纪录。</p>
@@ -4326,7 +4337,9 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <h3 style="--hc:#2b6cb0">五条悟<small>GOJO · 无下限·术式顺转</small></h3>
     <p><b>术式顺转·苍／苍·拳（1 技）</b>　默认<b>「苍·拳」</b>：瞬身近击，<b>15~21 点</b>，<b>黑闪率额外 +5%</b>；按技能框<b>右上角角标</b>可切回「苍」——<b>7.5~10.5 点</b>，并在身前凝成一枚<b>引力锚点</b>。无下限（不可侵）期间锁定为「苍」，切换角标<b>隐藏</b>；不可侵结束后恢复「苍·拳」。</p>
     <p><b>引力锚点</b>　蓝黑小光球悬在身前，<b>耐久 2</b>：宿傩普通攻击命中时<b>减伤 50%</b>并消耗 1 点；式神（颚吐／魔虚罗／玉犬／嵌合兽）攻击<b>伤害归零</b>并消耗 2 点。<b>「解」「捌」与伏魔御厨子的领域必中属斩击，不受锚点影响</b>。耐久耗尽即碎裂，<b>1 回合后</b>才能再生成（同时只有 1 枚）。</p>
-    <p><b>无下限·不可侵（2 技）</b>　3 回合内一切攻击在身前停止、伤害归零。<b>魔虚罗与五条同时在场满 2 回合</b>后，「适应」完成，将其<b>破解</b>——破解后永久失效，1 技自此默认「苍·拳」。魔虚罗先登场、五条后上场的，从五条上场那一刻重新起算 2 回合。这两回合内不可侵仍然有效（展开中的会被当场打断）。</p>
+    <p><b>咒力操控（小游戏）</b>　使用<b>防御类技能（2 技）</b>时，有 <b>30%</b> 概率进入：<b>6.5 秒</b>内按顺序点出「人外魔境」或「新宿决战」任意一组四字（点错扣 0.5 秒）。成功<b>+1 行动力</b>，这一回合可以多出一招；每回合最多触发一次。反转术式是治疗，<b>不触发</b>。</p>
+<p><b>防御技与「完美格挡」</b>　格挡<b>没有删除</b>，但不再是「按一下减伤」：部分防御技（五条的无下限、乙骨的里香庇护等）会弹出一条<b>金色计量条</b>——点中即算<b>完美格挡</b>，该击伤害归零并<b>架开</b>、下回合<b>行动力 +1</b>、世界斩仪式<b>回退 1 段</b>。旧版的「反伤 5%／1.2 秒硬直／必出黑闪」已经取消。反转术式是治疗，<b>不触发</b>完美格挡。</p>
+<p><b>无下限·不可侵（2 技）</b>　3 回合内一切攻击在身前停止、伤害归零。<b>魔虚罗与五条同时在场满 2 回合</b>后，「适应」完成，将其<b>破解</b>——破解后永久失效，1 技自此默认「苍·拳」。魔虚罗先登场、五条后上场的，从五条上场那一刻重新起算 2 回合。这两回合内不可侵仍然有效（展开中的会被当场打断）。</p>
     <p><b>反转术式（2 技·形态二）</b>　生命 ≤40%、<b>不可侵被破解后</b>、或<b>术式熔断时</b>随时可用（不再看血线）：回复 <b>37.5 点</b>，CD 2 回合；可治愈熔断的术式，并使「无量空处」可再多展开 1 次（每用一次 +1，本局上限 3 次）。</p>
     <p><b>虚式·茈</b>　CD 3 回合／不消耗咒力（六眼），<b>30~37.5 点</b>；连续 3 回合不动用茈 ⇒ 解锁「无限制·茈」。</p>
     <p><b>无限制·茈</b>　解锁后无视冷却直接放：<b>45~52.5 点</b>，并抹除魔虚罗与颚吐。代价是解除上限的茈会波及自身 —— 失去<b>当前生命的 20%</b>（不会致死）。</p>
@@ -4374,6 +4387,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <p><b>天与咒缚·全开（2 技切换态·不消耗体力）</b>　生命 ≤50%（或未手动选择时的预设）⇒ 2 技变为「天与咒缚·全开」。按下后输出 +25%（本局常驻）＋回复 15 点生命；代价是全开后 3 回合受伤 +10%（架势仍可并存）。一生一次。</p>
     <p><b>束缚</b>　天与咒缚·极致（本棒伤害 +55%／本棒无法使用 2 技「天与咒缚」）·魂斩·一闪（下一刀 +120% 且无视适应／接下来 2 回合受伤 +20%）·静寂（本棒受伤 −28%／输出 −15%）。</p>
     <p class="rpNote">数值以游戏内实际结算为准；里香、式神与领域的详细互动见各角色条目。</p>
+    <p class="rpNote" style="margin-top:10px">新手引导：<button class="rpBtn" onclick="try{localStorage.removeItem('jjk_guide_off');this.textContent='已重新开启（下一局生效）';}catch(e){}">重新开启</button>　（选人后的首局操作引导，默认每局弹一次；在引导卡上勾选「以后不再显示」即可关闭）</p>
   </div>
 </div>
   <div id="stage">
@@ -4399,6 +4413,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
       <div class="row" id="riteRow">
         <div class="nametag" style="background:#7a0a12; letter-spacing:0; font-size:clamp(7px,1.85vw,9.5px)">世界を断つ斬撃<small>WORLD CUT</small></div>
         <div class="riteTrack" id="riteTrack"></div>
+        <div class="riteHint" id="riteHint">单回合 ≥30 点伤害可回退一段</div>
       </div>
       <!-- ★ v518 意图条下移到宿傩数值条正下方，不再挤占血条横向空间 -->
       <div class="row" id="intentRow"><div id="sukIntent"><span class="ii"></span><span class="it">宿傩意图</span><small class="is"></small></div></div>
@@ -4479,7 +4494,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <div id="trueFocus" aria-hidden="true"></div>
     <div id="ceCtl">
       <div class="ccDim"></div>
-      <div class="ccHead"><b>咒力操控</b><i>6.5 秒内点出「人外魔境」或「新宿决战」任意一组</i></div>
+      <div class="ccHead"><b>咒力操控</b><i>6.5 秒内按顺序点出「人外魔境」或「新宿决战」任意一组<br>点错 −0.5 秒 · 成功 +1 行动力</i></div>
       <div class="ccTarget" id="ccTarget"></div>
       <div class="ccBar"><i id="ccBarFill"></i></div>
       <div class="ccField" id="ccField"></div>
@@ -5934,7 +5949,8 @@ const SAY_SIDE={gojo:'p-hero',kash:'p-hero',ita:'p-hero',nobara:'p-hero',higu:'p
   suku:'p-suku',judge:'p-suku',narr:'p-mid',sys:'p-mid',comm:'p-mid'};
 function say(who,text){
   /* ★ v278 用户指定：不再显示「旁白：…」气泡（旁述／系统提示保留） */
-  if(String(text==null?'':text).replace(/^\s+/,'').indexOf('旁白')===0) return;
+  /* ★ v692 用户反馈「旁白太不起眼」：上一版它根本不显示（v278 直接 return）。
+     现在放行，并用 .narr 样式（左粗线 + 字号提一档）区分于角色台词。 */
   queue.push([who,text]);
   if(queue.length>7) queue.shift();
 }
@@ -7586,6 +7602,7 @@ function domainShiftResolve(){
   try{ ceRegenOnTurnStart(); }catch(e){}                /* ★ v567 回合开始立即恢复 2 格咒力／体力 */
   try{ mahaTurnStart(); }catch(e){}                    /* ★ v543 魔虚罗回合开始被动 */
   S.actsLeft=1+(S.bonus||0)+1;                         /* 新回合行动 + 领域奖励 1 次行动力 */
+  try{ turnDmgReset(); }catch(e){}
   if(S.bonus>0) say('sys','★ 未用完的行动攒下 —— 本回合可行动 '+S.actsLeft+' 次！');
   S.bonus=0;
   S.acted=false; S.lastAct=''; S.turnWarn=false;
@@ -13315,6 +13332,7 @@ S.turnN++;
       if(S.domLife>=3) domMahaCollapse();
     }
   }else{ S.domLife=0; }
+  try{ turnDmgReset(); }catch(e){}   /* ★ v692 回合起点重置打断计数 */
   /* ★ v28：新回合行动次数 = 1 + 攒下的奖励行动 */
   S.actsLeft=1+(S.bonus||0);
   if(S.bonus>0){
@@ -13608,7 +13626,7 @@ function drawDomainBg(){
 const RITE_BASE=['阎魔天掌印','龙鳞','反发','成双之流星','定向'];
 const RITE_PUNISH=RITE_BASE;                        /* 兼容旧引用（跳过咏唱的束缚已移除） */
 const RITE_FULL=RITE_BASE, RITE_SELF=RITE_BASE;
-const RITE_BREAK_DMG=16;   /* ★v38（C 硬核）：22 → 16，随我方伤害下调同步 */
+const RITE_BREAK_DMG=30;   /* ★ v692 用户指定：单回合 ≥30 点才能回退 1 段（16 → 30） */
 const RITE_TXT={};
 RITE_FULL.forEach(n=>RITE_TXT[n]=n); RITE_SELF.forEach(n=>RITE_TXT[n]=n);
 
@@ -13737,6 +13755,36 @@ function vowList(){
   return base;
 }
 function riteNames(){ return RITE_BASE; }
+/* ★ v692 用户报「世界斩怎么打断」：RITE_BREAK_DMG 从 v38 定义后**从未被调用**，
+   规则面板写着「单回合高输出可打断」但实际没有这个机制。现在补上：
+   单回合对宿傎造成 ≥RITE_BREAK_DMG 伤害 ⇒ 仪式条回退 1 段（每回合最多 1 次，仅原身/接力阶段）。 */
+function turnDmgReset(){ try{ S.turnDmgBase=S.total||0; S.riteBrokeTurn=0; }catch(e){} }
+function riteBreakTick(){
+  try{
+    if(!S || S.phase!=='fight') return;
+    const base=(S.turnDmgBase==null)?(S.total||0):S.turnDmgBase;
+    const dmg=Math.max(0,(S.total||0)-base);
+    S.riteDmgTurn=dmg;
+    /* 提示每帧跟着累计伤害走（renderRite 有 sig 短路，不能指望它刷新） */
+    try{
+      const h=document.getElementById('riteHint');
+      if(h && h.offsetParent!==null){
+        const _tx=(!S.riteBreak)?'本回合不可打断':((!S.rite)?('本回合 ≥'+RITE_BREAK_DMG+' 点可回退一段'):('打断 '+Math.round(dmg)+'/'+RITE_BREAK_DMG));
+        if(h.textContent!==_tx) h.textContent=_tx;
+        h.classList.toggle('ready', !!(S.riteBreak && S.rite>0 && dmg>=RITE_BREAK_DMG));
+      }
+    }catch(e){}
+    if(!S.riteBreak || S.riteBrokeTurn || !(S.rite>0) || !S.worldUsed) return;
+    if(dmg>=RITE_BREAK_DMG){
+      S.riteBrokeTurn=1;
+      S.rite=Math.max(0,S.rite-1);
+      S.riteJust=Math.max(0,S.rite-1);
+      try{ renderRite(); }catch(e){}
+      try{ say('sys','★ 本回合输出 '+Math.round(dmg)+' 点（≥'+RITE_BREAK_DMG+'）—— 世界斩仪式被打断，回退 1 段！'); }catch(e){}
+      try{ fxText(SX(),GY-250*SC,'仪式断','#ffe9a8',true); }catch(e){}
+    }
+  }catch(e){}
+}
 function renderRite(){
   const row=$('riteRow'), tr=$('riteTrack');
   if(!row||!tr) return;
@@ -13757,6 +13805,20 @@ function renderRite(){
     return '<span class="riteSeg'+(on?' on':'')+(cur?' cur':'')+(just?' just':'')+'">'+n+'</span>';
   }).join('');
   row.classList.toggle('danger',S.rite>=names.length-1);
+  /* ★ v692 打断提示：显示本回合累计伤害 / 阈值，达标变金底 */
+  try{
+    const h=document.getElementById('riteHint');
+    if(h){
+      if(!S.riteBreak){ h.textContent='本回合不可打断'; h.classList.remove('ready'); }
+      else{
+        const _d=Math.round(S.riteDmgTurn||0);
+        const _ok=_d>=RITE_BREAK_DMG;
+        const _tx=(!S.rite)?('本回合 ≥'+RITE_BREAK_DMG+' 点可回退一段'):('打断 '+_d+'/'+RITE_BREAK_DMG);
+        if(h.textContent!==_tx) h.textContent=_tx;
+        h.classList.toggle('ready',!!_ok);
+      }
+    }
+  }catch(e){}
   /* ★ v221：条头的名牌小字直接显示读条进度（n/总），读一段就 +1，不会看漏 */
   const sm=row.querySelector('.nametag small');
   if(sm){
@@ -14960,7 +15022,7 @@ function showResult(){   /* ★ v372 包一层保底：内部招式报错也要�
     return;
   }
   try{ showResultInternal(); }catch(e){ try{ console.warn('showResult err',e); }catch(_){} }
-  try{ var _r=document.getElementById('resultScreen'); if(_r) _r.classList.remove('hide'); }catch(_){}
+  try{ var _r=document.getElementById('resultScreen'); if(_r){ _r.style.removeProperty('display'); _r.classList.remove('hide'); } }catch(_){}
 }
 function showResultInternal(){
   /* ★ v395 用户指定：进入结算页后，结算曲（SPECIALZ）接着播，不从头。
@@ -17952,14 +18014,14 @@ function i68Black(){
 function i68Revive(){
   if(S.acted){ say('sys','本回合已经出招了。'); return; }
   if((S.i68RevCd||0)>0){ say('sys','反转术式冷却中（剩余 '+S.i68RevCd+' 回合）。'); return; }
-  S.i68RevCd=3;
+  S.i68RevCd=2;   /* ★ v692 用户指定：CD 3 → 2 */
   S.i68RevNext=1;
   markActed('guard',true);   /* ★ v669 反转术式不算防御类技能：不触发咒力操控 */
   healHero(20);
   fxManga('反转术式',GX()-46*SC,GY-292*SC,true,'#2f6bff',false,false,undefined,undefined,0.6);   /* ★ v644 0.6×＋左移，避开头像 */
   try{ addFx({type:'heBolt',dur:0.8}); }catch(e){}
   say('ita','「反转术式——修复。」');
-  say('sys','★ 反转术式：立即回复 20 生命，下一回合开始时再回复 20 生命（CD 3）。');
+  say('sys','★ 反转术式：立即回复 20 生命，下一回合开始时再回复 20 生命（CD 2）。');
   syncHud();
 }
 function startI68(){
@@ -25211,7 +25273,7 @@ function enterDiff(fromId){
     if(fromId==='resultScreen'){
       try{
         window.__forceResultNow=false;                 /* 顺带关掉「强制结算」闸门，防残留定时器二次弹结算 */
-        var _rs=$('resultScreen'); if(_rs){ _rs.classList.remove('in'); _rs.classList.add('hide'); }
+        var _rs=$('resultScreen'); if(_rs){ _rs.classList.remove('in','cleared'); _rs.classList.add('hide'); _rs.style.setProperty('display','none','important'); }
         ['gzFin','yujiFin','deathBlack','shareOv','guideHit'].forEach(function(id){
           var e=document.getElementById(id); if(e){ e.classList.remove('on'); }
         });
@@ -25999,7 +26061,8 @@ function guideGo(i){
   requestAnimationFrame(function(){ guideSpot(it.el); });
 }
 function guideEnd(){
-  if(!GUIDE_ON) return;
+  if(!GUIDE_ON){ return; }
+  try{ var _cb=document.getElementById('gdNeverCb'); if(_cb && _cb.checked) localStorage.setItem('jjk_guide_off','1'); }catch(e){}   /* ★ v692 */
   GUIDE_ON=false;
   try{ const _sb=document.getElementById('skipBtn'); if(_sb) _sb.classList.remove('off'); }catch(e){}
   /* ★ v523 战斗真正开始：倒计时先退场，等第 1 回合横幅播完（tbHold 归零）才显现并起读秒。
@@ -26018,6 +26081,8 @@ function guideEnd(){
   try{ say('sys','★ 战斗开始 —— 选一个技能，出手。'); }catch(e){}
 }
 function showGuide(){
+  /* ★ v692 用户指定：勾了「以后不再显示」就不再弹（B 站包与网页版同一份代码） */
+  try{ if(localStorage.getItem('jjk_guide_off')==='1'){ if(S) S.guideShown=true; return; } }catch(e){}
   try{
     if(!S || S.guideShown) return;
     try{ const _sb=document.getElementById('skipBtn'); if(_sb) _sb.classList.add('off'); }catch(e){}
@@ -28771,7 +28836,7 @@ function _btnAgainGo(){
   /* ① 先藏结算层（inline display:none，压过一切选择器）—— 单步同步，最快给出反馈 */
   try{
     var _rs=document.getElementById('resultScreen');
-    if(_rs){ _rs.classList.remove('in','dolly'); _rs.classList.add('hide'); _rs.style.display='none'; }
+    if(_rs){ _rs.classList.remove('in','dolly','cleared'); _rs.classList.add('hide'); _rs.style.setProperty('display','none','important'); }
     ['gzFin','yujiFin','deathBlack','shareOv','guideHit'].forEach(function(id){
       var e=document.getElementById(id); if(e&&e.classList) e.classList.remove('on');
     });
@@ -29731,6 +29796,7 @@ function loop(now){
     }
   }catch(e){ frameErr('clock',e); }
   try{ update(rdt*(S.hitStop>0?1:(S.timeScale||1))); }catch(e){ frameErr('update',e); }
+  try{ riteBreakTick(); }catch(e){ frameErr('rite',e); }
   try{ render(); }catch(e){ frameErr('render',e); }
   try{ domAnnounceWatch(); }catch(e){ frameErr('watch',e); }   /* ★ v88 领域大字看门狗 */
   requestAnimationFrame(loop);
@@ -30812,7 +30878,7 @@ html.rot #lsWrap{width:min(34vh,390px);}
     <div class="gdKick" id="gdKick">GUIDE 01 / 04</div>
     <div class="gdT" id="gdT">回合 / TURN</div>
     <div class="gdD" id="gdD"></div>
-    <div class="gdRow"><button id="gdSkip">跳过</button><button id="gdNext">下一步</button></div>
+    <div class="gdRow"><label class="gdNever"><input type="checkbox" id="gdNeverCb" onchange="try{if(this.checked)localStorage.setItem('jjk_guide_off','1');else localStorage.removeItem('jjk_guide_off');}catch(e){}">以后不再显示</label><button id="gdSkip">跳过</button><button id="gdNext">下一步</button></div>
   </div>
 </div>
 <script>
