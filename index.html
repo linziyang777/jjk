@@ -1649,17 +1649,17 @@ body.kashimo-noGuard #pad .btn[data-act="guard"]{}
   z-index:7;position:relative;}
 /* ★ v78 五条悟有 5 个按钮：略微收紧字号与间距，避免手机端挤爆 */
 #pad.five{gap:calc(6px*var(--k));padding-left:8px;padding-right:8px;}
-#pad.five .btn{font-size:calc(13.5px*var(--k));padding:calc(9px*var(--k)) 2px calc(8px*var(--k));
+#pad.five .btn{font-size:calc(13.5px*var(--k));padding:calc(10px*var(--k)) 2px calc(10px*var(--k));
   box-shadow:4px 4px 0 var(--ink);border-width:2px;letter-spacing:0;}   /* ★ v232 去掉字距，5 钮并排时多留 4~6px 给标题 */
 #pad.five .btn small{font-size:calc(9.4px*var(--k));letter-spacing:-.2px;opacity:.88;}
 .btn{
-  flex:1;min-width:0;padding:calc(11px*var(--k)) 4px calc(10px*var(--k));
+  flex:1;min-width:0;min-height:calc(60px*var(--k));padding:calc(14px*var(--k)) 4px calc(13px*var(--k));   /* ★ v695 纵向再加高，文字不溢出 */
   border:3px solid var(--ink);background:#fff;border-radius:4px;
   box-shadow:5px 5px 0 var(--ink);font-weight:900;font-size:calc(16px*var(--k));
-  color:var(--ink);letter-spacing:1px;line-height:1.1;
+  color:var(--ink);letter-spacing:1px;line-height:1.16;box-sizing:border-box;justify-content:center;
   display:flex;flex-direction:column;align-items:center;gap:calc(3px*var(--k));
 }
-.btn small{font-size:calc(11px*var(--k));font-weight:800;opacity:.82;letter-spacing:0;   /* ★ v692 技能效果/消耗小字显眼一档 */
+.btn small{font-size:calc(11px*var(--k));font-weight:800;opacity:.82;letter-spacing:0;line-height:1.05;   /* ★ v692 技能效果/消耗小字显眼一档 */
   white-space:nowrap;}
 .btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink);}
 /* ★ v567 技能持续生效中（不可侵／架势／全开等）：金框 + 无斜纹无✕，与 CD 的灰斜纹明确区分 */
@@ -5841,13 +5841,14 @@ function drawAnchorFx(){
   }
 }   /* 略微外移：给中间的魔虚罗留出更大空间 */
 /* 立绘尺寸基准（宿傩稍作放大；宽度按抠图后的真实比例推算，用于排布不重叠） */
+const ART_S=0.90;   /* ★ v695 用户指定：所有立绘缩小 0.1（×0.9），魔虚罗不变 */
 const SUK_H=0.68, SUK_HPX=480, GOJO_H=0.68, GOJO_HPX=480;   /* ★ v264 用户指定：满铺后立绘缩小，不与上下框线遮挡 */   /* 两人完全等高（★v36 0.70→0.76：对话框迁入战场后腾出的高度还给立绘） */
 /* 魔虚罗右缘压入宿傩身后的比例（相对本体宽度）。
    本体右侧是稀疏的腿部/速度线，留白大 → 压进去才能和宿傩「贴起来」。
    宿傩绘制在魔虚罗之后，所以本体被挡，宿傩永远完整可见。 */
 const MAHO_INTO_SUKU=0.44;   /* ★ v288 用户指定：再往右上，更多压进宿傩身后（宿傩后画，会自然遮住一部分） */
-const sukHeight =()=>Math.min(H*SUK_H ,SUK_HPX *SC);
-const gojoHeight=()=>Math.min(H*GOJO_H,GOJO_HPX*SC);
+const sukHeight =()=>Math.min(H*SUK_H ,SUK_HPX *SC)*ART_S;
+const gojoHeight=()=>Math.min(H*GOJO_H,GOJO_HPX*SC)*ART_S;
 const sukW=()=>sukHeight ()*(IMGS.suku?IMGS.suku.width/IMGS.suku.height:0.82);
 const gojoW=()=>gojoHeight()*(IMGS.gojo?IMGS.gojo.width/IMGS.gojo.height:0.71);
 
@@ -9847,7 +9848,7 @@ function mahoBodyGeom(){
 function drawAgyoBody(){
   if(!S.agyo||!IMGS.agyo) return;
   const im=smartFeather(IMGS.agyo), g=mahoBodyGeom();   /* ★ v538 四边虚化 */
-  const h=g.h*0.85;                             /* ★ v288 用户指定：比魔虚罗小一号 */
+  const h=g.h*0.85*ART_S;                        /* ★ v288 比魔虚罗小一号；★ v695 跟随全局 0.9 */
   const w=h*im.width/im.height;
   /* ★ v47 颚吐固定在宿傩「右侧」（原作站位），越界时贴边收拢 */
   const _m=6*g.s;
@@ -12112,7 +12113,7 @@ function drawRika(){
   const im=smartFeather(IMGS.rikaArt);   /* ★ v538 四边虚化 */
   if(im){
     const g=(typeof mahoBodyGeom==='function')?mahoBodyGeom():{h:H*0.6,gap:6*SC};
-    let h=g.h, w=h*im.width/im.height;
+    let h=g.h*ART_S, w=h*im.width/im.height;   /* ★ v695 里香跟随全局 0.9（魔虚罗除外） */
     /* ★ v62 里香再左移 + 缩小 + 加转：离开魔虚罗、不遮乙骨（实心内容零重叠，多设备校验） */
     /* ★ v421 用户指定：略向右移 + 适当增大；图层改到乙骨之下（被乙骨挡住 = 不互相遮脸） */
     const wMax=W*0.205;
@@ -17242,7 +17243,7 @@ function drawSukuna(){
 }
 
 /* ---------- 鹿紫云一（黑墨剪影 + 雷光） ---------- */
-function kashHeight(){ return Math.min(H*0.64,435*SC); }   /* ★ v322 用户指定：与五条悟普通形象同等 */   /* 半身立绘（★v39c 0.66→0.70, 375→405 放大） */
+function kashHeight(){ return Math.min(H*0.64,435*SC)*ART_S; }   /* ★ v322 用户指定：与五条悟普通形象同等 */   /* 半身立绘（★v39c 0.66→0.70, 375→405 放大） */
 function kashCut(){ return (S.amberOn&&IMGS.kashBeast)?bfFeathered(IMGS.kashBeast)   /* ★ v371 幻兽姿径向羽化 */:IMGS.kashimo; }   /* ★v39 术式解放后切换琥珀形态 */
 function kashW(){ const g=kashCut(); return kashHeight()*(g?g.width/g.height:(S.amberOn?1.062:0.887)); }
 function drawKashimo(){
@@ -17363,7 +17364,7 @@ function drawKashimo(){
 }
 
 /* ---------- 虎杖悠仁（无立绘素材：canvas 墨线剪影） ---------- */
-function itaHeight(){ return Math.min(H*0.71,410*SC); }   /* ★ v39c 0.68→0.71, 385→410 放大 */
+function itaHeight(){ return Math.min(H*0.71,410*SC)*ART_S; }   /* ★ v39c 0.68→0.71, 385→410 放大 */
 function drawItadori(){
   if(drawYujiImg()) return;   /* ★ 有立绘就走立绘，否则回落到下面的剪影 */
   const s=SC, gy=GY, p2=S.gojo.pose;
@@ -23908,7 +23909,7 @@ function drawHiguShinigami(){
   const imF=smartFeather(im);   /* ★ v538 四边虚化 */
   const s=SC;
   const g=(typeof mahoBodyGeom==='function')?mahoBodyGeom():{h:H*0.5};
-  let h=g.h, w=h*im.width/im.height;
+  let h=g.h*ART_S, w=h*im.width/im.height;   /* ★ v695 里香跟随全局 0.9（魔虚罗除外） */
   const wMax=W*0.50;
   if(w>wMax){ w=wMax; h=w*im.height/im.width; }
   const bob=Math.sin(S.t*0.9)*5*s;
