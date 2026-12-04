@@ -24542,8 +24542,10 @@ function padShouldShow(){
     if(S.domClash) return false;
     if(S.cine) return false;
     if(S.para) return false;
-    if(typeof GUIDE_ON!=='undefined' && GUIDE_ON) return true;   /* ★ v697 引导讲解时必须看得到技能栏 */
-    { const _g=document.getElementById('guideOv'); if(_g && !_g.classList.contains('hide')) return true; }
+    /* ★ v710 已移除 v697 的两条「引导期强制显示技能栏」：
+       if(GUIDE_ON) return true; /  guideOv 未隐藏就 return true;
+       实测 v696 正常、切到 v697 立刻白屏，差异就在这两条 —— 引导期间强拉技能栏会让 #pad 高度突变，
+       连带 #field 重算、画布重设，正是那台机器白屏的触发器。引导时改为按正常节奏走。 */
     if(document.querySelector('.screen:not(.hide)')) return false;
     return true;
   }catch(e){ return false; }
