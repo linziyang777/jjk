@@ -1082,10 +1082,13 @@ html.rot #app{
   position:fixed;top:0;left:0;
   width:100vh;height:100vw;              /* 回退值 */
   width:100dvh;height:100dvw;            /* 支持 dvh 的浏览器：按真实可视区分寸，避免地址栏遮挡 */
+  /* ★ v708 用 visualViewport 实测值兜底：部分浏览器（夸克/荣耀）的 dvw·dvh 与实际可视区差几十像素，
+     旋转后 #app 比屏幕小一圈，下面的 box-shadow 就在缝里投出一条深色竖带（用户报「左边一道黑线」）。 */
+  width:var(--app-h,100dvh);height:var(--app-w,100dvw);
   aspect-ratio:auto;margin:0;
   transform-origin:top left;
   transform:rotate(90deg) translateY(-100%);
-  box-shadow:0 0 40px rgba(0,0,0,.6);
+  box-shadow:none;                       /* ★ v708 去掉 40px 外阴影：它是那条黑带的直接来源 */
 }
 /* ★ v36 旋转 90° 后，#app 的「上下两端」分别落在屏幕的左右两条边上；
    原来 #pad 与上 HUD 是完全贴边的，被手机圆角/挖孔一裁就「技能显示看不全」。
@@ -1098,8 +1101,9 @@ html.land,html.land body{width:100%;height:100%;overflow:hidden;position:fixed;i
 html.land #app{
   position:fixed;top:0;left:0;
   width:100vw;width:100dvw;height:100vh;height:100dvh;
+  width:var(--app-w,100dvw);height:var(--app-h,100dvh);   /* ★ v708 实测值铺满，杜绝边缘露缝 */
   aspect-ratio:auto;margin:0;
-  box-shadow:0 0 40px rgba(0,0,0,.6);
+  box-shadow:none;                       /* ★ v708 同 rot：去掉外阴影 */
 }
 html.land #pad{padding-bottom:calc(8px*var(--k) + 14px);}
 html.land #stage>.hud:not(.bottom){padding-top:calc(2px + 2px*var(--k) + env(safe-area-inset-top));}   /* ★ v665 同 rot */
@@ -1139,7 +1143,7 @@ html.land #stage>.hud:not(.bottom){padding-top:calc(2px + 2px*var(--k) + env(saf
 }
 /* ★ v408 打击感第 3 层：命中瞬间的纯白闪（0.09s，一闪即过；有别于既有 0.32s 的 fWhite） */
 #fHit{background:#fff;}
-#fHit.on{animation:fl .09s linear;}
+#fHit.on{animation:fl .09s linear forwards;}   /* ★ v707 forwards：见下方同名规则注释 */
 /* ===== ★ v446 新手引导：全屏挖孔遮罩（其余压暗，被指到的区块保持原亮度） ===== */
 #guideHit{position:absolute;inset:0;z-index:54;background:transparent;}
 #guideHit.hide{display:none;}
@@ -1504,7 +1508,8 @@ html.rot #resultScreen .srvCard,html.land #resultScreen .srvCard{padding:9px 11p
 .bar i{display:block;height:100%;width:100%;transition:width .22s cubic-bezier(.2,.8,.3,1);}
 .bar b{
   position:absolute;right:4px;top:50%;transform:translateY(-50%);
-  font-size:calc(10px*var(--k));font-weight:900;letter-spacing:.5px;color:#fff;
+  font-size:calc(9px*var(--k));font-weight:900;letter-spacing:.5px;color:#fff;
+  font-style:italic;transform:translateY(-50%) skewX(-12deg);   /* ★ v697 字号 -1 且跟边框同一个斜角 */
   text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;
 }
 .bar.hp i{background:repeating-linear-gradient(135deg,var(--red) 0 9px,#b01c30 9px 18px);}
@@ -1533,7 +1538,7 @@ html.rot #resultScreen .srvCard,html.land #resultScreen .srvCard{padding:9px 11p
   margin-top:calc(3px*var(--k));}
 
 /* ---------- 中央战斗区 ---------- */
-#field{position:absolute;inset:0;z-index:0;overflow:hidden;background:#fff;
+#field{position:absolute;top:0;left:0;right:0;bottom:0;inset:0;z-index:0;overflow:hidden;background:#f4efe6;   /* ★ v700 inset 兼容兜底 */
   background-image:radial-gradient(ellipse at 50% 64%,#ffffff 42%,#f2f2f4 78%,#e6e6ea 100%);}
 /* ★ v264 用户指定：玩家血条贴回技能框上方 —— 底部 HUD 吃掉剩余空间
    （v263 画布满铺后不再占 flex 流，需要它把玩家 HUD 压回底部） */
@@ -1567,9 +1572,13 @@ html.rot #resultScreen .srvCard,html.land #resultScreen .srvCard{padding:9px 11p
 
 .flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:5;}
 #fPurple{background:radial-gradient(circle,#c4a6ff,rgba(139,92,246,.15) 70%);}
-#fPurple.on{animation:fl .55s ease-out;}
+#fPurple.on{animation:fl .55s ease-out forwards;}   /* ★ v707 forwards：动画结束锁在 100%（opacity:0），内核丢 animationend 也不会停在白/紫帧 */
 #fWhite{background:#131313;}
-#fWhite.on{animation:fl .32s ease-out;}
+#fWhite.on{animation:fl .32s ease-out forwards;}   /* ★ v707 同上 */
+/* ★ v707 白屏根因兜底：#fHit 是全屏纯白层（#fff），0.09s 的 fl 动画在真机上极易被合成器跳帧，
+   animationend 不派发 ⇒ .on 留着、opacity 卡在 1 ⇒ 整个战场被一层白盖死（血条/技能栏在 #field 外
+   照常显示、旁述框在它之后也看得见，唯独画面全白）。forwards 让动画自己把最后一帧锁成 opacity:0。 */
+#fHit{background:#fff;}
 @keyframes fl{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 
 #warnMark{
@@ -1593,7 +1602,7 @@ html.rot #resultScreen .srvCard,html.land #resultScreen .srvCard{padding:9px 11p
 #bubble{
   /* ★ v694 用户要求：气泡整体再上移一档（原 66px+22k） */
   /* ★ v269 用户指定：旁述贴在玩家数值条上方一点（不留大空隙），长句可换行 */
-  position:absolute;bottom:calc(92px + 26px*var(--k));width:max-content;max-width:min(94%,760px);
+  position:absolute;bottom:calc(92px + 26px*var(--k));width:max-content;max-width:min(68%,620px);   /* ★ v705 收窄：长旁述不再横贯战场（不裁字，只收宽） */
   white-space:normal;overflow-wrap:anywhere;
   background:#fff;border:3px solid var(--ink);border-radius:4px;
   padding:calc(7px*var(--k)) calc(12px*var(--k));
@@ -1607,6 +1616,7 @@ html.rot #resultScreen .srvCard,html.land #resultScreen .srvCard{padding:9px 11p
 #bubble.p-mid{left:50%;max-width:66%;transform:translateX(-50%);}     /* 旁白/系统：落在两人位置正中 */
 /* ★ v219 用户指定：场上有式神（魔虚罗／颚吐）⇒ 血条行出现时，旁述条自动上移避让，不再被压住 */
 /* ★ v234 式神血条行已搬到左上角，旁述条不必再上移避让（规则保留为空，避免历史引用报错） */
+#bubble.long{font-size:calc(12.5px*var(--k))!important;line-height:1.34;}   /* ★ v705 长旁述自动缩一号 */
 #stage.hasTgt #bubble{bottom:calc(104px + 28px*var(--k));}   /* ★ v694 有式神血条行时再上移 */
 #bubble.narr{padding-left:calc(14px*var(--k));border-left-width:8px;border-left-color:#d7263d;font-size:calc(14.5px*var(--k));}
 #bubble.narr::before{content:///u65c1//u767d/;flex:0 0 auto;font-size:calc(10px*var(--k));font-weight:900;letter-spacing:1px;
@@ -2243,7 +2253,8 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 }
 
 /* ---------- 背景音乐静音按钮 ---------- */
-#bgmBtn{position:absolute;right:8px;top:calc(46px + 16px*var(--k) + var(--riteShift,0px));z-index:40;width:34px;height:34px;
+/* ★ v701 用户指定：音乐按钮跟倒计时框一起显隐，不再常驻 */
+#bgmBtn{transition:opacity .18s ease;position:absolute;right:8px;top:calc(2px + (calc(27px*var(--k)) - var(--tbH))/2);z-index:40;width:var(--tbH);height:var(--tbH);box-sizing:border-box;   /* ★ v697 与倒计时框同高同线 */
   display:flex;align-items:center;justify-content:center;background:#fff;
   border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
   font-weight:900;font-size:14px;line-height:1;color:var(--ink);user-select:none;}
@@ -2257,6 +2268,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 /* ★ v517 三栏网格：暂停贴左、时间框正中、跳过贴右 —— 时间框不再被右侧较宽的跳过键推偏 */
 /* ★ v518 时间框显式绝对居中：个别 WebView 会把 grid 退化成流式排布 ⇒ 时间框贴左。
    改成 block 容器 + 子项绝对定位，任何内核都按同一套坐标走。 */
+#stage{--tbH:calc(28px*var(--k));}   /* ★ v702 用户指定：纵向再加大，四件套统一 28 */   /* ★ v697 倒计时框与三个按钮共用的高度 */
 #turnBar{position:absolute;left:0;right:0;top:2px;transform:none;z-index:30;   /* ★ v694 上移 6px，与宿傩血条之间留出空隙 */
   display:flex;align-items:center;justify-content:center;gap:calc(6px*var(--k));
   height:calc(27px*var(--k));pointer-events:none;width:100%;max-width:none;box-sizing:border-box;}
@@ -2272,7 +2284,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 /* ★ v519 暂停键回到时间框左侧：左侧补白 = 跳过键宽 − 暂停键宽 26，使左右占位相等、时间框仍居中 */
 /* ★ v520d 跳过键 95→70（去掉「回合」二字），补偿同步 69→44 */
 #pauseBtn{pointer-events:auto;position:static;margin-left:calc(44px*var(--k));flex:0 0 auto;display:flex;align-items:center;justify-content:center;
-  width:calc(26px*var(--k));height:calc(26px*var(--k));background:#fff;color:var(--ink);
+  width:var(--tbH);height:var(--tbH);   /* ★ v697 与倒计时框同高 */background:#fff;color:var(--ink);
   border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer;}
 #pauseBtn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink);}
 #pauseBtn .ico{width:calc(12px*var(--k));height:calc(12px*var(--k));}
@@ -2299,7 +2311,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
   font-weight:800;font-size:calc(13px*var(--k));line-height:1.45;color:#111;text-align:left;
   box-shadow:4px 4px 0 var(--ink);display:none;}
 #pauseOv .plast.on{display:block;}
-#turnBar .tb{position:static;flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:2px;color:#111;
+#turnBar .tb{position:static;flex:0 0 auto;height:var(--tbH);box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;letter-spacing:2px;color:#111;
   background:#fff;border:2px solid var(--ink);padding:2px 10px;box-shadow:2px 2px 0 var(--ink);white-space:nowrap;}
 #turnBar .tbar{width:100%;height:8px;border:2px solid var(--ink);background:#fff;overflow:hidden;}
 #turnBar .tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4ade80,#facc15 60%,#ef4444);}
@@ -2309,7 +2321,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 /* ★ v511 用户指定：回合横幅消失之后，倒计时才正常显现 —— 横幅期间整条退场 */
 #turnBar.tbMute{opacity:0;transition:opacity .18s ease;}
 /* ★ v511 跳过回合：与暂停按钮同区（时间控制），不进技能栏、不挤压按钮宽度 */
-#skipBtn{pointer-events:auto;position:static;flex:0 0 calc(70px*var(--k));justify-content:center;display:inline-flex;align-items:center;gap:calc(3px*var(--k));
+#skipBtn{pointer-events:auto;position:static;flex:0 0 calc(70px*var(--k));justify-content:center;display:inline-flex;align-items:center;height:var(--tbH);box-sizing:border-box;gap:calc(3px*var(--k));   /* ★ v697 同高 */
   white-space:nowrap;   /* ★ v520d 用户指定：去掉「回合」二字并保证单行，不再折成两行 */
   font-family:inherit;font-size:calc(11px*var(--k));font-weight:900;letter-spacing:1px;line-height:1.15;
   color:#111;background:#fff;border:2px solid var(--ink);padding:calc(4px*var(--k)) calc(9px*var(--k));
@@ -2459,7 +2471,9 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 #sukIntent{display:inline-flex;align-items:center;max-width:calc(230px*var(--k));min-width:0;gap:calc(5px*var(--k));
   background:#111;color:#fff;border:2px solid #111;padding:calc(2px*var(--k)) 8px calc(1px*var(--k));
   transform:skewX(-8deg);box-shadow:2px 2px 0 rgba(0,0,0,.3);white-space:nowrap;}
-#sukIntent .ii{width:calc(7px*var(--k));height:calc(7px*var(--k));background:#c0392b;display:block;flex:none;}
+#sukIntent .ii{width:calc(7px*var(--k));height:calc(7px*var(--k));background:#c0392b;display:block;flex:none;order:2;margin-left:calc(6px*var(--k));}   /* ★ v698 图案靠右 */
+#sukIntent .it{order:1;}
+#sukIntent small.is{display:none!important;}   /* ★ v698 不再显示后段小字 */
 #sukIntent .it{font-weight:900;font-size:calc(11.5px*var(--k));letter-spacing:0;line-height:1.15;}
 #sukIntent small{font-size:calc(9px*var(--k));font-weight:700;opacity:.72;letter-spacing:0;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
@@ -2495,13 +2509,13 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
   border:calc(1.4px*var(--k)) solid #4a2b8a;background:#e6e1d5;
   transform:skewX(-12deg);transition:background .14s ease,box-shadow .14s ease;}
 .bar.adapt.pips i.on{background:linear-gradient(180deg,#c39bff,#6d3ee0);box-shadow:inset 0 calc(-1.4px*var(--k)) 0 rgba(0,0,0,.22);}
-.bar.adapt.pips b{position:static;transform:none;color:#3a2a5c;font-size:calc(9px*var(--k));font-weight:900;
+.bar.adapt.pips b{position:static;transform:skewX(-12deg);color:#3a2a5c;font-size:calc(8px*var(--k));font-weight:900;font-style:italic;
   margin-left:calc(4px*var(--k));white-space:nowrap;}
 .hud .row.merged .bar.adapt.pips{flex:0 0 auto;min-width:0;}
 .hud .row.merged .bar.hp{flex:1 1 auto;min-width:0;}
 .bar.ce.pips b{
   position:static;transform:none;color:#12262b;text-shadow:none;
-  font-size:clamp(12px,calc(13px*var(--k)),16px);font-weight:900;line-height:1;min-width:calc(12px*var(--k));text-align:right;
+  font-size:clamp(11px,calc(12px*var(--k)),15px);font-weight:900;font-style:italic;transform:skewX(-12deg);line-height:1;min-width:calc(12px*var(--k));text-align:right;
   -webkit-text-stroke:calc(.6px*var(--k)) rgba(255,255,255,.9);text-shadow:0 1px 2px rgba(0,0,0,.45);
 }
 /* 覆盖 .hud .row.merged .bar.ce 的 flex:0 1 32%（那条特异性更高，压住了上面的 flex） */
@@ -2959,7 +2973,7 @@ table.res td.k{background:var(--ink);color:#fff;width:52%;letter-spacing:1px;}
 /* 背景音乐按钮图标 */
 #bgmBtn .ico{width:calc(13px*var(--k));height:calc(13px*var(--k));color:var(--ink);}   /* ★ v520f 随按钮缩放 */
 /* ---------- ★ v151 音乐盒：自订歌单（本地导入 / 网络直链 / 网络搜索接入） ---------- */
-#musicBtn{position:absolute;right:48px;top:8px;z-index:41;width:34px;height:34px;
+#musicBtn{position:absolute;right:48px;top:calc(2px + (calc(27px*var(--k)) - var(--tbH))/2);z-index:41;width:var(--tbH);height:var(--tbH);box-sizing:border-box;   /* ★ v697 同高、同一水平线 */
   display:flex;align-items:center;justify-content:center;background:#fff;
   border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer;
   font-weight:900;font-size:14px;line-height:1;color:var(--ink);user-select:none;}
@@ -3550,12 +3564,13 @@ html.rot #lsWrap{width:min(42dvh,300px);height:auto;aspect-ratio:1100/780;max-wi
    会把色阶一起洗淡。等分 3 格，已充能从底部整段填色（1 蓝 / 2 橙 / 3 红），
    三条刻度线由 ::after 叠在最上层，文字不受影响。 */
 #pad{position:relative;}
+#heroRow{transition:transform .34s cubic-bezier(.22,.92,.2,1);}
 /* ★ v694 用户指定：不是我方出招的时机就整条收起，玩家血条／咒力条顺势下滑；
    轮到自己时再从下方弹回，把血条顶回原位（宿傩侧完全不动） */
 #pad{max-height:var(--padH,76px);overflow:hidden;opacity:1;
   transition:max-height .34s cubic-bezier(.22,.92,.2,1), opacity .2s ease, transform .34s cubic-bezier(.22,.92,.2,1);}
-#stage.padOff #pad{max-height:0;opacity:0;transform:translateY(12px);pointer-events:none;
-  padding-top:0;padding-bottom:0;}
+#stage.padOff #pad{opacity:0;transform:translateY(125%);pointer-events:none;}   /* ★ v704 只做位移，不改高度：避免触发画布重设 */
+#stage.padOff #heroRow{transform:translateY(var(--padShift,70px));}   /* ★ v704 用不含余量的实测高度，避免底部被裁 */   /* 血条顺势下滑（视觉位移，不重排） */
 #stage.padOff #pad .btn{pointer-events:none;}
 #pad>#chgBar{position:absolute;z-index:4;display:none;pointer-events:none;border-radius:4px;overflow:hidden;
   mix-blend-mode:multiply;
@@ -3833,7 +3848,8 @@ html.rot #lsWrap{width:min(42dvh,300px);height:auto;aspect-ratio:1100/780;max-wi
 
 /* ② 读数放大 + 更实的墨底：10px*0.6=6px 的六号字在任何屏上都读不出来 */
 .hud .bar b{
-  font-size:max(calc(10px * var(--k)), 12.5px);
+  font-size:max(calc(9px * var(--k)), 11.5px);   /* ★ v697 再减一号 */
+  font-style:italic;transform:translateY(-50%) skewX(-12deg);
   padding:0 5px;line-height:1.12;letter-spacing:.3px;
   background:rgba(10,8,7,.82);
 }
@@ -4203,6 +4219,60 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
 .hud .bar.ghp{overflow:visible;}
 .hud .bar.hp > b,
 .hud .bar.ghp > b{font-size:max(calc(8.5px * var(--k)), 10px);line-height:1.34;padding:0 5px;}
+/* ===== v697 顶部控件对齐 + 数值条读数统一（放在样式表末尾，压过历史规则） ===== */
+/* ① 暂停 / 读秒框 / 跳过：同一行等高分栏（stretch 让高度天然一致） */
+#turnBar{align-items:stretch;}
+#turnBar .tb,#pauseBtn,#skipBtn{height:auto!important;min-height:var(--tbH)!important;align-self:stretch;box-sizing:border-box;}
+/* ② 音乐按钮：与倒计时框同顶边、同高度 */
+#bgmBtn{width:calc(27px*var(--k));height:calc(27px*var(--k));}   /* top 由 JS 按 turnBar 实测同步，不能写 !important 否则压不住内联 */
+/* ③ 所有数值条读数：再减一号 + 斜体，倾斜角跟边框斜纹一致（-12deg） */
+.hud .bar b,.hud .bar.hp > b,.hud .bar.ghp > b,.bar b{
+  font-size:max(calc(8px*var(--k)),9.5px)!important;
+  font-style:italic!important;
+  transform:translateY(-50%) skewX(-12deg)!important;
+}
+/* pips 类的读数是 static 排版，不能再吃 translateY */
+#bgmBtn.off{opacity:0!important;pointer-events:none!important;}   /* ★ v701 跟随倒计时框隐藏 */
+.bar.pips b,.bar.adapt.pips b,.bar.ce.pips b{transform:skewX(-12deg)!important;}
+/* ★ v699 宿傎二阶段聚焦：全场黑幕 + 立绘从底部上滑 */
+#suku2Cine{position:absolute;inset:0;z-index:46;background:#000;display:none;overflow:hidden;}
+#suku2Cine.on{display:block;}
+#suku2Cine img{position:absolute;left:50%;bottom:-105%;transform:translateX(-50%);height:88%;width:auto;will-change:bottom,opacity;}
+#suku2Cine.on img{animation:suku2Rise 1.15s cubic-bezier(.14,.92,.18,1) forwards;}
+@keyframes suku2Rise{0%{bottom:-105%;opacity:.2}10%{opacity:1}100%{bottom:8%;opacity:1}}
+/* ★ v699 用户要求：去掉旁白框上方那个红色尖角符号 */
+#bubble::before,#bubble::after{content:none!important;display:none!important;border:0!important;}
+/* ★ v698 行动力胶囊：透明底、去椭圆框、只留文字、缩一号，且与下方名牌留出空隙 */
+#actsChip{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;font-size:calc(10px*var(--k))!important;line-height:1.1!important;}
+#actsChip b{font-size:calc(10px*var(--k))!important;}
+#heroTag #actsChip{bottom:100%!important;margin:0 0 calc(7px*var(--k)) 0!important;}
+/* ===== v697 顶部控件对齐 + 数值条读数统一（放在样式表末尾，压过历史规则） ===== */
+/* ① 暂停 / 读秒框 / 跳过：同一行等高分栏（stretch 让高度天然一致） */
+#turnBar{align-items:stretch;}
+#turnBar .tb,#pauseBtn,#skipBtn{height:auto!important;min-height:var(--tbH)!important;align-self:stretch;box-sizing:border-box;}
+/* ② 音乐按钮：与倒计时框同顶边、同高度 */
+#bgmBtn{width:calc(27px*var(--k));height:calc(27px*var(--k));}   /* top 由 JS 按 turnBar 实测同步，不能写 !important 否则压不住内联 */
+/* ③ 所有数值条读数：再减一号 + 斜体，倾斜角跟边框斜纹一致（-12deg） */
+.hud .bar b,.hud .bar.hp > b,.hud .bar.ghp > b,.bar b{
+  font-size:max(calc(8px*var(--k)),9.5px)!important;
+  font-style:italic!important;
+  transform:translateY(-50%) skewX(-12deg)!important;
+}
+/* pips 类的读数是 static 排版，不能再吃 translateY */
+#bgmBtn.off{opacity:0!important;pointer-events:none!important;}   /* ★ v701 跟随倒计时框隐藏 */
+.bar.pips b,.bar.adapt.pips b,.bar.ce.pips b{transform:skewX(-12deg)!important;}
+/* ★ v699 宿傎二阶段聚焦：全场黑幕 + 立绘从底部上滑 */
+#suku2Cine{position:absolute;inset:0;z-index:46;background:#000;display:none;overflow:hidden;}
+#suku2Cine.on{display:block;}
+#suku2Cine img{position:absolute;left:50%;bottom:-105%;transform:translateX(-50%);height:88%;width:auto;will-change:bottom,opacity;}
+#suku2Cine.on img{animation:suku2Rise 1.15s cubic-bezier(.14,.92,.18,1) forwards;}
+@keyframes suku2Rise{0%{bottom:-105%;opacity:.2}10%{opacity:1}100%{bottom:8%;opacity:1}}
+/* ★ v699 用户要求：去掉旁白框上方那个红色尖角符号 */
+#bubble::before,#bubble::after{content:none!important;display:none!important;border:0!important;}
+/* ★ v698 行动力胶囊：透明底、去椭圆框、只留文字、缩一号，且与下方名牌留出空隙 */
+#actsChip{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;font-size:calc(10px*var(--k))!important;line-height:1.1!important;}
+#actsChip b{font-size:calc(10px*var(--k))!important;}
+#heroTag #actsChip{bottom:100%!important;margin:0 0 calc(7px*var(--k)) 0!important;}
 </style>
 </head>
 <body>
@@ -4223,6 +4293,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
   }catch(e){}
 })();
 </script>
+<div id="suku2Cine"><img id="suku2Art" alt=""></div>
 <div id="rotTip">已自动横屏 · 也可以直接把手机转过来</div>
 
 <!-- ★ v470 载入动画：全黑 + 黑字 + 勾边自下而上（等开场影片声轨缓冲完才进影片） -->
@@ -4365,7 +4436,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <p><b>咒力电击·雷（1 技·2 点咒力）</b>　<b>15~22.5 点</b> ×（1 + 10%×电荷层数）；命中 <b>+1 层电荷</b>（宿傩上回合用过术式 ⇒ +2），<b>上限 5 层</b>。每层电荷让输出 +10% —— 电荷<b>不再减伤</b>，它只是电压。</p>
     <p><b>无防御</b>　鹿紫云一<b>没有防御技、没有治疗</b> —— 二技能「电荷放出」也不是防御，是拿全部电荷换一回合的电场。</p>
     <p><b>电荷放出（2 技·3 点咒力）</b>　<b>一次放光身上所有电荷</b>（伤害最多按 <b>3 层</b>计入），打出 <b>11.3 点 × 层数</b> 的必中雷击（无视魔虚罗适应），本回合受到的伤害 −(15% + 15%×层数)，3 层即 <b>−60%</b>。放完电荷归零，蓄电从零开始。</p>
-    <p><b>幻兽琥珀·解放（3 技·不消耗咒力）</b>　一生一次，解锁条件只剩 <b>自身生命 ≤40%</b>（不再要求电荷）。<b>这一下不造成任何伤害</b> —— 它换的不是输出，是活命：解放后进入 <b>2 回合强制续命</b>，且每回合额外获得 <b>1 层电荷</b>。代价是<b>清空全部电荷</b>，本局再不能解放。</p>
+    <p><b>幻兽琥珀·解放（3 技·不消耗咒力）</b>　一生一次，解锁条件只剩 <b>自身生命 ≤40%</b>（不再要求电荷）。<b>这一下不造成任何伤害</b> —— 它换的不是输出，是活命：解放后进入 <b>3 回合强制续命</b>，且每回合额外获得 <b>1 层电荷</b>。代价是<b>清空全部电荷</b>，本局再不能解放。</p>
     <p><b>强制续命（解放后 2 回合）</b>　这两个回合内<b>生命不会被清空</b>——致命一击只把血压到 1；同时<b>每回合额外 +1 层电荷</b>。2 回合结束时：<b>若生命早已被打空 ⇒ 立绘消散、下场进入死亡黑幕</b>；<b>若还活着 ⇒ 回到常态</b>（术式解放本局已用尽）。</p>
     <p><b>满电荷·二段雷</b>　电荷 ≥4 层时，一次「雷」会追加第二段（第一段的 60%，约 9~13.5 点、无视适应）——这是他在世界斩预警回合里唯一能把血条打空的东西。</p>
     <p><b>束缚</b>　雷神之躯（本棒伤害 +45%／本棒受伤 +30%）·魔眼·透视（适应清零且本棒无法再适应／生命上限 −12%）·限界放电（电荷 +2 层、下一击 +120%／立刻自损 10）。</p>
@@ -4875,6 +4946,9 @@ const PAPER='#ffffff';
    ========================================================= */
 const IMG={
   /* ★ v586 用户提供的毛笔手写「黑闪」（已抠白底）＋ 离线烘焙的不规则红色光晕 */
+  k699suku2:'assets/bff93ffc3c4a.png',   /* ★ v699 二阶段聚焦图 */
+  k699amw:'assets/e7a26d5306a5.png',       /* 幻兽琥珀字样 */
+  k699jutsu:'assets/e57a234ffbcd.png',   /* 術式解放字样 */
   bfCalli:'assets/a4b47d1bbf9d.webp',
   bfGlow:'assets/10a3b2a31138.webp',
   /* ★ v474 十种影法术·新式神（绿幕抠图·透明底 WebP） */
@@ -4913,6 +4987,7 @@ const IMG={
   okkoDomBg:'assets/8c93981cf10a.jpg',
   okkoDomWord:'assets/e0b6822eafa9.png',
   itaSeal:'assets/a25d4f95d373.webp',   /* ★ v66 虎杖结印图（去水印/抠图/边缘模糊后内嵌，由注入脚本填 base64） */
+  okkoSummon:'assets/62034b1f7451.webp',   /* ★ v704 里香召唤姿（去绿底·裁边） */
   rikaArt:'assets/e339b58c7bb2.webp',
 fugaFlame:'assets/5018beb8dcce.webp',   /* ★ v75 宿傩「开」火焰图（去水印+白底抠图） */
   okkoRel:'assets/604c6a4607e3.webp', misago:'assets/dcb58f839c68.webp', blackCrack:'assets/f209c2634544.webp', itaDomBg:'assets/f8a40ef8e03b.webp',itaDomArt:'assets/c1ff779e0bbf.webp',
@@ -5124,9 +5199,24 @@ if(AUDIO_OFF){ __SFX_RAW=Object.assign({},SFX); Object.keys(SFX).forEach(k=>{ if
 /* =========================================================
    2. Canvas
    ========================================================= */
-const cv=$('cv'), ctx=cv.getContext('2d',{desynchronized:true}), field=$('field');
+/* ★ v703 真机白屏元凶：desynchronized 画布在部分安卓厂商浏览器（夸克/内嵌 WebView）上
+   「画了但不合成」—— 屏幕上整块白，而 getImageData 读得到内容（所以采样守卫判它正常）。
+   去掉该参数后走标准合成路径，帧延迟只多几毫秒，但画面能稳定显示。 */
+/* ★ v707 改为 let：真机上画布后备存储可能被内核回收（2D context 丢失，画什么都静默无效），
+   自愈时需要把 #cv 整个换成一个新元素再重新取 ctx。 */
+let cv=$('cv'), ctx=cv.getContext('2d'), field=$('field');
 /* ★ v166 desynchronized：低延迟画布（安卓 Chromium 上减少合成排队，操作跟手度/帧间隔更稳）；
    不用 alpha:false —— 底色白纸是 CSS 层，canvas 必须保持透明。 */
+/* ★ v703 移动端禁用画布 filter：部分安卓内核对 ctx.filter 处理有缺陷，设过 filter 之后
+   同帧的 drawImage 会静默失效（整帧空白）。检测能力 + 排除移动 UA 双重保险。 */
+const CANVAS_FILTER_OK=(function(){
+  try{
+    if(/Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent||'')) return false;
+    var _c=document.createElement('canvas'); var _g=_c.getContext('2d');
+    _g.filter='blur(1px)';
+    return !!_g.filter && _g.filter!=='none';
+  }catch(e){ return false; }
+})();
 let W=0,H=0,DPR=1,GY=0,SC=1,PERF=1;
 let FX_LITE=false;   /* ★ v296 幕效轻量模式：帧率不够或幕效过多时关掉贵的漆黑模糊 */   /* ★ v100 PERF=帧率自适应降采样系数：低帧率时 <1，降低 canvas 物理分辨率救帧率（CSS 尺寸不变，漫画风视觉几乎无损） */
 const HOLLOW_CD=3;            /* ★ v480 用户指定：虚式·茈冷却 2 → 3 回合 */
@@ -5538,9 +5628,23 @@ function resize(){
   /* 用布局尺寸（clientWidth/Height）而非 getBoundingClientRect：
      手机自动横屏时 #app 被 rotate(90deg)，getBoundingClientRect 会把宽高交换 */
   fitUI();
+  /* ★ v704 夸克（Quark）兼容：它的合成路径对 canvas 有已知问题（内容画了但不上屏）。
+     这里额外压低像素密度并强制独立合成层，减少它走异常路径的概率。 */
   DPR=Math.min(2,window.devicePixelRatio||1);
+
+  /* ★ v703 画布容量保护：安卓部分内核在后备像素超过 2048 时直接不出图（真机白屏的另一大来源）。
+     按最长边 2000 反算 DPR，清晰度略降但保证能显示。 */
+  { const _mx=Math.max(window.innerWidth||0, window.innerHeight||0, 1);
+    if(_mx*DPR>2000){ DPR=2000/_mx; }
+    if(DPR<0.6) DPR=0.6; }
   W=Math.max(1,field.clientWidth||window.innerWidth);
   H=Math.max(1,field.clientHeight||window.innerHeight);
+  /* ★ v700 兜底：真机上出现过 #field 尺寸塌成 0（inset 不支持 / 高度链断裂）⇒ 画布 1px ⇒ 整屏白。
+     这里在量到极小值时退回视口尺寸，保证画面总能画出来。 */
+  if(W<48||H<48){
+    W=Math.max(320, Math.round(window.innerWidth||0)||W);
+    H=Math.max(240, Math.round(window.innerHeight||0)||H);
+  }
   /* ★ v268 修「APP 用技能时闪黑屏」：只有尺寸真的变了才重设 canvas 宽高（赋值即清空画布，
      布局微抖也会黑一帧）。 */
   const _nw=Math.round(W*DPR*PERF), _nh=Math.round(H*DPR*PERF);
@@ -5555,11 +5659,38 @@ function resize(){
       const _bq=_bf.getContext('2d'); _bq.setTransform(DPR*PERF,0,0,DPR*PERF,0,0); window.__bsFxCtx=_bq; } }
   GY=H*0.79; SC=clamp(H/360,0.72,1.5);   /* ★ v270 用户指定：地面线上移，角色脚下的影子不再压到数值条 */
 }
+/* ★ v703 诊断角标（链接带 ?dbg=1 才显示）：画出画布尺寸、帧数、PERF/DPR、背景状态。
+   真机白屏时截一张就能判断是「没画」还是「画了没合成」。 */
+try{
+  if(/[?&]dbg=1/.test(location.search||'')){
+    var _dbg=document.createElement('div');
+    _dbg.id='dbgHud';
+    _dbg.style.cssText='position:absolute;left:6px;top:64px;z-index:99;pointer-events:none;font:11px/1.45 monospace;color:#b00;background:rgba(255,255,255,.88);padding:3px 6px;border:1px solid #b00;border-radius:4px;white-space:pre';
+    var _host=document.getElementById('field')||document.body;
+    _host.appendChild(_dbg);
+    setInterval(function(){
+      try{
+        _dbg.textContent='v703 cv '+cv.width+'x'+cv.height+' / css '+cv.clientWidth+'x'+cv.clientHeight+
+          '\nf '+(window.__fc||0)+'  perf '+PERF.toFixed(2)+'  dpr '+DPR.toFixed(2)+
+          '\nbg '+((IMGS.bgCity&&IMGS.bgCity.width)?('ok '+IMGS.bgCity.width):'null')+
+          '  fb '+(window.__forceFallbackBg?'Y':'N');
+      }catch(e){ _dbg.textContent='dbg error'; }
+    },300);
+  }
+}catch(e){}
 window.addEventListener('resize',resize);
 window.addEventListener('orientationchange',layoutOrientation);
 /* ★ v186 布局漂移自愈：#field 尺寸一变（血条行显隐、地址栏伸缩、旋转等）即重算画布，
    杜绝任何原因造成的底部留白 */
-if(window.ResizeObserver){ try{ new ResizeObserver(function(){ resize(); }).observe($('field')); }catch(e){} }
+/* ★ v700 画布重设节流 */
+var _rzLast=0, _rzTimer=null;
+function resizeSoft(){
+  var now=performance.now();
+  if(now-_rzLast>=130){ _rzLast=now; try{ resize(); }catch(e){} return; }
+  if(_rzTimer) return;
+  _rzTimer=setTimeout(function(){ _rzTimer=null; _rzLast=performance.now(); try{ resize(); }catch(e){} }, 150);
+}
+if(window.ResizeObserver){ try{ new ResizeObserver(function(){ resizeSoft(); }).observe($('field')); }catch(e){} }
 
 /* ---------- 竖屏自动横屏（旋转方案）+ 尝试锁定系统方向 ---------- */
 function layoutOrientation(){
@@ -5648,6 +5779,10 @@ window.__toySafe=function(){ if(TOY.ok) toyApplySafe(TOY.state); };
       const vv=window.visualViewport;
       const h=Math.round((vv&&vv.height)||window.innerHeight||0);
       if(h>0) document.documentElement.style.setProperty('--app-h', h+'px');
+      /* ★ v708 宽度也实测：#app 在 rot/land 下用 var(--app-w/--app-h) 铺满，
+         避免 dvw·dvh 与真实可视区差几十像素导致边缘露出深色缝（用户报的「黑线」）。 */
+      const w=Math.round((vv&&vv.width)||window.innerWidth||0);
+      if(w>0) document.documentElement.style.setProperty('--app-w', w+'px');
       const app=document.getElementById('app');
       if(!app) return;
       const off=(!rot && vv && vv.offsetTop>0)?vv.offsetTop:0;
@@ -7144,6 +7279,11 @@ function flash(id){
      opacity 会卡在中间值 ⇒ 整屏一直泛紫，并且这层每帧都要合成 ⇒ 卡。
      这里统一：触发前置 opacity=0、animationend 再清一次，并保留内联 0 当长期底。 */
   if(!e.__fg){ e.__fg=1; try{ e.addEventListener('animationend',function(){ try{ e.classList.remove('on'); e.style.opacity='0'; }catch(_){} }); }catch(_){} }
+  /* ★ v707 双保险：真机上 0.09s 的 fl 动画常被合成器整帧跳过，animationend 根本不派发
+     ⇒ .on 永远留着、opacity 卡在 1 ⇒ 整块战场被白层盖死（#fHit 是纯白层）。
+     这里用定时器兜底，无论动画有没有跑完，最迟 stale 之后都把浮层按下去。 */
+  try{ if(e.__ft) clearTimeout(e.__ft); }catch(_){}
+  e.__ft=setTimeout(function(){ try{ e.classList.remove('on'); e.style.opacity='0'; }catch(_){} }, 620);
   e.classList.remove('on'); e.style.opacity='0'; void e.offsetWidth; e.classList.add('on');
 }
 
@@ -7152,6 +7292,8 @@ function flash(id){
    ========================================================= */
 /* 本回合出招锁定：选定后技能栏整体变灰，直到下一回合开始才解禁 */
 function markActed(a,noCtl){
+  /* ★ v704 召唤姿立绘维持到下一次行动出手：跨回合才恢复（同回合的追加行动仍保持） */
+  try{ if(S.okkoSummonArt && S.okkoSummonTurn!==S.turnN) S.okkoSummonArt=0; }catch(e){}
   /* ★ v533 新招起手：清掉上一套未播完的气泡，别让台词跨招串台 */
   try{ queue.length=0; showing=false; qTimer=0; if(typeof bubble!=='undefined'&&bubble){ bubble.className=''; bubble.innerHTML=''; bubble.__live=false; } }catch(e){}
   /* ★ v666 用户新增机制：防御类技能（2 技）使用时 30% 触发「咒力操控」小游戏。
@@ -7576,7 +7718,7 @@ function gojoVoid(){
           addFx({type:'sukuDomWord',dur:2.4});   /* ★ v459 领域名字样同步放慢 */
           flash('fRed'===null?'fWhite':'fWhite'); shake();
           say('sys','★ 伏魔御厨子成立：领域内的必中斩击每回合对五条悟造成 10% 最大生命伤害。');
-    say('sys','★ 落花之情（御三家秘传）—— 斩击被咒力反击抵消：后续连击的伤害会被这层护体挡下（纯演出，不改变数值）。');
+    if(S.hero==='gojo') say('sys','★ 落花之情（御三家秘传）—— 斩击被咒力反击抵消：后续连击的伤害会被这层护体挡下（纯演出，不改变数值）。');   /* ★ v697 仅限五条悟 */
           say('sys','★ 术式熔断——五条悟的术式被对拼冲垮：除「反转术式」外无法使用任何技能！用「反转术式」治愈后恢复。');
           setTimeout(()=>{
             if(S.phase!=='fight') return;
@@ -7619,14 +7761,14 @@ function domainShiftResolve(){
   S.turnN++;                                           /* 直接开始新回合 */
   try{ ceRegenOnTurnStart(); }catch(e){}                /* ★ v567 回合开始立即恢复 2 格咒力／体力 */
   try{ mahaTurnStart(); }catch(e){}                    /* ★ v543 魔虚罗回合开始被动 */
-  S.actsLeft=1+(S.bonus||0)+1;                         /* 新回合行动 + 领域奖励 1 次行动力 */
+  S.actsLeft=1+(S.bonus||0);                           /* ★ v698 取消领域额外 +1 行动：直接进入下一回合 */
   try{ turnDmgReset(); }catch(e){}
   if(S.bonus>0) say('sys','★ 未用完的行动攒下 —— 本回合可行动 '+S.actsLeft+' 次！');
   S.bonus=0;
   S.acted=false; S.lastAct=''; S.turnWarn=false;
   S.turn=turnSec();                                    /* 重新计时 */
   $('redAlert').classList.remove('on'); $('warnMark').classList.remove('on');
-  say('sys','★ 领域展开 —— 时间暂停，宿傩的回合被跳过；新回合开始，并获得 1 次额外行动！');
+  say('sys','★ 领域展开 —— 宿傩这一回合被跳过；直接进入下一回合，仍是你的出手时机（宿傩的意图保留到下一回合）。');   /* ★ v698 */
   /* ★ v539 用户指定：额外行动力必须「看得见」——砸一行金色浮字，配合右上角行动力胶囊。 */
   try{ /* ★ v562 白字黑勾边、贴在玩家立绘右上角、字号略小不遮挡 */
         var _ap=actsMarkPos(), _hx=_ap.x, _hy=_ap.y;   /* ★ v575 改贴玩家名字正上方 */
@@ -7705,7 +7847,7 @@ function hurtHero(d,kind){
   /* ★ v540 用户指定：取消「携带电荷」的减伤（原来的 d*=0.90 底减与每层 −10% 一并移除）——
      电荷现在只加输出，不再当护甲。鹿紫云唯一的减伤只剩「电荷放出」当回合的电场。 */
   if(S.hero==='kashimo' && d>0){
-    if(S.kashFieldT===S.turnN && (S.kashField||0)>0) d*=(1-S.kashField);
+    if((S.kashFieldT===S.turnN || S.kashFieldT===S.turnN-1) && (S.kashField||0)>0) d*=(1-S.kashField);   /* ★ v700 电场持续本回合＋下一回合 */
     /* ★ v591：取整统一挪到函数末尾 */
   }
   /* ★ v56 真希·天与咒缚：免疫一切咒力伤害（仅物理斩击有效）；领域必中也无法锁定她
@@ -7802,7 +7944,7 @@ function hurtHero(d,kind){
       /* ★ v540 幻兽琥珀·强制续命：这两回合内生命不会被清空 ——
          本该死的一击只把血压到 1，并记下「这具身体已经死了」，等琥珀结束再结算消散。 */
       S.amberLethal=1; S.kashimo.hp=1;
-      try{ fxText(GX()+rnd(-12,12),GY-224*SC,'琥珀·续命','#e030c8',true); }catch(e){}
+      try{ fxText(GX()+rnd(-12,12),GY-224*SC,'幻兽琥珀','#fff',true,0,{edge:'#8b5cf6'});   /* ★ v698 白字紫边 */ }catch(e){}
       try{ say('sys','★ 幻兽琥珀·强制续命 —— 这一击足够致命，琥珀把命按住了（本回合不会倒下）。'); }catch(e){}
     }else{
       S.kashimo.hp=Math.max(0,_nh);
@@ -8768,8 +8910,8 @@ function actHe(){
 }
 
 /* ★ v676 新增语音（茈 / 日车三技能 / 真希一技能） */
-const V676_ZI="assets/7a1c0f3d92e5.wav";const V676_HIGU="assets/c4b8e61a07d9.wav";
-const V676_MAKI="assets/e92d5b3c81af.wav";
+const V676_ZI="assets/c6857ea0fddb.wav";const V676_HIGU="assets/60a5a2f2c2a9.wav";
+const V676_MAKI="assets/32b5956fc469.wav";
 /* ★ v683 用户指定：五条悟「茈」命中时叠加的 8bit 炸弹爆炸音（独立常驻音频元素，
    走 playCineSfx 的 soloHost 通道 ⇒ 与人声 / BGM 并行，不抢焦点、不打断）。
    触发点三处：苍赫·相撞、虚式·茈、无限制·茈。 */
@@ -9009,7 +9151,7 @@ function kindLabel(k){ const n=kindName(k); return n.length>6?n.slice(0,6):n; }
 /* ★ v419 用户指定：真希的文字与图案一律不用绿色，全部改灰黑（#3a3f45 系）。 */
 const SKILL_FX={
   gojo:    {word:'茈',        color:'#8b5cf6', stop:0.18, flash:'fPurple',  slow:0.55},
-  kashimo: {word:'幻兽琥珀',  color:'#e030c8', stop:0.15, flash:'fWhite',   slow:0.55},   /* ★ v115 招牌色回粉紫（与 fxManga／普攻雷一致） */
+  kashimo: {word:'',          color:'#e030c8', stop:0.15, flash:'fWhite',   slow:0.55},   /* ★ v698 用户取消文字动画 */   /* ★ v115 招牌色回粉紫（与 fxManga／普攻雷一致） */
   itadori: {word:'',      color:'#c0392b', stop:0.13, flash:'flashRed', slow:0.50},
   higuruma:{word:'', color:'#2b6cb0', stop:0.15, flash:'fWhite',   slow:0.60},   /* ★ v428 去掉审判·下达招牌字 */
   okkotsu: {word:'',  color:'#7c3aed', stop:0.20, flash:'fPurple',  slow:0.60},
@@ -9278,8 +9420,8 @@ function kashAtk(){
   setTimeout(()=>{
     if(S.phase!=='fight') return;
     /* ★ v393 电压：每一层电荷让雷的输出 +12%（3 层 = +36%），但同时让自己更脆（见 hurtHero） */
-    const _mul=1+0.10*_ch;   /* ★ v480 层增益 15% → 10%（满 5 层 ×1.5） */
-    const d=Math.round(SUK_MAXHP*rnd(0.10,0.15)*_mul*10)/10;   /* ★ v480 基础 10~15% ×（1+0.10×层） */   /* ★ v410 用户指定：一技能再降 5%（9.2~13.8% → 8.74~13.11%，含电压 _mul 加成） */   /* ★ v395 口径统一：咒力电击·雷 10.7~16%（×电荷加成 _mul） */   /* 幻兽琥珀期间普攻 ×2 */
+    const _mul=1+0.05*_ch;   /* ★ v700 用户指定：层增益 10% → 5%（满 5 层 ×1.25） */
+    const d=Math.round(10*_mul*10)/10;   /* ★ v700 用户指定：基础 10 点 ×（1+5%×层） */   /* ★ v480 基础 10~15% ×（1+0.10×层） */   /* ★ v410 用户指定：一技能再降 5%（9.2~13.8% → 8.74~13.11%，含电压 _mul 加成） */   /* ★ v395 口径统一：咒力电击·雷 10.7~16%（×电荷加成 _mul） */   /* 幻兽琥珀期间普攻 ×2 */
     say('kash',pick(['「雷——」','「提高音量！！」','「生前葬，开场。」']));
     /* ★ v391 原作向：鹿紫云的术式就是把咒力转成电。宿傩上回合用了术式 ⇒ 残留的咒力一并吸过来，
        这一击多蓄 1 层（打得到、也吸得到）。所以「宿傩越凶，你充得越快」——但他也越容易把你打死。 */
@@ -9298,9 +9440,9 @@ function kashAtk(){
         syncHud();
       },940);   /* ★ v605 等漫画立绘与文字图案一起消失后才起球面切割 */
     }
-    say('sys','咒力电击·雷 —— 电荷 '+(S.charge||0)+'/5（每层输出 +10%；电荷不再减伤；4 层起附赠二段雷）'
+    say('sys','咒力电击·雷 —— 电荷 '+(S.charge||0)+'/5（每层输出 +5%；电荷不再减伤；4 层起附赠二段雷）'
       +(_evi?'；宿傩上回合动用术式，残留咒力一并吸来 +1 层':'')+'。'
-      +((S.charge||0)>=5?'★ 电荷已满 —— 「电荷放出」可吃满 23%。':((S.charge||0)>=3?'★ 电荷 ≥3 层 ——「电荷放出」已能吃满 23%；生命压到 40% 以下即可解放「幻兽琥珀」。':'')));
+      +((S.charge||0)>=5?'★ 电荷已满 —— 「电荷放出」可吃满 3 层（36 点）。':((S.charge||0)>=3?'★ 电荷 ≥3 层 ——「电荷放出」可吃满 3 层（36 点）；生命压到 40% 以下即可解放「幻兽琥珀」。':'')));
     syncHud();
   },170);
 }
@@ -9315,8 +9457,8 @@ function kashDischarge(){
   if(_ch<=0){ say('sys','身上没有电荷 —— 先用「咒力电击·雷」蓄电，才有东西可以放。'); return; }
   if((S.kashimo.ce||0)<ceCost('kashimo','guard')){ say('sys','咒力不足 '+cePipFor('kashimo','guard')+' 点——无法把电荷导出体外。'); return; }
   S.kashimo.ce-=ceCost('kashimo','guard');
-  S.charge=0;                                     /* ★ v540 用户指定：一次放光，全部清空 */
-  S.kashField=Math.min(0.75,0.15+0.15*_ch);       /* 本回合电场减伤：15% + 每层 15%（3 层 60%） */
+  S.charge=Math.max(0,(S.charge||0)-3);           /* ★ v700 用户指定：放完 −3 层（不足 3 则清零） */
+  S.kashField=Math.min(0.75,0.15+0.15*_ch);       /* 电场减伤：15% + 每层 15%（3 层 60%），本回合＋下回合 */
   S.kashFieldT=S.turnN;
   markActed('guard');
   S.gojo.pose='cast'; S.gojo.poseT=0.5;
@@ -9326,10 +9468,10 @@ function kashDischarge(){
   say('kash','「散开。」');
   setTimeout(()=>{
     if(S.phase!=='fight') return;
-    const d=SUK_MAXHP*0.075*_ch;   /* ★ v540 每层 7.5%，最多 3 层 */
+    const d=12*_ch;   /* ★ v700 用户指定：12 点 × 层数（1/2/3 层 = 12/24/36） */
     hitSukuna(d,true,'hollow',false,false,'kash_discharge',true);
-    say('sys','★ 电荷放出 —— 一次性放光全部电荷（计入 '+_ch+' 层），造成 '+sukPct(d*(DF().heroDmg||1))+' 必中雷击（无视魔虚罗适应）；'
-      +'本回合受到的伤害 −'+Math.round(S.kashField*100)+'%。'
+    say('sys','★ 电荷放出 —— 放出 3 层（计 '+_ch+' 层，余 '+(S.charge||0)+' 层），造成 '+sukPct(d*(DF().heroDmg||1))+' 必中雷击（无视魔虚罗适应）；'
+      +'本回合与下一回合受到的伤害 −'+Math.round(S.kashField*100)+'%。'
       +'。');   /* ★ v646 完美格挡已移除 */
     syncHud();
   },160);
@@ -9353,7 +9495,7 @@ function kashUlt(){
   /* ★ v540 用户指定：琥珀 = 强制续命 2 回合的限时形态（解放当回合不计数）：
      期间生命不会被清空、每回合额外 +1 层电荷；结束时生命早已为空 ⇒ 立绘消散下场，
      否则回到常态（术式解放本局已用尽，不再常驻）。 */
-  S.amber=2; S.amberOn=1; S.amberLethal=0; S.amberCastTurn=S.turnN; S.amberTagHide=0; S.amberForeverMsg=0;
+  S.amber=3; S.amberOn=1;   /* ★ v699 用户指定：2 → 3 回合 */ S.amberLethal=0; S.amberCastTurn=S.turnN; S.amberTagHide=0; S.amberForeverMsg=0;
   try{__haptic(45);}catch(e){}   /* ★ v586 震动：幻兽琥珀·解放 */
   markActed('hollow');
   /* ★ v46 解放不再额外扣时间（琥珀本身已是 2 回合制） */
@@ -9376,7 +9518,7 @@ function kashUlt(){
     addFx({type:'kashAura',dur:0.95,x:GX(),y:GY-92*SC});
     say('kash','「——雷，还没停。」');
     say('narr','旁白：四百年的咒力在体内炸开。他没有朝对手出手 —— 这一次，他把所有的电都留给了自己。');
-    say('sys','★ 幻兽琥珀·解放 —— 进入形态：接下来 2 回合生命不会被清空（致命伤只把血压到 1），每回合额外 +1 层电荷。撑过去回到常态，撑不过去就消散下场。');
+    say('sys','★ 幻兽琥珀·解放 —— 进入形态：接下来 3 回合生命不会被清空（致命伤只把血压到 1），每回合额外 +1 层电荷。撑过去回到常态，撑不过去就消散下场。');
     syncHud();
   },1150);
   syncHud();
@@ -9877,6 +10019,23 @@ function drawAgyoBody(){
 
 /* ★ 宿傩显现原身（四臂二面）：生命值全满 + 压制力提升。
    原作里他是被逼到极限，才会舍弃伏黑惠的肉体、现出真正的形态。 */
+/* ★ v699 用户指定：宿傎二阶段聚焦——全场黑幕，立绘从画面中间底部向上滑到中心，
+   随后黑幕收起、二阶段立绘出现、游戏继续。 */
+function playSuku2Cine(){
+  try{
+    _suku2At=performance.now();
+    const box=document.getElementById('suku2Cine'), im=document.getElementById('suku2Art');
+    if(!box||!im) return;
+    if(!im.getAttribute('src') || im.getAttribute('src')==='') im.src=IMG.k699suku2;
+    box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
+    setTimeout(function(){
+      try{ box.style.transition='opacity .26s ease'; box.style.opacity='0'; }catch(e){}
+      setTimeout(function(){
+        try{ box.classList.remove('on'); box.style.opacity=''; box.style.transition=''; }catch(e){}
+      }, 300);
+    }, 1500);
+  }catch(e){}
+}
 function sukunaTrueForm(){
   /* ★ 以前这里要求 phase==='fight'：一旦琥珀打出的同一瞬间角色也倒下（phase 已变成 'over'），
      整段原身演出就被吞掉 —— 玩家看到的就是「琥珀放完，宿傩什么都没变」。
@@ -9899,6 +10058,7 @@ function sukunaTrueForm(){
   try{ S.hitStop=Math.max(S.hitStop||0,0.26); }catch(e){}
   /* ★ v669 用户指定：原身出场加聚焦 —— 四周压暗、视线锁在他身上 */
   try{ const _tf=document.getElementById('trueFocus'); if(_tf){ _tf.classList.remove('on'); void _tf.offsetWidth; _tf.classList.add('on'); } }catch(e){}
+  try{ playSuku2Cine(); }catch(e){}   /* ★ v699 全场黑幕 + 立绘上滑 */
   try{ say('sys','★ 时间暂停 —— 宿傩正在舍弃伏黑惠的肉体。'); }catch(e){}
   /* 立绘万一没加载成功（移动端内存吃紧时会丢），这里再补一次 */
    if(!IMGS.sukuTrue&&IMG.sukuTrue){ setTimeout(function(){ try{ loadRGBA('sukuTrue',IMG.sukuTrue); }catch(e){} },80); }   /* ★ v662 兜底解码改到下一拍，别在转场帧同步烤 tint */
@@ -10732,7 +10892,7 @@ function stageReset(){
   const hi=$('heroIntro'); if(hi){ hi.style.animation='none'; hi.style.display='none'; }
   clearTimeout(S.introHold); S.introHold=null;
   /* 闪层：动画中断会把 opacity 卡在 1（整屏发白 / 泛紫），强制归零 */
-  ['fWhite','fPurple','fStage'].forEach(id=>{
+  ['fWhite','fPurple','fStage','fHit'].forEach(id=>{   /* ★ v707 补 fHit（纯白层，漏它就会整屏白到底） */
     const el=$(id); if(!el) return;
     el.classList.remove('on');
     el.style.animation='none'; el.style.opacity='0';
@@ -12113,10 +12273,10 @@ function drawRika(){
   const im=smartFeather(IMGS.rikaArt);   /* ★ v538 四边虚化 */
   if(im){
     const g=(typeof mahoBodyGeom==='function')?mahoBodyGeom():{h:H*0.6,gap:6*SC};
-    let h=g.h*ART_S, w=h*im.width/im.height;   /* ★ v695 里香跟随全局 0.9（魔虚罗除外） */
+    let h=g.h*ART_S*1.1, w=h*im.width/im.height;   /* ★ v704 用户指定：里香再放大 0.1x */
     /* ★ v62 里香再左移 + 缩小 + 加转：离开魔虚罗、不遮乙骨（实心内容零重叠，多设备校验） */
     /* ★ v421 用户指定：略向右移 + 适当增大；图层改到乙骨之下（被乙骨挡住 = 不互相遮脸） */
-    const wMax=W*0.205;
+    const wMax=W*0.225;   /* ★ v704 同步放宽，否则放大被裁回原宽 */
     if(w>wMax){ w=wMax; h=w*im.height/im.width; }
     let x=GX()+gojoW()*0.66;
     let cy=H*0.215+Math.sin(S.t*1.8)*4*SC;
@@ -13017,7 +13177,9 @@ function sukunaTurn(){
       S.suk.pose='cast'; S.suk.poseT=0.8;
       S.sukLast='';                       /* 本回合没有出招：术式复制无从参考 */
       addFx({type:DOMWORD,dur:0.9});
-      say('sys','★ '+DOMNAME+' —— 无限的情报灌入宿傩脑内：术式熔断的宿傩只能动用反转术式。');
+      say('sys','★ '+DOMNAME+' —— '+(ISOKKO
+        ? '剑林绞杀之下，术式熔断的宿傩只能动用反转术式。'
+        : '无限的情报灌入宿傩脑内：术式熔断的宿傩只能动用反转术式。'));
       sukunaRCT();
       riteTryChannel();   /* ★ v240 领域内以「反转术式」修复的回合不攻击 ⇒ 可读条（机率同普通） */
     }else if(S.mahaDead && S.trueForm && misagoTurn){
@@ -13046,7 +13208,7 @@ function sukunaTurn(){
         /* ★ v93 非笼罩回合照常攻击；★ v95 随机池扩展：除「伏魔御厨子」外的全部技能
            ——近身斩击／斩击波／灶·开（二阶段起，与规则文一致）／反转术式（血量偏低随机） */
         if(!ISOKKO) say('sys','★ 无量空处 —— 宿傩使用「领域展延」：以自身领域包裹己身，强行挣脱无限情报的束缚，恢复行动。');
-        say('sys','★ '+DOMNAME+' —— 原身宿傩在非笼罩回合强行维持咒力输出，照常发动攻击！（仍受信息洪流侵蚀）');
+        say('sys','★ '+DOMNAME+' —— 原身宿傩在非笼罩回合强行维持咒力输出，照常发动攻击！'+(ISOKKO?'（仍受剑林绞杀侵蚀）':'（仍受信息洪流侵蚀）'));
         const pool=['melee','wave','melee'];
         if(S.stage>=2) pool.push('flame','flame');
         if(S.trueForm && !S.sukuNoShinbu) pool.push('bolt');   /* ★ v214 原身新增「神武解：电击」 */
@@ -13073,7 +13235,9 @@ function sukunaTurn(){
       S.suk.pose='cast'; S.suk.poseT=0.8;
       S.sukLast='';                       /* 本回合没有出招：术式复制无从参考 */
       addFx({type:DOMWORD,dur:0.9});
-      say('sys','★ '+DOMNAME+' —— 无限的情报灌入宿傩脑内：本回合无法发动攻击。');
+      say('sys','★ '+DOMNAME+' —— '+(ISOKKO
+        ? '宿傩以「弥须葛笼」勉强架住四面剑林，腾不出手反击：本回合无法发动攻击。'
+        : '无限的情报灌入宿傩脑内：本回合无法发动攻击。'));
       riteTryChannel();   /* ★ v240 附身形不会真的读（非原身直接拦掉），保留调用统一入口 */
     }
     /* ★ v81 信息洪流侵蚀：宿傩每回合 -5% 最大生命 */
@@ -16114,8 +16278,85 @@ function getCurseGlyph(){
   return null;
 }
 let _bgStatic=null,_bgStaticKey='';
+/* ★ v703 判断一张图是否「真的画得出来」：缩到 12×12 采样，统计有墨像素。
+   手机上内存吃紧时，大图 decode 会得到一张空壳（width 有值、内容全空），
+   只看 width 会误判为就绪，于是把白图铺满战场。 */
+function imgHasInk(im){
+  try{
+    if(!im || !im.width) return false;
+    var n=12, c=document.createElement('canvas'); c.width=n; c.height=n;
+    var g=c.getContext('2d',{willReadFrequently:true});
+    if(!g) return true;
+    g.drawImage(im,0,0,n,n);
+    var d=g.getImageData(0,0,n,n).data, ink=0;
+    for(var i=0;i<d.length;i+=4){
+      if(d[i+3]<8) continue;
+      var v=(d[i]+d[i+1]+d[i+2])/3;
+      if(v<236) ink++;
+    }
+    return ink>=3;
+  }catch(e){ return true; }
+}
+/* ★ v706 用户指定：场景破坏不再用画面底部的瓦砾带示意，而是把背景本身按等级画坏。
+   0 完好 / 1 裂纹+碎石 / 2 加楼体缺口 / 3 加烟尘 / 4 加整体压灰。
+   全部纯 canvas 绘制（漫画线稿风），不新增素材，构图与原背景完全对齐。 */
+function bakeDamage(g,lv,W,H,SC){
+  if(!lv) return;
+  const gy=H*0.62;
+  let seed=97+lv*137;
+  const rnd=function(){ seed=(seed*9301+49297)%233280; return seed/233280; };
+  g.save();
+  /* 地面裂缝 */
+  g.strokeStyle='rgba(20,16,12,'+(0.55+0.07*lv).toFixed(2)+')';
+  g.lineWidth=Math.max(1.4,2.1*SC);
+  for(let i=0;i<lv*5;i++){
+    let x=W*rnd(), y=gy+H*0.02+rnd()*H*0.30;
+    g.beginPath(); g.moveTo(x,y);
+    for(let k=0;k<4;k++){ x+=(rnd()-0.5)*W*0.10; y+=(rnd()-0.28)*H*0.05; g.lineTo(x,y); }
+    g.stroke();
+  }
+  /* 碎石堆 */
+  g.fillStyle='rgba(28,24,20,'+(0.30+0.07*lv).toFixed(2)+')';
+  for(let i=0;i<lv*10;i++){
+    const bw=W*(0.02+rnd()*0.05), bh=H*(0.012+rnd()*0.03);
+    const x=W*rnd(), y=gy+H*(0.02+rnd()*0.30);
+    g.beginPath(); g.moveTo(x,y); g.lineTo(x+bw*0.32,y-bh); g.lineTo(x+bw*0.72,y-bh*0.86); g.lineTo(x+bw,y-bh*0.12); g.lineTo(x+bw*0.94,y); g.closePath(); g.fill();
+  }
+  /* 楼体缺口（用纸色「挖」掉一块，模拟塌了一角） */
+  if(lv>=2){
+    g.fillStyle='rgba(247,244,238,.80)';
+    g.lineWidth=Math.max(1,1.2*SC);
+    g.strokeStyle='rgba(30,26,22,.45)';
+    for(let i=0;i<lv*2;i++){
+      const x=W*((i%2)?(0.60+rnd()*0.34):(0.04+rnd()*0.30));
+      const y=H*(0.10+rnd()*0.28);
+      const w=W*(0.045+rnd()*0.075), h=H*(0.07+rnd()*0.14);
+      g.beginPath();
+      g.moveTo(x,y); g.lineTo(x+w,y+h*0.32); g.lineTo(x+w*0.78,y+h); g.lineTo(x,y+h*0.66);
+      g.closePath(); g.fill(); g.stroke();
+    }
+  }
+  /* 烟尘 */
+  if(lv>=3){
+    for(let i=0;i<6;i++){
+      const cx=W*rnd(), cy=H*(0.16+rnd()*0.34), r=H*(0.05+rnd()*0.09);
+      const rg=g.createRadialGradient(cx,cy,r*0.2,cx,cy,r);
+      rg.addColorStop(0,'rgba(104,96,88,'+(0.20+0.05*lv).toFixed(2)+')');
+      rg.addColorStop(1,'rgba(118,110,102,0)');
+      g.fillStyle=rg; g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.fill();
+    }
+  }
+  /* 最高级整体压灰 */
+  if(lv>=4){ g.fillStyle='rgba(56,50,44,.10)'; g.fillRect(0,0,W,H); }
+  g.restore();
+}
 function bgStatic(){
-  const key=W+'|'+H+'|'+SC.toFixed(3)+'|'+GY.toFixed(1)+'|'+PERF+'|'+DPR;
+  /* ★ v702 真机白屏根因：街景图没就绪时旧版仍会烘焙一张「几乎全透明」的画布，
+     drawBg 画上去等于空白 ⇒ 露出 #field 白底 ⇒ 整屏纯白。
+     现在未就绪直接返回 null，由 drawBg 走纯 canvas 兜底背景（纸色 + 剪影）。 */
+  if(!imgHasInk(IMGS.bgCity)){ _bgStatic=null; _bgStaticKey=''; return null; }   /* ★ v703 空壳图也当未就绪 */
+  const _lv=(typeof streetLv==='function')?streetLv():0;
+  const key=W+'|'+H+'|'+SC.toFixed(3)+'|'+GY.toFixed(1)+'|'+PERF+'|'+DPR+'|d'+_lv;   /* ★ v706 破坏等级进缓存键 */
   if(_bgStatic&&_bgStaticKey===key) return _bgStatic;
   const c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(W*DPR*PERF)); c.height=Math.max(1,Math.round(H*DPR*PERF));
@@ -16154,6 +16395,7 @@ function bgStatic(){
   _bgFade.addColorStop(1,'rgba(247,244,238,0.9)');
   g.fillStyle=_bgFade; g.fillRect(0,H*0.90,W,H*0.10);
   g.restore();
+  bakeDamage(g,_lv,W,H,SC);   /* ★ v706 按破坏等级把背景画坏 */
   _bgStatic=c; _bgStaticKey=key; return c;
 }
 /* ★ v444 用户指定：领域对拼的「气流冲击」——
@@ -16575,7 +16817,31 @@ function drawClashShatter(d){
   if(p>0.90&&p<0.965){ ctx.fillStyle='rgba(255,255,255,'+((0.965-p)/0.065*0.42)+')'; ctx.fillRect(0,0,W,H); }
 }
 
+/* ★ v702 背景素材未就绪时的兜底场景：全部用 canvas 画，零图片依赖。
+   保证「素材还在解码」时玩家看到的是一个场地，而不是刺眼的白屏。 */
+function drawFallbackBg(){
+  try{
+    const gy=H*0.66;
+    ctx.save();
+    ctx.fillStyle='#f4efe6'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,255,255,.5)'; ctx.fillRect(0,0,W,H*0.32);
+    for(let i=0;i<9;i++){
+      const bw=W*0.082, bh=H*(0.09+(((i*37)%50)/100)*0.24);
+      ctx.fillStyle='rgba(146,132,120,'+(0.14+((i%3)*0.03)).toFixed(2)+')';
+      ctx.fillRect(W*(0.02+i*0.108), gy-bh, bw, bh);
+    }
+    ctx.fillStyle='rgba(146,132,120,.26)'; ctx.fillRect(0,gy,W,H-gy);
+    ctx.fillStyle='rgba(146,132,120,.16)'; ctx.fillRect(0,0,W,3);
+    ctx.restore();
+  }catch(e){}
+}
 function drawBg(){
+  /* ★ v703 若背景图解码为空（手机上内存不足常见），画面会整片白且 bgStatic 仍「有内容」。
+     这里由 screenGuard 置的开关接管：强制走兜底场地；10 秒后自动清掉，再试一次真实背景。 */
+  try{
+    if(window.__forceFallbackBg && performance.now()-(window.__ffAt||0)>10000){ window.__forceFallbackBg=0; }
+  }catch(e){}
+  if(window.__forceFallbackBg){ drawFallbackBg(); return; }
   if(S.worldBlack){ ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H); return; }   /* ★ v471 世界斩期间背景转黑 */
   /* ★ v81 领域对拼：左＝无量空处，右＝伏魔御厨子，交界处竖向白色模糊对拼线 */
   if(S.domClash){
@@ -16642,8 +16908,8 @@ function drawBg(){
   if(S.phase==='domain'){ drawDomainBg(); return; }
   /* ★ v166 静态背景层：一次 drawImage 取代每帧重绘（见上方 bgStatic） */
   const _bs=bgStatic();
-  if(_bs) ctx.drawImage(_bs,0,0,W,H);
-  drawStreetDamage();   /* ★ v450 街道破坏度：裂缝／粉尘逐级叠加 */
+  if(_bs){ ctx.drawImage(_bs,0,0,W,H); }   /* ★ v706 破坏已烘焙进背景本身，不再叠加底部瓦砾带 */
+  else drawFallbackBg();   /* ★ v702 素材未就绪：画兜底场景，绝不空白 */
   /* ★ v555 用户指定：删除宿傩攻击时的黑色放射线群（S.speed 保留，其余特效不受影响） */
 }
 
@@ -16734,9 +17000,11 @@ var PUP={
   sukuOpenArt: {sl:[136,86,136],  hair:{x0:0.55,x1:0.99,tipsY:0.01,pivotY:0.20}, hands:[{cx:0.23,cy:0.38,rx:0.11,ry:0.16}]},
   clashSukuArt:{sl:[136,84,136],  hair:{x0:0.23,x1:0.51,tipsY:0.01,pivotY:0.11}, hands:[{cx:0.25,cy:0.13,rx:0.06,ry:0.05},{cx:0.24,cy:0.29,rx:0.05,ry:0.04}]},
   /* 68虎杖（兜帽遮头，无头发可动 ⇒ 只做双手；左右幅度 lr 0.4 收敛） */
-  ita68feather:{sl:[136,84,136], amp:1.6, handAmp:4.2, hairSpd:0.55,
+  /* ★ v709 用户指定：只保留兜帽的飘动 —— 去掉双手的摆动（hands 清空），
+     整体轻摆从「左右」改成「上下」（lr:0 关掉横向，bobY 给纵向），幅度比原来的 4px 再收一档。 */
+  ita68feather:{sl:[136,84,136], amp:1.6, handAmp:0, hairSpd:0.55, lr:0, bobY:3,
                 hair:{x0:0.28,x1:0.70,tipsY:0.02,pivotY:0.22},
-                hands:[{cx:0.20,cy:0.71,rx:0.12,ry:0.10},{cx:0.33,cy:0.87,rx:0.10,ry:0.09}]},   /* ★ v691 修正：第二只手（腕带）实际在 x0.33 */
+                hands:[]},
   /* 日车宽见：常姿持槌双手 / 处刑人形态（右侧竖排字在保护区外） */
   higuruma:    {sl:[136,84,136],  hair:{x0:0.29,x1:0.52,tipsY:0.01,pivotY:0.11}, hands:[{cx:0.32,cy:0.28,rx:0.06,ry:0.05},{cx:0.45,cy:0.34,rx:0.07,ry:0.05}]},
   higuSword:   {sl:[136,84,136],  hair:{x0:0.13,x1:0.43,tipsY:0.27,pivotY:0.48}, hands:[{cx:0.50,cy:0.66,rx:0.09,ry:0.06}]},
@@ -16955,6 +17223,7 @@ function drawGojo(){
   /* ★ v299 用户指定：无量空处内的领域姿立绘顺时针旋转10度（绕图像中心旋转，脚下位置不变） */
   if(cut===IMGS.gojoVoidPose){ ctx.translate(0,-h*0.5); ctx.rotate(10*Math.PI/180); ctx.translate(0,h*0.5); }
   if(_van>0) ctx.globalAlpha=1-_van;                 /* ★ v231 瞬身淡出 */
+
   if(pupKey) pupDraw(pupKey,cut,-w/2,-h,w,h); else ctx.drawImage(cut,-w/2,-h,w,h);   /* ★ v686 木偶动画 */
   if(hurt>0){
     ctx.globalAlpha=Math.min(1,hurt*1.7);
@@ -17043,7 +17312,7 @@ function domCutFeather4(im){
 const _smartFade=new WeakMap();
 /* ★ v694 大图降采样缓存：穿血等漫画图实测 3000px+，每帧按原尺寸建蒙版 canvas
    会分配几十 MB，手机端直接卡死。这里按长边降到上限内并缓存。 */
-var _FITCACHE={};
+var _FITCACHE={}, _fitCnt=0;
 function fitImg(im,maxSide){
   try{
     if(!im) return im;
@@ -17053,11 +17322,12 @@ function fitImg(im,maxSide){
     if(mx<=cap) return im;
     var key='f'+cap+'|'+((im.src||'canvas').slice(-28));
     if(_FITCACHE[key]) return _FITCACHE[key];
+    if(_fitCnt>10){ _FITCACHE={}; _fitCnt=0; }   /* ★ v700 上限 10 张，避免离屏 canvas 膨胀 */
     var sc=cap/mx, cw=Math.max(1,Math.round(w*sc)), ch=Math.max(1,Math.round(h*sc));
     var c=document.createElement('canvas'); c.width=cw; c.height=ch;
     var g=c.getContext('2d'); if(!g) return im;
     g.drawImage(im,0,0,cw,ch);
-    _FITCACHE[key]=c; return c;
+    _FITCACHE[key]=c; _fitCnt++; return c;
   }catch(e){ return im; }
 }
 function smartFeather(im){
@@ -17232,6 +17502,8 @@ function drawSukuna(){
   ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,cy,h*0.5,0,Math.PI*2); ctx.fill(); ctx.restore();
   ctx.save();
   ctx.translate(x+(S.sukShove||0),baseY+bob*0.25); ctx.rotate(rot);   /* ★ v408 打击感第 2 层：受击/前冲位移 */
+  if(tfNow){ try{ cut=smartFeather(cut); }catch(e){} }   /* ★ v699 原身立绘四边虚化（仅 drawSukuna） */
+  if(tfNow){ try{ cut=smartFeather(cut); }catch(e){} }   /* ★ v699 原身立绘四边虚化（仅 drawSukuna） */
   if(pupKey) pupDraw(pupKey,cut,-w/2,-h,w,h); else ctx.drawImage(cut,-w/2,-h,w,h);   /* ★ v688 木偶动画 */
   /* ★ 受击叠色：原身用 sukuTrueRed，通常态用 sukuRed */
   const redImg=(tfNow&&IMGS.sukuTrue)?IMGS.sukuTrueRed:IMGS.sukuRed;
@@ -17282,6 +17554,24 @@ function drawKashimo(){
   if(cut){
     if(!rel){
       if(_pupK) pupDraw(_pupK,cut,-w/2,-h,w,h); else ctx.drawImage(cut,-w/2,-h,w,h);   /* ★ v686 木偶动画 */
+  /* ★ v699 幻兽琥珀：左下角「幻兽琥珀」、右上角「術式解放」 */
+  if(S.amberOn && S.phase==='fight'){
+    try{
+      const wl=IMGS.k699amw, wr=IMGS.k699jutsu;
+      if(wl && wl.width){
+        const hh=h*0.60, ww=hh*wl.width/wl.height;
+        ctx.save(); ctx.globalAlpha=0.94;
+        ctx.drawImage(wl, (GX()-w/2)-ww*0.16, (GY-hh*0.94), ww, hh);
+        ctx.restore();
+      }
+      if(wr && wr.width){
+        const hh=h*0.44, ww=hh*wr.width/wr.height;
+        ctx.save(); ctx.globalAlpha=0.94;
+        ctx.drawImage(wr, (GX()+w/2)-ww*0.55, (GY-h*0.98), ww, hh);
+        ctx.restore();
+      }
+    }catch(e){}
+  }
     }else{
       /* ★ v130 修 BUG：原先 'lighter' 加色叠色 + shadowBlur 粉光晕，在浅色背景上会把整张立绘
          「烧」成粉白雾（用户所见：鹿紫与宿傩立绘都变得极透明）。
@@ -17707,7 +17997,7 @@ function drawIta68Art(){
   const gx=GX(), gy=GY, scv=SC;
   /* ★ v683 用户指定：68 待机由「上下浮动」改为「左右轻微浮动」（幅度 4px，比原来 5px 更收敛）。
      仅在「非黑闪窗口 / 非穿血窗口 / 非瞬身中」叠加，避免干扰既有校准位。 */
-  const _idleSway=(!_bfW&&!_ch&&(!('number'===typeof S.i68DashAt)||((_now-S.i68DashAt)/1000)>=(S.i68DashDur||1.15)))?(Math.sin(S.t*1.9)*4*scv):0;
+  const _idleBob=(!_bfW&&!_ch&&(!('number'===typeof S.i68DashAt)||((_now-S.i68DashAt)/1000)>=(S.i68DashDur||1.15)))?(Math.sin(S.t*1.9)*2*scv):0;   /* ★ v709 左右浮动 4px → 上下 2px */
   /* ★ v597 黑闪瞬身：0~0.20 突进、0.20~0.64 定在宿傩身前、0.64~0.88 回位 */
   let _dx=0, _sc=1;
   const _dd=S.i68DashDur||1.15;
@@ -17729,7 +18019,7 @@ function drawIta68Art(){
   /* ★ v596e 与宿傩同高、同脚底基线（GY）：drawImage 顶部=gy-hh、底部=gy
      ★ v599 用户指定：穿血时立绘不再站在原位，而是落到放射图案里那个虚化人形的座位上（红圈处） */
   const hh=sukHeight()*(_ch?0.738:(_bfW?0.92:1)), ww=hh*(im.width/im.height);   /* ★ v649 穿血漫画图案 0.9×（0.82→0.738） */   /* ★ v612 穿血立绘 0.82 */   /* ★ v604 黑闪立绘略小 */
-  let ax=gx-ww/2-10*scv+_dx+(_pup68?0:_idleSway), ay=gy-hh;   /* ★ v683 待机改左右轻微浮动；★ v689 接木偶后交由 pupDraw（lr 0.4） */
+  let ax=gx-ww/2-10*scv+_dx, ay=gy-hh+(_pup68?0:_idleBob);   /* ★ v709 待机浮动改纵向（木偶态由 bobY 接管） */
   /* ★ v652 穿血：立绘留在自己的站位上 —— 图案的放射中心与空洞都按 i68HeroBox 对齐，
      挪到别处会被图案整个盖住（用户报「立绘看不见」）。 */
   if(_ch){ ax+=16*scv; ay=(gy-sukHeight()*0.5)-hh*0.5-10*scv; }   /* ★ v653 用户指定：立绘再往右上少许 */
@@ -19547,7 +19837,7 @@ function drawFx(){
               fade*0.6*(1-Math.max(0,(q+0.5-0.48)/0.52)));
           }
           try{
-            ctx.save(); ctx.filter=(typeof FX_LITE!=='undefined'&&FX_LITE)?'none':('blur('+(3.2*s)+'px)'); ctx.globalAlpha=fade*0.55;
+            ctx.save(); ctx.filter=(!CANVAS_FILTER_OK||(typeof FX_LITE!=='undefined'&&FX_LITE))?'none':('blur('+(3.2*s)+'px)'); ctx.globalAlpha=fade*0.55;
             ctx.strokeStyle='rgba(255,255,255,.62)'; ctx.lineWidth=4.4*s;
             ctx.beginPath(); ctx.moveTo(L*0.08,0); ctx.lineTo(L*0.47,0); ctx.stroke(); ctx.restore();
           }catch(e){}
@@ -23933,9 +24223,11 @@ function drawOkkotsu(){
   /* ★ v482 用户指定：按下领域展开的「当下」立绘立刻换成领域姿（含整段展开演出），
      领域完全展开（okkoDomIn 走到 1）之后就换回普通／残血立绘。 */
   const _castDom=(!!IMGS.okkoDomArt && (!!S.okkoDomCast || (S.okkoDom>0 && (S.okkoDomIn==null || S.okkoDomIn<0.995))));
-  const _k=_castDom?'okkoDomArt':(((S.okkoRelT>0)&&IMGS.okkoRel)?'okkoRel':((curHp()<70&&IMGS.okkoLow)?'okkoLow':'okko'));
+  /* ★ v704 用户指定：用「里香·召唤」时立绘换成 summon 图，直到下一次行动出手才恢复 */
+  const _summon=(!!S.okkoSummonArt && !!IMGS.okkoSummon);
+  const _k=_castDom?'okkoDomArt':(_summon?'okkoSummon':(((S.okkoRelT>0)&&IMGS.okkoRel)?'okkoRel':((curHp()<70&&IMGS.okkoLow)?'okkoLow':'okko')));
   return drawCutHero(_k,
-  {glow:'rgba(124,58,237,.9)', ring:'#a78bfa', bob:2.0, rot:(_k==='okko'?Math.PI/18:0), h:((_k==='okkoLow')?function(){return H*0.42;}:((_k==='okkoDomArt')?function(){return H*0.51;}:((_k==='okkoRel')?function(){return H*0.50;}:null)))})||drawFighter(); }   /* ★ v243 只旋转普通立绘；领域/解放立绘不转 */
+  {glow:'rgba(124,58,237,.9)', ring:'#a78bfa', bob:2.0, rot:(_k==='okko'?Math.PI/18:0), h:((_k==='okkoLow')?function(){return H*0.42;}:((_k==='okkoDomArt')?function(){return H*0.51;}:((_k==='okkoRel'||_k==='okkoSummon')?function(){return H*0.50;}:null)))})||drawFighter(); }   /* ★ v243 只旋转普通立绘；领域/解放立绘不转 */
 /* ★ v298 用户指定：虎杖立绘下缘恰好卡在数值条上沿（读底部 HUD 位置，600ms 缓存） */
 let _itaBarTop=0,_itaBarT=0;
 function itaLift(){
@@ -24243,29 +24535,219 @@ function padShouldShow(){
   try{
     if(!S || S.phase!=='fight') return false;
     if(S.paused) return false;
-    if(S.acted) return false;
+    if(S.acted && (S.actsLeft||0)<=0) return false;   /* ★ v698 还有行动次数就不收起 */
+    if((S.actsLeft||0)>0 && (S.shikWait||0)>0.35) return false;   /* 技能演出期间先不弹 */
+    ;
     if((S.actsLeft||0)<=0) return false;
     if(S.domClash) return false;
     if(S.cine) return false;
     if(S.para) return false;
+    if(typeof GUIDE_ON!=='undefined' && GUIDE_ON) return true;   /* ★ v697 引导讲解时必须看得到技能栏 */
+    { const _g=document.getElementById('guideOv'); if(_g && !_g.classList.contains('hide')) return true; }
     if(document.querySelector('.screen:not(.hide)')) return false;
     return true;
   }catch(e){ return false; }
 }
+/* ★ v697 音乐按钮跟着倒计时框走：上沿与高度直接取 turnBar 实测值（它的 top 被好几条媒体查询条件改过） */
+function syncBgmTop(){
+  try{
+    const tb=document.getElementById('turnBar'), b=document.getElementById('bgmBtn'), st=document.getElementById('stage');
+    if(!tb||!b||!st) return;
+    /* ★ v701 用户指定：音乐按钮与倒计时框同进同退（整屏页面 hidden / 横幅期间 tbMute 淡出） */
+    const _vis = tb.offsetParent!==null && !tb.classList.contains('tbMute');
+    if(b.__vis!==_vis){ b.__vis=_vis; b.classList.toggle('off', !_vis); }
+    if(!_vis) return;
+    if(tb.offsetParent===null) return;
+    const r=tb.getBoundingClientRect(), sr=st.getBoundingClientRect();
+    const top=Math.round(r.top-sr.top), h=Math.round(r.height);
+    if(b.__t===top+'|'+h) return;
+    b.__t=top+'|'+h;
+    b.style.setProperty('top',top+'px','important'); b.style.setProperty('height',h+'px','important'); b.style.setProperty('width',h+'px','important');
+    const pb=document.getElementById('pauseBtn');
+    if(pb){
+      const pr=pb.getBoundingClientRect();
+      const left=Math.max(6, Math.round(pr.left-sr.left-h-6));
+      b.style.setProperty('left',left+'px','important');
+      b.style.setProperty('right','auto','important');
+    }
+  }catch(e){}
+}
+/* ★ v697 音乐按钮跟着倒计时框走：上沿与高度直接取 turnBar 实测值（它的 top 被好几条媒体查询条件改过） */
+function syncBgmTop(){
+  try{
+    const tb=document.getElementById('turnBar'), b=document.getElementById('bgmBtn'), st=document.getElementById('stage');
+    if(!tb||!b||!st) return;
+    /* ★ v701 用户指定：音乐按钮与倒计时框同进同退（整屏页面 hidden / 横幅期间 tbMute 淡出） */
+    const _vis = tb.offsetParent!==null && !tb.classList.contains('tbMute');
+    if(b.__vis!==_vis){ b.__vis=_vis; b.classList.toggle('off', !_vis); }
+    if(!_vis) return;
+    if(tb.offsetParent===null) return;
+    const r=tb.getBoundingClientRect(), sr=st.getBoundingClientRect();
+    const top=Math.round(r.top-sr.top), h=Math.round(r.height);
+    if(b.__t===top+'|'+h) return;
+    b.__t=top+'|'+h;
+    b.style.setProperty('top',top+'px','important'); b.style.setProperty('height',h+'px','important'); b.style.setProperty('width',h+'px','important');
+    const pb=document.getElementById('pauseBtn');
+    if(pb){
+      const pr=pb.getBoundingClientRect();
+      const left=Math.max(6, Math.round(pr.left-sr.left-h-6));
+      b.style.setProperty('left',left+'px','important');
+      b.style.setProperty('right','auto','important');
+    }
+  }catch(e){}
+}
+/* ★ v700 去抖：padShouldShow 依赖 shikWait/actsLeft 等浮点状态，演出尾段会在临界值附近抖动。
+   旧版每次抖动都 toggle padOff ⇒ #pad 高度变 ⇒ #field 高度变 ⇒ ResizeObserver 重设 canvas
+   （canvas 赋值即清空）⇒ 真机上表现为整片白屏、点技能时偶尔闪出一帧。 */
+let _padWantLast=null, _padStable=0;
 function syncPadState(){
   const st=document.getElementById('stage'); if(!st) return;
   const want=padShouldShow();
+  if(want!==_padWantLast){ _padWantLast=want; _padStable=0; return; }
+  if(_padStable<2){ _padStable++; return; }
   const now=!st.classList.contains('padOff');
   if(want===now) return;
   const pd=document.getElementById('pad');
   if(want && pd){
     /* 量一下真实高度，保证 max-height 过渡不会提前结束 */
-    pd.style.maxHeight='none';
-    const h=pd.offsetHeight;
-    pd.style.maxHeight='';
+    const h=pd.scrollHeight;   /* ★ v704 不动样式，避免布局抖动触发画布重设 */
     st.style.setProperty('--padH', ((h||76)+10)+'px');   /* 留余量，免得内容变高被裁 */
+    st.style.setProperty('--padShift', (h||70)+'px');   /* ★ v704 血条下移用实测值 */
   }
   st.classList.toggle('padOff', !want);
+}
+/* ★ v700 画面守卫（真机白屏自愈）
+   ① canvas 被 display:none 或尺寸为 0 ⇒ 立刻恢复可见并按当前视口重算；
+   ② 每 48 帧采样画面中心 28×28，连续两次判定「近纯白且无对比」⇒ 降 PERF 后强制重绘一次；
+   ③ 二阶段黑幕层若滞留（超过 2.6s 还挂着 on）⇒ 强制收起。
+   采样在跨域污染的画布上会抛错，捕获一次即永久停用（不影响绘制）。 */
+var _sgTick=0, _sgWhite=0, _sgNoSample=false, _suku2At=0, _sgEmpty=0;   /* ★ v707 加 _sgEmpty：全透明计数 */
+/* ★ v707 白色浮层清除：真机白屏的实测主因不是「没画」，而是画面上压着一层纯白 DOM。
+   #fHit（命中白闪，background:#fff）是 #field 内唯一的纯白全屏层，动画被合成器跳帧后
+   .on 摘不掉、opacity 停在 1，就会出现「血条/技能栏/旁述框都在、战场全白、点技能也没反应」。
+   这里每 ~1.6s 扫一遍 #field 的直接子元素，命中「几乎铺满 + 不透明 + 背景近纯白」就强按下去。
+   判据刻意收得很紧，正常元素（血条行、气泡、警告牌）尺寸或底色都不满足，不会误伤。 */
+/* ★ v707 画布重建：安卓部分内核对 2D canvas 的后备存储做内存回收后，ctx 还在但所有绘制
+   静默失效（画布永远空白，且 clearRect 也无效 ⇒ 上一帧冻住或直接透明）。此时唯一解法是
+   换一个全新的 <canvas> 元素、重新 getContext。最多两次，避免反复重建拖垮帧率。 */
+var _rcvN=0;
+function rebuildCanvas(){
+  if(_rcvN>=2) return false;
+  try{
+    const old=cv; if(!old||!old.parentNode) return false;
+    const nc=document.createElement('canvas');
+    nc.id='cv';
+    nc.style.cssText='position:absolute;inset:0;display:block;';
+    old.parentNode.replaceChild(nc, old);
+    cv=nc; ctx=cv.getContext('2d');
+    if(!ctx) return false;
+    _rcvN++;
+    try{ window.__cvRebuilt=(window.__cvRebuilt||0)+1; }catch(e){}
+    resize();
+    return true;
+  }catch(e){ return false; }
+}
+var _wcN=0;
+function sweepWhiteCover(){
+  try{
+    const f=$('field'); if(!f) return 0;
+    const fw=f.clientWidth|0, fh=f.clientHeight|0;
+    if(fw<40||fh<40) return 0;
+    let n=0;
+    const kids=f.children;
+    /* ★ v707 只认这四张全屏闪层：宁可漏判，不可误伤（音乐按钮 / 血条行 / 气泡一旦被误清，
+       用户会看到 HUD 组件消失，比白屏更难解释）。 */
+    const WHITE_IDS={fHit:1,fWhite:1,fPurple:1,fStage:1};
+    for(let i=0;i<kids.length;i++){
+      const el=kids[i];
+      if(!el||!el.id||!WHITE_IDS[el.id]) continue;
+      const cs=getComputedStyle(el);
+      if(cs.display==='none'||cs.visibility==='hidden') continue;
+      /* ★ v709 阈值 0.92 → 0.2：真机上白闪动画常常不是卡在 1，而是被冻在中间某一帧
+         （用户描述「白屏但点技能能隐约看见」正是 ~0.7 的半透明白）。只要这层白还亮着就先按下去，
+         正常白闪只持续 0.09~0.32 秒，巡检每 0.8 秒一次，撞上的概率极低，撞上也只是少闪一下。 */
+      if((+cs.opacity||0)<0.2) continue;
+      const w=el.offsetWidth||0, h=el.offsetHeight||0;
+      if(w<fw*0.9||h<fh*0.9) continue;               /* 必须几乎铺满战场 */
+      const m=/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/.exec(cs.backgroundColor||'');
+      if(!m) continue;
+      const a=(m[4]===undefined?1:+m[4]);
+      if(a<0.9) continue;
+      if(+m[1]<244||+m[2]<244||+m[3]<244) continue;  /* 只认近纯白；纸色 #f4efe6 不会命中 */
+      el.classList.remove('on','go');
+      el.style.opacity='0';
+      el.style.animation='none'; void el.offsetWidth; el.style.animation='';
+      n++;
+      try{ (window.__wcIds=window.__wcIds||[]).push(el.id||el.className); }catch(e){}
+    }
+    if(n){ _wcN++; try{ window.__whiteCovers=(window.__whiteCovers||0)+n; }catch(e){} }
+    return n;
+  }catch(e){ return 0; }
+}
+function screenGuard(){
+  try{
+    window.__fc=(window.__fc||0)+1;   /* ★ v703 诊断角标用：主循环帧数 */
+    if(!cv) return;
+    if(cv.style.display==='none') cv.style.display='';
+    if(!cv.width || !cv.height){ try{ resize(); }catch(e){} return; }
+    if(cv.clientWidth<48 || cv.clientHeight<48){ try{ resize(); }catch(e){} return; }   /* ★ v700 尺寸塌陷兜底 */
+    var b=document.getElementById('suku2Cine');
+    if(b && b.classList.contains('on') && (performance.now()-(_suku2At||0))>2600){
+      b.classList.remove('on'); b.style.opacity=''; b.style.transition='';
+    }
+    if((++_sgTick % 48)!==0) return;
+    try{ sweepWhiteCover(); }catch(e){}   /* ★ v707 先扫白层：这层不清掉，下面所有采样都在看「被遮住的画面」 */
+    if(_sgNoSample) return;
+    var g=null;
+    try{ g=cv.getContext('2d'); }catch(e){ _sgNoSample=true; return; }
+    if(!g) return;
+    /* ★ v703 用整屏缩略图统计「有墨比例」：白纸漫画背景中心区也可能是纯白，
+       只看中心会误判。整屏扫描时正常场景的线条/角色能贡献足够多的暗像素。 */
+    if(!window.__sgThumb){ var _tc=document.createElement('canvas'); _tc.width=24; _tc.height=24; window.__sgThumb=_tc; }
+    var _tc=window.__sgThumb, _tg=null;
+    try{ _tg=_tc.getContext('2d',{willReadFrequently:true}); }catch(e){ _sgNoSample=true; return; }
+    if(!_tg){ _sgNoSample=true; return; }
+    var d;
+    try{
+      _tg.clearRect(0,0,24,24);
+      _tg.drawImage(cv,0,0,24,24);
+      d=_tg.getImageData(0,0,24,24).data;
+    }catch(e){ _sgNoSample=true; return; }
+    var sum=0,cnt=0,ink=0;
+    for(var i=0;i<d.length;i+=4){
+      if(d[i+3]<8) continue;
+      var v=(d[i]+d[i+1]+d[i+2])/3;
+      sum+=v; cnt++;
+      if(v<238) ink++;
+    }
+    if(!cnt){
+      /* ★ v707 全透明缩略图：战斗中说明画布根本没内容（后备存储丢失／ctx 失效），
+         旧版这里直接 return，所以永远等不到自愈。 */
+      try{
+        if(!document.hidden && S && S.phase==='fight'){
+          _sgEmpty=(_sgEmpty||0)+1;
+          if(_sgEmpty>=3){ _sgEmpty=0; rebuildCanvas(); }
+        }
+      }catch(e){}
+      return;
+    }
+    _sgEmpty=0;
+    var avg=sum/cnt, inkRatio=ink/(24*24);
+    if(avg>246 && inkRatio<0.02){
+      _sgWhite++;
+      try{ if(!window.__forceFallbackBg){ window.__forceFallbackBg=1; window.__ffAt=performance.now(); } }catch(e){}   /* ★ v703 立刻换成兜底场地 */
+      if(_sgWhite>=2){
+        _sgWhite=0;
+        /* ★ v707 先试「换一块新画布」；换不了再退而求其次降一档分辨率。
+           旧版只会降 PERF + resize（resize 会清空画布），在夸克上反而更容易把画面清成白。 */
+        if(!rebuildCanvas()){
+          try{ PERF=Math.max(0.86,(PERF||1)-0.05); }catch(e){}
+          try{ resize(); }catch(e){}
+        }
+        try{ window.__screenFixes=(window.__screenFixes||0)+1; }catch(e){}
+      }
+    } else { _sgWhite=0; }
+  }catch(e){}
 }
 function render(){
   ctx.clearRect(0,0,W,H);
@@ -24274,7 +24756,9 @@ function render(){
      换人后角色与宿傩一起变半透明）。每帧开头强制归位，彻底杜绝此类状态泄漏。 */
   ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; ctx.filter='none';
   try{ if(S.cine && performance.now()/1000>=(S.cineEnd||0)){ scClear(); if(typeof _cineQ!=='undefined' && _cineQ && _cineQ.length) setTimeout(function(){ try{ _cineNext(); }catch(e){} }, 150); } }catch(e){}   /* ★ v467 召唤演出看门狗 */
-  drawBg();
+  /* ★ v707 drawBg 单独兜底：它一抛错，本帧从清屏开始就再没画过东西 ⇒ 整片白（背景与立绘一起消失）。
+     出错时退回纯 canvas 兜底场地，至少保证「有画面」。 */
+  try{ drawBg(); }catch(e){ frameErr('bg',e); try{ drawFallbackBg(); }catch(_){} }
   drawFlames();
   /* v297 已废用 */ void 0;   /* ★ v291 虎杖击败宿傩后：最左侧紧贴板边的背景图（画在角色之下，渐显） */
   if(S.phase!=='over'){
@@ -24373,7 +24857,7 @@ if(S.sukuBurn)     chips.push(['melt','red','宿傩·术式熔断']);       /* �
   /* ★ v520h 移除「共鸣 N%」：v77 起领域门槛改为「生命 <40%」，S.res 已无任何机制消费，
      留一个永远涨不完、也不影响任何判定的数字，只会让人以为漏看了什么。 */
   if(S.hero==='kashimo') chips.push(['bolt','gold','电荷 '+(S.charge||0)+'/5']);
-  if(S.hero==='kashimo' && S.amberOn) chips.push(['bolt','gold','幻兽琥珀·续命 '+Math.max(0,S.amber)+' 回合']);   /* ★ v391 没解放前不显示倒计时 */
+  if(S.hero==='kashimo' && S.amberOn) chips.push(['bolt','gold','幻兽琥珀 '+Math.max(0,S.amber)+' 回合']);   /* ★ v709 胶囊文案去掉「续命」 */
   if(S.hero==='higuruma' && (S.guilt||0)>0) chips.push(['note','gold','罪状 '+(S.guilt||0)+'/3'+(((S.guilt||0)>=2)?'·死刑':'')]);
   if((S.soulStack||0)>0) chips.push(['blood','purple','灵魂损伤 '+S.soulStack+'/3']);   /* ★ v391 真希：释魂刀留下的永久伤 */
   if(S.rika) chips.push(['guard','purple','里香 · 残'+S.rikaT+'回合']);
@@ -25208,7 +25692,12 @@ function playerCanAct(){
 }
 function padAct(a){
   if(S.ceCtl&&S.ceCtl.on) return;   /* ★ v666 咒力操控进行中：不接受任何出招 */
-  if(shikBusy()){ say('sys','式神正在出手 —— 等这一拍打完再动。'); return; }   /* ★ v661 */
+  if(shikBusy()){
+    /* ★ v702 用户反馈：场上根本没有式神时也会弹「式神正在出手」。这里改为只在真有式神时提示。 */
+    const _onField = !!(S && (S.maha || S.agyo || S.sukuSummonForm));
+    if(_onField) say('sys','式神正在出手 —— 等这一拍打完再动。');
+    return;
+  }   /* ★ v661 */
   if(S.phase==='yujiDom'){ return; }   /* ★ v66：展开动画期间不接收操作 */
   /* ★ v419 用户指定：领域对拼期间整条技能栏锁死（触控／滑鼠三路事件都收敛到这里） */
   if(S.domClash) return;
@@ -25890,9 +26379,9 @@ const HERO_BTN={
   gojo:{atk:['kai','术式顺转·苍',S=>{ let fist=false; try{ fist=(typeof gojoFistMode==='function')&&gojoFistMode(); }catch(e){}
           return fist?'15~21 · 苍·拳（不留标记）':'7.5~10.5 · 可留引力标记'; }],
         guard:['spark','反转术式',S=>S.revCd>0?('CD '+S.revCd+' 回合'):'回复 37.5 点']},   /* ★ v80 还原原着 */
-  kashimo:{atk:['bolt','咒力电击·雷',S=>'电荷 '+(S.charge||0)+'/5 · 每层 +10%'],
-        guard:['spark','电荷放出',S=>{ const c=Math.min(3,S.charge||0); return c>0?('放光全部 · 计 '+c+' 层 · 伤害 '+Math.round(11.25*c*10)/10+' · 减伤 '+Math.round((0.15+0.15*c)*100)+'%'):'没有电荷 · 先用雷蓄电'; }],
-        ult:['bolt','幻兽琥珀·解放',S=>S.amberOn?('★ 续命 '+Math.max(0,S.amber)+' 回合'):(S.amberUsed?'已解放 · 本局用尽':((S.kashimo.hp>S.maxHp*0.40)?'★ 待命 · 生命需 ≤40':'★ 不造成伤害 · 续命 2 回合'))]},
+  kashimo:{atk:['bolt','咒力电击·雷',S=>'电荷 '+(S.charge||0)+'/5 · 每层 +5%'],
+        guard:['spark','电荷放出',S=>{ const c=Math.min(3,S.charge||0); return c>0?('放出 3 层 · 计 '+c+' 层 · 伤害 '+(12*c)+' · 减伤 '+Math.round((0.15+0.15*c)*100)+'%（本回合+下回合）'):'没有电荷 · 先用雷蓄电'; }],
+        ult:['bolt','幻兽琥珀·解放',S=>S.amberOn?('★ 续命 '+Math.max(0,S.amber)+' 回合'):(S.amberUsed?'已解放 · 本局用尽':((S.kashimo.hp>S.maxHp*0.40)?'★ 待命 · 生命需 ≤40':'★ 不造成伤害 · 续命 3 回合'))]},
   /* ★ v462 用户指定：罪状数量移到 1 技标题右侧（黄字黑勾边、小一号），小字只留举证进度 */
   higuruma:{atk:['kai','法槌·开廷',S=>'需经锁定·转化罪状'],   /* ★ v470 用户指定：小字（证据 x/3）去掉，进度只看标题右侧「举证 x/3」 */
         guard:['guard','领域展延·锁定罪状',S=>'减伤 −30%'+(((S.evidence||0)>0)?'·可锁 '+(S.evidence||0)+' 条':'')],
@@ -25966,7 +26455,7 @@ function btnLabel(v){ return (typeof v==='function')?v(S):v; }
 const OPENING=[
   ['narr','旁白：时间来到十二月二十四日。史上最强咒术师五条悟，与诅咒之王两面宿傩的决战，在新宿正式拉开序幕。'],
   ['suku','「来吧——让我看看，你们能撑到第几棒。」'],
-  ['sys','宿傩生命首次跌破 100 后召唤魔虚罗——同一技能第 2 次伤害 80%、第 3 次起 50%（最低五成）；击破后适应条归零，但已适应的招式仍减伤，宿傩改为解析对手、越打越疼。']
+  ['sys','宿傩跌破 100 召唤魔虚罗：同招第 2 次 80%、第 3 次起 50%；击破后适应归零，但已适应的招式仍减伤。']
 ];
 let FIRST_OPEN=false;
 function firstOpen(){ if(!FIRST_OPEN) return []; FIRST_OPEN=false; return OPENING; }
@@ -26698,6 +27187,7 @@ function okkoGuard(){
   S.ceCap=50; S.gojo.ce=Math.min(S.ceCap,S.gojo.ce);
   /* ★ v243 用户指定：里香没有生命值、不可被杀死；存在 5 回合，或「咒力解放」后退场 */
   S.rika=true;  S.rikaT=RIKA_TURNS; S.rikaCopy=''; S.rikaCopyKeep=false; S.rikaCd=0;
+  S.okkoSummonArt=1; S.okkoSummonTurn=S.turnN;   /* ★ v704 召唤姿立绘（跨回合出招后恢复） */
   try{__haptic(45);}catch(e){}   /* ★ v586 震动：里香登场 */
   copyInitOnSummon();   /* ★ v295 召唤当回合先抽一招存着，下回合揭晓成技能名 */
   say('okko','「里香——出来吧。」');
@@ -29855,7 +30345,7 @@ function loop(now){
            ★ v685 用户报「特效多时偶尔发糊」：降档门槛 24ms→30ms（约 33fps 才降，单帧尖峰不再误伤）、
             下限 0.80→0.86（最糊也只有 14% 损失，肉眼几乎不可见）、回落门槛 19.5→21ms 且连续 2 窗即回升，
             冷却 2.2s→1.6s —— 降得少、升得快，画面不再「糊一下就回不来」。 */
-        if(avg>0.030&&PERF>0.86&&!_court){ PERF=Math.max(0.86,PERF-0.08); resize(); perfCool=1.6; perfGood=0; }
+        if(avg>0.030&&PERF>0.95&&!_court){ PERF=Math.max(0.95,PERF-0.05); resize(); perfCool=1.6; perfGood=0; }   /* ★ v706 下限 0.86→0.95：降采样会让线条发灰 */
         else if(avg<0.021&&PERF<1){ if(++perfGood>=2){ PERF=Math.min(1,PERF+0.08); resize(); perfCool=1.4; perfGood=0; } }
         else perfGood=0;
         perfAcc=0; perfN=0;
@@ -29871,6 +30361,8 @@ function loop(now){
   try{ update(rdt*(S.hitStop>0?1:(S.timeScale||1))); }catch(e){ frameErr('update',e); }
   try{ riteBreakTick(); }catch(e){ frameErr('rite',e); }
   try{ syncPadState(); }catch(e){ frameErr('pad',e); }
+  try{ syncBgmTop(); }catch(e){}
+  try{ screenGuard(); }catch(e){}
   try{ render(); }catch(e){ frameErr('render',e); }
   try{ domAnnounceWatch(); }catch(e){ frameErr('watch',e); }   /* ★ v88 领域大字看门狗 */
   requestAnimationFrame(loop);
@@ -30053,7 +30545,9 @@ html.rot #pad,html.land #pad{padding-bottom:calc(4px*var(--k) + 6px);}
   background:
     radial-gradient(125% 92% at 50% 48%,rgba(30,22,18,0) 56%,rgba(24,17,14,.22) 100%);}
 /* 画格四角的红色框角，让中间画面像漫画分镜而不是一条白带 */
-#field::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+#field::after{content:none!important;   /* ★ v706 用户反馈：旋转布局下这些角标被拉成长红线，直接去掉 */
+  background:none;
+  inset:0;pointer-events:none;z-index:2;
   background:
     linear-gradient(#d7263d,#d7263d) 0 0/24px 2px no-repeat,
     linear-gradient(#d7263d,#d7263d) 0 0/2px 24px no-repeat,
@@ -30084,7 +30578,7 @@ html.land #resultScreen,html.rot #resultScreen{touch-action:pan-y;-webkit-overfl
 /* ★ v259 ② 战斗界面：撤掉深色底，改回浅纸底（上下留白与画格同色），
    各血条/名牌/技能钮仍是独立框格，只把「黑带」换成纸白延伸。 */
 #stage{background:#f7f4ef;}
-#stage::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+#stage::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;inset:0;z-index:-1;pointer-events:none;
   background:
     radial-gradient(120% 62% at 50% -8%,rgba(120,104,94,.10),rgba(120,104,94,0) 62%),
     linear-gradient(180deg,#fbf9f6 0%,#f3efe9 52%,#e9e3db 100%);}
@@ -30175,7 +30669,7 @@ html.land #turnBar,html.rot #turnBar{top:calc(12px + 16px*var(--k));}   /* ★ v
 @media (min-width:901px){
   #turnBar{top:calc(14px + 12px*var(--k));}
   #bubble{bottom:calc(88px + 24px*var(--k));}
-  #bgmBtn{right:12px;top:calc(46px + 12px*var(--k) + var(--riteShift,0px));}   /* ★ v520 下移到宿傩意图条下方 */
+  #bgmBtn{right:10px;top:calc(2px + (calc(27px*var(--k)) - var(--tbH))/2);}   /* ★ v697 同一水平线 */   /* ★ v520 下移到宿傩意图条下方 */
 }
 /* 静音斜线：真实元素，双端一致 */
 #bgmBtn .ml{display:none;position:absolute;left:2px;right:2px;top:50%;height:3px;
