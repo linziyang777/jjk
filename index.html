@@ -1591,9 +1591,9 @@ html.rot #resultScreen .srvCard,html.land #resultScreen .srvCard{padding:9px 11p
 /* 战斗日志列表已移除：画面中央不再被文字遮挡，只保留漫画对话框 */
 #logList{display:none;}
 #bubble{
-  /* ★ v209 需求：旁述整体上移一些（原 bottom:1%，贴在战场下缘、与底部血条行几乎同高） */
+  /* ★ v694 用户要求：气泡整体再上移一档（原 66px+22k） */
   /* ★ v269 用户指定：旁述贴在玩家数值条上方一点（不留大空隙），长句可换行 */
-  position:absolute;bottom:calc(66px + 22px*var(--k));width:max-content;max-width:min(94%,760px);
+  position:absolute;bottom:calc(92px + 26px*var(--k));width:max-content;max-width:min(94%,760px);
   white-space:normal;overflow-wrap:anywhere;
   background:#fff;border:3px solid var(--ink);border-radius:4px;
   padding:calc(7px*var(--k)) calc(12px*var(--k));
@@ -1607,7 +1607,7 @@ html.rot #resultScreen .srvCard,html.land #resultScreen .srvCard{padding:9px 11p
 #bubble.p-mid{left:50%;max-width:66%;transform:translateX(-50%);}     /* 旁白/系统：落在两人位置正中 */
 /* ★ v219 用户指定：场上有式神（魔虚罗／颚吐）⇒ 血条行出现时，旁述条自动上移避让，不再被压住 */
 /* ★ v234 式神血条行已搬到左上角，旁述条不必再上移避让（规则保留为空，避免历史引用报错） */
-#stage.hasTgt #bubble{bottom:calc(66px + 22px*var(--k));}   /* ★ v269 同步新位置（原 4% 会压到数值条） */
+#stage.hasTgt #bubble{bottom:calc(104px + 28px*var(--k));}   /* ★ v694 有式神血条行时再上移 */
 #bubble.narr{padding-left:calc(14px*var(--k));border-left-width:8px;border-left-color:#d7263d;font-size:calc(14.5px*var(--k));}
 #bubble.narr::before{content:///u65c1//u767d/;flex:0 0 auto;font-size:calc(10px*var(--k));font-weight:900;letter-spacing:1px;
   color:#fff;background:#7a0a12;border-radius:2px;padding:1px 5px;margin-right:calc(6px*var(--k));}
@@ -2257,9 +2257,11 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 /* ★ v517 三栏网格：暂停贴左、时间框正中、跳过贴右 —— 时间框不再被右侧较宽的跳过键推偏 */
 /* ★ v518 时间框显式绝对居中：个别 WebView 会把 grid 退化成流式排布 ⇒ 时间框贴左。
    改成 block 容器 + 子项绝对定位，任何内核都按同一套坐标走。 */
-#turnBar{position:absolute;left:0;right:0;top:8px;transform:none;z-index:30;
+#turnBar{position:absolute;left:0;right:0;top:2px;transform:none;z-index:30;   /* ★ v694 上移 6px，与宿傩血条之间留出空隙 */
   display:flex;align-items:center;justify-content:center;gap:calc(6px*var(--k));
-  height:calc(30px*var(--k));pointer-events:none;width:100%;max-width:none;box-sizing:border-box;}
+  height:calc(27px*var(--k));pointer-events:none;width:100%;max-width:none;box-sizing:border-box;}
+/* ★ v694 倒计时框与宿傩血条之间留一点空隙 */
+#turnBar{margin-bottom:calc(3px*var(--k));}
 /* ★ v459 街道崩坏提示：倒计时正下方、黑白、小字、浅显现，不抢画面 */
 #streetTip{position:absolute;left:50%;top:100%;transform:translateX(-50%) translateY(3px);
   white-space:nowrap;font-style:normal;font-size:calc(12.5px*var(--k));font-weight:900;letter-spacing:1px;
@@ -2291,6 +2293,12 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 #pauseOv .ps{font-size:clamp(10px,2.6vw,13px);font-weight:700;letter-spacing:2px;color:#e8e4da;text-shadow:1px 1px 0 #000;}
 /* ★ v164 暂停页「世界线跳跃」按钮：复用结算页 .cta 样式，略缩一号 */
 #pauseOv .cta{margin-top:14px;pointer-events:auto;transform:scale(.86);transform-origin:center;}
+/* ★ v694 暂停页：最近一条旁述／气泡 */
+#pauseOv .plast{max-width:min(92%,720px);margin:6px auto 0;padding:calc(7px*var(--k)) calc(12px*var(--k));
+  background:#fff;border:3px solid var(--ink);border-left:8px solid #d7263d;border-radius:4px;
+  font-weight:800;font-size:calc(13px*var(--k));line-height:1.45;color:#111;text-align:left;
+  box-shadow:4px 4px 0 var(--ink);display:none;}
+#pauseOv .plast.on{display:block;}
 #turnBar .tb{position:static;flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:2px;color:#111;
   background:#fff;border:2px solid var(--ink);padding:2px 10px;box-shadow:2px 2px 0 var(--ink);white-space:nowrap;}
 #turnBar .tbar{width:100%;height:8px;border:2px solid var(--ink);background:#fff;overflow:hidden;}
@@ -3542,6 +3550,13 @@ html.rot #lsWrap{width:min(42dvh,300px);height:auto;aspect-ratio:1100/780;max-wi
    会把色阶一起洗淡。等分 3 格，已充能从底部整段填色（1 蓝 / 2 橙 / 3 红），
    三条刻度线由 ::after 叠在最上层，文字不受影响。 */
 #pad{position:relative;}
+/* ★ v694 用户指定：不是我方出招的时机就整条收起，玩家血条／咒力条顺势下滑；
+   轮到自己时再从下方弹回，把血条顶回原位（宿傩侧完全不动） */
+#pad{max-height:var(--padH,76px);overflow:hidden;opacity:1;
+  transition:max-height .34s cubic-bezier(.22,.92,.2,1), opacity .2s ease, transform .34s cubic-bezier(.22,.92,.2,1);}
+#stage.padOff #pad{max-height:0;opacity:0;transform:translateY(12px);pointer-events:none;
+  padding-top:0;padding-bottom:0;}
+#stage.padOff #pad .btn{pointer-events:none;}
 #pad>#chgBar{position:absolute;z-index:4;display:none;pointer-events:none;border-radius:4px;overflow:hidden;
   mix-blend-mode:multiply;
   background-image:linear-gradient(to top,var(--cc,#3fa9f5) 0,var(--cc,#3fa9f5) var(--h,0%),rgba(0,0,0,0) var(--h,0%));
@@ -4425,7 +4440,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
       <canvas id="cv"></canvas>
       <!-- ★ v266 音乐盒已移除 -->
       <div id="bgmBtn" title="背景音乐开关"><svg aria-hidden="true" class="ico"><use href="#ic-note"></use></svg><i aria-hidden="true" class="ml"></i></div>
-      <div id="turnBar" style="display:none"><div id="pauseBtn" title="暂停 / 继续"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path class="icPause" d="M7 4h4v16H7zM13 4h4v16h-4z"/><path class="icPlay" d="M8 4l12 8-12 8z"/></svg></div><div class="tb" id="turnTxt">第 1 回合 · 10.0s</div><button id="skipBtn" title="跳过本回合 —— 未用完的行动力攒到下回合">跳过<small>SKIP</small></button><i id="streetTip"></i></div>
+      <div id="turnBar" style="display:none"><div id="pauseBtn" title="暂停 / 继续"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path class="icPause" d="M7 4h4v16H7zM13 4h4v16h-4z"/><path class="icPlay" d="M8 4l12 8-12 8z"/></svg></div><div class="tb" id="turnTxt">10.0s</div><button id="skipBtn" title="跳过本回合 —— 未用完的行动力攒到下回合">跳过<small>SKIP</small></button><i id="streetTip"></i></div>
       <div id="redAlert"></div>
       <div id="warnMark">！</div>
       <div class="flash" id="fPurple"></div>
@@ -4470,6 +4485,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <canvas aria-hidden="true" id="itaDomTxt"></canvas>
     <!-- ★ v110 暂停遮罩：置于 #stage 层级（#field 外），才能连同下方技能栏一并挡住 -->
     <div id="pauseOv"><div class="pt">暂 停</div><div class="ps">点这里、或左上角的按钮继续</div>
+<div class="plast" id="pauseLast"></div>
             <button class="cta" id="btnPauseJump">世界线跳跃<span class="ctaSub">放弃本局·重选难度</span></button></div>
     <!-- 手机按钮 -->
     <div id="pad">
@@ -5952,6 +5968,7 @@ function say(who,text){
   /* ★ v692 用户反馈「旁白太不起眼」：上一版它根本不显示（v278 直接 return）。
      现在放行，并用 .narr 样式（左粗线 + 字号提一档）区分于角色台词。 */
   queue.push([who,text]);
+  try{ window.__lastSay={who:who, text:String(text==null?'':text)}; }catch(e){}   /* ★ v694 暂停页用 */
   if(queue.length>7) queue.shift();
 }
 /* ★ v666 立刻清空气泡（连正在显示的那句一起收掉） */
@@ -7558,6 +7575,7 @@ function gojoVoid(){
           addFx({type:'sukuDomWord',dur:2.4});   /* ★ v459 领域名字样同步放慢 */
           flash('fRed'===null?'fWhite':'fWhite'); shake();
           say('sys','★ 伏魔御厨子成立：领域内的必中斩击每回合对五条悟造成 10% 最大生命伤害。');
+    say('sys','★ 落花之情（御三家秘传）—— 斩击被咒力反击抵消：后续连击的伤害会被这层护体挡下（纯演出，不改变数值）。');
           say('sys','★ 术式熔断——五条悟的术式被对拼冲垮：除「反转术式」外无法使用任何技能！用「反转术式」治愈后恢复。');
           setTimeout(()=>{
             if(S.phase!=='fight') return;
@@ -8292,6 +8310,7 @@ function actAtk(allowBlack){
         if(!((S.anchor||0)>0) && !((S.anchorCd||0)>0)){
           S.anchor=2;
           fxText(GX()+46*SC,GY-210*SC,'引力锚点','#3b4b8f');
+          say('sys','「苍」在身前凝成引力锚点 —— 宿傩的普通攻击伤害减半、式神攻击被整个拽走（耐久 2）。');   /* ★ v694 用户要求恢复 */
         } else {
           say('sys','引力锚点仍在（耐久 '+S.anchor+'）或在冷却中 —— 本发「苍」只造成伤害。');
         }
@@ -13335,7 +13354,7 @@ S.turnN++;
     say('sys','★ 犹豫的代价与补偿：上回合未出招 —— 本回合可行动 '+S.actsLeft+' 次（连发多个技能）！');
   }
   S.bonus=0;
-  $('turnTxt').textContent='第 '+S.turnN+' 回合 · '+turnSec().toFixed(1)+'s';   /* ★ v440 用户指定：去掉「×N行动」（行动力改由右侧胶囊显示） */
+  $('turnTxt').textContent=turnSec().toFixed(1)+'s';   /* ★ v694 用户要求去掉「第 X 回合」 */   /* ★ v440 用户指定：去掉「×N行动」（行动力改由右侧胶囊显示） */
   /* 攻击结算完成后清掉残留的防御姿态；但若玩家已在新回合出招（acted=true）则不动它，
      否则会把刚点下的防御姿态误清掉，导致这一回合白费 */
   setTimeout(()=>{ if(!S.acted){ S.guardUp=false; S.blockT=0; } },1000);
@@ -15196,6 +15215,14 @@ function togglePause(){
   const b=document.getElementById('pauseBtn'), o=document.getElementById('pauseOv');
   if(b) b.classList.toggle('paused',S.paused);
   if(o) o.classList.toggle('on',S.paused);
+  try{
+    const _pl=document.getElementById('pauseLast');
+    if(_pl){
+      const _t=(window.__lastSay&&window.__lastSay.text)?String(window.__lastSay.text).replace(/^★s*/,''):'';
+      _pl.textContent=_t;
+      _pl.classList.toggle('on', !!_t && S.paused);
+    }
+  }catch(e){}
   if(S.paused && typeof renderSayLog==='function') renderSayLog();   /* ★ v598 暂停即刷新战斗记录 */
   if(S.paused) S.hitStop=0;
   if(typeof renderTargetRow==='function') renderTargetRow();   /* ★ v234 暂停/恢复即时收起/放回式神血条行 */
@@ -17013,6 +17040,25 @@ function domCutFeather4(im){
    四条边都已经是软的（去背图 / 已羽化过）就直接返回原图，不占额外内存、也不二次削弱。
    缓存用 WeakMap，图对象释放即回收。 */
 const _smartFade=new WeakMap();
+/* ★ v694 大图降采样缓存：穿血等漫画图实测 3000px+，每帧按原尺寸建蒙版 canvas
+   会分配几十 MB，手机端直接卡死。这里按长边降到上限内并缓存。 */
+var _FITCACHE={};
+function fitImg(im,maxSide){
+  try{
+    if(!im) return im;
+    var w=im.width||im.naturalWidth||0, h=im.height||im.naturalHeight||0;
+    if(!w||!h) return im;
+    var mx=Math.max(w,h), cap=maxSide||1500;
+    if(mx<=cap) return im;
+    var key='f'+cap+'|'+((im.src||'canvas').slice(-28));
+    if(_FITCACHE[key]) return _FITCACHE[key];
+    var sc=cap/mx, cw=Math.max(1,Math.round(w*sc)), ch=Math.max(1,Math.round(h*sc));
+    var c=document.createElement('canvas'); c.width=cw; c.height=ch;
+    var g=c.getContext('2d'); if(!g) return im;
+    g.drawImage(im,0,0,cw,ch);
+    _FITCACHE[key]=c; return c;
+  }catch(e){ return im; }
+}
 function smartFeather(im){
   if(!im) return im;
   const w=im.width||im.naturalWidth||0, h=im.height||im.naturalHeight||0;
@@ -17572,6 +17618,7 @@ function chuanFadeArt(im){
   try{
     if(!im||!im.width) return im;
     const key='c'+(im.src?im.src.slice(-24):'x');
+    im = fitImg(im, 1200);   /* ★ v694 先降采样再建蒙版，否则全尺寸 canvas 会把手机显存打爆 */
     if(_HIGU_FADE[key]) return _HIGU_FADE[key];
     const w=im.width, h=im.height;
     /* 先做一张 alpha 蒙版，再整体 destination-in，避免把黑色涂到图上 */
@@ -17606,7 +17653,7 @@ function drawI68ChuanBack(){
   const DUR=CHUAN_DUR;
   const k=(_now-t0)/DUR;
   if(k>=1.25){ S.i68ChuanT0=0; return; }
-  const im=i68Img('chuanSfx'); if(!im) return;
+  const im=fitImg(i68Img('chuanSfx'), 1500); if(!im) return;   /* ★ v694 */
   /* ★ v676 修「TOY/手机端穿血图案不出现」：外链 webp 首次使用往往还没解码完，
      旧版直接 return ⇒ 整段 0.9s 演出空白。这里踢一次 decode，解码好后的下一帧就能画。 */
   if(!im.width){ try{ if(im.decode){ const _p=im.decode(); if(_p&&_p.catch) _p.catch(function(){}); } }catch(e){} return; }
@@ -17646,6 +17693,7 @@ function drawIta68Art(){
   let im = _bfW ? ((_mx>=1 ? (i68Img('bf')||i68Img('bfIn')) : (i68Img('bfIn')||i68Img('bf'))))
                : (_ch?i68Img('chuanxue'):i68Img('feather'));   /* ★ v606 必须是 let：下面要给 im 换蒙版图，const 会每帧抛错 ⇒ 整个渲染循环挂掉（黑屏） */
   if(!im) return;
+  im = fitImg(im, 1500);   /* ★ v694 降采样（穿血/黑闪图都很大） */
   /* ★ v656 修「TOY/拆分版里穿血立绘不显示」：外链资源首次使用时可能还没解码完（naturalWidth=0），
      旧代码拿它算宽高会得到 NaN，drawImage 静默什么都不画。这里退回到已加载的常态立绘，
      同时踢一次 decode，下一帧就正常了。 */
@@ -24189,6 +24237,35 @@ function drawFlames(){   /* ★ v85 重做：参考「灶·开」fugaFlame 素�
   ctx.restore();
 }
 
+/* ★ v694 技能栏显示状态：只有轮到我方且真的能出招时才展开 */
+function padShouldShow(){
+  try{
+    if(!S || S.phase!=='fight') return false;
+    if(S.paused) return false;
+    if(S.acted) return false;
+    if((S.actsLeft||0)<=0) return false;
+    if(S.domClash) return false;
+    if(S.cine) return false;
+    if(S.para) return false;
+    if(document.querySelector('.screen:not(.hide)')) return false;
+    return true;
+  }catch(e){ return false; }
+}
+function syncPadState(){
+  const st=document.getElementById('stage'); if(!st) return;
+  const want=padShouldShow();
+  const now=!st.classList.contains('padOff');
+  if(want===now) return;
+  const pd=document.getElementById('pad');
+  if(want && pd){
+    /* 量一下真实高度，保证 max-height 过渡不会提前结束 */
+    pd.style.maxHeight='none';
+    const h=pd.offsetHeight;
+    pd.style.maxHeight='';
+    st.style.setProperty('--padH', ((h||76)+10)+'px');   /* 留余量，免得内容变高被裁 */
+  }
+  st.classList.toggle('padOff', !want);
+}
 function render(){
   ctx.clearRect(0,0,W,H);
   /* ★ v140 修「立绘变透明」：任何特效分支若在 save/restore 之外改过 globalAlpha /
@@ -24760,7 +24837,7 @@ function syncHud(){
   $('gjCe').classList.toggle('cracked', S.hero==='gojo' && !!S.gojoCeBroken);
   $('gjCe').classList.toggle('ceRed', S.hero==='ita68');   /* ★ v651 68 的咒力格＝红色 */
   /* 回合数（进度条已删除，只留文字） */
-  $('turnTxt').textContent='第 '+S.turnN+' 回合 · '+Math.max(0,S.turn).toFixed(1)+'s';   /* ★ v440 去掉「×N行动」 */
+  $('turnTxt').textContent=Math.max(0,S.turn).toFixed(1)+'s';   /* ★ v694 去掉回合字样 */   /* ★ v440 去掉「×N行动」 */
   $('turnBar').classList.toggle('alert',S.turnWarn);
   /* ★ v480 魔虚罗登场后适应常驻：指示不再因击破而消失 */
   setAdaptBar(adaptLive());
@@ -29792,6 +29869,7 @@ function loop(now){
   }catch(e){ frameErr('clock',e); }
   try{ update(rdt*(S.hitStop>0?1:(S.timeScale||1))); }catch(e){ frameErr('update',e); }
   try{ riteBreakTick(); }catch(e){ frameErr('rite',e); }
+  try{ syncPadState(); }catch(e){ frameErr('pad',e); }
   try{ render(); }catch(e){ frameErr('render',e); }
   try{ domAnnounceWatch(); }catch(e){ frameErr('watch',e); }   /* ★ v88 领域大字看门狗 */
   requestAnimationFrame(loop);
