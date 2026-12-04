@@ -1160,7 +1160,7 @@ html.land #stage>.hud:not(.bottom){padding-top:calc(2px + 2px*var(--k) + env(saf
 .gdT{font-size:16px;font-weight:900;letter-spacing:1.5px;margin:3px 0 6px;}
 .rpBtn{font:inherit;font-weight:900;font-size:.92em;padding:1px 8px;border:2px solid #111;border-radius:3px;background:#fff;cursor:pointer;box-shadow:2px 2px 0 #111;}
 .rpBtn:active{transform:translate(2px,2px);box-shadow:none;}
-.gdNever{display:flex;flex:1 1 100%;align-items:center;gap:calc(6px*var(--k));margin:0 0 2px 0;white-space:nowrap;font-size:calc(11.5px*var(--k));font-weight:900;color:#2a2a2a;cursor:pointer;user-select:none;}
+.gdNever{display:flex;flex:1 1 100%;align-items:center;gap:calc(6px*var(--k));margin:0 0 2px 0;white-space:nowrap;font-size:calc(11.5px*var(--k));font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);cursor:pointer;user-select:none;}
 .gdNever input{width:calc(14px*var(--k));height:calc(14px*var(--k));accent-color:#111;}
 .gdD{font-size:12.5px;line-height:1.68;color:rgba(255,255,255,.88);font-weight:500;}
 .gdRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:11px;align-items:center;}   /* ★ v692 允许「不再显示」占一整行 */
@@ -4319,7 +4319,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <p><b>式神</b>　魔虚罗在你把宿傩打到 100 以下后的回合末现身，颚吐在 130 以下自动登场。魔虚罗被打空血条时，若不是单发打空，会进入重组倒计时后满血回来（原作 2 回合／苦战·绝境 1 回合），单发打空才永久退场；它还会随同场对手学招 —— 对五条悟学「小型空间斩」，对其他人学「同型返斩」。</p>
     <p><b>影遁</b>　宿傩<b>一阶段的常驻技能</b>（与斩击／斩击波／玉犬同池随机，3 回合冷却、第 2 回合起可用）：他花一个回合沉入影子，<b>下一回合你的攻击全部落空</b> —— <b>黑闪也一样，伤不到他，也打不出僵直</b>。看到他把身体沉进地面那一滩墨黑，这一回合就留给防御或补状态。</p>
     <p><b>世界斩</b>　宿傩生命跌破门槛（一阶段 25%／原身 40%）时<b>首发</b>结印：该回合他不出手，下一回合直接秒杀当前术师（<b>这一发不可打断</b>，只能靠留人／换棒硬吃）。之后靠血条下方的仪式条：他每次行动<b>二选一</b>——随机放一个技能，或读 1 段仪式（读条回合不出手），读满 5 段就放世界斩。<b>打断条件：一个回合内对宿傩打满 30 点伤害，仪式条回退 1 段</b>（每回合最多 1 次，仅原身／接力阶段生效；仪式条右侧会实时显示「打断 X/30」）。</p>
-    <p><b>领域与对拼</b>　五条悟展开无量空处后，宿傩立刻以伏魔御厨子对拼：画面自中央裂开，点推挤槽把指针推过去（五条 50%／乙骨 70%，困难 50%／虎杖 100%）。<b>胜</b> ⇒ 无量空处成立：宿傩无法出手、每回合 −7.5 点；<b>败</b> ⇒ 伏魔御厨子成立：每回合必中 21 点（＝我方最大生命的 21%；68 的 150 血 ⇒ 31.5 点）。宿傩本局最多展开 3 次（原身 +1）；宿傩中过一次无量空处后，乙骨的真赝相爱对其必胜。只要魔虚罗还在场，无量空处与真赝相爱都撑不过 2 回合 —— 想保住领域，先破魔虚罗。对拼输掉会<b>术式熔断</b>：除反转术式外无法使用任何术式。</p>
+    <p><b>领域与对拼</b>　五条悟展开无量空处后，宿傩立刻以伏魔御厨子对拼：画面自中央裂开，点推挤槽把指针推过去（推挤槽上的百分比就是<b>结算时的胜率</b>：五条起点 62%、乙骨起点 70%、困难模式均 50%、虎杖 100%；连点会把指针往右推，每到一个节奏点会自动回退，2.5 秒结束时的指针数值直接当胜率掷骰）。<b>胜</b> ⇒ 无量空处成立：宿傩无法出手、每回合 −7.5 点；<b>败</b> ⇒ 伏魔御厨子成立：每回合必中 21 点（＝我方最大生命的 21%；68 的 150 血 ⇒ 31.5 点）。宿傩本局最多展开 3 次（原身 +1）；宿傩中过一次无量空处后，乙骨的真赝相爱对其必胜。只要魔虚罗还在场，无量空处与真赝相爱都撑不过 2 回合 —— 想保住领域，先破魔虚罗。对拼输掉会<b>术式熔断</b>：除反转术式外无法使用任何术式。</p>
     <p><b>接力·遗志</b>　术师倒下后，下一位登场即继承遗志：<b>1 次受击免伤</b>（只挡 ≥5% 最大生命的实质打击）＋<b>首次攻击 +10%</b>。</p>
     <p><b>结局与重玩</b>　出战顺序由你决定，不同接力顺序会走到不同结局（真结局「宿傩讨伐」、单骑的「孤高之一击」、不含五条悟的「没有最强的一战」、复刻漫画顺位的「原作再现」……）。结算页有结局图鉴，以及「最少出战人数」「最少回合数」两项挑战纪录。</p>
     <h3 style="--hc:#7a0a12">两面宿傩<small>SUKUNA · 对手</small></h3>
@@ -7565,7 +7565,6 @@ function gojoVoid(){
             addFx({type:'rakka',dur:1.7});
             say('gojo','「落花之情。」');
             say('narr','旁白：金色的咒力罩住全身——飞来的斩击在接触的瞬间被反击抵消，碎成漫天金瓣。');
-            say('sys','★ 落花之情：御三家秘传——斩击的伤害被咒力反击抵消（纯演出，不改变数值）。');
           },550);
           setTimeout(()=>{
             if(S.phase!=='fight') return;
@@ -7717,7 +7716,6 @@ function hurtHero(d,kind){
       }
     }else if(!basePhys){
       fxText(GX()+rnd(-12,12),GY-188*SC,'天与咒缚','#3a3f45',false,1);
-      say('sys','天与咒缚 —— 咒力攻击对真希无效（仅物理斩击能伤到她）。');
       syncHud(); return;
     }
     /* ★ v388 龙骨·架刀：本回合受伤 −35%，被吸收的冲击蓄进下一击（★ v390 已上移到本段开头） */
@@ -8275,7 +8273,6 @@ function actAtk(allowBlack){
           say('gojo',pick(['「——拳。」','「太近了。」','「太慢了。」']));
         }
         hitSukuna(d,doBlack,doBlack?'black':'atk',false,false,doBlack?'gojo_black':'gojo_cang');
-        say('sys','「苍·拳」—— 纯粹的殴打：伤害 ×2，但不会留下引力残留（无法用「赫」引爆）。');
         if(doBlack) setTimeout(function(){ say('sys','术式积极性提升——黑闪率 +5%（累计 +'+Math.min(15,S.blackChain*5)+'%）'); },260);
       },200);
       return;
@@ -8295,12 +8292,10 @@ function actAtk(allowBlack){
         if(!((S.anchor||0)>0) && !((S.anchorCd||0)>0)){
           S.anchor=2;
           fxText(GX()+46*SC,GY-210*SC,'引力锚点','#3b4b8f');
-          say('sys','「苍」在身前凝成引力锚点 —— 宿傩的普通攻击伤害减半、式神攻击被整个拽走（耐久 2）。');
         } else {
           say('sys','引力锚点仍在（耐久 '+S.anchor+'）或在冷却中 —— 本发「苍」只造成伤害。');
         }
       }
-      else if(!doBlack && _muOff) say('sys','「苍·拳」—— 纯粹的殴打：伤害 ×2，但不会留下引力残留（无法用「赫」引爆）。');
       if(!doBlack && Math.random()<0.35) say('narr',pick(['旁白：宿傩侧身闪过，斩击划过衣角。','旁白：苍的引力撕开地面，碎石悬浮。','旁白：空气被压缩成一瞬的真空。']));
     },doBlack?60:180);
   };
@@ -8377,7 +8372,6 @@ function gojoMuLimit(){
   /* ★ v496 用户指定：「天上天下——唯我独尊」从魔虚罗阶段移到「无下限·不可侵」解锁这一帧（本局首次展开）。 */
   if(!S.muSaid){ S.muSaid=1; say('gojo','「天上天下——唯我独尊。」'); }
   say('gojo','「无下限术式——不可侵。」');
-  say('sys','★ 无下限·不可侵 展开：接下来 3 回合所有受击伤害归零（世界斩除外）；1 技由「苍·拳」变回「苍」。');
   syncHud();
 }
 /* 受击被「不可侵」挡下时的演出：攻击在鼻尖前 10cm 停住 + 同心圆 + 右侧竖排「无限」 */
@@ -8389,7 +8383,6 @@ function gojoMuBlock(){
   fxText(cx+54*SC,GY-232*SC,'无','#22d3ee',true);
   fxText(cx+54*SC,GY-198*SC,'限','#22d3ee',true);
   S.hitStop=Math.max(S.hitStop,0.07);
-  say('sys','★ 无下限·不可侵 —— 攻击在五条悟面前十公分处停住，伤害归零。');
   syncHud();
 }
 /* 魔虚罗现身 ⇒ 适应破解无下限（技能框玻璃破碎） */
@@ -9838,8 +9831,11 @@ function drawAgyoBody(){
   const h=g.h*0.85;                             /* ★ v288 用户指定：比魔虚罗小一号 */
   const w=h*im.width/im.height;
   /* ★ v47 颚吐固定在宿傩「右侧」（原作站位），越界时贴边收拢 */
-  const xR=SX()+sukW()/2+g.gap+w/2-w*MAHO_INTO_SUKU+16*g.s;   /* ★ v288 再往右一点 */
-  let x=xR>W-4*g.s-w/2 ? Math.max(GX()+gojoW()/2+g.gap+w/2, W-4*g.s-w/2) : xR;
+  const _m=6*g.s;
+  const xR=SX()+sukW()/2+g.gap+w/2-w*0.30+16*g.s;   /* ★ v693 压进宿傩的比例 0.44 → 0.30：它太靠里就被宿傩完全遮住 */
+  let x=xR;
+  if(x+w/2>W-_m) x=W-_m-w/2;                        /* 贴边收拢，不许跑到画面外 */
+  if(x-w/2<_m) x=_m+w/2;
   let cy=H*0.37+Math.sin(S.t*1.6)*3*SC;
   /* ★ v463 瞬身 */
   const lk=(typeof lungeK==='function')?lungeK('agyo'):0;
@@ -9847,14 +9843,14 @@ function drawAgyoBody(){
   if(lk>0){
     const tx=GX()+gojoW()/2+w*0.34;
     lw=w*(1+0.05*lk); lh=h*(1+0.05*lk);
-    ctx.save(); ctx.globalAlpha=0.20*lk;
+    ctx.save(); ctx.globalAlpha=0.16*lk;
     ctx.drawImage(im, x-lw/2, cy-lh/2, lw, lh);
     ctx.restore();
     x+=(tx-x)*lk; cy-=h*0.05*lk;
     w=lw; h=lh;
   }   /* ★ v288 用户指定：下移，贴近地面一侧 */   /* ★ v50 上移（原 0.38H）：避免下半身被压住 */
   ctx.save();
-  ctx.globalAlpha=0.97;
+  ctx.globalAlpha=1;                                /* ★ v693 攻击时不淡出 */
   ctx.drawImage(im, x-w/2, cy-h/2, w, h);
   ctx.restore();
 }
@@ -24223,9 +24219,9 @@ function render(){
     else drawGojo();
     if(_jt>0) ctx.restore();
     drawMahoBody();                    /* 魔虚罗躯干在宿傩身后 */
-    if(typeof drawAgyoBody==='function') drawAgyoBody();   /* ★ v40 颚吐（与魔虚罗同高） */
     if(typeof drawKanjuBody==='function') drawKanjuBody();   /* ★ v474 贯牛（宿傩左上侧） */
     drawSukuna();   /* ★ v191 用户指定：宿傩头顶的魔虚罗转轮已移除（不再呼叫 drawMahoraga） */
+    if(typeof drawAgyoBody==='function') drawAgyoBody();   /* ★ v693 颚吐改到宿傩之后绘制：否则会被宿傩的身体整个盖住（用户报「攻击时立绘消失」） */
     drawMakiBlink();   /* ★ v399 真希释魂刀瞬身立绘（画在宿傩之后 ⇒ 压在宿傩右上侧） */
     drawGuardCutin();
     try{ drawAnchorFx(); }catch(e){}
@@ -26810,7 +26806,6 @@ function makiGuard(){
     flash('fWhite'); shake(); SFX.hollow();
     addFx({type:'makiAwaken',dur:1.45});   /* ★ v420 全开动画重做 */
     say('maki','「——不必再忍了。天与咒缚，全开。」');
-    say('sys','★ 天与咒缚·全开 —— 输出 +25%（本局常驻，一生一次）＋回复 15% 最大生命；代价：全开后 3 回合受伤 +10%。架势仍然保留：把二技能右上角切回去，照样能摆架势。');
     syncHud();
     return;
   }
