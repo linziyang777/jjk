@@ -1688,9 +1688,9 @@ body.kashimo-noGuard #pad .btn[data-act="guard"]{}
 /* ★ v732 用户指定：鹿紫云一技能框里的电荷计数小字改紫色 */
 .btn.kash-charge small{color:#9b4dff !important;font-weight:900;text-shadow:0 1px 0 rgba(255,255,255,.5);}
 /* ★ v731 用户指定：乙骨「领域·真赝相爱」整框粉紫（参考五条悟 hollow 样式，但做成实色渐变） */
-.btn.b-yuta{background:linear-gradient(180deg,#f3e3ff 0%,#c9a2f5 100%);color:#2b0f3d;
+.btn.b-yuta{background:linear-gradient(180deg,#f3e3ff 0%,#c9a2f5 100%);color:#6b21a8;   /* ★ v744 文字改粉紫 */
   box-shadow:4px 4px 0 var(--ink),inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -4px 0 rgba(88,28,135,.16);}
-.btn.b-yuta small{opacity:.9;color:#4a1d63;}
+.btn.b-yuta small{opacity:.95;color:#7e22ce;}
 .btn.b-yuta .ico{color:#7c3aed;filter:drop-shadow(0 1px 0 rgba(60,20,90,.35));}
 /* ★ 难度选择（标题页） */
 #diffRow{display:flex;gap:10px;align-items:center;margin:12px 0 4px;}
@@ -24258,10 +24258,11 @@ function drawOkkotsu(){
   /* ★ v482 用户指定：按下领域展开的「当下」立绘立刻换成领域姿（含整段展开演出），
      领域完全展开（okkoDomIn 走到 1）之后就换回普通／残血立绘。 */
   const _castDom=(!!IMGS.okkoDomArt && (!!S.okkoDomCast || (S.okkoDom>0 && (S.okkoDomIn==null || S.okkoDomIn<0.995))));
-  const _summon=(!!S.okkoSummonArt && !!IMGS.okkoSummon);
+  const _summon=(!!S.okkoSummonArt && !!IMGS.okkoSummon && !S.acted);   /* ★ v744 用户指定：点了别的技能就立刻切回对应立绘 */
   /* ★ v716 聚焦推近：换召唤姿那一刻立绘轻微放大再回落（1.06 → 1） */
   const _fz=1+0.06*Math.max(0,Math.min(1,(((S.okkoFocusT||0)-performance.now())/1650)));
-  const _k=_castDom?'okkoDomArt':(_summon?'okkoSummon':(((S.okkoRelT>0)&&IMGS.okkoRel)?'okkoRel':((curHp()<70&&IMGS.okkoLow)?'okkoLow':'okko')));
+  /* ★ v744 用户指定：咒力放出（解放）的立绘优先于召唤姿 —— 否则放完炮还停在召唤图上 */
+  const _k=_castDom?'okkoDomArt':(((S.okkoRelT>0)&&IMGS.okkoRel)?'okkoRel':(_summon?'okkoSummon':((curHp()<70&&IMGS.okkoLow)?'okkoLow':'okko')));
   return drawCutHero(_k,
   {glow:'rgba(124,58,237,.9)', ring:'#a78bfa', bob:2.0, rot:(_k==='okko'?Math.PI/18:0), h:((_k==='okkoLow')?function(){return H*0.462;}   /* ★ v741 用户指定：残血立绘加大 0.1 倍 */:((_k==='okkoDomArt')?function(){return H*0.51;}:((_k==='okkoRel')?function(){return H*0.50;}:((_k==='okkoSummon')?function(){return H*0.50*_fz;}:null))))})||drawFighter(); }   /* ★ v243 只旋转普通立绘；领域/解放立绘不转 */
 /* ★ v298 用户指定：虎杖立绘下缘恰好卡在数值条上沿（读底部 HUD 位置，600ms 缓存） */
