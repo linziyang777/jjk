@@ -30554,7 +30554,7 @@ const SND_SUKU_BGM='assets/ecee6d093cb2.mp3';      /* 伏魔御厨子领域 BGM 
 #pad .btn small{font-size:calc(9px*var(--k));}
 #pad.five .btn{padding:calc(6px*var(--k)) 2px calc(5px*var(--k));font-size:calc(12.5px*var(--k));}
 #pad.five .btn small{font-size:calc(8px*var(--k));letter-spacing:-.3px;}
-html.rot #pad,html.land #pad{padding-bottom:calc(4px*var(--k) + 6px);}
+html.rot #pad,html.land #pad{padding-bottom:0;}   /* ★ v758 真正的覆盖点：这条在 30557 行，晚于 1093 的规则，会把底部留白加回来 */
 /* ★ v258 手感卡：整行宽度 + 左右两栏（左＝太难/刚好/太简单，右＝想跟作者说一句＋送出） */
 #resultScreen #rFb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
   grid-template-areas:"hd hd" "row row2" "ok ok";gap:7px 14px;align-items:center;
@@ -30673,7 +30673,7 @@ html.land .nametag,html.rot .nametag,.nametag{box-shadow:0 0 0 2px rgba(255,255,
    ／ #pauseOv 29 ／ #turnBar 30 ／ .screen 20~25 ／ #resultScreen 60 ／ #deathBlack 70 */
 #stage>.hud:first-child{padding-top:calc(env(safe-area-inset-top) + 6px);}   /* ★ v286 给萤幕顶边留空隙 */
 #pad{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));
-  padding-bottom:calc(4px*var(--k) + max(6px,env(safe-area-inset-bottom)));}
+  padding-bottom:calc(3px + max(0px,env(safe-area-inset-bottom)));}   /* ★ v758 固定 3px */
 /* ★ v266 段位印章（S 红 ／ A 黑 ／ B 灰 ／ C 浅灰） */
 #rCoreWrap{position:relative;}
 #rGrade{position:absolute;left:clamp(-6px,-1vw,0px);top:50%;transform:translateY(-50%) skewX(-8deg) rotate(-8deg);
@@ -31557,8 +31557,8 @@ html.rot #lsWrap{width:min(34vh,390px);}
 :root{--sa-t:0px;--sa-r:0px;--sa-b:0px;--sa-l:0px;}
 #stage>.hud:not(.bottom){margin-top:var(--sa-t);margin-left:var(--sa-l);margin-right:var(--sa-r);}
 #stage>.hud.bottom{margin-left:var(--sa-l);margin-right:var(--sa-r);}
-#pad{padding-bottom:calc(8px*var(--k) + var(--sa-b));}
-html.rot #pad,html.land #pad{padding-bottom:calc(8px*var(--k) + 14px + var(--sa-b));}
+#pad{padding-bottom:calc(3px + var(--sa-b));}   /* ★ v758 固定 3px */
+html.rot #pad,html.land #pad{padding-bottom:calc(3px + var(--sa-b));}   /* ★ v758 用户定稿：底部间距固定 3px（原 8k+14px ≈ 44px） */
 #turnBar{top:calc(8px + var(--sa-t));}
 html.rot #turnBar,html.land #turnBar{top:calc(12px + 16px*var(--k) + var(--sa-t));}
 #bgmBtn{top:calc(2.5px + 23.6px*var(--k) + var(--sa-t));}
