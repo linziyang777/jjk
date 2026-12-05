@@ -1598,7 +1598,10 @@ html.rot #resultScreen .srvCard,html.land #resultScreen .srvCard{padding:9px 11p
 #bubble{
   /* ★ v694 用户要求：气泡整体再上移一档（原 66px+22k） */
   /* ★ v269 用户指定：旁述贴在玩家数值条上方一点（不留大空隙），长句可换行 */
-  position:absolute;bottom:calc(92px + 26px*var(--k));width:max-content;max-width:min(94%,760px);
+  position:absolute;bottom:calc(92px + 26px*var(--k));
+  /* ★ v750 用户反馈：换行后末行太短、右侧留白浪费 —— 用 fit-content + text-wrap:balance
+     让浏览器把各行长度摊匀，容器跟着最长行收，不再固定顶在 max-width 上。 */
+  width:fit-content;max-width:min(94%,760px);text-wrap:balance;
   white-space:normal;overflow-wrap:anywhere;
   background:#fff;border:3px solid var(--ink);border-radius:4px;
   padding:calc(7px*var(--k)) calc(12px*var(--k));
@@ -8669,7 +8672,7 @@ document.addEventListener('click',function(e){
     const _vs0=$('vowSwap');
     if(_vs0){ _vs0.classList.remove('spin'); void _vs0.offsetWidth; _vs0.classList.add('spin'); }
     say('sys', (S.okkoVowMode===0)
-      ? '第 4 键切换为「全功率·咒力放出」—— 按第 4 键即释放全部咒力，对全体造成 60 点伤害，里香随之退场。'
+      ? '第 4 键切换为「全功率·咒力放出」—— 按第 4 键即释放全部咒力，群伤 50 点，里香随之退场。'
       : '第 4 键切换为「立束缚」—— 舍弃一项性能换另一项强化。');
     return;
   }
@@ -12360,8 +12363,8 @@ function checkStage(){
     say('suku', (function(){
       if(S.hero==='gojo') return '「……有意思。五条悟，你值得我认真。」';
       if(S.hero==='kashimo') return '「……有意思。四百年前的武痴，也敢站到我面前。」';
-      if(S.hero==='ita68') return '「……六十八年。你倒是真的练出来了。」';
-      if(S.hero==='itadori') return '「……容器。还能站着？」';
+      if(S.hero==='ita68') return '「……六十八年……吗？」';
+      if(S.hero==='itadori') return '「小鬼，结束了。」';
       if(S.hero==='maki') return '「……没有咒力的人，站在这里做什么。」';
       if(S.hero==='okkotsu') return '「……复制别人的术式，也敢挡在我面前。」';
       if(S.hero==='higuruma') return '「……法庭？在这里没有意义。」';
@@ -14368,6 +14371,9 @@ const ENDINGS=[
   {id:'makiend', kind:'win', nm:'天与咒缚', tag:'NO CURSED ENERGY',
    desc:'没有咒力，也没有退路。真希用一把刀，把诅咒之王留在了新宿。',
    need:'真希终结宿傩'},
+  {id:'sixarms', kind:'win', nm:'六件不换', tag:'SIX ARMS',
+   desc:'六个人，一个都没落下。这场仗不是谁一个人的——是每一棒都接住了。',
+   need:'六位术师全部登场过并击倒宿傩'},
   {id:'evens', kind:'win', nm:'两不相欠', tag:'NO VOW',
    desc:'一条束缚都没立。赢下这场仗，靠的是本来就有的东西，不是拿别的东西换来的。',
    need:'全程不立任何束缚并击倒宿傩'},
@@ -14380,6 +14386,7 @@ function judgeEndings(){
   const kill=S.suk.hp<=0, used=S.usedHeroes||[];
   const last=used.length?used[used.length-1]:'';
   const c={
+    sixarms: kill && used.length>=6,   /* ★ v750 六件不换 */
     evens:  kill && Object.keys(S.vowUsedHeroes||{}).length===0,   /* ★ v749 两不相欠 */
     true:   !!S.trueWin,
     solo:   kill && used.length===1,
