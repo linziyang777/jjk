@@ -6087,33 +6087,8 @@ function sayScreenBlocked(){
 /* ★ v770 用户反馈：气泡换行后右侧留一大片空白。
    CSS 做不到「换行后容器自动收到最宽行宽度」（max-content 会一直撑到上限）。
    这里用二分法找「行数不变的最小宽度」，每次气泡更新只跑十几次 reflow，频率很低可忽略。 */
-function shrinkBubbleWidth(){
-  try{
-    const b=(typeof bubble!=='undefined')?bubble:document.getElementById('bubble');
-    if(!b) return;
-    b.style.width='';
-    const cs=getComputedStyle(b);
-    const lh=parseFloat(cs.lineHeight)||20;
-    const r0=b.getBoundingClientRect();
-    if(!r0.width) return;
-    /* 单行：不动 */
-    if(r0.height<=lh*1.45) return;
-    const txtEl=b.querySelector('.txt');
-    if(!txtEl) return;
-    /* ★ v771 用 Range 量每一行的实际宽度，取最宽那行。
-       旧版二分法在 flex 容器里会一路压到一字一行（中文 min-width 可以是一个字）。 */
-    const range=document.createRange();
-    range.selectNodeContents(txtEl);
-    const rects=range.getClientRects();
-    if(!rects || !rects.length) return;
-    let maxLine=0;
-    for(let i=0;i<rects.length;i++){ if(rects[i].width>maxLine) maxLine=rects[i].width; }
-    if(!(maxLine>0)) return;
-    /* 非文字部分（内边距＋边框＋说话人标签）的占宽 */
-    const padX=r0.width - txtEl.getBoundingClientRect().width;
-    const target=Math.max(maxLine+padX+2, Math.min(r0.width, 140));
-    b.style.width=Math.ceil(target)+'px';
-  }catch(e){}
+function shrinkBubbleWidth(){   /* ★ v772 暂停：实测下会把气泡压成竖排，先停用，改由 CSS max-width 控制 */
+  return;
 }
 function flushSay(){
   /* ★ v666 跨界面兜底：不在战斗里就一律收掉排队与正在显示的气泡 */
