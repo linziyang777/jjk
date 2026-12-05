@@ -2021,10 +2021,13 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 #itaDomIn .idiTxt{position:absolute;left:0;right:0;top:clamp(30px,5.2vh,56px);text-align:center;color:#fff;opacity:1 !important;
   font-weight:900;letter-spacing:8px;font-size:clamp(13px,3.2vw,20px);
   text-shadow:0 2px 12px rgba(0,0,0,.9);animation:none;}   /* ★ v736 去掉容器的 opacity:0 —— 它会把里面的字图整个藏掉（图有自己的淡入） */
-#itaDomIn .idiTxt img{display:block;margin:0 auto;height:clamp(200px,44vh,380px);width:auto;
+#itaDomIn .idiTxt img{display:none;margin:0 auto;height:clamp(160px,38vh,340px);width:auto;
   filter:drop-shadow(0 6px 24px rgba(0,0,0,.65));}
+/* ★ v738 只有「非虎杖」的 txtOnly 模式才用字图，虎杖那套（文字＋结印＋黑球）保持原样 */
+#itaDomIn.txtOnly .idiTxt img{display:block;}
+#itaDomIn.txtOnly .idiTxt b,#itaDomIn.txtOnly .idiTxt i{display:none;}
 /* ★ v734 用户指定：改用「领域展开」字图，渐显淡入 */
-#itaDomIn.on .idiTxt img{animation:idiWord 2s ease-out forwards;}   /* ★ v737 全场统一 2 秒 */
+#itaDomIn.txtOnly.on .idiTxt img{animation:idiWord 2s ease-out forwards;}   /* ★ v738 只对非虎杖生效，2 秒 */
 @keyframes idiWord{0%{opacity:0;transform:scale(.94)}12%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}100%{opacity:0}}   /* ★ v737 点击即现，保持到 1.7s，2s 收尾 */
 #itaDomIn .idiTxt b{display:block;font-size:clamp(24px,6.8vw,48px);letter-spacing:10px;margin:4px 0 3px;}
 #itaDomIn .idiTxt i{display:block;font-style:normal;font-size:clamp(9px,2.4vw,13px);opacity:.85;letter-spacing:3px;}
@@ -4628,7 +4631,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <!-- ★ v63 五条悟终幕演出：击败宿傩时——四周收黑 → 立绘显现 -->
     <div id="gzFin"><div id="gzFinVig"></div><div id="gzFinPic"></div><div id="gzFinGlow"></div><div id="gzFinDust"></div></div>
     <!-- ★ v48 虎杖领域展开动画（双手结印 → 黑色球体包裹 → 故乡风景浮现） -->
-    <div id="itaDomIn"><div class="idiBall"></div><div class="idiHands"><img alt id="itaDomSeal"></div><div class="idiTxt"><img alt id="idiWordImg"></div></div>
+    <div id="itaDomIn"><div class="idiBall"></div><div class="idiHands"><img alt id="itaDomSeal"></div><div class="idiTxt"><b>「領域展開」</b><i>—— 给这轮回的诅咒，做个了结吧 ——</i><img alt id="idiWordImg"></div></div>
     <div id="yujiDomain">
       <div class="ydK">领域展开</div>
       <div class="ydN">领域展开</div>
@@ -5053,7 +5056,8 @@ IMG.higuSword='assets/9f5895af8237.webp';
 IMG.higuExecArt='assets/4f5e959379c4.webp';
 /* ★ v409 普通场景背景：1600×998 webp（AI 生成、裁切压淡） */
 IMG.bgCity='assets/9dececb2870b.webp';
-IMG.domWord='assets/59677451a1d8.webp';   /* v734 领域展开字图 */
+IMG.domWord='assets/59677451a1d8.webp';
+IMG.rikaAtk='assets/658f732ae8db.webp';   /* v738 里香攻击拳图 */   /* v734 领域展开字图 */
 /* ★ v721 街道破坏度四阶段背景：同一构图线稿，破坏逐级加重（Lv3/Lv4 共用最重那张） */
 IMG.bgCityL1='assets/bf30a3fafbf5.webp';   /* Lv1 轻度：碎窗、细裂缝、零星瓦砾 */
 IMG.bgCityL2='assets/03b3171d2df4.webp';   /* Lv2 中度：立面撕开、瓦砾堆、路面龟裂塌陷 */
@@ -7918,6 +7922,9 @@ function addRes(v){
 function domainAnnounce(){
   const el=$('itaDomIn');
   if(!el) return;
+  /* ★ v738 根因：字图的 src 原本只在 itaDomain()（虎杖）里设置 —— 五条／乙骨／日车走别的入口，
+     img 始终没有 src ⇒ 手机电脑上都只有容器、没有字。统一放到这里，谁开领域都先挂上。 */
+  try{ const _dw=document.getElementById('idiWordImg'); if(_dw && !_dw.getAttribute('src')) _dw.setAttribute('src', IMG.domWord); }catch(e){}
   /* ★ v276 宿傩单独展开时即便当前操控虎杖，也只出字、不播黑球/黑屏/白光 */
   const ita=(S.hero==='itadori') && !window.__sukuAnnOnce;
   try{ window.__sukuAnnOnce=false; }catch(e){}
@@ -12172,12 +12179,18 @@ function rikaPunch(){
   const low=Math.floor(Math.max(0,(S.maxHp-S.gojo.hp))/10);   /* 每满 10% 记一档 */
   const mul=1+low*0.10;
   const d=t.max*0.05*mul;
+  /* ★ v738 用户指定：里香原地瞬身消失，拳图从宿傩左上角压下来，落定那一刻才结算伤害 */
   shikLunge('rika');
-  lungeAfter(210,function(){
+  addFx({type:'rikaFist',dur:1.15,x:SX()-sukW()*0.52,y:GY-sukHeight()*0.74});
+  lungeAfter(300,function(){   /* 拳图压到位（约 0.3s）再打 */
     S.shikWait=Math.max(S.shikWait||0,0.95);
-    addFx({type:'shikStrike',dur:1.25,x:SX()-24*SC,y:GY-176*SC,col:'#5fb8ff',tag:'咒力拳'});
-    fxText(SX()-30*SC,GY-186*SC,'咒力拳 '+mulTxt(mul),'#7c3aed',true);
-  say('sys','里香「咒力拳」——对'+t.nm+'造成 '+Math.round(d/t.max*100)+'% 最大生命伤害（乙骨残血倍率 '+mulTxt(mul)+'）。');
+    /* 力量感：重震 + 冲击环 + 白闪 + 长定格 */
+    try{ shake(1.9); flash('fHit'); }catch(e){}
+    try{ fxImpact(SX()-sukW()*0.52, GY-sukHeight()*0.62, true); }catch(e){}
+    try{ S.hitStop=Math.max(S.hitStop,0.13); }catch(e){}
+    try{ __haptic(55); }catch(e){}
+    fxText(SX()-sukW()*0.52, GY-sukHeight()*0.40,'咒力拳 '+mulTxt(mul),'#7c3aed',true);
+    say('sys','里香「咒力拳」——对'+t.nm+'造成 '+Math.round(d/t.max*100)+'% 最大生命伤害（乙骨残血倍率 '+mulTxt(mul)+'）。');
     if(t.k==='sukuna') hitSukuna(d,false,'atk',false,true,'rika_punch',true);
     else if(typeof damageShiki==='function') damageShiki(t.k,d,false);
   });
@@ -12215,17 +12228,12 @@ function drawRika(){
     /* ★ v463 瞬身：冲到宿傩身前（顺便压低、转正） */
     const lk=(typeof lungeK==='function')?lungeK('rika'):0;
     let rot=-0.16, lw=w, lh=h;
-    if(lk>0){
-      lw=w*(1+0.06*lk); lh=h*(1+0.06*lk);
-      ctx.save(); ctx.translate(x,cy); ctx.rotate(-0.16); ctx.globalAlpha=0.20*lk;
-      ctx.drawImage(im,-lw/2,-lh/2,lw,lh); ctx.restore();
-      x+=((SX()-sukW()/2-w*0.30)-x)*lk;
-      cy+=((H*0.40)-cy)*lk;
-      rot=-0.16*(1-lk);
-      w=lw; h=lh;
-    }
+    /* ★ v738 用户指定：不再冲到宿傩身前 —— 原地瞬身消失（淡出＋轻微缩），
+       出拳交给左上角压下来的那张拳图。 */
+    let _vanish=0;
+    if(lk>0){ _vanish=lk; lw=w*(1-0.06*lk); lh=h*(1-0.06*lk); w=lw; h=lh; }
     ctx.save();
-    ctx.globalAlpha=0.97;
+    ctx.globalAlpha=0.97*(1-_vanish*0.92);   /* ★ v738 瞬身消失 */
     ctx.translate(x, cy);
     ctx.rotate(rot);                /* ★ v62 逆时针倾斜 ~9.2°（v463 瞬身时转正） */
     ctx.globalAlpha=0.90;           /* ★ v61 灵体半透明：与魔虚罗重叠时不糊 */
@@ -20580,6 +20588,50 @@ else if(f.type==='itaPunch'){
       ctx.strokeStyle='#c9a6ff'; ctx.lineWidth=1.6*SC;
       ctx.beginPath(); ctx.arc(cx,cy,R*0.34,0,Math.PI*2); ctx.stroke();
       ctx.restore();
+    }
+    else if(f.type==='rikaFist'){
+      /* ★ v738 里香「咒力拳」：拳图从宿傩左上角压下来，落定后短暂停留再化开 */
+      const p=Math.max(0,Math.min(1,f.t/f.dur));
+      const im=IMGS.rikaAtk;
+      const cx=(f.x!=null?f.x:SX()-sukW()*0.52), cy=(f.y!=null?f.y:GY-sukHeight()*0.74);
+      const kIn=Math.min(1,p/0.26);                  /* 前 0.3s 压下来 */
+      const e=1-Math.pow(1-kIn,3);                   /* 缓出：先快后慢，砸得实 */
+      const alIn=Math.min(1,kIn*2.4);
+      const alOut=p>0.80?(1-(p-0.80)/0.20):1;        /* 后 0.2 化开 */
+      const dy=(-1+e)*H*0.30;                        /* 从画面上方 H*0.30 处压下 */
+      const sc=1.16-0.16*e;                          /* 由大压小 */
+      if(im&&im.width){
+        const w=W*0.54, h=w*im.height/im.width;
+        ctx.save();
+        ctx.globalAlpha=Math.max(0,alIn*alOut);
+        ctx.translate(cx, cy+dy);
+        ctx.scale(sc,sc);
+        if(!FX_LITE){ ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=22*SC; ctx.shadowOffsetY=10*SC; }
+        ctx.drawImage(im,-w/2,-h/2,w,h);
+        ctx.restore();
+        /* 落定那一瞬：白色冲击环 + 四向速度线，补力量感 */
+        if(p>0.22 && p<0.80){
+          const q=Math.min(1,(p-0.22)/0.22);
+          ctx.save();
+          ctx.globalAlpha=(1-q)*0.85;
+          ctx.strokeStyle='#fff'; ctx.lineWidth=Math.max(2,5*SC*(1-q));
+          ctx.beginPath(); ctx.ellipse(cx,cy+h*0.30,w*0.16*(0.4+q*1.5),h*0.05*(0.4+q*1.5),0,0,TAU); ctx.stroke();
+          ctx.strokeStyle='rgba(124,58,237,.9)'; ctx.lineWidth=Math.max(1,3*SC*(1-q));
+          ctx.beginPath(); ctx.ellipse(cx,cy+h*0.30,w*0.22*(0.4+q*1.7),h*0.07*(0.4+q*1.7),0,0,TAU); ctx.stroke();
+          if(!FX_LITE){
+            for(let i=0;i<7;i++){
+              const a=-Math.PI*0.5+(i-3)*0.34, L=(26+Math.random()*40)*SC*(1-q*0.5);
+              ctx.globalAlpha=(1-q)*0.55;
+              ctx.strokeStyle='rgba(20,16,26,.85)'; ctx.lineWidth=2.2*SC;
+              ctx.beginPath();
+              ctx.moveTo(cx+Math.cos(a)*w*0.30, cy+Math.sin(a)*h*0.05);
+              ctx.lineTo(cx+Math.cos(a)*(w*0.30+L), cy+Math.sin(a)*(h*0.05+L));
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+      }
     }
     else if(f.type==='okkoSummonFocus'){
       const p=Math.max(0,Math.min(1,f.t/f.dur));
@@ -29446,7 +29498,8 @@ loadRGBA('kashimo',IMG.kashimo);   /* ★ v62 修复：已有 alpha 的图必须
 loadRGBA('kashBeast',IMG.kashBeast); /* ★v39 幻兽琥珀形态：本身带 alpha，直接过 canvas 顺带拿红版 */
 loadRGBA('okko',IMG.okko);
 loadRGBA('okkoRel',IMG.okkoRel);   /* ★ v70 咒力解放立绘（含 Red 版） */
-loadRGBA('okkoSummon',IMG.okkoSummon);   /* ★ v728 里香召唤姿：此前只加了 IMG 表没进预载 ⇒ IMGS.okkoSummon 恒为 null，换立绘从未生效 */
+loadRGBA('okkoSummon',IMG.okkoSummon);
+loadRGBA('rikaAtk',IMG.rikaAtk);   /* v738 里香攻击拳图 */   /* ★ v728 里香召唤姿：此前只加了 IMG 表没进预载 ⇒ IMGS.okkoSummon 恒为 null，换立绘从未生效 */
 loadRGBA('k699amw',IMG.k699amw);       /* ★ v728 幻兽琥珀字样 */
 loadRGBA('k699jutsu',IMG.k699jutsu);   /* ★ v728 術式解放字样 */
 loadRGBA('misago',IMG.misago);
@@ -30610,7 +30663,8 @@ html.land #turnBar,html.rot #turnBar{top:calc(12px + 16px*var(--k));}   /* ★ v
 /* ═══ ★ v300 用户指定 ①「领域展开」大字真正光学置中 ═══
    letter-spacing 会在最末字后也补一格（14px），text-align:center 因此把整行往左偏 7px；
    原本用 padding-left:14px 补，结果反而偏右 7px。改成补一半 ⇒ 墨迹中心与画面中心重合。 */
-#itaDomIn.txtOnly .idiTxt{top:clamp(26px,4.6vh,48px) !important;}
+/* ★ v738 用户指定：大字尽量居中，且不遮住顶部倒计时 —— 用 50%-19vh 让 38vh 高的图正好垂直居中 */
+#itaDomIn.txtOnly .idiTxt{top:calc(50% - 19vh) !important;}
 #itaDomIn.txtOnly .idiTxt b,#itaDomIn .idiTxt b{letter-spacing:14px;padding-left:14px;padding-right:0;}   /* 14px 恰好抵消 letter-spacing 的末字空白，墨迹中心=画面中心（实测 530 vs 529） */
 #itaDomIn .idiTxt i{letter-spacing:3px;}
 
