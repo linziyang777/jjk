@@ -10286,7 +10286,7 @@ function heroDown(){
   /* ★ v398 用户指定：日车退场 ⇒ 诛伏赐死立刻收束，背景回到普通场景、审判者一并隐去 */
   if(S.hero==='higuruma' && (S.higuDom>0||S.higuJudge>0||S.higuExtend>0)){ S.higuDom=0; S.higuJudge=0; S.higuExtend=0; say('sys','日车退场——诛伏赐死收束，法庭消散。'); }
   /* ★ v398 用户指定：乙骨阵亡 ⇒ 里香随之消散，后续场次不再显现 */
-  if(S.hero==='okkotsu' && S.rika){ S.rika=false; S.rikaT=0; S.rikaCopy=''; S.rikaCopyPend=''; S.rikaCopyNext=''; S.rikaCopyKeep=false; S.rikaPool=null; S.rikaCd=4; S.ceCap=100; if(S.target==='rika') S.target='sukuna'; }
+  if(S.hero==='okkotsu' && S.rika){ S.rika=false; S.rikaT=0; S.rikaCopy=''; S.rikaCopyPend=''; S.rikaCopyNext=''; S.rikaCopyKeep=false; S.rikaPool=null; S.rikaCd=3; S.ceCap=100; if(S.target==='rika') S.target='sukuna'; }
   /* ★ v78/v81 五条悟退场 ⇒ 领域即刻收束（无量空处/伏魔御厨子/对拼状态全清） */
   if(S.hero==='gojo' && (S.gojoDom>0||S.sukuDom>0)){ S.gojoDom=0; S.sukuDom=0; S.gojoVoidT=0; S.domClash=null; S.voidMahaT=0; say('sys','五条悟退场——双方的领域一并消散，场景复原。'); }
   /* ★ v89 宿傩领域：撑到「玩家操控的这一位」下场（不限五条那一条分支） */
@@ -12191,11 +12191,11 @@ function rikaLeave(keepCopy){
   /* ★ v243 用户指定：里香退场（时限到 / 咒力解放）⇒ 乙骨失去「模仿术式」，二技能回到「里香·召唤」，冷却 4 回合 */
   S.rikaCopyKeep=false;
   S.rikaCopy=''; S.rikaCopyPend=''; S.rikaCopyNext=''; S.rikaCopyCd=0; S.rikaPool=null;
-  S.rikaCd=4;
+  S.rikaCd=3;   /* ★ v752 用户指定：CD 4 → 3 */
   S.ceCap=100;   /* ★ v735 召唤不再吸走咒力上限 ⇒ 退场也不再强行砍到 3 点，保留当前咒力 */
   if(S.target==='rika') S.target='sukuna';
   say('rika','「……忧太，我先回去了。」');
-  say('sys','里香退场：「模仿术式」随之消失，二技能回到「里香·召唤」（冷却 4 回合）。');
+  say('sys','里香退场：「模仿术式」随之消失，二技能回到「里香·召唤」（冷却 3 回合）。');
   syncHud();
 }
 /* 咒力拳的目标：敌方任一在场单位（宿傩 / 魔虚罗 / 颚吐） */
@@ -13014,7 +13014,7 @@ function sukunaTurn(){
   /* v369 乙骨领域 5 回合：第 6 回合开始时破碎 + 术式熔断（该回合不能行动） */
   if(S.okkoDom>0){
     S.okkoTurns=(S.okkoTurns||0)+1;
-    if(S.okkoTurns>=5){
+    if(S.okkoTurns>=6){   /* ★ v752 用户指定：真赝相爱 5 → 6 回合 */
       S.okkoDom=0; S.okkoTurns=0; S.okkBurn=1;  S.domLife=0;   /* ★ v387 统一熔断栏位（旧写 okkoBurn 无人读取 ⇒ 熔断完全没生效） */
       try{ stopOkkoDomainBgm(); }catch(e){}
       try{ addFx({type:'domShatter',dur:0.9}); }catch(e){}
@@ -26295,7 +26295,7 @@ const SEL_INFO={
     ['反转术式','濒死 ≤25% 时领悟，每局一次，回复 25%']]},
   okkotsu:{role:'万能型，里香在场时最强',rows:[
     ['太刀·呪斩','1 点咒力（里香在场免费）；近身斩击，可触发黑闪'],
-    ['里香·召唤','3 点咒力；里香在场 5 回合；期间乙骨所有技能免费（标「…」）、分担半伤；退场后进入 4 回合冷却'],
+    ['里香·召唤','3 点咒力；里香在场 5 回合；期间乙骨所有技能免费（标「…」）、分担半伤；退场后进入 3 回合冷却'],
     ['模仿术式','五招随机：穿血 15~20／言灵／解／捌／天梯 10~15'],
     ['轮换规则','每招冷却 1 回合自动换下一招；言灵与天梯全局各一次'],
     ['领域·真赝相爱','3 点咒力（里香在场免费）·对拼 70%（困难 50%）·伤害 +25%·每局一次'],
@@ -27194,7 +27194,7 @@ function okkoGuard(){
   copyInitOnSummon();   /* ★ v295 召唤当回合先抽一招存着，下回合揭晓成技能名 */
   say('okko','「里香——出来吧。」');
   say('rika','「忧太，我一直在。」');
-  say('sys','★ 式神·里香登场（不可被杀死；可存在 '+RIKA_TURNS+' 回合，或施展「无限制咒力解放」后即刻退场）。\n代价：召唤当场耗 3 点、咒力上限减半（50）；退场时咒力只余 3 点。里香在场期间：\n· 乙骨所有技能不消耗咒力\n· 二技能变为「模仿术式」（随机抽出五招之一：穿血／言灵术式／解／捌／邪去侮天梯；每招冷却 1 回合，言灵与天梯只能用一次）\n· 里香每回合以「咒力拳」出击，并替乙骨分担一半伤害\n里香退场后：「模仿术式」消失，二技能回到「里香·召唤」（冷却 4 回合）'); syncHud();
+  say('sys','★ 式神·里香登场（不可被杀死；可存在 '+RIKA_TURNS+' 回合，或施展「无限制咒力解放」后即刻退场）。\n代价：召唤当场耗 3 点、咒力上限减半（50）；退场时咒力只余 3 点。里香在场期间：\n· 乙骨所有技能不消耗咒力\n· 二技能变为「模仿术式」（随机抽出五招之一：穿血／言灵术式／解／捌／邪去侮天梯；每招冷却 1 回合，言灵与天梯只能用一次）\n· 里香每回合以「咒力拳」出击，并替乙骨分担一半伤害\n里香退场后：「模仿术式」消失，二技能回到「里香·召唤」（冷却 3 回合）'); syncHud();
 }
 /* 术式复制：复刻宿傩上一次用的招式（近战/斩击波/火焰），效果各不相同 */
 function okkoUlt(){
