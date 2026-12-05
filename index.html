@@ -10452,7 +10452,7 @@ function kashimoDeath(){
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   deathBlackout([
     ['kash','「这就是……终结了五条悟的那一击……！」'],
-    ['kash','「……宿傩。你——懂什么是爱吗？」'],
+    ['kash','「……宿傩。你果然是最强」'],
     ['kash','「……还没，玩够啊。」'],
     ['narr','旁白：幻兽琥珀消散——临死之际，鹿紫云一在走马灯内与宿傩对话，交流了各自对「爱」的理解。这个只为向最强问清一个问题而赌上性命的男人，就此消散。']
   ], afterHeroDown);   /* ★ v243 死亡对白黑屏演出 */
@@ -11606,7 +11606,7 @@ function startKashimo(){
     firstOpen().concat(_afterGojo?[['narr','旁白：连一刻都没有为五条悟的死亡哀悼——立刻赶到战场的是，雷神·鹿紫云一。']]:[])
       .concat([
       ['kash','「提高音量！！来场生前葬吧！！」'],
-      ['kash','「魔眼——让我看看你的肉体。……完美无缺。」'],
+      ['kash','「视线……变强了」'],
       ['kash','自带电荷 2 层'],
       ['suku',pick(['「雷神，是吗。」','「又一个来送死的。」'])]
     ]).forEach((l,i)=>{ setTimeout(()=>say(l[0],l[1]), i*430); });
@@ -12457,7 +12457,7 @@ function checkStage(){
     }
   }else if(st===4){
     flashStage('rgba(0,0,0,.92)');
-    say('comm','日下部：「……来了。这一刀，不是斩人——是斩『空间』。」');
+    say('comm','日下部：「……来了。这一击竟然斩开了『空间』。」');
     say('sys','宿傩进入了新阶段！');
   }
 }
@@ -12985,7 +12985,7 @@ function domMahaCollapse(){
   try{ if(inOkko) stopOkkoDomainBgm(); }catch(e){}
   try{ if(hadSuku) stopSukuBgm(); }catch(e){}
   try{ resumeMainBgm(); }catch(e){}
-  say('comm','日下部：「结界在裂——魔虚罗在外面，一刀一刀地削着领域的壳！」');
+  /* ★ v785 用户指定：删除日下部这句 */
   say('sys','★ 魔虚罗在场 —— 「'+nm+'」撑不过两回合，第三回合开始时崩碎，场景复原！');
   /* ★ v653 用户指定：五条的无量空处被外力击碎 ⇒ 同样进入术式熔断（只有反转术式能用） */
   if(inVoid && S.hero==='gojo' && !S.gojoBurn){
@@ -13625,7 +13625,7 @@ function startDomain(alreadyOpen){
     shake();
     say('suku','「领域展开——伏魔御厨子。」');
     say('gojo','「领域展开——无量空处。」');
-    say('comm','日下部：「宿傩从外部破坏五条领域的外壳需要 3 分钟——五条必须在这个时限内打穿他。」');
+    /* ★ v785 用户指定：删除日下部这句 */
   }
   say('sys','领域对抗——无量空处的信息洪流灌入大脑！'+DOM_TIME+' 秒内依序按对全部 '+DOM_N+' 个方向键，全中可让宿傩受到 15% 最大生命值伤害！');
   startDomainBGM();
@@ -14086,7 +14086,7 @@ function castWorldSlash(instant){
     say('narr','旁白：没有结印，没有咒词。他以「束缚」换取了这一斩的瞬发 —— 代价，是此后每一次都要追加「咏唱」与「定向」。');
   }else if(first){
     say('narr','旁白：没有结印，没有咒词，没有前摇。世界被从中斩断。');
-    say('comm','解说：宿傩为这一击对自己立下了束缚——仅此一发省略掌印；此后每一次「斩断世界的斩击」，都必须结印、咏唱「龙鳞·反发·成双之流星」、并用手指定方向。');
+    say('comm','解说：宿傩为这一击对自己立下了束缚——此后每一次「斩断世界的斩击」，都必须结印、咏唱、并用手指定方向。');
   }else{
     /* ★ v496 依原作 236 话校准：后续每一发都要咏唱「龙鳞·反发·成双之流星」，再喊「解」。 */
     say('suku','「龙鳞——反发——成双之流星。」');
