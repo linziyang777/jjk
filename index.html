@@ -7510,10 +7510,13 @@ function gojoVoid(){
   $('redAlert').classList.remove('on'); $('warnMark').classList.remove('on');
   addFx({type:'voidIn',dur:0.95});    /* 白光吞噬 → 空间撑开的白环 */
   flash('fWhite'); shake(); SFX.hollow();
-  say('gojo','「领域展开——无量空处。」');
-  /* ★ v219 原作 229 话：第二次展开（反转术式解锁）时，五条的经典台词 */
-  if(S.gojoVoidCnt>=2) say('gojo','「我的学生们都在看着呢——让我再耍会帅吧。」');
-  say('narr','旁白：一瞬间，无尽的白光灌满整个世界 —— 然后，光被吞掉了。');
+  /* ★ v782 用户指定：第二次及以后「直接替换」开场台词，不再两句连念 */
+  if(S.gojoVoidCnt>=2){
+    say('gojo','「我的学生们都在看着呢——让我再耍会帅吧。」');
+  }else{
+    say('gojo','「领域展开——无量空处。」');
+  }
+  say('narr','旁白：一瞬间，无尽的白光灌满整个世界。');
   syncHud();
   /* 场景切换（第四张图：漆黑空间背后的巨大黑洞）＋ 领域名竖排字（第三张图） */
   setTimeout(()=>{
@@ -7527,13 +7530,15 @@ function gojoVoid(){
       S.gojoDom=3; try{ setTimeout(function(){ try{ if(typeof playExtraBgm==="function" && (S.sukuDom||0)===0) playExtraBgm("ujaku",0.8); }catch(e){} }, 420); }catch(e){}   /* ★ v774 领域成立就拉无量空处曲 */                    /* 场景 → 无量空处内部 */
       addFx({type:'voidWord',dur:1.5}); /* 领域名竖排字浮现 */
       flash('fPurple'); shake();
-      say('narr','旁白：没有上下，没有远近 —— 只有无限的情报，和一双在黑暗深处睁开的眼。');
+      say('narr','旁白：时间、空间都消失了 —— 只有无限的信息洪流。');
       say('suku','「……什么都，做不了。」');
     }else{
-      say('narr','旁白：白光还没撑开——右侧的结界已经先一步咬进来。两片领域在中央正面相撞。');
+      /* ★ v782 用户指定：宿傩的展开台词与相撞旁白都提到推挤条出现之前 */
+      say('suku','「领域展开——伏魔御厨子。」');
+      say('narr','旁白：另一股领域已经先一步咬进来。两股领域正面相撞。');
     }
     syncHud();
-  },950);
+  },550);
   /* 演出结束：形象转为解放图（第二张图）。★ v81 宿傩随即以「伏魔御厨子」进行领域对拼
      ★ v90-1 领域对拼只在「初始场景」成立：只有双方都没有领域在场（初始状态）时，
        五条的无量空处与宿傩的伏魔御厨子才会正面对拼。
@@ -7569,10 +7574,10 @@ function gojoVoid(){
             }else if(!S.mahaDead){
         /* ★ v90-2 魔虚罗未召唤 ⇒ 一回合后直接召唤并击碎（宿傩回合的 voidMahaT 分支处理） */
         S.voidMahaT=1;
-        say('narr','旁白：宿傩被无限的情报灌入脑内——但在黑暗深处，魔虚罗背后的法轮开始转动。');
+        say('narr','旁白：在黑暗深处，魔虚罗背后的法轮开始转动。');
         say('sys','★ 下一回合魔虚罗将登场，从外侧啃噬无量空处——撑满两回合后崩碎。');
       }else{
-        say('sys','★ 魔虚罗已被击破——无人能从外侧击碎这片空间，无量空处将持续到五条悟退场。');
+        say('sys','★ 魔虚罗已被击破——这么说，是五条赢了！');
       }
       syncHud();
       return;
@@ -7610,8 +7615,8 @@ function gojoVoid(){
       }catch(e){}
       if(_p&&_p.then){ _p.then(function(){ if(_sukuSfxResolve) _sukuSfxResolve(); }, function(){ if(_sukuSfxResolve) _sukuSfxResolve(); }); }
       else { if(_sukuSfxResolve) _sukuSfxResolve(); }
-      say('suku','「领域展开——伏魔御厨子。」');
-      say('narr','旁白：开放的结界自右侧咬入——两片领域在正中央彼此碾压——谁的结界更精密，谁就能碾过对方。');
+      /* ★ v782 宿傩台词已提前到 550ms 分岔处，这里只留推挤条出现时的旁白 */
+      say('narr','旁白：谁的领域构造更精密，谁就能碾过对方。');
       /* v366 对拼后（语音毕）起领域曲 —— 不再写死 5000ms（那时语音仍在念，会盖尾） */
       _sukuSfx.then(function(){ try{ if(S.phase==='fight' && S.sukuDom>0 && sukuBgmEl && sukuBgmEl.paused && !bgmMuted) startSukuBgm(); }catch(e){} });
     };
@@ -7662,12 +7667,12 @@ function gojoVoid(){
             say('comm','日下部：「无量空处成立了——可是结界外侧那圈法阵…」');
             say('sys','★ 无量空处成立：宿傩无法发动攻击、每回合受到 5% 最大生命侵蚀；魔虚罗就在场上——下一回合开始时，领域会被它从外侧斩碎！');
           }else if(!S.mahaDead){
-            say('narr','旁白：宿傩被无限的情报灌入脑内——但在黑暗深处，魔虚罗背后的法轮开始转动。');
+            say('narr','旁白：在黑暗深处，魔虚罗背后的法轮开始转动。');
             say('sys','★ 无量空处成立：宿傩无法发动攻击、每回合受到 5% 最大生命侵蚀；下一回合开始时魔虚罗将登场击碎领域！');
           }else{
-            say('sys','★ 魔虚罗已被击破——无人能从外侧击碎这片空间，无量空处将持续到五条悟退场。');
+            say('sys','★ 魔虚罗已被击破——这么说，是五条赢了！');
           }
-          say('sys','★ 术式熔断——宿傩的术式被对拼冲垮：除「反转术式」外无法使用任何术式！下一回合宿傩将直接以反转术式修复（回复 20% 最大生命）。');
+          say('sys','★ 术式熔断——下回合宿傩将直接以反转术式修复。');
           /* ★ v141 等无量空处 + 宿傩领域音效都播完，计时才继续 */
           clashVoiceGate(_gojoSfx,_sukuSfx).then(()=>{
             if(S.phase!=='fight') return;
@@ -7688,19 +7693,19 @@ function gojoVoid(){
              需手动以反转术式治愈（同时解锁第 2 次无量空处展开）。 */
           S.gojoDom=0; S.gojoVoidT=0; S.sukuDom=1; S.sukuDomFirst=true;   /* ★ v192 领域成立 ⇒ 当回合解＋捌双发 */   /* ★ v475 落败侧回一般立绘 */
           S.gojoBurn=true;          /* ★ v92 对拼输掉 ⇒ 五条悟·术式熔断 */
-          try{ say('gojo','「术式熔断——用反转术式修复。」'); }catch(e){}   /* ★ v740 玩家自身气泡 */
+          try{ say('gojo','「术式熔断——需用反转术式修复。」'); }catch(e){}   /* ★ v740 玩家自身气泡 */
           /* ★ v733 玩家侧改由立绘右上角角标常驻显示，这里不再闪一次性大字（原 v657 fxBurnTag('gojo')） */
           addFx({type:'sukuDomWord',dur:2.4});   /* ★ v459 领域名字样同步放慢 */
           flash('fRed'===null?'fWhite':'fWhite'); shake();
-          say('sys','★ 伏魔御厨子成立：领域内的必中斩击每回合对五条悟造成 10% 最大生命伤害。');
+          say('sys','★ 伏魔御厨子成立：领域内的必中斩击每回合造成伤害。');
     say('sys','★ 落花之情（御三家秘传）—— 斩击被咒力反击抵消：后续连击的伤害会被这层护体挡下（纯演出，不改变数值）。');
-          say('sys','★ 术式熔断——五条悟的术式被对拼冲垮：除「反转术式」外无法使用任何技能！用「反转术式」治愈后恢复。');
+          say('sys','★ 术式熔断——五条悟陷入危机。');
           setTimeout(()=>{
             if(S.phase!=='fight') return;
             /* ★ v81 落花之情（御三家秘传·对领域技术）：必中斩击接触瞬间以咒力反击抵消 */
             addFx({type:'rakka',dur:1.7});
             say('gojo','「落花之情。」');
-            say('narr','旁白：金色的咒力罩住全身——飞来的斩击在接触的瞬间被反击抵消，碎成漫天金瓣。');
+            say('narr','旁白：斩击在接触的瞬间被抵消，碎成漫天金瓣。');
           },550);
           setTimeout(()=>{
             if(S.phase!=='fight') return;
@@ -8075,7 +8080,7 @@ function itaDomain(){
     addFx({type:'domShatter',dur:0.9});
     stopSukuBgm(); resumeMainBgm();
     say('narr','旁白：黑色的球体结界自内侧撑开——伏魔御厨子应声碎裂。');
-    say('sys','★ 虎杖展开领域 —— 宿傩的「伏魔御厨子」当场消散，领域必中斩击随之解除！');
+    say('sys','★ 虎杖展开领域 —— 宿傩的「伏魔御厨子」当场消散。');
     syncHud();
   }
   armDomainAnnounce();                 /* ★ v90 领域展开大字授权 */
@@ -8114,7 +8119,7 @@ function yujiResolve(){
   /* ★ v472 修复：领域音乐不再于动画播完时重播（展开时 itaDomain 已起播） */
   say('narr','旁白：球体内部浮现出他童年故乡的风景 —— 公园、爷爷工作的地方、街道。');
   say('ita','「……这里，是我长大的地方。」');
-  say('sys','★ 领域展开成立（持续至虎杖悠仁退场）：虎杖的普攻升级为「灵魂·解」—— 必中的灵魂边界斩击，30% 灵魂伤害，无视适应与一切减伤；★ 领域期间宿傩无法展开「伏魔御厨子」（其余技能不受影响）。');
+  say('sys','★ 领域成型：虎杖觉醒灵魂的斩击。');
   /* ★ v536 动画收尾这一拍再确认一次领域曲：展开瞬间的起播可能被自动播放策略／未就绪吞掉。
      只在「真的没在响」时补播（续播位置由 extraBgmPos 保留，不会从头）。 */
   setTimeout(function(){
@@ -12838,7 +12843,7 @@ function sukunaOpenDomain(force){
     /* ★ v653 用户指定：领域被粉碎就要进术式熔断（与对拼落败同待遇） */
     if(S.hero==='gojo' && !S.gojoBurn){
       S.gojoBurn=true;
-      try{ say('gojo','「术式熔断——用反转术式修复。」'); }catch(e){}   /* ★ v740 */
+      try{ say('gojo','「术式熔断——需用反转术式修复。」'); }catch(e){}   /* ★ v740 */
       /* ★ v733 同上：角标已常驻，不再叠一次性大字 */
       say('sys','★ 术式熔断——领域被粉碎的冲击反噬术式：五条悟除「反转术式」外无法使用任何技能！');
     }
@@ -12985,7 +12990,7 @@ function domMahaCollapse(){
   /* ★ v653 用户指定：五条的无量空处被外力击碎 ⇒ 同样进入术式熔断（只有反转术式能用） */
   if(inVoid && S.hero==='gojo' && !S.gojoBurn){
     S.gojoBurn=true;
-    try{ say('gojo','「术式熔断——用反转术式修复。」'); }catch(e){}   /* ★ v740 */
+    try{ say('gojo','「术式熔断——需用反转术式修复。」'); }catch(e){}   /* ★ v740 */
     /* ★ v733 同上 */
     say('sys','★ 术式熔断——无量空处被从外侧击碎，五条悟的术式随之熔断：除「反转术式」外无法使用任何技能！');
   }
@@ -27162,7 +27167,7 @@ function okkoDomainClash(){
   S.suk.pose='cast'; S.suk.poseT=1.0;
   flash('fWhite'); shake(); SFX.hollow();
   say('suku','「领域展开——伏魔御厨子。」');
-  say('narr','旁白：开放的结界自右侧咬入——两片领域在正中央彼此碾压——谁的结界更精密，谁就能碾过对方。');
+  say('narr','旁白：另一股领域已经先一步咬进来。——两片领域在彼此碾压——谁的构造更精密，谁就能获胜。');
   syncHud();
   setTimeout(()=>{
     if(S.phase!=='fight'||S.hero!=='okkotsu'){ S.domClash=null; return; }
@@ -27200,7 +27205,7 @@ function okkoDomainClash(){
         }catch(e){}
         okkoTrapWord();                                  /* ★ v107 对拼胜利 ⇒ 领域成立 → 梯子谶字 */
         if(typeof fxMisago==='function') fxMisago();     /* ★ v107 对拼胜利后宿傩才被葛笼罩 */
-        say('sys','★ 术式熔断——宿傩的术式被对拼冲垮：除「反转术式」外无法使用任何术式！下一回合宿傩将直接以反转术式修复（回复 20% 最大生命）。');
+        say('sys','★ 术式熔断——下回合宿傩将直接以反转术式修复。');
       }else{
         S.okkBurn=true; S.okkoDom=0; S.okkoDomCast=false; S.misagoT=0; S.sukuDom=1; S.sukuDomFirst=true; stopOkkoDomainBgm();   /* ★ v486 对拼输 ⇒ 立绘回到普通 */   /* ★ v192 领域成立 ⇒ 当回合解＋捌双发 */   /* ★ v99 乙骨熔断，领域破碎，伏魔御厨子成立；v161 停 AIZO */
         _sukuSfx.then(()=>{ if(S.phase==='fight'&&S.hero==='okkotsu') startSukuBgm(); });   /* ★ v141 宿傩胜 ⇒ 音效播完后循环伏魔御厨子 BGM */
