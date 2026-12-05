@@ -5201,7 +5201,7 @@ const SFX={
   hollow(){ nz(0.75,0.9,1400,80); tone('sawtooth',130,36,0.75,0.34); tone('square',72,28,0.85,0.18); },
   warn(){ tone('square',920,920,0.06,0.1); tone('square',920,920,0.06,0.1,0.13); },
   adapt(){ tone('sawtooth',170,1600,0.55,0.2); nz(0.55,0.3,600,3200); },
-  black(){ nz(0.30,0.32,5000,70); tone('sine',95,28,0.40,0.16); }   /* ★ v677 用户指定：黑闪音量再略降 */   /* ★ v634 用户要求：黑闪音效音量调小 */,   /* ★ v204 音量对齐音乐盒 BGM（原 1.0/0.5），时机改由 QTE 点中瞬间统一触发 */
+  black(){ nz(0.30,0.29,5000,70); tone('sine',95,28,0.40,0.14); }   /* ★ v774 再降 0.1x */   /* ★ v677 用户指定：黑闪音量再略降 */   /* ★ v634 用户要求：黑闪音效音量调小 */,   /* ★ v204 音量对齐音乐盒 BGM（原 1.0/0.5），时机改由 QTE 点中瞬间统一触发 */
   glass(){ nz(0.28,0.55,8500,2200); nz(0.16,0.38,9500,3200,0.05); tone('triangle',2600,1100,0.14,0.22,0.02); tone('sine',3400,1500,0.09,0.15,0.06); },   /* ★ v206 玻璃破碎声（音量对齐黑闪 0.55/0.28 档），领域破碎时触发 */
   heal(){ [523,659,784,1047].forEach((f,i)=>tone('sine',f,f,0.28,0.15,i*0.07)); },
   hurt(){ nz(0.16,0.42,1800,280); tone('square',170,75,0.16,0.14); },
@@ -5569,6 +5569,7 @@ function setCeGauge(ce,cap){
     const on=i<n;
     if(pips[i].__on!==on){ pips[i].__on=on; pips[i].classList.toggle('on',on); }
   }
+  try{ paintCePips(); }catch(e){}   /* ★ v774 等 .on 设好再上色 */
   const b=document.getElementById('gjCeTxt');
   const txt=none?'无咒力':(inf?'∞':String(n));
   if(b && b.textContent!==txt) b.textContent=txt;
@@ -6904,6 +6905,8 @@ function playBlackFlashSfx(force,special){
     const _key=special?'__bfElSp':'__bfEl';
     if(!window[_key]) prewarmBlackFlashSfx(special);
     const el=window[_key]; if(!el) return;
+    /* ★ v774 用户指定：黑闪音效再降 0.1x（只在首次抓到时乘一次，避免反复叠加） */
+    try{ if(el.__bTrim!==0.9){ el.__bTrim=0.9; el.volume=(el.volume||1)*0.9; } }catch(e){}
     window.__bfSfxAt=_bn;
     /* ★ v492 用户报「虎杖终结宿傩时的黑闪音效没正常播放」：
        终结专属音轨第一次用时才 new Audio() 建链，readyState 还是 0，
@@ -7520,7 +7523,7 @@ function gojoVoid(){
     const _willClash = sukuCanOpenDomain(isHard());
     S.domLife=0;                      /* ★ v295 领域寿命计数归零 */
     if(!_willClash){
-      S.gojoDom=3;                    /* 场景 → 无量空处内部 */
+      S.gojoDom=3; try{ setTimeout(function(){ try{ if(typeof playExtraBgm==="function" && (S.sukuDom||0)===0) playExtraBgm("ujaku",0.8); }catch(e){} }, 420); }catch(e){}   /* ★ v774 领域成立就拉无量空处曲 */                    /* 场景 → 无量空处内部 */
       addFx({type:'voidWord',dur:1.5}); /* 领域名竖排字浮现 */
       flash('fPurple'); shake();
       say('narr','旁白：没有上下，没有远近 —— 只有无限的情报，和一双在黑暗深处睁开的眼。');
@@ -7546,7 +7549,7 @@ function gojoVoid(){
     /* ★ v244 对拼一律触发（初始场景），胜负一律 50%（魔虚罗是否已被击破都一样）。 */
     if(inFMS){
       /* ===== ★ v90-2 从内侧击碎伏魔御厨子 ⇒ 场景变为无量空处 ===== */
-      S.sukuDom=0; S.gojoDom=3; S.domClash=null; S.domLife=0;
+      S.sukuDom=0; S.gojoDom=3; try{ setTimeout(function(){ try{ if(typeof playExtraBgm==="function" && (S.sukuDom||0)===0) playExtraBgm("ujaku",0.8); }catch(e){} }, 420); }catch(e){}   /* ★ v774 领域成立就拉无量空处曲 */ S.domClash=null; S.domLife=0;
       S.sukuVoided=true;                 /* ★ v246 从内侧击碎伏魔御厨子 ⇒ 同样算「中过无量空处」 */
       /* ★ v195 需求②：无量空处从内侧击碎伏魔御厨子 ⇒ 破碎中心移到**屏幕中心** */
       SFX.glass(); addFx({type:'domBreak',dur:1.5,x:W/2,y:H/2});
@@ -7576,7 +7579,7 @@ function gojoVoid(){
     /* ★ v192 需求②：宿傩领域已用满 3 次 ⇒ 无法以伏魔御厨子对拼，无量空处**直接成立**；
        但「召唤魔虚罗从外侧击碎领域」的机制保留（voidMahaT）。 */
     if(!sukuCanOpenDomain(isHard())){   /* ★ v242 困难模式：即便用尽额度，宿傩仍每次对拼（其余封印门仍生效） */
-      S.sukuDom=0; S.gojoDom=3; S.domClash=null; S.domLife=0;
+      S.sukuDom=0; S.gojoDom=3; try{ setTimeout(function(){ try{ if(typeof playExtraBgm==="function" && (S.sukuDom||0)===0) playExtraBgm("ujaku",0.8); }catch(e){} }, 420); }catch(e){}   /* ★ v774 领域成立就拉无量空处曲 */ S.domClash=null; S.domLife=0;
       S.sukuVoided=true;                 /* ★ v246 无量空处成立（宿傩无领域可对拼亦算）⇒ 之后乙骨「真赝相爱」必胜 */
       S.voidMahaT=1;                     /* 魔虚罗仍会从外侧击碎（已被击破则该分支自行跳过） */
       flash('fWhite'); shake(); SFX.hollow();
@@ -7641,7 +7644,7 @@ function gojoVoid(){
         S.domClash=null;
         if(winner==='gojo'){
           /* ★ v475 用户指定：对拼结束后，角色立绘与场景才一起切到领域形态 */
-          S.gojoDom=3; S.domLife=0; S.gojoVoidT=0;
+          S.gojoDom=3; try{ setTimeout(function(){ try{ if(typeof playExtraBgm==="function" && (S.sukuDom||0)===0) playExtraBgm("ujaku",0.8); }catch(e){} }, 420); }catch(e){}   /* ★ v774 领域成立就拉无量空处曲 */ S.domLife=0; S.gojoVoidT=0;
           S.actsLeft=(S.actsLeft||1)+1;   /* ★ v726 用户指定：对拼获胜、领域成功展开 ⇒ 本回合多一次出手 */
           addFx({type:'voidWord',dur:1.5});
           flash('fPurple'); shake();
@@ -8570,7 +8573,7 @@ function syncHeBtn(){
   const k='he'+cd+(S.anchor>0?'A':'');
   if(b.__hhl!==k){
     b.__hhl=k;
-    b.innerHTML=ICO('bolt')+'术式反转·赫<small>'+(cd>0?('CD '+cd+' 回合'):'引爆苍合并为茈')+'</small>';
+    b.innerHTML=ICO('bolt')+'术式反转·赫<small>'+(cd>0?('CD '+cd+' 回合'):((S&&S.anchor>0)?'与苍合并为茈':'延迟爆炸'))+'</small>';   /* ★ v774 无锚点时只能延迟爆炸 */
   }
   const dim=(cd>0||S.acted||(typeof playerCanAct==='function'&&!playerCanAct()));   /* ★ v676 与全局灰暗对齐 */   /* ★ v512 六眼：不判咒力 */
   if(b.__hdim!==dim){ b.__hdim=dim; b.classList.toggle('dim',dim); }
@@ -25217,6 +25220,30 @@ function renderSukIntent(k){
     }
   }catch(e){}
 }
+/* ★ v774 用户反馈：五格还是同一个蓝。
+   皮肤层有一条 `#gjCe i{background:rgba(56,132,255,1) !important}`，
+   而格子上的 `.on` 类并不一定存在 ⇒ CSS 的 nth-child 选不上。
+   这里改成 JS 直接写内联 !important，不受任何选择器影响。 */
+const CE_PIP_STOPS=['#9be2ff','#558bb6','#10346e','#1d508f','#2b6cb0'];
+function paintCePips(){
+  try{
+    const box=document.getElementById('gjCe'); if(!box) return;
+    const red=box.classList.contains('ceRed');
+    const kids=box.children;
+    let idx=0;
+    for(let i=0;i<kids.length;i++){
+      const el=kids[i];
+      if(el.tagName!=='I') continue;
+      const on=el.classList.contains('on');
+      if(red){
+        el.style.setProperty('background', on?'#b30a0a':'#a01410','important');
+      }else{
+        el.style.setProperty('background', on?CE_PIP_STOPS[Math.min(idx,4)]:'#e6e1d5','important');
+      }
+      idx++;
+    }
+  }catch(e){}
+}
 function syncHud(){
   /* ★ v604 68虎杖：技能框黑白化、黑闪图标换成海胆、1/3 技强化加红边 */
   try{
@@ -25546,7 +25573,7 @@ function syncHud(){
             ? ICO('kai')+'弱点追击<small>脆弱时间·免费一击</small>'
             : (fist
                 ? ICO(t0[0])+'苍·拳<small>15~21·无标记</small>'+swapSpanHtml()
-                : ICO(t0[0])+_ttl+(function(_lb){return _lb?'<small>'+_lb+'</small>':'';})(S.hero==='gojo'?'7.5~10.5·可标记':btnLabel(t0[2]))+(S.hero==='gojo'?swapSpanHtml():'')+(S.hero==='maki'&&a==='guard'&&grdCanSwap()?grdSwapSpanHtml():''));
+                : ICO(t0[0])+_ttl+(function(_lb){return _lb?'<small>'+_lb+'</small>':'';})(S.hero==='gojo'?'7.5~10.5·引力':btnLabel(t0[2]))+(S.hero==='gojo'?swapSpanHtml():'')+(S.hero==='maki'&&a==='guard'&&grdCanSwap()?grdSwapSpanHtml():''));
         }
       }
       const stgOn=!!(a==='atk' && S.hero==='gojo' && S.stagger>0 && !S.staggerUsed);
@@ -28499,6 +28526,8 @@ try{
 
 function playSoloVoice(key, lead, fallbackSec, vol){
   vol=(vol==null?1:vol)*(typeof SFX_TRIM!=='undefined'?SFX_TRIM:1);
+  /* ★ v774 用户指定：五条悟所有语音再降 0.1x（×0.9） */
+  try{ if(/challenge|gojoVoice/i.test(String(key))) vol*=0.9; }catch(e){}
   const _ag=_audGen;   /* ★ v462 本次请求的音讯代次 */
   if(bgmMuted) return new Promise(function(r){ setTimeout(r,(fallbackSec||0)*1000); });
   /* ★ v506 领域展开会冻结战斗逻辑（freezeCine / domainShift），但音频按真实时间轴走；
