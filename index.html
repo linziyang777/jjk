@@ -2290,7 +2290,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 }
 
 /* ---------- 背景音乐静音按钮 ---------- */
-#bgmBtn{position:relative !important;flex:0 0 var(--tbH);margin-right:0;   /* ★ v767 靠紧暂停键；relative 才能做 ::after 的定位锢点 */width:var(--tbH);height:var(--tbH);min-width:var(--tbH);min-height:var(--tbH);max-height:var(--tbH);box-sizing:border-box;padding:0;overflow:hidden;line-height:1;   /* ★ v763 放回顶部按钮组，在暂停键左边，与其等高 */
+#bgmBtn{position:relative !important;right:auto !important;top:0 !important;flex:0 0 var(--tbH);margin-right:0;   /* ★ v767 靠紧暂停键；relative 才能做 ::after 的定位锢点 */width:var(--tbH);height:var(--tbH);min-width:var(--tbH);min-height:var(--tbH);max-height:var(--tbH);box-sizing:border-box;padding:0;overflow:hidden;line-height:1;   /* ★ v763 放回顶部按钮组，在暂停键左边，与其等高 */
   display:flex;align-items:center;justify-content:center;background:#fff;pointer-events:auto;cursor:pointer;   /* ★ v766 父层 pointer-events:none，这里必须显式开回来 */
   border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
   font-weight:900;font-size:14px;line-height:1;color:var(--ink);user-select:none;}
@@ -25929,7 +25929,7 @@ let bgmObjUrl=null, bgmCtx=null, bgmGain=null, bgmSrcNode=null, bgmGainTried=fal
 /* ★目标音量 0.32（2026-10-06 由 0.5 下调 ≈−4dB：原音量盖过打击音效与人声台词，
    压到 0.32 后 BGM 退为底噪层，SFX 听得清）。元素音量与 Web Audio 增益共用此常量，
    要再调音量只改这一处。 */
-const BGM_VOL=0.60, BGM_FADE=1.0;   /* ★ v767 实测：主 BGM 只有 0.266（约 −11.5dB），而领域附加曲是 0.95，差距过大 ⇒ 五条登场曲几乎听不见。拉到 0.60（约 −4.4dB），与附加曲同量级 */
+const BGM_VOL=0.40, BGM_FADE=1.0;   /* ★ v767 实测：主 BGM 只有 0.266（约 −11.5dB），而领域附加曲是 0.95，差距过大 ⇒ 五条登场曲几乎听不见。拉到 0.60（约 −4.4dB），与附加曲同量级 */
 /* ★ v306 用户指定：追加 BGM（五条领域／宿傩讨伐／虎杖领域）单独一条音量常量。
    上一版沿用小得多的 BGM_VOL，实测「五条领域音乐几乎听不见」⇒ 拉到 0.30（约 +9.5dB）。
    要再调只改这里。 */
@@ -29399,6 +29399,39 @@ $('btnStart').addEventListener('click',()=>{
     }catch(e){}
   },false);
   window.addEventListener('pagehide',function(){ try{ const el=ensureBgm(); if(el&&!el.paused) el.pause(); }catch(e){} },false);
+  /* ★ v768 用户指定：BGM 从开场视频就起播，且一直延续到进入战斗。
+     浏览器在首次手势前不允许出声，所以：① 开场就发起 play()（被拦就静音跑着）；
+     ② 第一次点屏幕时解除 muted、恢复音量，从当前进度接着放（不重建、不回到 0 秒）。 */
+  try{
+    (function(){
+      var _begun=false;
+      function _tryStart(){
+        if(_begun) return; _begun=true;
+        try{ resumeMainBgm(1.2); }catch(e){}
+      }
+      /* 开场就起播（早点也好晚点也好，被拦就待命） */
+      setTimeout(_tryStart, 260);
+      /* 首次真实手势：既是解锁点，也是起播点 */
+      function _unlock(){
+        try{
+          var el=ensureBgm();
+          if(el && !(typeof bgmMuted!=='undefined' && bgmMuted)){
+            try{ el.muted=false; }catch(e){}
+            if(el.paused){ var pr=el.play(); if(pr&&pr.catch) pr.catch(function(){}); }
+            try{ el.volume=BGM_VOL; }catch(e){}
+          }
+        }catch(e){}
+        document.removeEventListener('pointerdown',_unlock,true);
+        document.removeEventListener('touchstart',_unlock,true);
+        document.removeEventListener('click',_unlock,true);
+        document.removeEventListener('keydown',_unlock,true);
+      }
+      document.addEventListener('pointerdown',_unlock,true);
+      document.addEventListener('touchstart',_unlock,true);
+      document.addEventListener('click',_unlock,true);
+      document.addEventListener('keydown',_unlock,true);
+    })();
+  }catch(e){}
 /* ★ 车轮战候选卡改为 showSelect() 里动态生成，点击事件也在那里绑定（原来写死在这里会找不到元素） */
 document.addEventListener('touchstart',function(e){   /* v365 触控座标兜底 */
   try{ var _tb=document.getElementById('btnFinish'); if(!_tb||_tb.style.display==='none') return; var _t=e.touches&&e.touches[0]; if(!_t) return; var _tr=_tb.getBoundingClientRect();
@@ -30737,8 +30770,9 @@ html.land #turnBar,html.rot #turnBar{top:calc(12px + 16px*var(--k));}   /* ★ v
 /* ★ v520f 用户指定：音乐键缩小、摆到宿傩意图框正右侧（原来吊在血条下方，与意图框错开一大块）。
    尺寸随 --k 缩放：手机 30×0.581≈17.4px、桌面 30px；top 由「血条 18k + 间距 12k + 意图框半高 11.8k − 按钮半高 15k」推得，
    不再手填像素 —— 与 #intentRow 的 12k 上边距同源，改一处不会错位。 */
-#bgmBtn{position:absolute;right:12px;top:calc(2.5px + 23.6px*var(--k));
-  width:calc(30px*var(--k));height:calc(30px*var(--k));}
+/* ★ v768 音乐键已回到顶部按钮组，取消绝对定位与偏移 */
+#bgmBtn{position:relative !important;right:auto !important;top:0 !important;left:auto !important;
+  width:var(--tbH);height:var(--tbH);}
 #bgmBtn.muted:after{content:"" !important;position:absolute;left:2px;right:2px;top:50%;
   height:3px;background:#d7263d;transform:rotate(-40deg);z-index:5;pointer-events:none;}
 /* ★ v276 宿傩领域张开时只出「领域展开」字样，不要黑球／结印图 */
