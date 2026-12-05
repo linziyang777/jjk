@@ -5886,7 +5886,7 @@ try{ window.addEventListener('touchstart',function(){ IS_TOUCH=true; },{once:tru
 
 const GX=()=>W*0.225, SX=()=>W*0.79;
 /* ★ v574 引力锚点位置（玩家立绘右上、朝敌一侧） */
-function anchorPos(){ return {x:GX()+gojoW()*0.34, y:GY-gojoHeight()*0.62}; }
+function anchorPos(){ return {x:GX()+gojoW()*0.48, y:GY-gojoHeight()*0.62}; }   /* ★ v783 用户指定：锚点球体再往右移、靠近场中（0.34→0.48） */
 function drawAnchorFx(){
   const t=(typeof S!=='undefined'&&S)?(S.t||0):0;
   if((S.anchor||0)>0){
