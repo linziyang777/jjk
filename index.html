@@ -2137,7 +2137,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 #suku2Cine{position:absolute;inset:0;z-index:46;background:#000;display:none;overflow:hidden;}
 #suku2Cine.on{display:block;}
 #suku2Cine img{position:absolute;left:50%;bottom:-105%;transform:translateX(-50%);height:88%;width:auto;will-change:bottom,opacity;}
-#suku2Cine.on img{animation:suku2Rise 1.15s cubic-bezier(.14,.92,.18,1) forwards;}
+#suku2Cine.on img{animation:suku2Rise .85s cubic-bezier(.14,.92,.18,1) forwards;}
 @keyframes suku2Rise{0%{bottom:-105%;opacity:.2}10%{opacity:1}100%{bottom:8%;opacity:1}}
 #trueFocus{position:absolute;inset:0;z-index:14;pointer-events:none;opacity:0;
   background:radial-gradient(ellipse 62% 56% at 50% 47%,
@@ -2303,6 +2303,10 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 #pauseOv .ps{font-size:clamp(10px,2.6vw,13px);font-weight:700;letter-spacing:2px;color:#e8e4da;text-shadow:1px 1px 0 #000;}
 /* ★ v164 暂停页「世界线跳跃」按钮：复用结算页 .cta 样式，略缩一号 */
 #pauseOv .cta{margin-top:14px;pointer-events:auto;transform:scale(.86);transform-origin:center;}
+/* ★ v719 暂停页按钮排：存档 + 世界线跳跃并排 */
+#pauseOv .pauseBtns{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;}
+#pauseOv .pauseBtns .cta{margin-top:14px;}
+#btnPauseSave .ctaSub{display:block;font-size:.72em;opacity:.72;letter-spacing:0;}
 /* ★ v694 暂停页：最近一条旁述／气泡 */
 #pauseOv .plast{max-width:min(92%,720px);margin:6px auto 0;padding:calc(7px*var(--k)) calc(12px*var(--k));
   background:#fff;border:3px solid var(--ink);border-left:8px solid #d7263d;border-radius:4px;
@@ -4497,7 +4501,10 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <!-- ★ v110 暂停遮罩：置于 #stage 层级（#field 外），才能连同下方技能栏一并挡住 -->
     <div id="pauseOv"><div class="pt">暂 停</div><div class="ps">点这里、或左上角的按钮继续</div>
 <div class="plast" id="pauseLast"></div>
-            <button class="cta" id="btnPauseJump">世界线跳跃<span class="ctaSub">放弃本局·重选难度</span></button></div>
+            <div class="pauseBtns">
+              <button class="cta" id="btnPauseSave">存档<span class="ctaSub">保存到本机·下次从这里继续</span></button>
+              <button class="cta" id="btnPauseJump">世界线跳跃<span class="ctaSub">放弃本局·重选难度</span></button>
+            </div></div>
     <!-- 手机按钮 -->
     <div id="pad">
       <div class="btn" data-act="atk" id="btnAtk"><svg aria-hidden="true" class="ico"><use href="#ic-kai"></use></svg><span id="atkLabel">术式顺转·苍</span><small id="atkSub">7.5~10.5 点</small><span id="atkSwap" title="切换「苍」／「苍·拳」"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-13.6-5.6L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 13.6 5.6L20 16"/><path d="M20 20v-4h-4"/></svg></span></div>
@@ -9912,7 +9919,7 @@ function playSuku2Cine(){
       setTimeout(function(){
         try{ box.classList.remove('on'); box.style.opacity=''; box.style.transition=''; }catch(e){}
       }, 300);
-    }, 1500);
+    }, 2000);   /* ★ v719 完整图案后多停 0.5 秒 */
   }catch(e){}
 }
 function sukunaTrueForm(){
@@ -24586,8 +24593,9 @@ const PADBTN={};   /* 技能栏按钮引用缓存（syncHud 每帧调用） */
 let _saveT=0;
 /* ★ v270 续战存档版本戳：跨版本也能续（栏位缺失就用预设值），不再因更新而丢档 */
 const SAVE_VER=270;
-function saveBattleSnapshot(){
-  if(S.phase!=='fight'||S.paused) return;
+function saveBattleSnapshot(force){
+  if(S.phase!=='fight') return;
+  if(S.paused && !force) return;   /* ★ v719 手动存档传 force=true，暂停中也能存 */
   /* ★ v268 轻量快照：只存回合续战必要的栏位，并延到空闲时再写（避免出招瞬间卡一下） */
   const KEYS=['hero','phase','turnN','turn','actsLeft','bonus','usedHeroes','itadori','gojo','kashimo',
     'suk','maha','agyo','res','resUsed','itaDom','itaDomOk','itaVowPick','sukuDom','trueForm','blackN','dmgTaken','perfectN','rite','riteBreak',
@@ -24599,6 +24607,39 @@ function saveBattleSnapshot(){
   };
   if(window.requestIdleCallback){ try{ requestIdleCallback(dump,{timeout:800}); return; }catch(e){} }
   setTimeout(dump,0);
+}
+/* ★ v719 用户指定：暂停页「存档」按钮 —— 点击把当前局面写进本机，下次打开可从存档继续 */
+function manualSave(){
+  try{
+    saveBattleSnapshot(true);   /* force：暂停中也要存 */
+  }catch(e){}
+  const b=document.getElementById('btnPauseSave');
+  if(b){
+    const sub=b.querySelector('.ctaSub');
+    if(sub){
+      const old=sub.textContent;
+      sub.textContent='已保存到本机 ✓';
+      setTimeout(function(){ try{ sub.textContent=old; }catch(e){} },1600);
+    }
+  }
+  try{ say('sys','★ 已存档 —— 下次打开游戏可在首页点「续战」回到第 '+(S.turnN||1)+' 回合。'); }catch(e){}
+  try{ refreshResumeBtn(); }catch(e){}
+}
+/* ★ v719 读档后把 HUD 上的角色名 / 资源条标签重刷一遍 —— 旧版 Object.assign 只改了状态，
+   界面上的名字还停在上一次显示的角色，于是出现「血条名称对不上」。 */
+function refreshHeroChrome(){
+  try{
+    const h=S.hero, info=(typeof HERO_INFO!=='undefined')?HERO_INFO[h]:null;
+    if(!info) return;
+    const ht=document.getElementById('heroTag'), st=document.getElementById('subTag');
+    if(ht){ ht.innerHTML=info.nm+'<small>'+info.tag+'</small>'; ht.style.background=info.color; }
+    if(st){
+      st.innerHTML=(h==='maki')?'体力<small>PHY</small>':'咒力<small>CE</small>';
+      st.style.background=(h==='maki')?'#3a3f45':'var(--cyan)';
+    }
+    if(typeof setHeroHint==='function') setHeroHint(h);
+    const gj=document.getElementById('gjHp'); if(gj&&gj.parentElement) gj.parentElement.classList.toggle('khp', h==='kashimo');
+  }catch(e){}
 }
 function refreshResumeBtn(){
   const b=document.getElementById('btnResume'); if(!b) return;
@@ -24619,6 +24660,9 @@ function resumeBattle(){
   refreshResumeBtn();
   if(typeof syncStageChrome==='function') syncStageChrome();
   resize(); syncHud(); renderStatus(); renderTargetRow();
+  /* ★ v719 读档后强制重刷角色名与血条标签 —— 旧版只是 Object.assign，HUD 上的名字还停在上一次显示的角色 */
+  try{ refreshHeroChrome(); }catch(e){}
+  try{ document.getElementById('pad') && document.getElementById('pad').setAttribute('data-hero', S.hero||''); }catch(e){}
   try{ resumeMainBgm(); }catch(e){}
   say('sys','★ 已续战 —— 回到第 '+S.turnN+' 回合，继续！'+(typeof _cross!=='undefined'&&_cross?'（存档来自旧版本，部分状态已按当前版本重置）':''));
 }
@@ -24984,11 +25028,9 @@ function syncHud(){
   try{ setTimeout(syncGuiltCharge,0); }catch(e){}
   try{ const _cb=document.getElementById('chgBar'); if(_cb) _cb.__k=''; }catch(e){}
   try{ const _cb=document.getElementById('chgBar'); if(_cb) _cb.__k=''; }catch(e){}
-  /* ★ v266 续战存档：战斗中每 1.5s 节流保存 */
-  if(S.phase==='fight' && !S.paused){
-    const _now=Date.now();
-    if(!_saveT || _now-_saveT>1500){ _saveT=_now; saveBattleSnapshot(); }
-  }
+  /* ★ v719 用户指定：取消自动续战快照（改成暂停页手动存档） */
+  /* ★ v266 原文保留备查：战斗中每 1.5s 节流保存 */
+  /* ★ v719 自动快照已停用（改为暂停页手动存档，见 btnPauseSave 绑定） */
   /* ★ v224 用户指定：鹿紫云一没有防御技能 —— 直接把 2 号位（防御技能框）整个隐藏，不留灰框 */
   if(document.body) document.body.classList.toggle('kashimo-noGuard', S.hero==='kashimo');
   const sh=Math.max(0,S.suk.hp);
@@ -29139,6 +29181,11 @@ try{ if(typeof window.__imgQ==='function'){
     });
   });
 } }catch(e){}
+/* ★ v719 暂停页「存档」：只存不跳，存完给一句反馈 */
+if($('btnPauseSave')) $('btnPauseSave').addEventListener('click',function(ev){
+  try{ if(ev && ev.stopPropagation) ev.stopPropagation(); }catch(e){}
+  try{ manualSave(); }catch(e){}
+});
 $('btnPauseJump').addEventListener('click',function(){
   try{ vowResetAll(); }catch(e){}   /* ★ v569 暂停页跳线同样归零 */
   /* ★ v475 同结算页：暂停页跳世界线时，宿傩领域曲也必须一起停 */
@@ -29169,7 +29216,7 @@ $('btnPauseJump').addEventListener('click',function(){
 });
   /* ★ v240 用户指定：点「暂停」字样（或遮罩空白处）也能继续 —— 「世界线跳跃」按钮照旧走自己的逻辑。 */
   if($('pauseOv')) $('pauseOv').addEventListener('click',function(e){
-    if(e.target && e.target.closest && e.target.closest('#btnPauseJump')) return;
+    if(e.target && e.target.closest && (e.target.closest('#btnPauseJump') || e.target.closest('#btnPauseSave'))) return;   /* ★ v719 存档键同样不触发继续 */
     if(S.paused) togglePause();
   /* ★ v622 跳走即清召唤演出：定时器、排队、面板一并收掉，绝不回放到新页面 */
   try{
