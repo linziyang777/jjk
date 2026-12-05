@@ -1090,7 +1090,7 @@ html.rot #app{
 /* ★ v36 旋转 90° 后，#app 的「上下两端」分别落在屏幕的左右两条边上；
    原来 #pad 与上 HUD 是完全贴边的，被手机圆角/挖孔一裁就「技能显示看不全」。
    这里各留 10px（竖屏的 100dvw 恰好等于屏宽，没有多余空间，只能从内部让）。 */
-html.rot #pad{padding-bottom:calc(2px*var(--k));   /* ★ v746 用户指定：底部留白太多，整体下移 */}
+html.rot #pad{padding-bottom:0;   /* ★ v757 用户指定：底部留白再吃掉一档 */}
 html.rot #stage>.hud:not(.bottom){padding-top:calc(2px + 2px*var(--k) + env(safe-area-inset-top));}   /* ★ v665 用户指定：宿傩血条再上移（原 18+10k 压得过低） */
 html.rot #rotTip{display:flex;}
 /* ---------- 手机横屏：直接铺满（与网页端同宽，消除信箱黑边） ---------- */
@@ -1101,7 +1101,7 @@ html.land #app{
   aspect-ratio:auto;margin:0;
   box-shadow:0 0 40px rgba(0,0,0,.6);
 }
-html.land #pad{padding-bottom:calc(2px*var(--k));   /* ★ v746 同上 */}
+html.land #pad{padding-bottom:0;   /* ★ v757 同上 */}
 html.land #stage>.hud:not(.bottom){padding-top:calc(2px + 2px*var(--k) + env(safe-area-inset-top));}   /* ★ v665 同 rot */
 #rotTip{position:fixed;left:0;right:0;bottom:6px;z-index:99;display:none;
   align-items:center;justify-content:center;pointer-events:none;
@@ -1523,6 +1523,7 @@ html.rot #resultScreen .srvCard,html.land #resultScreen .srvCard{padding:9px 11p
 .bar.thin{height:calc(11px*var(--k));}
 .bar.thin b{font-size:calc(9px*var(--k));}
 .hud.bottom{padding-bottom:4px;}
+html.rot .hud.bottom,html.land .hud.bottom{padding-bottom:0;}   /* ★ v757 */
 /* ★ v34 血条与副条合并到同一行：主条 flex:1 吃掉剩余宽度，副条固定占比（窄屏也留得住读数） */
 .hud .row.merged{gap:6px;min-width:0;}
 .hud .row.merged .nametag{font-size:calc(13px*var(--k));letter-spacing:1px;
@@ -30597,17 +30598,8 @@ html.rot #pad,html.land #pad{padding-bottom:calc(4px*var(--k) + 6px);}
 #field::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
   background:
     radial-gradient(125% 92% at 50% 48%,rgba(30,22,18,0) 56%,rgba(24,17,14,.22) 100%);}
-/* 画格四角的红色框角，让中间画面像漫画分镜而不是一条白带 */
-#field::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
-  background:
-    linear-gradient(#d7263d,#d7263d) 0 0/24px 2px no-repeat,
-    linear-gradient(#d7263d,#d7263d) 0 0/2px 24px no-repeat,
-    linear-gradient(#d7263d,#d7263d) 100% 0/24px 2px no-repeat,
-    linear-gradient(#d7263d,#d7263d) 100% 0/2px 24px no-repeat,
-    linear-gradient(#d7263d,#d7263d) 0 100%/24px 2px no-repeat,
-    linear-gradient(#d7263d,#d7263d) 0 100%/2px 24px no-repeat,
-    linear-gradient(#d7263d,#d7263d) 100% 100%/24px 2px no-repeat,
-    linear-gradient(#d7263d,#d7263d) 100% 100%/2px 24px no-repeat;}
+/* ★ v757 用户指定：去掉画面四角的红色框角 */
+#field::after{content:none;}
 /* 徽标化：名牌加白描边，血条加白勾边，让它们在深底上依然独立可读 */
 html:not(.rot) .nametag,html.rot .nametag,html.land .nametag{box-shadow:0 0 0 2px rgba(255,255,255,.16),3px 3px 0 rgba(0,0,0,.6);}
 .bar{box-shadow:0 0 0 2px rgba(255,255,255,.10),2px 2px 0 rgba(0,0,0,.55);}
