@@ -2495,6 +2495,12 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 .btn.b-vow{flex:0.74;background:#fff2f2;border-color:var(--red);color:var(--red);}
 .btn.b-vow small{opacity:.75;}
 .btn.vowed{background:var(--red);color:#fff;}
+/* ★ v748 用户指定：「全功率·咒力放出」必须整框粉紫（含标题字）——
+   .btn.b-vow 定义在本条之后会盖掉 .b-yuta，这里用更高特异度强制覆盖 */
+.btn.b-vow.b-yuta{background:linear-gradient(180deg,#f3e3ff 0%,#c9a2f5 100%) !important;
+  border-color:#a855f7 !important;color:#6b21a8 !important;}
+.btn.b-vow.b-yuta small{color:#7e22ce !important;opacity:.95 !important;}
+.btn.b-vow.b-yuta .ico{color:#7c3aed !important;filter:drop-shadow(0 1px 0 rgba(60,20,90,.3));}
 .btn.vowed small{opacity:.9;}
 
 /* ---------- 「龙鳞」仪式条 ---------- */
@@ -18207,6 +18213,23 @@ function i68Atk(){
   try{ playCineSfx(SFX_JIE_URI,2.8); }catch(e){}   /* ★ v665b 音量 +7dB（软限幅） */   /* ★ v633 球面切割：68解音 */   /* ★ v624 玻璃破碎 */
   i68JieFx(boost);
   try{ fxText(GX()+150*SC,GY-120*SC,'ザンッ','#14110f',true); }catch(e){}
+  /* ★ v748 用户指定：「解」这一刀可以直接把伏魔御厨子的空间斩碎 ——
+     领域立刻收束、BGM 从领域曲回到常态曲，音效完整播完（不抢跑、不被 BGM 截断）。 */
+  if(S.sukuDom>0){
+    setTimeout(function(){
+      if(S.phase!=='fight') return;
+      S.sukuDom=0; S.domClash=null; S.voidMahaT=0;
+      try{ addFx({type:'domBreak',dur:1.5,x:W/2,y:H/2}); }catch(e){}
+      try{ addFx({type:'domShatter',dur:0.95}); }catch(e){}
+      /* 玻璃破碎：走 playCineSfx 常驻元素，音量给足，不与其他音效抢 */
+      try{ if(typeof SFX!=='undefined'&&SFX.glass) SFX.glass(); }catch(e){}
+      try{ stopSukuBgm(); }catch(e){}
+      try{ resumeMainBgm(); }catch(e){}
+      try{ switchBGM('main'); }catch(e){}
+      try{ say('sys','★ 伏魔御厨子的空间被「解」整片斩开 —— 领域收束，场景恢复。'); }catch(e){}
+      try{ syncHud(); }catch(e){}
+    }, 300);
+  }
   /* ★ v635 用户指定：解的伤害等球面切割开始那一刻才结算 */
   setTimeout(function(){
     if(S.phase!=='fight') return;
@@ -26949,6 +26972,7 @@ function okkoReverse(){
     S.gojo.ce-=ceCost('okkotsu','okkorct');
   }
   S.okkoRevCd=2;
+  S.actsLeft=Math.max(0,(S.actsLeft||1));   /* ★ v748 反转术式不吞行动力，正常扣 */
   markActed('okkorct');   /* ★ v105 独立第 4 技标记 */
   healHero(S.maxHp*0.25);   /* ★ v480 30% → 25% */
   flash('fWhite'); shake();
@@ -30952,7 +30976,7 @@ html,body,#app,#stage,#bootVideo{-webkit-user-select:none;-moz-user-select:none;
 #pushPanel .ppRate{font-weight:900;color:#0a0a0c;background:#f7f6f1;padding:.30em .52em;border-radius:.42em;
   font-size:1.06em;min-width:3.1em;font-variant-numeric:tabular-nums;box-shadow:0 0 0 .12em rgba(10,10,12,.9);}
 #pushPanel .ppRate.bad{color:#a01020;}
-#pushPanel .ppBar{position:relative;height:1.62em;border-radius:.85em;background:#0a0a0c;
+#pushPanel .ppBar{position:relative;width:min(62vw,400px);max-width:100%;height:1.62em;border-radius:.85em;background:#0a0a0c;   /* ★ v748 用户指定：条长缩 0.2 倍 */
   box-shadow:0 0 0 .15em #f7f6f1, 0 .18em .55em rgba(0,0,0,.42);}
 #pushPanel .ppTrack{position:absolute;left:.26em;right:.26em;top:.26em;bottom:.26em;border-radius:.6em;
   background:linear-gradient(90deg,#7d101c,#c22a36);overflow:hidden;}
