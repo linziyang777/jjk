@@ -12381,6 +12381,8 @@ function rikaRelease(){
     say('sys','★ 无限制咒力解放：里香释放全部咒力，对全体敌人造成 '+Math.round(d)+' 点伤害！');
     hitSukuna(d,true,'hollow',false,true,'rika_release',true);
     S.__groupAtk=false;   /* ★ v760 群伤打完复位 */
+    /* ★ v776 用户指定：咒力放出是群伤，贯牛也要吃判定（原来只有颌吐和魔虚罗） */
+    try{ if(typeof damageShiki==="function" && S.kanju && (S.kanjuHp||0)>0) damageShiki("kanju", Math.round(d/0.85), true); }catch(e){}
     if(S.agyo) agyoDown();
     if(S.maha) killMaha();
     rikaLeave(true);   /* ★ v212：无限制咒力解放＝里香主动释放全部咒力（时限/使用耗尽）⇒ 模仿术式仍可用 */
@@ -28524,6 +28526,28 @@ try{
   document.addEventListener('touchstart',unlockVoiceEls,{once:true,capture:true});
 }catch(e){}
 
+/* ★ v775 用户报：五条「无限制·茈」的语音被宿傎二阶段登场动画打断。
+   语音走的是独立 <audio>，被中断的原因是别的流程对它调了 pause()。
+   这里给正在念的语音挂一个守卫：只要还在时间窗口内、且时长没走完，被暂停就立即续上。 */
+let __svGuard=null;
+function __armVoiceGuard(el,durMs){
+  try{
+    if(__svGuard && __svGuard.timer) clearTimeout(__svGuard.timer);
+    const until=Date.now()+Math.max(1200,durMs||6000);
+    const tryResume=function(){
+      try{
+        if(Date.now()>until){ stop(); return; }
+        if(el && el.paused && !el.ended){
+          const p=el.play(); if(p&&p.catch) p.catch(function(){});
+        }
+      }catch(e){}
+    };
+    const stop=function(){ try{ el&&el.removeEventListener('pause',tryResume); }catch(e){} try{ clearTimeout(__svGuard&&__svGuard.timer); }catch(e){} __svGuard=null; };
+    try{ el&&el.addEventListener('pause',tryResume); }catch(e){}
+    const timer=setTimeout(stop, until-Date.now());
+    __svGuard={el:el,until:until,timer:timer};
+  }catch(e){}
+}
 function playSoloVoice(key, lead, fallbackSec, vol){
   vol=(vol==null?1:vol)*(typeof SFX_TRIM!=='undefined'?SFX_TRIM:1);
   /* ★ v774 用户指定：五条悟所有语音再降 0.1x（×0.9） */
@@ -28591,6 +28615,8 @@ function playSoloVoice(key, lead, fallbackSec, vol){
     }catch(e){}
   }
   try{ domAudioEls['__solo_'+key]=el; window.__lastSoloVoice=el;
+    /* ★ v775 只保护五条系语音（尤其无限制·茈）：被别的流程 pause 掉时自动续上 */
+    try{ if(/gojo|hollow|challenge/i.test(String(key))) __armVoiceGuard(el, ((fallbackSec||4)*1000)+1800); }catch(e){}
     /* ★ v501：对拼双方都要完整念完，切页/暂停巡检的 hardStopVoices 不得掐掉这两条 */
     /* ★ v536 死亡语音（宿傩击杀后那三句）也进白名单：用户要求「黑幕结束回到选人界面
        也要把话念完」——不设守卫的话，切选人页的 hardStopVoices 会把它连 currentTime 一起归零。 */
@@ -31032,7 +31058,7 @@ html.land #turnBar,html.rot #turnBar{top:calc(12px + 16px*var(--k));}   /* ★ v
 #rDex .eCard{display:flex;flex-direction:column;justify-content:flex-start;position:relative;
   padding:9px 10px 8px;min-height:calc(86px*var(--k,1));}
 /* ★ v671 用户指定：红色英文改右上角小角标，不再与标题抢一行 */
-#rDex .eCard .eTag{position:absolute;top:5px;right:7px;font-size:7.5px !important;
+#rDex .eCard .eTag{position:absolute;top:5px;right:7px;font-size:5.5px !important;   /* ★ v775 小 2 号 */
   letter-spacing:1.1px !important;line-height:1 !important;opacity:.72;margin:0 !important;}
 #rDex .eCard .eNm{font-size:clamp(15px,2.05vw,19px) !important;letter-spacing:1.2px !important;
   line-height:1.25 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
