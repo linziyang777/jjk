@@ -7698,7 +7698,7 @@ function gojoVoid(){
           addFx({type:'sukuDomWord',dur:2.4});   /* ★ v459 领域名字样同步放慢 */
           flash('fRed'===null?'fWhite':'fWhite'); shake();
           say('sys','★ 伏魔御厨子成立：领域内的必中斩击每回合造成伤害。');
-    say('sys','★ 落花之情（御三家秘传）—— 斩击被咒力反击抵消：后续连击的伤害会被这层护体挡下（纯演出，不改变数值）。');
+    say('sys','★ 落花之情（御三家秘传）');
           say('sys','★ 术式熔断——五条悟陷入危机。');
           setTimeout(()=>{
             if(S.phase!=='fight') return;
@@ -7787,7 +7787,7 @@ function hurtHero(d,kind){
   try{ if(S.hero==='ita68' && d>0) d*=0.8; }catch(e){}
   if(S.hero==='ita68' && (S.i68PhysImm||0)>0 && d>0 && !S.legacyPierce){
     const _ph=(kind==='phys'||kind==='kai'||kind===undefined);
-    if(_ph){ fxText(GX()+40*SC,GY-206*SC,'解·仿无下限','#d7263d',true,-1,{inkOnly:true}); say('sys','★ 无数微小的解汇聚周身——物理攻击被尽数卸开（剩余 '+(S.i68PhysImm-1)+' 回合）。'); syncHud(); return; }
+    if(_ph){ fxText(GX()+40*SC,GY-206*SC,'解·仿无下限','#d7263d',true,-1,{inkOnly:true}); syncHud(); return; }
   }
   /* ★ v230 无下限·不可侵：3 回合内所有受击伤害归零。
      世界斩不走本函数（castWorldSlash 直接处决）⇒ 天然除外。 */
@@ -8443,7 +8443,7 @@ function actAtk(allowBlack){
         if(!((S.anchor||0)>0) && !((S.anchorCd||0)>0)){
           S.anchor=2;
           fxText(GX()+46*SC,GY-210*SC,'引力锚点','#3b4b8f');
-          say('sys','「苍」在身前凝成引力锚点 —— 宿傩的普通攻击伤害减半、式神攻击被整个拽走（耐久 2）。');   /* ★ v694 用户要求恢复 */
+          say('sys','「苍」在身前凝成引力锚点 —— 宿傩和式神的攻击受其影响降低（耐久 2）');   /* ★ v694 用户要求恢复 */
         } else {
           say('sys','引力锚点仍在（耐久 '+S.anchor+'）或在冷却中 —— 本发「苍」只造成伤害。');
         }
@@ -8497,14 +8497,14 @@ function gojoRevive(){
   /* ★ v306 用户指定：本局「无量空处」上限 3 次；每用一次「反转术式」+1。 */
   if((S.voidMax||1)<3){
     S.voidMax=(S.voidMax||1)+1;
-    say('sys','★ 五条悟用反转术式治愈了熔断的术式——「无量空处」可展开次数 +1（本局上限 3 次，尚余 '+Math.max(0,S.voidMax-S.gojoVoidCnt)+' 次）！');
+    say('sys','★ 五条悟用反转术式修复大脑——「无量空处」可展开次数 +1（上限 3 次，尚余 '+Math.max(0,S.voidMax-S.gojoVoidCnt)+' 次）！');
   }else{
-    say('sys','★ 五条悟用反转术式治愈了熔断的术式——「无量空处」已达本局上限 3 次。');
+    say('sys','★ 五条悟用反转术式修复大脑——「无量空处」过载已无法使用。');
   }
   /* ★ v92 反转术式治愈对拼造成的术式熔断 ⇒ 全部技能恢复可用 */
   if(S.gojoBurn){
     S.gojoBurn=false;
-    say('sys','★ 五条悟用反转术式治愈了熔断的术式——所有技能恢复可用！');
+    say('sys','★ 五条悟用反转术式修复大脑——所有术式恢复可用！');
   }
   syncHud();
 }
@@ -8743,8 +8743,8 @@ document.addEventListener('click',function(e){
   syncHud();
   const _tm=$('grdSwap');
   if(_tm){ _tm.classList.remove('spin'); void _tm.offsetWidth; _tm.classList.add('spin'); }
-  if(S.makiGSel) say('sys','二技能切换为「天与咒缚·全开」—— 一生一次，输出 +25%（架势仍在，随时可切回）。');
-  else say('sys','二技能切换为「天与咒缚·架势」—— 本回合免伤，冷却 3 回合（与全开互不干涉）。');
+  if(S.makiGSel) say('sys','');
+  else say('sys','');
 }, true);
 /* ★ v78 「无量空处」按钮：仅五条悟可见；★ v245 本局上限 S.voidMax 次（初始 1，每用一次反转术式 +1，最多 2）、咒力 10%、领域中不可重复 */
 function syncVoidBtn(){
@@ -8882,7 +8882,7 @@ function actHe(){
       if(S.agyo) agyoDown();
       playBomb8bit(0.80);   /* ★ v683 苍赫·相撞＝茈的融合形态，同样播 8bit 爆炸 */
       hitSukuna(d,true,'hollow',false,false,'gojo_he');
-      say('sys','苍赫·相撞 —— 引力锚点被牵引进赫里：伤害 ×2，锚点耗尽（不再留红点）。');
+      say('sys','苍赫·相撞 —— 引力锚点被牵引进赫里：伤害 ×2');
     },520);
   }else{
     /* ---- 两段式：第一段立即 + 身后埋红点，下一回合开始炸 ---- */
@@ -8903,7 +8903,7 @@ function actHe(){
       const d1=rnd(SUK_MAXHP*0.05,SUK_MAXHP*0.07);   /* 第一段 5%~7% */
       S.heTrap=d1*0.7;                                /* 第二段 = 70%，下一回合开始炸 */
       hitSukuna(d1,true,'hollow',false,false,'gojo_he');
-      say('sys','「赫」第一段命中 —— 宿傩身后留下一枚红点，下一回合开始时炸开（第二段 70%）。');
+      say('sys','「赫」命中 —— 残留咒力下回合爆炸');
     },640);
   }
   syncHud();
@@ -9105,7 +9105,7 @@ function killMaha(){
   fxText(SX()-150*SC,GY-206*SC,'魔虚罗·消灭','#8b5cf6',true);
   say('suku','「——什么？」');
   say('suku','「……它被『抹除』了。」');
-  say('sys','无限制·茈 命中——魔虚罗被抹除：本体停止回血、不再召唤；适应条归零，但已被适应的招式仍会减伤。');
+  say('sys','无限制·茈 命中——魔虚罗被抹除；但已适应的仍奏效。');
   syncHud();
 }
 /* 魔虚罗当前透明度：未在渐隐时为 1，渐隐中按剩余时长线性淡出 */
@@ -9357,7 +9357,7 @@ function hitSukuna(raw,big,kind,noKill,noScale,sid,argPierce,finisher,allowHostB
     fxManga('受肉·崩坏',SX()+30*SC,GY-252*SC,true,'#d7263d');
     say('suku','「……这具肉体，到此为止了吗。」');
     say('narr','旁白：伏黑惠的肉体寸寸崩解 —— 然而诅咒之王，并未倒下。');
-    say('sys','★ 受肉之躯被击碎：宿傩舍弃伏黑惠的肉体，下一瞬现出原身、生命值全满（伤害 +30%）。');
+    say('sys','★ 受肉之躯被击碎：宿傩舍弃伏黑惠的肉体，下一瞬现出原身（伤害 +30%）。');
     /* ★ v392 极限窗口（修 BUG）：血条被打空的这一瞬，已结印的世界斩必须**立刻**作废。
        原本只写在 sukunaTrueForm 里，而原身演出延迟 1.4 秒 —— 宿傩的回合一到，
        掌印照样斩出来，「打空血条就能活」这条路就是假的。 */
@@ -9444,7 +9444,7 @@ function kashAtk(){
         if(S.phase!=='fight') return;
         fxManga('二段',GX()+96*SC,GY-212*SC,false,'#e030c8');
         hitSukuna(Math.round(d*0.6*10)/10,false,'atk',false,true,'kash_2',true);
-        say('sys','★ 满电荷·二段雷 —— 电压溢出，雷没有停。');
+        say('sys','★ 满电荷·二段雷 —— 电压溢出，驰雷掣电');
         syncHud();
       },940);   /* ★ v605 等漫画立绘与文字图案一起消失后才起球面切割 */
     }
@@ -9478,7 +9478,7 @@ function kashDischarge(){
     if(S.phase!=='fight') return;
     const d=12*_ch;   /* ★ v712 用户指定：12 点 × 层数（1/2/3 层 = 12/24/36） */
     hitSukuna(d,true,'hollow',false,false,'kash_discharge',true);
-    say('sys','★ 电荷放出 —— 一次性放光全部电荷（计入 '+_ch+' 层），造成 '+sukPct(d*(DF().heroDmg||1))+' 必中雷击（无视魔虚罗适应）；'
+    say('sys','★ 电荷放出 —— 一次性放出大量电荷（计入 '+_ch+' 层），造成 '+sukPct(d*(DF().heroDmg||1))+' 必中雷击（无视魔虚罗适应）；'
       +'本回合与下一回合受到的伤害 −'+Math.round(S.kashField*100)+'%。'
       +'。');   /* ★ v646 完美格挡已移除 */
     syncHud();
@@ -9526,7 +9526,7 @@ function kashUlt(){
     addFx({type:'kashAura',dur:0.95,x:GX(),y:GY-92*SC});
     say('kash',pick(['「——雷，还没停。」','「这一招，我准备了太久。」']));
     say('narr','旁白：四百年的咒力在体内炸开。他没有朝对手出手 —— 这一次，他把所有的电都留给了自己。');
-    say('sys','★ 幻兽琥珀·解放 —— 进入形态：接下来 2 回合生命不会被清空（致命伤只把血压到 1），每回合额外 +1 层电荷。撑过去回到常态，撑不过去就消散下场。');
+    say('sys','★ 幻兽琥珀·解放 —— 接下来 3 回合生命不会被清空，每回合额外 +1 层电荷。');
     syncHud();
   },1150);
   syncHud();
@@ -9595,7 +9595,7 @@ function mahaTurnStart(){
       S.mahaLearnGojo=(S.mahaLearnGojo||0)+1;
       if(S.mahaLearnGojo>=3){
         S.mahaSpace=true; S.mahaSpaceCd=1;
-        say('sys','★ 魔虚罗完成对「无下限／空间」的解析 —— 习得「小型空间斩」：它会斩你脚下的空间，看准金条点击化解。');
+        say('sys','★ 魔虚罗完成对「无下限／空间」的解析 —— 习得「小型空间斩」：注意反应');
         flash('fPurple'); shake();
       }
     }else if(S.hero!=='gojo' && !S.mahaCopy){
@@ -9622,7 +9622,7 @@ function mahaTurnStart(){
       const _mb=window.__mahaBox;
       fxText(_mb?_mb.x:SX()-150*SC,_mb?_mb.y:GY-250*SC,'适 应','#8b5cf6',true,0,{sz:1.15});
       flash('fPurple'); shake();
-      say('sys','★ 魔虚罗·超速适应 —— 原地回满血，法轮重聚，立绘恢复！');
+      say('sys','★ 魔虚罗·适应 —— 法轮重聚，身体恢复！');
       syncHud();
     }
   }
@@ -9672,7 +9672,7 @@ function mahaSlain(direct){
   if(S.target==='maha') S.target='sukuna';
   S.mahaFade=MAHA_FADE;
   fxShikFade('魔虚罗·法轮碎裂',SX()-102*SC,GY-258*SC,24);
-  say('sys','★ 魔虚罗血条被打空 —— 法轮碎裂，直接死亡下场；适应条归零，已被适应的招式仍减伤。');
+  say('sys','★ 法轮碎裂 —— 但已被适应的仍有效。');
   syncHud();
 }
 
@@ -9801,7 +9801,7 @@ function kanjuDown(){
   S.kanju=false; S.kanjuHp=0; S.kanjuPhase=''; S.kanjuUsed=true;
   if(S.target==='kanju') S.target='sukuna';
   fxShikFade('贯牛·溃散',SX()-96*SC,GY-252*SC,24);
-  say('sys','★ 贯牛被打断——黑影溃散，这次冲锋作废。');
+  say('sys','★ 贯牛被打断——黑影溃散。');
   syncHud();
 }
 function kanjuCharge(){
@@ -9820,7 +9820,7 @@ function kanjuCharge(){
     SFX.slash(); shake();
   });
   say('suku','「贯牛。」');
-  say('sys','★ 贯牛直线冲锋——黑影像一道掠过，造成 '+d+'% 最大生命物理伤害（一次即散）。');
+  say('sys','★ 贯牛直线冲锋——掠过，造成 '+d+'% 最大生命物理伤害（一次即散）。');
 }
 
 /* ---------- 式神行动（挂在宿傩回合） ---------- */
@@ -9851,7 +9851,7 @@ function shikigamiAct(){
         fxText(SX()-96*SC,GY-250*SC,'贯牛·蓄力','#111',false,0,{sz:0.9});
         try{ shake(0.45); }catch(e){}
         say('suku','「……蓄力。」');
-        say('sys','贯牛绷紧四蹄——下一回合才会直线冲锋（现在打中它即可打断）。');
+        say('sys','贯牛绷紧四蹄——下回合进攻（现在打中它即可打断）。');
       }else if(S.kanjuPhase==='charge'){ kanjuCharge(); }
     }};
     acts.push(_ka);
@@ -10086,9 +10086,9 @@ function sukunaTrueForm(){
   fxManga('原身',SX()+30*SC,GY-250*SC,true,'#d7263d');
   say('suku','「——好吧。既然如此，就让你见识真正的我。」');
   say('narr','旁白：宿傩的肉体裂开、重塑 —— 四臂二面，诅咒之王的原身。');
-  say('sys','宿傩显现原身：立绘已换为四臂二面的原身形态，生命值全满，攻击伤害 +30%。这一棒，必须由剩下的术师接住。'
-    +(_ssT>=3?'★ 灵魂损伤 3/3 —— 新的身体站起来了，灵魂却还在错位：下一回合他动不了。':''));
-  if(_pending) say('sys','★ 肉体崩解的瞬间，宿傩已排定的攻击与「龙鳞」掌印一并中断 —— 原身之后需要重新跌破 30% 才会再度预警。');
+  /* ★ v783 用户指定：删掉「宿傩显现原身…」那条长气泡，只保留灵魂损伤的机制提示 */
+  if(_ssT>=3) say('sys','★ 灵魂损伤 3/3 —— 新的身体站起来了，灵魂却还在错位：下一回合他动不了。');
+  if(_pending) say('sys','★ 肉体崩解的瞬间，宿傩的攻击中断。');
   syncHud();
 }
 
