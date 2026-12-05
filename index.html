@@ -11603,11 +11603,11 @@ function startKashimo(){
     /* ★ v32 首棒若选鹿紫云一，开场白同批播（逐条错开，避免 7 条队列上限把开场白挤掉）
        ★ v219 原作 236 话旁白：五条悟战死后由鹿紫云一接棒时的定番名句（仅在五条已登场过时播） */
     const _afterGojo=(S.usedHeroes.indexOf('gojo')>=0);
-    firstOpen().concat(_afterGojo?[['narr','连一刻都没有为五条悟的死亡哀悼，立刻赶到战场的是——雷神·鹿紫云一。']]:[])
+    firstOpen().concat(_afterGojo?[['narr','旁白：连一刻都没有为五条悟的死亡哀悼——立刻赶到战场的是，雷神·鹿紫云一。']]:[])
       .concat([
       ['kash','「提高音量！！来场生前葬吧！！」'],
       ['kash','「魔眼——让我看看你的肉体。……完美无缺。」'],
-      ['sys','鹿紫云一登场！开局自带电荷 2 层（上限 5）—— 雷击蓄电、电荷放出一次放光换一发必中与一回合电场；他没有防御技也没有治疗，唯一的减伤就是放电那一回合的电场。'],
+      ['kash','自带电荷 2 层'],
       ['suku',pick(['「雷神，是吗。」','「又一个来送死的。」'])]
     ]).forEach((l,i)=>{ setTimeout(()=>say(l[0],l[1]), i*430); });
   },INTRO_MS+240);
@@ -13325,7 +13325,7 @@ function sukunaTurn(){
   else if(_down){ S.suk.pose='hurt'; S.suk.poseT=0.9; S.sukLast=''; fxText(SX()-20*SC,GY-206*SC,'灵魂错位','#7c3aed',true,0,{sz:0.9});   /* ★ v644 0.9× */ say('sys','★ 灵魂·解·共鸣留下的错位还没平复 —— 宿傩这一回合完全无法行动（式神同样不动）。'); }
   else if(_stun){ S.suk.pose='cast'; S.suk.poseT=0.8; S.sukLast=''; say('sys','★ 言灵术式「不许动」——宿傩被定住，这一回合完全无法行动。'); }
   else if(S.sukuBurn){ sukunaRCT(); }   /* ★ v653 熔断优先于僵直：被打碎领域/对拼落败后，下一回合必定先以反转术式修复 */
-  else if(_hard){ S.suk.pose='hurt'; S.suk.poseT=0.9; S.sukLast=''; fxText(SX()-10*SC,GY-206*SC,'僵直','#C20001',true); say('sys','★ 僵直还没退 —— 宿傩这一回合无法发动攻击（式神照常）。'); }   /* ★ v92 熔断回合：反转术式是唯一可用术式（不在无量空处内的兜底） */
+  else if(_hard){ S.suk.pose='hurt'; S.suk.poseT=0.9; S.sukLast=''; fxText(SX()-10*SC,GY-206*SC,'僵直','#C20001',true); say('sys','★ 僵直还没退 —— 宿傩这一回合无法发动攻击。'); }   /* ★ v92 熔断回合：反转术式是唯一可用术式（不在无量空处内的兜底） */
   else if(_P.dom && sukuCanOpenDomain()){ sukunaOpenDomain(); }   /* ★ v510 用计划里的结果，不再二次掷骰 */   /* ★ v192 需求③：领域展开进随机池（与其余技能同权） */
   else if(rctRandom){ sukunaRCT(); }    /* ★ v92 随机池：血量偏低时宿傩也会自行发动反转术式 */
   else if(type==='shadow') sukuShadowCast();   /* ★ v652 影遁（一阶段常驻技能） */
@@ -16143,7 +16143,7 @@ function itaSoulCut(){
           hitSukuna(S.suk.hp+1,true,'black',false,true,'ita_soul_final',true,false,true);
           S.sukuDown=1;   /* 灵魂与身体错位：宿傩下回合完全无法行动 */
           say('suku','「……灵魂，被撕开了。」');
-          say('sys','★ 受肉之躯被共鸣打穿 —— 宿傩舍弃伏黑惠的肉体现出原身，但灵魂的错位让它**下一回合完全无法行动**；真结局只留给原身。');
+          say('sys','★ 受肉之躯被打穿 —— 宿傩舍弃伏黑惠的肉体现出原身。');
         }
         return;
       }
@@ -17811,7 +17811,7 @@ function itaDomUnlock(){
     setTimeout(function(){
       if(S.phase!=='fight') return;
       syncHud();
-      say('sys','★ 黑闪的余韵在体内沉淀 —— 「领域展开」已解锁！第 4 键右上角的黑红角标可在「领域展开 ／ 立束缚」之间切换。');
+      say('sys','★ 黑闪的余韵在体内沉淀 —— 激发出「领域展开」的能力');
     },560);
   }catch(e){}
 }
@@ -17842,7 +17842,7 @@ function itaAtk(){
         if(!S.itaDomOk && !S.resUsed){
           S.itaDomOk=1; S.itaVowPick='dom';
           setTimeout(function(){ if(S.phase!=='fight') return; syncHud();
-            say('sys','★ 黑闪的余韵在体内沉淀 —— 「领域展开」已解锁！第 4 键右上角的黑红角标可在「领域展开 ／ 立束缚」之间切换。');
+            say('sys','★ 黑闪的余韵在体内沉淀 —— 激发出「领域展开」的能力');
           },560);
         }
         /* ★ v575 用户指定：虎杖对宿傩打出黑闪 ⇒ 宿傩被打出硬直，当回合无法发动攻击（式神不受影响） */
@@ -17852,7 +17852,7 @@ function itaAtk(){
             if(S.phase!=='fight') return;
             if(!(S.sukHard>0)) return;
             fxText(SX()-10*SC,GY-228*SC,'僵直','#C20001',true);
-            say('sys','★ 黑闪的冲击把宿傩打得踉跄 —— 僵直：这一回合他无法发动攻击（式神照常）。');
+            say('sys','★ 黑闪的冲击把宿傩打得踉跄 —— 僵直：这一回合他无法发动攻击。');
             syncHud();
           },320);
         }
@@ -18163,7 +18163,7 @@ function i68BreakSukuDom(){
   try{ stopSukuBgm(true); }catch(e){}   /* ★ v664 保留领域曲断点，后续可接着播 */
   setTimeout(function(){ try{ resumeMainBgm(1.0); }catch(e){} }, 900);   /* ★ v664 先让黑闪音效完整播完，再补回主 BGM（原位置续播） */
   say('narr','旁白：黑闪的一击穿透了结界——伏魔御厨子的咒力骨架自内侧裂开，整片厨子当场崩塌。');
-  say('sys','★ 黑闪贯穿「伏魔御厨子」——领域破碎，宿傩陷入术式熔断：下一回合只会以反转术式修复自身，之后才恢复出招。');
+  say('sys','★ 斩击粉碎「伏魔御厨子」——宿傩陷入术式熔断');
   syncHud();
   return true;
 }
@@ -18202,7 +18202,7 @@ function i68OnBlack(fn){
     setTimeout(function(){
       if(S.phase!=='fight'||!(S.sukHard>0)) return;
       fxText(SX()-10*SC,GY-228*SC,'僵直','#C20001',true);
-      say('sys','★ 黑闪的冲击把宿傩打得踉跄 —— 这一回合他无法发动攻击（式神照常）。');
+      say('sys','★ 黑闪的冲击把宿傩打得踉跄 —— 僵直：这一回合他无法发动攻击。');
       syncHud();
     },320);
   }
@@ -18405,14 +18405,13 @@ function i68PoisonTick(){
 }
 function i68Imm(){
   if(S.acted){ say('sys','本回合已经出招了。'); return; }
-  if((S.i68ImmCd||0)>0){ say('sys','解·仿无下限冷却中（剩余 '+S.i68ImmCd+' 回合）。'); return; }
+  if((S.i68ImmCd||0)>0){ return; }   /* ★ v782 用户指定：删掉冷却提示气泡 */
   S.i68ImmCd=4;
   S.i68PhysImm=2;
   markActed('guard');
   fxManga('无下限',GX()+40*SC,GY-292*SC,true,'#d7263d');
   try{ addFx({type:'guard',dur:0.9}); }catch(e){}
   say('ita','「解。」');
-  say('sys','★ 解·仿无下限：接下来 2 回合，一切物理攻击（近身、斩击、冲撞）尽数无效；术式与领域仍会伤到你。');
   syncHud();
 }
 /* ★ v597 用户指定：第 2 键改为【黑闪】—— 68 年后的虎杖不必等运气，精准直接打出黑闪。
@@ -25165,7 +25164,7 @@ function sukuShadowCast(){
   try{ fxText(SX()-20*SC,GY-200*SC,'影遁','#8b5cf6',true); }catch(e){}
   say('suku','「十种影法术——影。」');
   say('narr','旁白：宿傩的身影沉入脚下的影子——十种影法术的潜影。战场上只剩一滩墨黑。');
-  say('sys','★ 影遁：宿傩沉入影子 —— 下一回合你的攻击全部落空（黑闪同样伤不到他，也打不出僵直）。');
+  say('sys','★ 影遁：宿傩沉入影子 —— 下一回合你的攻击会落空');
   syncHud();
 }
 function sukuPlanMake(){
@@ -25787,7 +25786,7 @@ function playerCanAct(){
 }
 function padAct(a){
   if(S.ceCtl&&S.ceCtl.on) return;   /* ★ v666 咒力操控进行中：不接受任何出招 */
-  if(shikBusy()){ say('sys','式神正在出手 —— 等这一拍打完再动。'); return; }   /* ★ v661 */
+  if(shikBusy()){ say('sys','式神正在出手 ——'); return; }   /* ★ v661 */
   if(S.phase==='yujiDom'){ return; }   /* ★ v66：展开动画期间不接收操作 */
   /* ★ v419 用户指定：领域对拼期间整条技能栏锁死（触控／滑鼠三路事件都收敛到这里） */
   if(S.domClash) return;
@@ -26575,7 +26574,7 @@ function beginNext(h){
   /* ★ v517 双保险：直连 beginNext 的路径也要清两套技能名缓存 */
   try{ var _bu=$('btnUlt'); if(_bu){ _bu.__hl=null; _bu.__hl2=null; } }catch(e){}
   hideDomainAnnounce();   /* ★ v86 兜底：任何直接走 beginNext 的登场路径都先收大字 */
-  if(h!=='okkotsu' && S.okkoDom>0){ S.okkoDom=0; S.misagoT=0; stopOkkoDomainBgm(); say('sys','领域「真赝相爱」收束 —— 剑林散去。'); }   /* ★ v64 错字「赣」→「赝」；收束主逻辑已上移至 startNext */
+  if(h!=='okkotsu' && S.okkoDom>0){ S.okkoDom=0; S.misagoT=0; stopOkkoDomainBgm(); say('sys','领域「真赝相爱」收束 ——'); }   /* ★ v64 错字「赣」→「赝」；收束主逻辑已上移至 startNext */
   $('selectUI').classList.add('hide');
   $('resultScreen').classList.add('hide');   /* ★ 防御：换人时兜底收起结算页，避免层级残留 */
   S.hero=h;
@@ -26811,7 +26810,7 @@ function startNext(h){
   /* ★ v64 修复：领域「真赝相爱」的收束必须收进「选人」统一入口 —— 原本只在 beginNext 里清，
      而鹿紫云一 / 虎杖走各自的 start 函数（startKashimo / startItadori）会绕过它，
      导致「乙骨开完领域后选鹿紫云一 / 虎杖 ⇒ 剑林背景残留不走」。 */
-  if(h!=='okkotsu' && S.okkoDom>0){ S.okkoDom=0; S.misagoT=0; stopOkkoDomainBgm(); say('sys','领域「真赝相爱」收束 —— 剑林散去。'); }
+  if(h!=='okkotsu' && S.okkoDom>0){ S.okkoDom=0; S.misagoT=0; stopOkkoDomainBgm(); say('sys','领域「真赝相爱」收束 ——'); }
   /* ★ v77 虎杖的领域场景在换人时一并收束（此前故乡背景会一直残留） */
   if(h!=='itadori' && S.itaDom>0){ S.itaDom=0; say('sys','领域展开收束 —— 故乡的风景消散，场景复原。'); }
   /* ★ v595 68虎杖登场：清掉上一棒残留的物理免疫 */
@@ -26900,7 +26899,7 @@ function higurumaAutoDomain(){
   flash('fWhite'); shake(); SFX.hollow();
   say('higu','「——开廷。被告，两面宿傩。」');
   say('judge','「THE COURT IS NOW IN SESSION.」');
-  say('sys','★ 领域展开·诛伏赐死（登场自动展开，持续至日车退场）：领域内禁止暴力——判决下达前宿傩本体不能发动攻击（先开庭才解锁）、宿傩对我方伤害 −15%、无法展开「伏魔御厨子」。审判者只共享证据：用「法槌·开廷」举证（宿傩动用术式的回合 +1 条），用「领域展延」质询，把证据锁成罪状。★ 三技能都要「罪状 ≥3」才能发动：前两次只判没收，第 3 次起化为「处刑人之剑」。');
+  say('sys','★ 领域展开·诛伏赐死：领域内禁止暴力——判决下达前宿傩本体不能发动攻击，伤害 −15%。：领域内禁止暴力——判决下达前宿傩本体不能发动攻击（先开庭才解锁）、宿傩对我方伤害 −15%、无法展开「伏魔御厨子」。审判者只共享证据：用「法槌·开廷」举证（宿傩动用术式的回合 +1 条），用「领域展延」质询，把证据锁成罪状。★ 三技能都要「罪状 ≥3」才能发动：前两次只判没收，第 3 次起化为「处刑人之剑」。');
   syncHud();
 }
 function higuAtk(){
@@ -26967,7 +26966,7 @@ function higuGuard(){
     say('sys','没有证据可质询 —— 这一回合只完成减伤（先用「法槌·开廷」举证）。');
   }
   say('higu','「领域展延——你的术式，在我这里无效。」');
-  say('sys','领域展延：中和宿傩的术式流向 —— ★宿傩下一击伤害 −30%（百分比减伤，不再全额免伤）；'+(S.higuDom>0?'质询会把证据锁成罪状。':'（领域已崩解，无法推进罪状）')+' 耗费 1 点咒力。');
+  say('sys','领域展延：中和宿傩的术式流向 —— ★宿傩下一击伤害 −30%；'+(S.higuDom>0?'质询会把证据锁成罪状。':'（领域已崩解，无法推进罪状）')+' 耗费 1 点咒力。');
   syncHud();
 }
 function higuUlt(){
@@ -27072,7 +27071,7 @@ function okkoDomShow(){
   setTimeout(function(){  }, 2600);   /* 动画 2.4s + 缓冲 */
   /* ★ v101 旧版全屏 webp 演出（okkoDomCut／_okko_q82.webp）已移除；
      竖排谶字「邪去侮的梯子!!」改由 okkoTrapWord() 在领域真正成立后播出。 */
-  say('sys','★ 领域「真赝相爱」—— 无尽剑林铺满战场（持续到离场）；乙骨伤害 +25%。');
+  say('sys','★ 领域「真赝相爱」—— 无尽剑林铺满战场；乙骨伤害 +25%。');
 }
 /* ★ v101 领域陷阱谶字「邪去侮的梯子!!」（竖排）—— 只在「真赝相爱」真正成立后播出；
    展开演出行程中、对拼落败/术式熔断（okkoDom=0 或 okkBurn）时一律不显示。 */
@@ -27286,7 +27285,7 @@ function okkoGuard(){
   /* ★ v243 用户指定：里香没有生命值、不可被杀死；存在 5 回合，或「咒力解放」后退场 */
   S.rika=true;  S.rikaT=RIKA_TURNS; S.rikaCopy=''; S.rikaCopyKeep=false; S.rikaCd=0;
   /* ★ v731 用户指定：里香一登场就把她的机制说明挂在气泡上，一直留到下回合开始 */
-  try{ say('narr','旁白：里香在场 5 回合 —— 模仿术式开启（每招 CD 1 回合，自动切换到下一招）；她替你扛下攻击、也吃满领域的必中。', true); }catch(e){}
+  try{ say('narr','旁白：里香在场 5 回合 —— 模仿术式开启；她替你扛下攻击。', true); }catch(e){}
   S.okkoSummonArt=1; S.okkoSummonTurn=S.turnN;   /* ★ v713 召唤姿立绘（跨回合出招后恢复） */
   try{ fxOkkoSummonFocus(); }catch(e){}   /* ★ v716 切立绘时给一段聚焦演出（参考言灵术式） */
   try{__haptic(45);}catch(e){}   /* ★ v586 震动：里香登场 */
@@ -27467,7 +27466,7 @@ function makiAtk(){
           +((S.soulStack>=3)?'；★ 已满 3 层 —— 宿傩下一回合灵魂错位、无法行动；再用任意一击打中他，层数就会归零。':'')+'。');
       }
     }else if(W.k==='游云'){
-      say('sys','游云·三节棍 —— 杀伤 15%（带咒力 ⇒ 魔虚罗能适应）。'
+      say('sys','游云·三节棍 —— 杀伤 20点'
         +(_yunExtra?'★ 第 4 次挥出 —— 本回合多一次行动！':'（再用 '+(4-(S.yunN||0))+' 次触发追加行动）'));
     }else{
       S.makiBrace=1;
@@ -27519,8 +27518,8 @@ function makiGuard(){
   addFx({type:'makiStance',dur:1.05});   /* ★ v420 架势动画重做 */
   SFX.block();
   say('maki','「来。是你的术式快，还是我这副身体快。」');
-  say('sys','天与咒缚·架势：本回合只有「解」「捌」与领域必中（皆减半）、颚吐「虎葬·碎击」、魔虚罗「斩击」伤得到真希，其余全部架开（只免伤，不反击）；后续 2 回合伤害减半。');
-  if(S.makiAwaken) say('sys','★ 全开状态常驻（输出 +25%）—— 架势与全开互不干涉，本回合两者同时生效。');
+  say('sys','天与咒缚·架势：除物理攻击外全部架开免伤，后续 2 回合受伤减半。');
+  if(S.makiAwaken) say('sys','★ 全开状态常驻（输出 +25%）—— 天与暴君的全力！');
 }
 function makiUlt(){
   if(S.acted) return;
