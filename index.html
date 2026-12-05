@@ -2305,7 +2305,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 /* ★ v517 三栏网格：暂停贴左、时间框正中、跳过贴右 —— 时间框不再被右侧较宽的跳过键推偏 */
 /* ★ v518 时间框显式绝对居中：个别 WebView 会把 grid 退化成流式排布 ⇒ 时间框贴左。
    改成 block 容器 + 子项绝对定位，任何内核都按同一套坐标走。 */
-#turnBar{position:absolute;left:0;right:0;top:2px;transform:none;z-index:30;   /* ★ v694 上移 6px，与宿傩血条之间留出空隙 */
+#turnBar{position:absolute;left:0;right:0;top:calc(12px + 16px*var(--k));transform:none;z-index:30;   /* ★ v760 电脑端与手机统一，不再压在宿傩血条上 */   /* ★ v694 上移 6px，与宿傩血条之间留出空隙 */
   display:flex;align-items:center;justify-content:center;gap:calc(6px*var(--k));
   height:var(--tbH);pointer-events:none;width:100%;max-width:none;box-sizing:border-box;}   /* ★ v714 27 → var(--tbH) */
 /* ★ v694 倒计时框与宿傩血条之间留一点空隙 */
@@ -9000,7 +9000,9 @@ function actHollow(){
     let d=rnd(SUK_MAXHP*0.20,SUK_MAXHP*0.25);   /* ★ v394 对齐文案：虚式·茈＝一阶段 25~30% 最大生命（150 基准 ⇒ 37.5~45 点；先除 HERO_DMG，hitSukuna 入口再乘回） */
     d=applyPubVow(d);                                  /* ★ v243 术式公开兑现（共用） */
     playBomb8bit(0.85);   /* ★ v683 虚式·茈 命中爆炸音 */
+    S.__groupAtk=true;   /* ★ v760 茈是群伤：本体必吃 */
     hitSukuna(d,true,'hollow',false,false,'gojo_hollow');   /* ★ v427 标记「虚式·茈」击杀 */
+    S.__groupAtk=false;
     try{ if(typeof damageShiki==='function'){ if(S.kanju) damageShiki('kanju',d,true); if(S.agyo) damageShiki('agyo',d,true); } }catch(e){}   /* ★ v715 虚式·茈是群体伤害：场上式神一并吃判定（贯牛可被打断） */
     say('narr',pick(['旁白：红与蓝相撞，虚构的质量吞没了整条街。','旁白：茈——不存在于这个世界的冲击，正面命中。','旁白：硝烟散去，宿傩的半边身子消失了。']));
   },1040);
@@ -9052,7 +9054,9 @@ function hollowUnlimited(){
     let _hd=rnd(SUK_MAXHP*0.30,SUK_MAXHP*0.35);   /* ★ v413 46~55% → 36~42%：配术式公开 1.35 后单发上限 85（一阶段 57%），不再一发打空 */   /* ★ v395 用户指定上调：无限制·茈＝46~55% 最大生命（原 46~58 点在 150 基准下只等于 24.5~30.9%，已被普通茈 25~30% 追平） */
     _hd=applyPubVow(_hd);                     /* ★ v243 修 BUG：无限制·茈同样吃「术式公开」×1.8 */
     playBomb8bit(1.0);   /* ★ v683 无限制·茈 命中爆炸音（最重的一发，音量拉满） */
+    S.__groupAtk=true;   /* ★ v760 茈是群伤：本体必吃 */
     hitSukuna(_hd,true,'hollow',false,false,'gojo_hollow');   /* ★ v427 标记「无限制·茈」击杀 */
+    S.__groupAtk=false;
     try{ if(typeof damageShiki==='function'){ if(S.kanju) damageShiki('kanju',_hd,true); if(S.agyo) damageShiki('agyo',_hd,true); } }catch(e){}   /* ★ v715 群体判定 */
     /* ★ 代价：解除上限的茈会波及自身 —— ★ v222 用户要求降低反噬：40% → **20%**（现有生命的） */
     const back=Math.round(S.gojo.hp*0.2);
@@ -9243,7 +9247,9 @@ function hitSukuna(raw,big,kind,noKill,noScale,sid,argPierce,finisher,allowHostB
   /* ★ v393 连招递减已删除：伤害不再受「同一招连用」影响 */
   /* ★ v40 目标为式神：伤害转给式神（式神不参与适应，也不触发宿傩的阶段/原身结算） */
   if(typeof agyoCheck==='function') agyoCheck();
-  if(kind && S.target!=='sukuna'){
+  /* ★ v760 用户指定：群伤技能（68「解」／乙骨咒力放出等）无论当前选中哪个单位，本体都要吃伤害。
+     S.__groupAtk 由群伤技能调用前置位，这里跳过「把伤害转给式神」的分支。 */
+  if(kind && S.target!=='sukuna' && !S.__groupAtk){
     if(typeof damageShiki==='function'){
       if(S.target==='agyo' && S.agyo){ damageShiki('agyo',d,big); return; }
       if(S.target==='kanju' && S.kanju){ damageShiki('kanju',d,big); return; }   /* ★ v474 贯牛：打它即打断 */
@@ -12352,9 +12358,11 @@ function rikaRelease(){
   setTimeout(function(){
     if(S.phase!=='fight') return;
     const d=50;   /* ★ v743 用户指定：固定 50 点（原 40% 最大生命＝60 点） */
+    S.__groupAtk=true;   /* ★ v760 群伤判定 */
     flash('fWhite'); shake(); shake();
     say('sys','★ 无限制咒力解放：里香释放全部咒力，对全体敌人造成 '+Math.round(d)+' 点伤害！');
     hitSukuna(d,true,'hollow',false,true,'rika_release',true);
+    S.__groupAtk=false;   /* ★ v760 群伤打完复位 */
     if(S.agyo) agyoDown();
     if(S.maha) killMaha();
     rikaLeave(true);   /* ★ v212：无限制咒力解放＝里香主动释放全部咒力（时限/使用耗尽）⇒ 模仿术式仍可用 */
@@ -18280,9 +18288,11 @@ function i68Atk(){
     }, 300);
   }
   /* ★ v635 用户指定：解的伤害等球面切割开始那一刻才结算 */
+  /* ★ v760 群伤：本体＋所有式神一起吃 */
   setTimeout(function(){
     if(S.phase!=='fight') return;
     try{ negFlash(1320); }catch(e){}   /* ★ v657 球面切割（0.82s）一起进入负片，结束后再留约 0.5s */
+    S.__groupAtk=true;
     hitSukuna(dmg,false,'kai',false,false,'i68_jie',true);
   /* ★ v629 群体伤害改走 damageShiki：贯牛一击即散、魔虚罗法轮破碎等原逻辑全部生效 */
   try{
@@ -18293,6 +18303,7 @@ function i68Atk(){
       if(S.maha && !S.mahaDead && (S.mahaHp||0)>0) damageShiki('maha',_sd,true);
     }
   }catch(e){}
+  S.__groupAtk=false;   /* ★ v760 群伤结算完复位，避免污染后续单体判断 */
   }, 940);
    /* ★ v606 直击灵魂：argPierce=true 无视适应等性能减伤 */
   syncHud();
@@ -30673,7 +30684,7 @@ html.land .nametag,html.rot .nametag,.nametag{box-shadow:0 0 0 2px rgba(255,255,
    ／ #pauseOv 29 ／ #turnBar 30 ／ .screen 20~25 ／ #resultScreen 60 ／ #deathBlack 70 */
 #stage>.hud:first-child{padding-top:calc(env(safe-area-inset-top) + 6px);}   /* ★ v286 给萤幕顶边留空隙 */
 #pad{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));
-  padding-bottom:calc(4px + max(0px,env(safe-area-inset-bottom)));}   /* ★ v758 固定 3px */
+  padding-bottom:calc(6px + max(0px,env(safe-area-inset-bottom)));}   /* ★ v758 固定 3px */
 /* ★ v266 段位印章（S 红 ／ A 黑 ／ B 灰 ／ C 浅灰） */
 #rCoreWrap{position:relative;}
 #rGrade{position:absolute;left:clamp(-6px,-1vw,0px);top:50%;transform:translateY(-50%) skewX(-8deg) rotate(-8deg);
@@ -31557,8 +31568,8 @@ html.rot #lsWrap{width:min(34vh,390px);}
 :root{--sa-t:0px;--sa-r:0px;--sa-b:0px;--sa-l:0px;}
 #stage>.hud:not(.bottom){margin-top:var(--sa-t);margin-left:var(--sa-l);margin-right:var(--sa-r);}
 #stage>.hud.bottom{margin-left:var(--sa-l);margin-right:var(--sa-r);}
-#pad{padding-bottom:calc(4px + var(--sa-b));}   /* ★ v758 固定 3px */
-html.rot #pad,html.land #pad{padding-bottom:calc(4px + var(--sa-b));}   /* ★ v758 用户定稿：底部间距固定 3px（原 8k+14px ≈ 44px） */
+#pad{padding-bottom:calc(6px + var(--sa-b));}   /* ★ v758 固定 3px */
+html.rot #pad,html.land #pad{padding-bottom:calc(6px + var(--sa-b));}   /* ★ v758 用户定稿：底部间距固定 3px（原 8k+14px ≈ 44px） */
 #turnBar{top:calc(8px + var(--sa-t));}
 html.rot #turnBar,html.land #turnBar{top:calc(12px + 16px*var(--k) + var(--sa-t));}
 #bgmBtn{top:calc(2.5px + 23.6px*var(--k) + var(--sa-t));}
