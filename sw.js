@@ -9,7 +9,7 @@
    ③ 其余同源资源：网络优先，缓存兜底。
    ④ activate 删掉除「本版本文档缓存」与「内容地址资源缓存」之外的所有缓存，
       并接受 HARD_RESET 消息全清。 */
-const CACHE = 'jjk-shinjuku-v765';          /* ★ 每次发版请 +1（换版即整包作废旧文档） */
+const CACHE = 'jjk-shinjuku-v766';          /* ★ 每次发版请 +1（换版即整包作废旧文档） */
 const ACACHE = 'jjk-assets-hash';           /* 内容地址：跨版本复用，绝不能带版本号 */
 const ASSETS = ['/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-512-maskable.png'];
 

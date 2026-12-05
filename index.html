@@ -2290,8 +2290,8 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 }
 
 /* ---------- 背景音乐静音按钮 ---------- */
-#bgmBtn{position:static;flex:0 0 auto;margin-right:calc(6px*var(--k));width:var(--tbH);height:var(--tbH);   /* ★ v763 放回顶部按钮组，在暂停键左边，与其等高 */
-  display:flex;align-items:center;justify-content:center;background:#fff;
+#bgmBtn{position:static !important;flex:0 0 var(--tbH);margin-right:calc(6px*var(--k));width:var(--tbH);height:var(--tbH);min-width:var(--tbH);min-height:var(--tbH);max-height:var(--tbH);box-sizing:border-box;padding:0;overflow:hidden;line-height:1;   /* ★ v763 放回顶部按钮组，在暂停键左边，与其等高 */
+  display:flex;align-items:center;justify-content:center;background:#fff;pointer-events:auto;cursor:pointer;   /* ★ v766 父层 pointer-events:none，这里必须显式开回来 */
   border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
   font-weight:900;font-size:14px;line-height:1;color:var(--ink);user-select:none;}
 #bgmBtn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink);}
@@ -2318,7 +2318,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 /* ★ v110 暂停 / 继续按钮：沿用其他 HUD 的硬边框样式，尺寸随 --k 自适应手机 */
 /* ★ v519 暂停键回到时间框左侧：左侧补白 = 跳过键宽 − 暂停键宽 26，使左右占位相等、时间框仍居中 */
 /* ★ v520d 跳过键 95→70（去掉「回合」二字），补偿同步 69→44 */
-#pauseBtn{pointer-events:auto;position:static;margin-left:calc(44px*var(--k));flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+#pauseBtn{pointer-events:auto;position:static;margin-left:calc(6px*var(--k));flex:0 0 auto;   /* ★ v766 音乐键已在左侧，不再留 44px */display:flex;align-items:center;justify-content:center;
   width:var(--tbH);height:var(--tbH);min-height:var(--tbH);background:#fff;color:var(--ink);   /* ★ v714 26 → var(--tbH) */
   border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer;}
 #pauseBtn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink);}
@@ -31035,7 +31035,7 @@ html,body,#app,#stage,#bootVideo{-webkit-user-select:none;-moz-user-select:none;
 #pushPanel .ppRate{font-weight:900;color:#0a0a0c;background:#f7f6f1;padding:.30em .52em;border-radius:.42em;
   font-size:1.06em;min-width:3.1em;font-variant-numeric:tabular-nums;box-shadow:0 0 0 .12em rgba(10,10,12,.9);}
 #pushPanel .ppRate.bad{color:#a01020;}
-#pushPanel .ppBar{position:relative;width:min(74.4vw,480px);max-width:100%;height:1.62em;margin:0 auto;border-radius:.85em;background:#0a0a0c;   /* ★ v763 加长 0.2 倍并居中 */   /* ★ v748 用户指定：条长缩 0.2 倍 */
+#pushPanel .ppBar{position:relative;width:min(81.84vw,528px);max-width:100%;height:1.62em;margin:0 auto;border-radius:.85em;background:#0a0a0c;   /* ★ v766 再加长 0.1 */   /* ★ v763 加长 0.2 倍并居中 */   /* ★ v748 用户指定：条长缩 0.2 倍 */
   box-shadow:0 0 0 .15em #f7f6f1, 0 .18em .55em rgba(0,0,0,.42);}
 #pushPanel .ppTrack{position:absolute;left:.26em;right:.26em;top:.26em;bottom:.26em;border-radius:.6em;
   background:linear-gradient(90deg,#7d101c,#c22a36);overflow:hidden;}
