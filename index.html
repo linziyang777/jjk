@@ -1511,7 +1511,7 @@ html.rot #resultScreen .srvCard,html.land #resultScreen .srvCard{padding:9px 11p
 .bar.hp i{background:repeating-linear-gradient(135deg,var(--red) 0 9px,#b01c30 9px 18px);}
 .bar.adapt i{background:repeating-linear-gradient(135deg,var(--purple) 0 9px,#6d3ee0 9px 18px);}
 /* ★ v783 用户指定：适应·解析条的数字再小 0.3x（10→7px） */
-#adaptBar b{font-size:calc(7px*var(--k)) !important;}
+#adaptBar b{font-size:calc(9px*var(--k)) !important;}
 .bar.ghp i{background:repeating-linear-gradient(135deg,var(--blue) 0 9px,#1e4e80 9px 18px);}
 .bar.ce  i{background:repeating-linear-gradient(135deg,#2b6cb0 0 9px,#10346e 9px 18px);}   /* ★ v754 同族青蓝 */
 /* ★ v99 咒力条碎裂：斜向裂缝 + 抖动 + 灰化（纯 CSS，无外部图） */
@@ -7462,7 +7462,9 @@ function gojoVoid(){
     const _pr=(typeof window.playSoloVoice==='function')
       ? domainVoice(_vk, DOM_LEAD[_vk]||0, 5.9, 1.0)   /* ★ v503 主声部：与宿傩同响时五条要听得清 */
       : playDomSfx(_vk, 4.2, DOM_LEAD[_vk]||0);
-    try{ window.__gojoVoiceP=_pr; window.__gojoVoiceUntil=Date.now()+5300; }catch(e){}   /* ★ v494 语音窗口：实测 5.3s，其间 ujaku 一律不许抢播 */
+    /* ★ v783 用户报「五条语音没念完」：窗口 5.3s 比素材 5.5s 还短，尾音被 ujaku 盖掉。延长到 6.8s 并挂防打断守卫 */
+    try{ window.__gojoVoiceP=_pr; window.__gojoVoiceUntil=Date.now()+6800; }catch(e){}
+    try{ const _ge=window.__lastSoloVoice; if(_ge) _ge.__guardUntil=Date.now()+8000; }catch(e){}
     /* ★ v501 宿傩那句在五条开口后 160ms 起（原 4.25s）；两条独立音轨各自念完 */
     /* ★ v502 玩家语音开口后 160ms 起宿傩；不对拼则只记玩家胜，随后 seal 等语音念完 */
     /* ★ v507 不再写死 160ms：等五条真的出声后 120ms 才起宿傩，顺序在任何设备都固定 */
@@ -9033,7 +9035,7 @@ function actHollow(){
     S.__groupAtk=true;   /* ★ v760 茈是群伤：本体必吃 */
     hitSukuna(d,true,'hollow',false,false,'gojo_hollow');   /* ★ v427 标记「虚式·茈」击杀 */
     S.__groupAtk=false;
-    try{ if(typeof damageShiki==='function'){ if(S.kanju) damageShiki('kanju',d,true); if(S.agyo) damageShiki('agyo',d,true); if(S.maha && !S.mahaDead && (S.mahaHp||0)>0) damageShiki('maha',d,true); } }catch(e){}   /* ★ v773 用户指定：茈是全体攻击，魔虚罗也要吃 */
+    try{ groupShikiHit(d,true); }catch(e){}   /* ★ v784 群伤对全体（含魔虚罗）；_sd 抵消式神侧 15% 减伤，与本体同值 */
     say('narr',pick(['旁白：红与蓝相撞，虚构的质量吞没了整条街。','旁白：茈——不存在于这个世界的冲击，正面命中。','旁白：硝烟散去，宿傩的半边身子消失了。']));
   },1040);
   syncHud();
@@ -9087,7 +9089,7 @@ function hollowUnlimited(){
     S.__groupAtk=true;   /* ★ v760 茈是群伤：本体必吃 */
     hitSukuna(_hd,true,'hollow',false,false,'gojo_hollow');   /* ★ v427 标记「无限制·茈」击杀 */
     S.__groupAtk=false;
-    try{ if(typeof damageShiki==='function'){ if(S.kanju) damageShiki('kanju',_hd,true); if(S.agyo) damageShiki('agyo',_hd,true); if(S.maha && !S.mahaDead && (S.mahaHp||0)>0) damageShiki('maha',_hd,true); } }catch(e){}   /* ★ v773 全体（含魔虚罗） */
+    try{ groupShikiHit(_hd,true); }catch(e){}   /* ★ v784 同值 */
     /* ★ 代价：解除上限的茈会波及自身 —— ★ v222 用户要求降低反噬：40% → **20%**（现有生命的） */
     const back=Math.round(S.gojo.hp*0.2);
     S.gojo.hp=Math.max(1,S.gojo.hp-back);
@@ -9681,6 +9683,19 @@ function mahaSlain(direct){
 }
 
 /* ---------- 式神受击 ---------- */
+/* ★ v784 用户指定：群伤“不选魔虚罗也要打到它”。
+   式神各有固定减伤（agyo .85 / maha .65），直接传 d 会被打折；这里按各自系数反算，
+   让三个式神吃到与本体同值的伤害。适应机制不在此函数内，保持原样。 */
+function groupShikiHit(dmg,big){
+  try{
+    if(typeof damageShiki!=='function') return;
+    const _a=Math.round(dmg/(SHIK_TAKEN.agyo||1));
+    const _m=Math.round(dmg/(SHIK_TAKEN.maha||1));
+    if(S.kanju && (S.kanjuHp||0)>0) damageShiki('kanju',dmg,big);
+    if(S.agyo && (S.agyoHp||0)>0) damageShiki('agyo',_a,big);
+    if(S.maha && !S.mahaDead && (S.mahaHp||0)>0) damageShiki('maha',_m,big);
+  }catch(e){}
+}
 function damageShiki(who,d,big){
   /* ★ v558 魔虚罗挨打没死仍留在场、可继续被攻击；只有被打空才死亡下场 */
   if(who==='maha' && (S.mahaDead || !S.maha)) return;
@@ -14112,7 +14127,8 @@ function castWorldSlash(instant){
       /* ★ v219 原作 236 话：宿傩对五条悟的评价 */
       deathBlackout(GOJO_DEATH_TALK.concat([
         ['suku','「……值得佩服，五条悟。我这一生，都不会忘记你。」']
-      ]), showSelect, null, 4200);   /* ★ v423 先播 2.2s 腰斩图，再进 236 话走马灯 */
+      /* ★ v785 用户指定：腰斩漫画页消失（dcut 3s）就直接进 236 话对白，不再多等 1.2s */
+      ]), showSelect, null, 3000);
     }
     else heroDown();
   },2300);
@@ -18336,14 +18352,7 @@ function i68Atk(){
     S.__groupAtk=true;
     hitSukuna(dmg,false,'kai',false,false,'i68_jie',true);
   /* ★ v629 群体伤害改走 damageShiki：贯牛一击即散、魔虚罗法轮破碎等原逻辑全部生效 */
-  try{
-    const _sd=Math.round(dmg/0.85);   /* 抵消式神侧 15% 减伤，保持与本体同值 */
-    if(typeof damageShiki==='function'){
-      if(S.agyo && (S.agyoHp||0)>0) damageShiki('agyo',_sd,true);
-      if(S.kanju && (S.kanjuHp||0)>0) damageShiki('kanju',_sd,true);
-      if(S.maha && !S.mahaDead && (S.mahaHp||0)>0) damageShiki('maha',_sd,true);
-    }
-  }catch(e){}
+  try{ groupShikiHit(dmg,true); }catch(e){}   /* ★ v784 统一走群伤工具：式神各自系数反算，全额 */
   S.__groupAtk=false;   /* ★ v760 群伤结算完复位，避免污染后续单体判断 */
   }, 940);
    /* ★ v606 直击灵魂：argPierce=true 无视适应等性能减伤 */
@@ -24712,6 +24721,9 @@ function padShouldShow(){
     if(typeof GUIDE_ON!=='undefined' && GUIDE_ON) return true;
     { const _g=document.getElementById('guideOv'); if(_g && !_g.classList.contains('hide')) return true; }
     if(S.paused) return false;
+    /* ★ v783 用户指定：术式熔断时反转术式在 CD → 不展开；可用 → 必须展开让玩家自救（要在 acted 判断之前） */
+    if(S.hero==='gojo' && S.gojoBurn) return (S.revCd||0)<=0;
+    if(S.hero==='okkotsu' && S.okkBurn) return (S.okkoRevCd||0)<=0;
     if(S.acted && (S.actsLeft||0)<=0) return false;   /* ★ v713 行动次数联动：还有次数就不收起 */
     if((S.actsLeft||0)>0 && (S.shikWait||0)>0.35) return false;   /* ★ v713 技能演出期间先不弹 */
     if((S.actsLeft||0)<=0) return false;
@@ -29407,7 +29419,25 @@ function suspendMainBgm(fade){
 function resumeMainBgm(fade){
   /* ★ v508 旧版在这里直接 return，而它同时不清 bgmSuspendedByDomain ⇒ 只要调用点
      恰好落在领域语音窗口内，主 BGM 就永久静音（「登场语音之后一直没有 BGM」）。 */
-  if(domainVoicesBusy()){ window.__bgmResumePending=(typeof fade==='number'?fade:0.8); return; }   /* ★ v502 */
+  /* ★ v783 用户报「音乐一团糟」：语音期间记下 pending 就 return，靠别的循检补；
+     若那一拍又被语音挡住，主 BGM 会一直静音 ⇒ 这里自带重试守卫（最长 8s）。 */
+  if(domainVoicesBusy()){
+    window.__bgmResumePending=(typeof fade==='number'?fade:0.8);
+    if(!window.__bgmRetryTimer){
+      var _n=0;
+      window.__bgmRetryTimer=setInterval(function(){
+        _n++;
+        try{
+          if(!domainVoicesBusy() && window.__bgmResumePending!=null){
+            var _f=window.__bgmResumePending; window.__bgmResumePending=null;
+            clearInterval(window.__bgmRetryTimer); window.__bgmRetryTimer=null;
+            resumeMainBgm(_f);
+          }else if(_n>40){ clearInterval(window.__bgmRetryTimer); window.__bgmRetryTimer=null; }
+        }catch(e){ clearInterval(window.__bgmRetryTimer); window.__bgmRetryTimer=null; }
+      },200);
+    }
+    return;
+  }   /* ★ v502/v783 */
   if(S&&S.deathVoiceUntil&&Date.now()<S.deathVoiceUntil) return;   /* ★ v455 死亡语音期间不恢复 BGM */
   /* ★ v326 五条领域期间不回主 BGM（对拼成功后也一样） */
   if(S&&S.phase==='fight'&&S.hero==='gojo'&&(S.gojoDom>0||S.gojoVoidT>0)&&!(S.sukuDom>0)){ try{ playExtraBgm('ujaku',0.8); }catch(e){} return; }   /* ★ v387 宿傩领域中不再拉起无量空处曲 */
