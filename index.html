@@ -1535,7 +1535,7 @@ html.rot .hud.bottom,html.land .hud.bottom{padding-bottom:0;}   /* ★ v757 */
   margin-top:calc(3px*var(--k));}
 
 /* ---------- 中央战斗区 ---------- */
-#field{position:absolute;inset:0;z-index:0;overflow:hidden;background:#fff;
+#field{position:absolute;inset:0;z-index:0;overflow:hidden;background:#141110;   /* ★ v762 原 #fff：画布一有透明就泛白 */
   background-image:radial-gradient(ellipse at 50% 64%,#ffffff 42%,#f2f2f4 78%,#e6e6ea 100%);}
 /* ★ v264 用户指定：玩家血条贴回技能框上方 —— 底部 HUD 吃掉剩余空间
    （v263 画布满铺后不再占 flex 流，需要它把玩家 HUD 压回底部） */
@@ -16272,7 +16272,7 @@ function drawSukuDomBg(){
   ctx.restore();
   /* ★ v728 用户指定：上下边缘的白色虚化改成黑色压边（图本身边缘发白，这里用黑盖掉） */
   try{
-    const _bt=H*0.085;
+    const _bt=H*0.16;   /* ★ v762 8.5% → 16% */
     let _g1=ctx.createLinearGradient(0,0,0,_bt);
     _g1.addColorStop(0,'rgba(4,2,6,1)'); _g1.addColorStop(1,'rgba(4,2,6,0)');
     ctx.fillStyle=_g1; ctx.fillRect(0,0,W,_bt);
@@ -16281,8 +16281,8 @@ function drawSukuDomBg(){
     ctx.fillStyle=_g2; ctx.fillRect(0,H-_bt,W,_bt);
     /* 极上/极下两条硬黑带，彻底断掉白边 */
     ctx.fillStyle='rgba(4,2,6,0.96)';
-    ctx.fillRect(0,0,W,Math.max(2,H*0.012));
-    ctx.fillRect(0,H-Math.max(2,H*0.012),W,Math.max(2,H*0.012));
+    ctx.fillRect(0,0,W,Math.max(2,H*0.02));
+    ctx.fillRect(0,H-Math.max(2,H*0.02),W,Math.max(2,H*0.02));
   }catch(e){}
 }
 /* ★ v166 帧率优化·静态背景烘焙：大字「咒」（两次 shadowBlur 描边）＋远景天际线＋前景楼群
