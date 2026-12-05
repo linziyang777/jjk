@@ -8656,7 +8656,17 @@ document.addEventListener('click',function(e){
   try{ t=e.target&&e.target.closest?e.target.closest('#vowSwap'):null; }catch(err){}
   if(!t) return;
   e.preventDefault(); e.stopPropagation();
-  if(!itaDomCanUse()) return;
+  if(!itaDomCanUse() && !(S.hero==='okkotsu' && S.rika)) return;
+  if(S.hero==='okkotsu' && S.rika){   /* ★ v741 乙骨：放出 ⇄ 立束缚 */
+    S.okkoVowMode=((S.okkoVowMode||0)===0)?1:0;
+    syncHud();
+    const _vs0=$('vowSwap');
+    if(_vs0){ _vs0.classList.remove('spin'); void _vs0.offsetWidth; _vs0.classList.add('spin'); }
+    say('sys', (S.okkoVowMode===0)
+      ? '第 4 键切换为「全功率·咒力放出」—— 按第 4 键即释放全部咒力，对全体造成 60 点伤害，里香随之退场。'
+      : '第 4 键切换为「立束缚」—— 舍弃一项性能换另一项强化。');
+    return;
+  }
   S.itaVowPick = (itaVowMode()==='dom') ? 'vow' : 'dom';
   syncHud();
   const _vs=$('vowSwap');
@@ -15843,7 +15853,9 @@ function itaDomBaked_(){
   const ar=im.width/im.height, br=W/H;
   let dw,dh;
   if(ar>br){ dh=H; dw=H*ar; } else { dw=W; dh=W/ar; }
+  g.globalAlpha=0.90;   /* ★ v741 用户指定：场景图透明度 +0.1 */
   g.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);
+  g.globalAlpha=1;
   /* 提亮一档（lighten 混合）：最暗处抬到中灰，亮部基本不动 */
   g.save();
   g.globalCompositeOperation='lighten';
@@ -24250,7 +24262,7 @@ function drawOkkotsu(){
   const _fz=1+0.06*Math.max(0,Math.min(1,(((S.okkoFocusT||0)-performance.now())/1650)));
   const _k=_castDom?'okkoDomArt':(_summon?'okkoSummon':(((S.okkoRelT>0)&&IMGS.okkoRel)?'okkoRel':((curHp()<70&&IMGS.okkoLow)?'okkoLow':'okko')));
   return drawCutHero(_k,
-  {glow:'rgba(124,58,237,.9)', ring:'#a78bfa', bob:2.0, rot:(_k==='okko'?Math.PI/18:0), h:((_k==='okkoLow')?function(){return H*0.42;}:((_k==='okkoDomArt')?function(){return H*0.51;}:((_k==='okkoRel')?function(){return H*0.50;}:((_k==='okkoSummon')?function(){return H*0.50*_fz;}:null))))})||drawFighter(); }   /* ★ v243 只旋转普通立绘；领域/解放立绘不转 */
+  {glow:'rgba(124,58,237,.9)', ring:'#a78bfa', bob:2.0, rot:(_k==='okko'?Math.PI/18:0), h:((_k==='okkoLow')?function(){return H*0.462;}   /* ★ v741 用户指定：残血立绘加大 0.1 倍 */:((_k==='okkoDomArt')?function(){return H*0.51;}:((_k==='okkoRel')?function(){return H*0.50;}:((_k==='okkoSummon')?function(){return H*0.50*_fz;}:null))))})||drawFighter(); }   /* ★ v243 只旋转普通立绘；领域/解放立绘不转 */
 /* ★ v298 用户指定：虎杖立绘下缘恰好卡在数值条上沿（读底部 HUD 位置，600ms 缓存） */
 let _itaBarTop=0,_itaBarT=0;
 function itaLift(){
@@ -25441,7 +25453,24 @@ function syncHud(){
     if(b.__i68v!==('i68v'+il)){ b.__i68v=('i68v'+il); b.innerHTML=ICO(ui[0])+ui[1]+'<small>'+il+'</small>'; }
     if(cd>0||S.acted) dim=true;
   }
-  if(a==='vow' && S.hero!=='ita68'){
+  if(a==='vow' && S.hero==='okkotsu' && S.rika){
+    /* ★ v741 用户指定：里香在场时第 4 键＝「全功率·咒力放出」（紫色），点下去直接释放；
+       右上角旋转箭头切回「立束缚」。 */
+    const md=(S.okkoVowMode||0);   /* 0＝放出 / 1＝立束缚 */
+    const vUsed2=(VOWS_BY_HERO[S.hero]||VOWS_BY_HERO.gojo).every(v=>S.vowUsedHeroes[S.hero+'|'+v.id]);
+    const k='okkoV'+md+'|'+(vUsed2?'F':'');
+    if(b.__lbl!==k){
+      b.__lbl=k;
+      b.innerHTML= md===0
+        ? ICO('hollow')+'全功率·咒力放出<small>全体 60 点 · 里香退场</small>'
+        : ICO('vow')+'立束缚<small>'+(vUsed2?'束缚已全部立下':'每条一次·换强化')+'</small>';
+      b.innerHTML+=vowSwapSpanHtml();
+    }
+    if(b.__vsw!==md){ b.__vsw=md; b.classList.toggle('vowSwapOn',true); }
+    const _py=(md===0);
+    if(b.__yutaRel!==_py){ b.__yutaRel=_py; b.classList.toggle('b-yuta',_py); }
+  }
+  else if(a==='vow' && S.hero!=='ita68'){
       /* ★ v593 用户指定：领域解锁看「黑闪」（itaDomOk），第 4 键显示哪种形态看切换角标模式 */
       const itaDom=itaDomCanUse();
       const itaFull=itaDom && itaVowMode()==='dom';
@@ -25623,7 +25652,7 @@ function padAct(a){
   }
   if(a==='atk'){ if(QTE.active) qtePress(); else actAtk(); }
   else if(a==='guard'){ if(!QTE.active) actGuard(); }
-  else if(a==='vow'){ if(!QTE.active) actVow(); }
+  else if(a==='vow'){ if(QTE.active){} else if(S.hero==='okkotsu' && S.rika && (S.okkoVowMode||0)===0){ rikaRelease(); } else actVow(); }   /* ★ v741 乙骨放出模式直放 */
   else if(a==='he'){ if(!QTE.active) actHe(); }   /* ★ v40 五条悟「赫」 */
   else if(a==='void'){ if(!QTE.active) gojoVoid(); }   /* ★ v78 五条悟「无量空处」 */
   else if(a==='okkorct'){ if(!QTE.active && S.hero==='okkotsu') okkoReverse(); }   /* ★ v105 乙骨第 4 技 */
@@ -26407,6 +26436,7 @@ function beginNext(h){
   S.hollowCd=0; S.itaUltCd=0; S.blockT=0; S.guardFx=0; S.guardUp=false;
   S.stagger=0; S.perfect=false; S.perfectOn=false;
   S.guilt=0; S.okoUsed=false; S.okkoDomCast=false; S.makiCd=0; S.okoCounter=false; S.kashimoDead=0;
+  S.okkoVowMode=0;   /* ★ v741 乙骨第 4 键默认回到「全功率·咒力放出」 */
   S.makiRead=0; S.soulWound=0; S.makiAwaken=0; S.makiUsed=0; S.makiGSel=null; S.makiW=0; S.makiParry=0; S.makiBrace=0; S.makiCharge=0; S.makiFull=0; S.yunN=0; S.makiGcd=0;
   /* ★ v726 用户指定：玩家换人上场 ⇒ 宿傩身上由上一棒留下的负面状态一律清零（血契剧毒 / 灵魂损伤 / 熔断 / 适应记忆） */
   S.blood=0; S.soulStack=0; S.soulWound=0; S.sukuBurn=false; S.adaptMap={}; S.sukuPhysDry=false;   /* ★ v387/v388/v390 真希新机制换人重置（咒具回到释魂刀） */
