@@ -2505,7 +2505,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
   border:calc(1.4px*var(--k)) solid #4a2b8a;background:#e6e1d5;
   transform:skewX(-12deg);transition:background .14s ease,box-shadow .14s ease;}
 .bar.adapt.pips i.on{background:linear-gradient(180deg,#c39bff,#6d3ee0);box-shadow:inset 0 calc(-1.4px*var(--k)) 0 rgba(0,0,0,.22);}
-.bar.adapt.pips b{position:static;transform:none;color:#3a2a5c;font-size:calc(8px*var(--k));font-weight:900;   /* ★ v714 9 → 8 */
+.bar.adapt.pips b{position:static;transform:none;color:#3a2a5c;font-size:max(calc(10px*var(--k)),12.5px);font-weight:900;   /* ★ v715 与血条读数同字号 */   /* ★ v714 9 → 8 */
   margin-left:calc(4px*var(--k));white-space:nowrap;}
 .hud .row.merged .bar.adapt.pips{flex:0 0 auto;min-width:0;}
 .hud .row.merged .bar.hp{flex:1 1 auto;min-width:0;}
@@ -3850,7 +3850,7 @@ html.rot #lsWrap{width:min(42dvh,300px);height:auto;aspect-ratio:1100/780;max-wi
 .hud .bar.hp b{background:rgba(104,8,20,.88);}
 .hud .bar.ghp b{background:rgba(9,34,64,.88);}
 /* 条子加厚后，状态徽标行跟着下移，别被血条压住 */
-#statusRow{top:max(calc(25px * var(--k)), 27px);}
+#statusRow{top:calc(max(calc(25px * var(--k)), 27px) + var(--riteShift,0px));}   /* ★ v715 补 riteShift：仪式条出现时同样下移 */
 
 /* ③ 资源格：一律横向排布、逐格点亮（明确写死 row，杜绝竖向堆叠） */
 .bar.ce.pips,.bar.adapt.pips{flex-direction:row !important;align-items:center !important;flex-wrap:nowrap !important;}
@@ -3916,7 +3916,7 @@ html.rot #lsWrap{width:min(42dvh,300px);height:auto;aspect-ratio:1100/780;max-wi
 .hud .bar.ghp b{ background:rgba(8,30,58,.90); }
 
 /* 条子回到 16px 后，状态徽标行跟着回收一点（v571 曾压到 27px） */
-#statusRow{ top:max(calc(22px * var(--k)), 24px); }
+#statusRow{ top:calc(max(calc(22px * var(--k)), 24px) + var(--riteShift,0px)); }
 
 /* ③ 技能框：去掉网点底纹，只留卡片描边与硬投影 */
 #pad .btn::before{ content:none !important; }
@@ -4131,7 +4131,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
 .hud .bar.ce.pips > b{transform:skewX(8deg);}
 
 /* 条子变细后状态徽标行跟着回收 2px，避免压住血条 */
-#statusRow{top:max(calc(19px * var(--k)), 21px);}
+#statusRow{top:calc(max(calc(19px * var(--k)), 21px) + var(--riteShift,0px));}
 </style>
 <style id="v582fix">
 /* ============================================================
@@ -5914,7 +5914,7 @@ function resetBattle(){
   S.guilt=0; S.okoUsed=false; S.okkoDomCast=false; S.makiCd=0; S.sukLast='';
   S.stage=1; S.maha=false; S.mahaFade=0; S.mahaDead=false; S.shikKilled=0; S.sukuSummonForm=false; S.yujiEndAt=0;   /* ★ v291 换装／结局背景重置 */
   S.anaPct=0; S.anaHero='';               /* ★ v484 魔虚罗死后的解析进度 */
-  S.target='sukuna'; S.agyo=false; S.agyoHp=0; S.agyoMax=0; S.agyoCd=0; S.agyoPend=0; S.agyoUsed=false; S.mahaBornTurn=-1; S.agyoBornTurn=-1; S.yugyoBonus=0; S.kanju=false; S.kanjuHp=0; S.kanjuMax=0; S.kanjuPhase=''; S.kanjuUsed=false; S.okkoDom=0; S.okkoSummonArt=0; S.okkoSummonTurn=-1;  S.misagoT=0;   /* v713 召唤姿立绘复位 */ S.rikaDomNote=0; S.gojoDom=0; S.gojoVoidT=0; S.gojoVoidCnt=0; S.gojoVoiceN=0; S.gojoHeUntil=0; S.voidDomBroken=false; S.okkoVoiceUntil=0; S.deathVoiceUntil=0; S.voidMax=1; S.sukuDom=0; S.domClash=null; S.voidMahaT=0; S.sukuOpenT=0; S.makiBlinkT=0; S.higuVerdictN=0; S.higuDomVerdict=0; S.shikWait=0; S.higuExecUsed=false; S.sukuBurn=false; S.gojoBurn=false; S.sukuVoided=false;   /* ★ v81 对拼状态一并清空／★ v92 熔断状态重置 */ S.okkoRelT=0; S.amberTagHide=0; S.rika=false;   S.rikaT=0; S.rikaCopy=''; S.ceCap=100;  S.rikaCd=0; S.rikaCopyCd=0; S.rikaRevCd=0; S.okkoRevCd=0; S.rikaCopyKeep=false; S.rikaCopyPend=''; S.rikaCopyNext=''; S.rikaPool=null; S.copyStun=0; S.copySpent={};   /* ★ v303 一次性招式全局只能用一次 */ S.domLife=0; S.higuDom=0; S.higuJudge=0; S.higuExtend=0; S.makiRead=0; S.makiParry=0; S.makiW=0; S.makiBrace=0; S.makiCharge=0; S.soulWound=0; S.makiAwaken=0; S.makiFull=0; S.makiUsed=0; S.makiGSel=null; S.yunN=0; S.makiGcd=0; S.makiStanceT=0; S.makiBraceT=0;   /* ★ v388/v390 */ stopOkkoDomainBgm();   /* ★ v387 重开一局清掉新机制残留 */
+  S.target='sukuna'; S.agyo=false; S.agyoHp=0; S.agyoMax=0; S.agyoCd=0; S.agyoPend=0; S.agyoUsed=false; S.mahaBornTurn=-1; S.agyoBornTurn=-1; S.yugyoBonus=0; S.kanju=false; S.kanjuHp=0; S.kanjuMax=0; S.kanjuPhase=''; S.kanjuUsed=false; S.okkoDom=0; S.okkoSummonArt=0; S.okkoSummonTurn=-1;  S.misagoT=0;   /* v713 召唤姿立绘复位 */ S.rikaDomNote=0; S.gojoDom=0; S.gojoVoidT=0; S.gojoVoidCnt=0; S.gojoVoiceN=0; S.gojoHeUntil=0; S.voidDomBroken=false; S.okkoVoiceUntil=0; S.deathVoiceUntil=0; S.voidMax=1; S.sukuDom=0; S.domClash=null; S.voidMahaT=0; S.sukuOpenT=0; S.sukuDomIn=0; S.makiBlinkT=0; S.higuVerdictN=0; S.higuDomVerdict=0; S.shikWait=0; S.higuExecUsed=false; S.sukuBurn=false; S.gojoBurn=false; S.sukuVoided=false;   /* ★ v81 对拼状态一并清空／★ v92 熔断状态重置 */ S.okkoRelT=0; S.amberTagHide=0; S.rika=false;   S.rikaT=0; S.rikaCopy=''; S.ceCap=100;  S.rikaCd=0; S.rikaCopyCd=0; S.rikaRevCd=0; S.okkoRevCd=0; S.rikaCopyKeep=false; S.rikaCopyPend=''; S.rikaCopyNext=''; S.rikaPool=null; S.copyStun=0; S.copySpent={};   /* ★ v303 一次性招式全局只能用一次 */ S.domLife=0; S.higuDom=0; S.higuJudge=0; S.higuExtend=0; S.makiRead=0; S.makiParry=0; S.makiW=0; S.makiBrace=0; S.makiCharge=0; S.soulWound=0; S.makiAwaken=0; S.makiFull=0; S.makiUsed=0; S.makiGSel=null; S.yunN=0; S.makiGcd=0; S.makiStanceT=0; S.makiBraceT=0;   /* ★ v388/v390 */ stopOkkoDomainBgm();   /* ★ v387 重开一局清掉新机制残留 */
   S.mahaHp=0; S.mahaMax=0; S.mahaSlashCd=0; S.para=0; S.heroVulnT=0; S.cangMark=0; S.heCd=0; S.revCd=0; S.anchor=0; S.anchorCd=0; S.heTrap=0; S.muLimit=0; S.muBroken=false;  S.muBreakAt=0; S.gojoVanish=0; S.fistPick=null; S.muSaid=0;   /* ★ v80 反转术式 CD */
   S.hollowSkip=0; S.hollowUsedTurn=-1; S.hollowFree=false; S.usedUnlimited=false;
    
@@ -6634,10 +6634,10 @@ function S11(){
   g.save();g.fillStyle=DARK?'#171412':'#f7f2e6';g.globalAlpha=0.94;
   g.beginPath();g.ellipse(0,0,58,112,0,0,TAU);g.fill();g.restore();
   g.save();
-  g.font='700 42px "STKaiti","KaiTi","Noto Serif SC",serif';
+  g.font='700 33px "STKaiti","KaiTi","Noto Serif SC",serif';   /* ★ v715 用户指定：领域展开印章字缩小 */
   g.textAlign='center';g.textBaseline='middle';g.fillStyle=DARK?'#f1ebdf':'#141210';
   const s='领域展开';
-  for(let i=0;i<s.length;i++)g.fillText(s[i],0,-72+i*48);
+  for(let i=0;i<s.length;i++)g.fillText(s[i],0,-56+i*38);   /* ★ v715 同步收紧行距 */
   g.restore();
 }
 
@@ -8902,6 +8902,7 @@ function actHollow(){
     d=applyPubVow(d);                                  /* ★ v243 术式公开兑现（共用） */
     playBomb8bit(0.85);   /* ★ v683 虚式·茈 命中爆炸音 */
     hitSukuna(d,true,'hollow',false,false,'gojo_hollow');   /* ★ v427 标记「虚式·茈」击杀 */
+    try{ if(typeof damageShiki==='function'){ if(S.kanju) damageShiki('kanju',d,true); if(S.agyo) damageShiki('agyo',d,true); } }catch(e){}   /* ★ v715 虚式·茈是群体伤害：场上式神一并吃判定（贯牛可被打断） */
     say('narr',pick(['旁白：红与蓝相撞，虚构的质量吞没了整条街。','旁白：茈——不存在于这个世界的冲击，正面命中。','旁白：硝烟散去，宿傩的半边身子消失了。']));
   },1040);
   syncHud();
@@ -8953,6 +8954,7 @@ function hollowUnlimited(){
     _hd=applyPubVow(_hd);                     /* ★ v243 修 BUG：无限制·茈同样吃「术式公开」×1.8 */
     playBomb8bit(1.0);   /* ★ v683 无限制·茈 命中爆炸音（最重的一发，音量拉满） */
     hitSukuna(_hd,true,'hollow',false,false,'gojo_hollow');   /* ★ v427 标记「无限制·茈」击杀 */
+    try{ if(typeof damageShiki==='function'){ if(S.kanju) damageShiki('kanju',_hd,true); if(S.agyo) damageShiki('agyo',_hd,true); } }catch(e){}   /* ★ v715 群体判定 */
     /* ★ 代价：解除上限的茈会波及自身 —— ★ v222 用户要求降低反噬：40% → **20%**（现有生命的） */
     const back=Math.round(S.gojo.hp*0.2);
     S.gojo.hp=Math.max(1,S.gojo.hp-back);
@@ -9795,11 +9797,11 @@ function shikigamiAct(){
   /* 圆鹿之愈（被动·每回合结束）：宿傩回 3% 最大生命，颚吐回自身最大生命 5% */
   const _heal=function(){
     if(!S.agyo) return;
-    const hs=SUK_MAXHP*0.03, ha=S.agyoMax*0.05;
+    const hs=15, ha=10;   /* ★ v715 用户指定：宿傩回复 15 点、颚吐回复 10 点（固定值，不再按百分比） */
     S.suk.hp=Math.min(SUK_MAXHP,S.suk.hp+hs);
     S.agyoHp=Math.min(S.agyoMax,S.agyoHp+ha);
     fxText(SX()-8*SC,GY-196*SC,'+'+Math.round(hs),'#2f9e5e');
-    say('sys','颚吐「圆鹿之愈」——宿傩回复 '+sukPct(hs)+' 点生命，颚吐回复自身 5% 生命。');
+    say('sys','颚吐「圆鹿之愈」——宿傩回复 '+Math.round(hs)+' 点生命，颚吐回复 '+Math.round(ha)+' 点生命。');
     syncHud();
   };
   if(!acts.length){ _heal(); syncHud(); return; }
@@ -12707,7 +12709,8 @@ function sukunaOpenDomain(force){
   }catch(e){}
   const _sfx=window.playSoloVoice('sukuDom', Math.max(0, DOM_LEAD.sukuDom - 0.30), 5.80, 0.92)   /* ★ v224 已做人声分离，不再掐尾 */;
   S.sukuDomUsed=(S.sukuDomUsed||0)+1;
-  S.sukuDom=1; S.sukuDomFirst=true; S.sukuOpenT=5.0;
+  S.sukuDom=1; S.sukuDomFirst=true; S.sukuOpenT=6.4;   /* ★ v715 用户指定：单独展开演出放慢 5.0 → 6.4 */
+  S.sukuDomIn=0;   /* ★ v715 领域场景改为「以宿傩为圆心扩散」的进度，0→1 */
   try{__haptic(70);}catch(e){}   /* ★ v586 震动：宿傩领域展开 */   /* ★ v459 用户指定：单独展开动画放慢 3.4 → 5.0s */
   /* ★ v273 用户指定：宿傩单独展开伏魔御厨子时同样播「领域展开」大字（纯文字版，无结印图） */
   try{ window.__sukuAnnOnce=true; window.__sukuSlowAnn=true; armDomainAnnounce(); domainAnnounceArmedCall(); }catch(e){}
@@ -12953,8 +12956,7 @@ function sukunaTurn(){
       S.agyoPend=1;
       say('suku','「……召唤。嵌合兽——颚吐。」');
     }
-    /* ★ v474 贯牛：血量跌破 60% 且未用过 ⇒ 召唤上场（原地蓄力一回合） */
-    if(!S.kanju && !S.kanjuUsed && S.suk.hp<SUK_MAXHP*0.60 && typeof summonKanju==='function') summonKanju(true);
+    /* ★ v715 用户指定：贯牛不再是「血量到点必出」，改为与玉犬同池的随机技能（仅一阶段可用）。 */
   }
   /* ===== ★ v41「世界斩」判定 ===== */
   let channelTurn=false;   /* ★ v216：本回合为「读仪式条」回合 ⇒ 宿傩不发动攻击 */
@@ -13157,7 +13159,10 @@ function sukunaTurn(){
   else if(type==='wave') fireWave();
   else if(type==='bolt') sukuShinbu();   /* ★ v214 原身「神武解：电击」 */
   else if(type==='flame' && !(S.sukLost&&S.sukLost.flame)) fireFlame();
-  else if(type==='yugyo') yugyoAttack();
+  else if(type==='yugyo'){   /* ★ v715 玉犬池：一阶段随机换成「贯牛」（一次性·可打断） */
+    if(!S.trueForm && !S.kanju && !S.kanjuUsed && typeof summonKanju==='function' && Math.random()<0.45) summonKanju(true);
+    else yugyoAttack();
+  }
   else{
     /* ★ v238 处刑人之剑把技能没收殆尽：空过一回合 */
     S.suk.pose='cast'; S.suk.poseT=0.8;
@@ -15475,7 +15480,8 @@ function update(dt){
   if(S.okkoRelT>0) S.okkoRelT-=dt;
   if(S.gojoVoidT>0) S.gojoVoidT-=dt;   /* ★ v78 无量空处结印演出计时 */
   if(S.sukuDomArtT>0) S.sukuDomArtT=Math.max(0,S.sukuDomArtT-dt);   /* ★ v396 宿傩领域姿计时（对拼演出用） */
-  if(S.sukuOpenT>0) S.sukuOpenT=Math.max(0,S.sukuOpenT-dt);   /* ★ v399 宿傺领域展开特写计时 */
+  if(S.sukuOpenT>0) S.sukuOpenT=Math.max(0,S.sukuOpenT-dt);
+  if(S.sukuDom>0 && (S.sukuDomIn==null || S.sukuDomIn<1)) S.sukuDomIn=Math.min(1,(S.sukuDomIn||0)+dt/1.45);   /* ★ v715 域场扩散 1.45s */   /* ★ v399 宿傺领域展开特写计时 */
   if(S.makiBlinkT>0) S.makiBlinkT=Math.max(0,S.makiBlinkT-dt);   /* ★ v399 真希瞬身计时 */
   if(S.okkoDomIn!=null&&S.okkoDomIn<1) S.okkoDomIn=Math.min(1,S.okkoDomIn+dt/1.05);
   if(S.okkoDomIn!=null&&S.okkoDomIn>=1&&S.okkoDomCast) S.okkoDomCast=false;   /* ★ v486 展开完成才复原立绘 */   /* ★ v103 真赝相爱场景自左向右展开 */
@@ -16734,7 +16740,25 @@ function drawBg(){
   if(S.itaDom>0){ drawItaDomBg(); return; }   /* ★ v47 领域内：故乡风景 */
   if(S.higuDom>0){ drawHiguDomBg(); return; }   /* ★ v396 日车领域：诛伏赐死·法庭木栅 */
   if(S.gojoDom>0){ drawGojoVoidBg(); return; }   /* ★ v78 五条领域：无量空处 */
-  if(S.sukuDom>0){ drawSukuDomBg(); return; }   /* ★ v81 宿傩领域：伏魔御厨子 */
+  if(S.sukuDom>0){   /* ★ v81 宿傩领域：伏魔御厨子 */
+    /* ★ v715 用户指定：不是「瞬间换场景」，而是以宿傩为圆心向四周扩散，直到铺满全场。 */
+    const _dp=(S.sukuDomIn==null?1:S.sukuDomIn);
+    if(_dp<1){
+      const _cx=SX(), _cy=GY-(typeof sukHeight==='function'?sukHeight()*0.52:H*0.22);
+      const _R=Math.hypot(W,H)*1.06*(1-Math.pow(1-Math.max(0,Math.min(1,_dp)),2.1));
+      ctx.save();
+      ctx.beginPath(); ctx.arc(_cx,_cy,Math.max(1,_R),0,Math.PI*2); ctx.clip();
+      drawSukuDomBg();
+      ctx.restore();
+      /* 圆外压一层余温暗边，让扩散的边界更实（不是硬切口） */
+      ctx.save();
+      ctx.beginPath(); ctx.arc(_cx,_cy,Math.max(1,_R),0,Math.PI*2);
+      ctx.lineWidth=Math.max(6,26*SC); ctx.strokeStyle='rgba(120,10,16,.55)'; ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    drawSukuDomBg(); return;
+  }
   if(S.phase==='domain'){ drawDomainBg(); return; }
   /* ★ v166 静态背景层：一次 drawImage 取代每帧重绘（见上方 bgStatic） */
   const _bs=bgStatic();
