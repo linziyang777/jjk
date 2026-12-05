@@ -12025,6 +12025,14 @@ function rikaCopyUse(){
   syncHud();
 }
 /* ★ v295 言灵术式演出：画面中央出现「不许动」图，四周变暗并以圆形向中央聚焦 */
+/* ★ v716 用户指定：里香·召唤换立绘时，给一段「聚焦到立绘」的演出 ——
+   做法照言灵术式那套：四周压暗、亮圈向中心收拢，中心留出立绘本身。
+   立绘由 drawOkkotsu 每帧照常画，这一层只负责压暗与光圈，所以不会盖住人物。 */
+function fxOkkoSummonFocus(){
+  addFx({type:'okkoSummonFocus',dur:1.65,x:GX(),y:GY-H*0.26});
+  try{ S.okkoFocusT=performance.now()+1650; }catch(e){}
+  shake();
+}
 function fxKotodama(){
   addFx({type:'kotodama',dur:1.75});
   S.turnWait=1; setTimeout(function(){ if(S.phase==='fight') S.turnWait=0; },1750);
@@ -20482,6 +20490,27 @@ else if(f.type==='itaPunch'){
       ctx.beginPath(); ctx.arc(cx,cy,R*0.34,0,Math.PI*2); ctx.stroke();
       ctx.restore();
     }
+    else if(f.type==='okkoSummonFocus'){
+      const p=Math.max(0,Math.min(1,f.t/f.dur));
+      const fadeIn=Math.min(1,p/0.14), fadeOut=Math.min(1,(1-p)/0.20);
+      const cx=(f.x!=null?f.x:W*0.5), cy=(f.y!=null?f.y:H*0.5);
+      const R0=Math.max(W,H)*0.92, R1=Math.min(W,H)*0.30;
+      const R=R0+(R1-R0)*Math.min(1,p/0.58);
+      const g=ctx.createRadialGradient(cx,cy,R*0.30,cx,cy,R);
+      g.addColorStop(0,'rgba(6,3,14,0)');
+      g.addColorStop(0.58,'rgba(8,4,18,.80)');
+      g.addColorStop(1,'rgba(2,0,6,.97)');
+      ctx.save();
+      ctx.globalAlpha=fadeIn*fadeOut;
+      ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+      /* 两道紫白光圈，跟着压暗一起收拢 */
+      ctx.globalAlpha=0.52*fadeIn*fadeOut;
+      ctx.strokeStyle='#c9a6ff'; ctx.lineWidth=2.2*SC;
+      ctx.beginPath(); ctx.arc(cx,cy,R*0.44,0,Math.PI*2); ctx.stroke();
+      ctx.globalAlpha=0.24*fadeIn*fadeOut;
+      ctx.beginPath(); ctx.arc(cx,cy,R*0.66,0,Math.PI*2); ctx.stroke();
+      ctx.restore();
+    }
     else if(f.type==='slash'){
       ctx.globalAlpha=1-k;
       ctx.strokeStyle='#d7263d'; ctx.lineCap='round';
@@ -24074,9 +24103,11 @@ function drawOkkotsu(){
      领域完全展开（okkoDomIn 走到 1）之后就换回普通／残血立绘。 */
   const _castDom=(!!IMGS.okkoDomArt && (!!S.okkoDomCast || (S.okkoDom>0 && (S.okkoDomIn==null || S.okkoDomIn<0.995))));
   const _summon=(!!S.okkoSummonArt && !!IMGS.okkoSummon);
+  /* ★ v716 聚焦推近：换召唤姿那一刻立绘轻微放大再回落（1.06 → 1） */
+  const _fz=1+0.06*Math.max(0,Math.min(1,(((S.okkoFocusT||0)-performance.now())/1650)));
   const _k=_castDom?'okkoDomArt':(_summon?'okkoSummon':(((S.okkoRelT>0)&&IMGS.okkoRel)?'okkoRel':((curHp()<70&&IMGS.okkoLow)?'okkoLow':'okko')));
   return drawCutHero(_k,
-  {glow:'rgba(124,58,237,.9)', ring:'#a78bfa', bob:2.0, rot:(_k==='okko'?Math.PI/18:0), h:((_k==='okkoLow')?function(){return H*0.42;}:((_k==='okkoDomArt')?function(){return H*0.51;}:((_k==='okkoRel'||_k==='okkoSummon')?function(){return H*0.50;}:null)))})||drawFighter(); }   /* ★ v243 只旋转普通立绘；领域/解放立绘不转 */
+  {glow:'rgba(124,58,237,.9)', ring:'#a78bfa', bob:2.0, rot:(_k==='okko'?Math.PI/18:0), h:((_k==='okkoLow')?function(){return H*0.42;}:((_k==='okkoDomArt')?function(){return H*0.51;}:((_k==='okkoRel')?function(){return H*0.50;}:((_k==='okkoSummon')?function(){return H*0.50*_fz;}:null))))})||drawFighter(); }   /* ★ v243 只旋转普通立绘；领域/解放立绘不转 */
 /* ★ v298 用户指定：虎杖立绘下缘恰好卡在数值条上沿（读底部 HUD 位置，600ms 缓存） */
 let _itaBarTop=0,_itaBarT=0;
 function itaLift(){
@@ -26841,6 +26872,7 @@ function okkoGuard(){
   /* ★ v243 用户指定：里香没有生命值、不可被杀死；存在 5 回合，或「咒力解放」后退场 */
   S.rika=true;  S.rikaT=RIKA_TURNS; S.rikaCopy=''; S.rikaCopyKeep=false; S.rikaCd=0;
   S.okkoSummonArt=1; S.okkoSummonTurn=S.turnN;   /* ★ v713 召唤姿立绘（跨回合出招后恢复） */
+  try{ fxOkkoSummonFocus(); }catch(e){}   /* ★ v716 切立绘时给一段聚焦演出（参考言灵术式） */
   try{__haptic(45);}catch(e){}   /* ★ v586 震动：里香登场 */
   copyInitOnSummon();   /* ★ v295 召唤当回合先抽一招存着，下回合揭晓成技能名 */
   say('okko','「里香——出来吧。」');
