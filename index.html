@@ -8209,6 +8209,8 @@ const WIN_TALK={
 };
 function heroWinOutro(){
   if(S.phase!=='over') S.phase='over';
+  /* ★ v777 用户要求：击败宿傎必须切结算曲（所有角色通用兜底） */
+  try{ if(typeof playExtraBgm==='function') playExtraBgm('specialz',0.6); }catch(e){}
   const _h=S.hero;
   /* ★ v427 用茈击杀 ⇒ 走专属台词与专属图（gojoHollowEnd），其余角色照 WIN_ART */
   const _byH=!!S.__winByHollow;
@@ -12162,8 +12164,9 @@ function rikaCopyUse(){
    做法照言灵术式那套：四周压暗、亮圈向中心收拢，中心留出立绘本身。
    立绘由 drawOkkotsu 每帧照常画，这一层只负责压暗与光圈，所以不会盖住人物。 */
 function fxOkkoSummonFocus(){
-  addFx({type:'okkoSummonFocus',dur:1.65,x:GX(),y:GY-H*0.26});
-  try{ S.okkoFocusT=performance.now()+1650; }catch(e){}
+  /* ★ v778 用户反馈「立绘变化有点慢」：聚焦演出 1.65s → 0.85s，立绘更快清晰 */
+  addFx({type:'okkoSummonFocus',dur:0.85,x:GX(),y:GY-H*0.26});
+  try{ S.okkoFocusT=performance.now()+850; }catch(e){}
   shake();
 }
 function fxKotodama(){
@@ -12259,7 +12262,8 @@ function rikaPunch(){
   const mul=1+low*0.10;
   const d=15*mul;   /* ★ v739 用户指定：基础 15 点（乙骨残血倍率照旧） */
   /* ★ v738 用户指定：里香原地瞬身消失，拳图从宿傩左上角压下来，落定那一刻才结算伤害 */
-  shikLunge('rika');
+  /* ★ v777 用户指定：出拳期间立绘瞬身消失，场上只留拳图 */
+  try{ S.rikaHideUntil=(typeof performance!=='undefined'?performance.now():Date.now())+1900; }catch(e){}
   addFx({type:'rikaFist',dur:1.15,x:SX()-sukW()*0.52,y:GY-sukHeight()*0.74});
   lungeAfter(300,function(){   /* 拳图压到位（约 0.3s）再打 */
     S.shikWait=Math.max(S.shikWait||0,0.95);
@@ -12292,6 +12296,8 @@ function ensureBgmAfterVoice(){
 /* 里香立绘：半透明灵体剪影 */
 function drawRika(){
   if(!S.rika) return;
+  /* ★ v777 出拳动画期间不画立绘（瞬身消失） */
+  try{ if((typeof performance!=='undefined'?performance.now():Date.now()) < (S.rikaHideUntil||0)) return; }catch(e){}
   /* ★ v57 改用立绘：出现在乙骨右上侧，大小与魔虚罗一致 */
   const im=smartFeather(IMGS.rikaArt);   /* ★ v538 四边虚化 */
   if(im){
@@ -12337,6 +12343,7 @@ function drawRika(){
 }
 /* 无限制咒力解放（立束缚卡：里香在场时） */
 function rikaRelease(){
+  try{ S.rikaRelUsed=true; }catch(e){}   /* ★ v777 每局一次 */
   if(!S.rika) return;
   /* ★ v437 用户指定「语音提早到技能动画开始那一下」：
      旧版语音虽在点击时就呼叫，但动画要等 450ms 才 addFx，加上移动端首次 play() 的解码延迟，
@@ -25603,7 +25610,8 @@ function syncHud(){
   if(a==='vow' && S.hero==='okkotsu' && S.rika){
     /* ★ v741 用户指定：里香在场时第 4 键＝「全功率·咒力放出」（紫色），点下去直接释放；
        右上角旋转箭头切回「立束缚」。 */
-    const md=(S.okkoVowMode||0);   /* 0＝放出 / 1＝立束缚 */
+    /* ★ v777 用户指定：咒力放出每局只能一次，用过就固定回立束缚 */
+    const md=(S.rikaRelUsed?1:(S.okkoVowMode||0));   /* 0＝放出 / 1＝立束缚 */
     const vUsed2=(VOWS_BY_HERO[S.hero]||VOWS_BY_HERO.gojo).every(v=>S.vowUsedHeroes[S.hero+'|'+v.id]);
     const k='okkoV'+md+'|'+(vUsed2?'F':'');
     if(b.__lbl!==k){
@@ -26589,6 +26597,7 @@ function beginNext(h){
   S.guilt=0; S.okoUsed=false; S.okkoDomCast=false; S.makiCd=0; S.okoCounter=false; S.kashimoDead=0;
   S.okkoVowMode=0;   /* ★ v741 乙骨第 4 键默认回到「全功率·咒力放出」 */
   S.anyDomUsed=false;   /* ★ v754 领域展开记录 */
+  S.rikaRelUsed=false;   /* ★ v777 */
   S.makiRead=0; S.soulWound=0; S.makiAwaken=0; S.makiUsed=0; S.makiGSel=null; S.makiW=0; S.makiParry=0; S.makiBrace=0; S.makiCharge=0; S.makiFull=0; S.yunN=0; S.makiGcd=0;
   /* ★ v726 用户指定：玩家换人上场 ⇒ 宿傩身上由上一棒留下的负面状态一律清零（血契剧毒 / 灵魂损伤 / 熔断 / 适应记忆） */
   S.blood=0; S.soulStack=0; S.soulWound=0; S.sukuBurn=false; S.adaptMap={}; S.sukuPhysDry=false;   /* ★ v387/v388/v390 真希新机制换人重置（咒具回到释魂刀） */
@@ -26632,7 +26641,7 @@ const GUIDE_STEPS=[
   {sel:'#turnBar', t:'回合 / TURN', d:'每回合 10 秒。读秒归零，宿傩就会出手，所以别把时间耗光。用不完的行动力不会累积到下一回合。'},
   {sel:'#heroRow', t:'血条与咒力点数', d:'左边是你的血条；右边那排方块就是你的咒力点数，上限 5 点、每回合自动回 2 点。满 5 点后多出来的回复会浪费 —— 该花就花。'},
   {sel:'#pad .btn', t:'消耗 = 点数', d:'技能上沿中间的数字，就是这一招要花几点咒力。点数不够时按钮会变灰 —— 先攒一回合，或者用不花点的普攻过渡。'},
-  {sel:'#heroRow', t:'生命值与咒力/体力', d:'左边长条是生命值，归零就得换人。右边五格：多数术师是咒力点数，技能花点数；五条悟有六眼随便打，真希是体力缚，这一条算体力 —— 她的技能花的是体力，不是咒力。'},
+  {sel:'#heroRow', t:'生命值与咒力/体力', d:'左边长条是生命值，归零就得换人。右边五格：多数术师是咒力点数，技能花点数；五条悟的六眼特性咒力无限，真希天与咒缚，使用体力。'},
   {sel:'#pad',   t:'出招 / SKILL', d:'三个技能各有冷却与消耗，变灰就是现在用不了。最右是「立下束缚」——代价大，但能把局面整个翻过来。'},
   {sel:'#skRow', t:'宿傩 / SUKUNA', d:'打空这条血，他会进入「原身」第二阶段。上方的小图示是他这一局还能用的术式，被没收的会划掉。'}
 ];
