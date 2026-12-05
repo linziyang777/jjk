@@ -4417,7 +4417,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <p><b>束缚</b>　没收·神武解（宿傩本局永久失去「神武解：电击」，适应清零且本棒无法再适应／本棒输出 −15%）·有罪判决（罪状 +3，立刻可开庭／本棒受伤 +30%）·辩护人之束缚（回复 25 点生命＋本棒受伤 −15%；满血则受伤改 −25%／输出 −15%）。</p>
     <h3 style="--hc:#7c3aed">乙骨忧太<small>OKKOTSU · 无限咒力·术式复制</small></h3>
     <p><b>太刀·呪斩（1 技·1 点咒力）</b>　<b>7.5~10.5 点</b>，可自发黑闪。</p>
-    <p><b>里香·召唤（2 技·3 点咒力）</b>　召唤当场耗 3 点、咒力上限 −50%，里香登场 <b>5 回合</b>。<b>里香没有生命值、无法被杀死</b>；5 回合到期或施展「无限制咒力解放」后退场。在场期间：乙骨所有技能不消耗咒力；二技能变为「模仿术式」；里香每回合以「咒力拳」出击，并替乙骨分担一半伤害（领域「真赝相爱」期间里香受守护、不再分担）。★ 里香离场后乙骨仍保有已学的模仿术式，但咒力条只剩 <b>3 点</b>残留（要等每回合 +2 慢慢爬回来）。</p>
+    <p><b>里香·召唤（2 技·3 点咒力）</b>　召唤当场耗 3 点，里香登场 <b>5 回合</b>。<b>里香没有生命值、无法被杀死</b>；5 回合到期或施展「无限制咒力解放」后退场。在场期间：乙骨所有技能不消耗咒力；二技能变为「模仿术式」；里香每回合以「咒力拳」出击，并替乙骨分担一半伤害（领域「真赝相爱」期间里香受守护、不再分担）。★ 里香离场后乙骨仍保有已学的模仿术式。</p>
     <p><b>模仿术式</b>　里香在场时，二技能变为「模仿术式」，池中五招随机抽取：<b>赤血操术·穿血</b>（22.5~30 点，附着剧毒）／<b>言灵术式</b>（定住宿傩一回合·自身追加一次行动，用后永久移出）／<b>宿傩的「解」</b>（21~27 点，墨痕斩，与宿傩版镜像）／<b>宿傩的「捌」</b>（25.5~31.5 点，多道赤红斩生于对手身上）／<b>邪去侮天梯</b>（15~22.5 点，消除宿傩一个常规技能；领域里那次也造成同等伤害，用后永久移出）。<br>　　★ 言灵与天梯（领域里那次除外）全局各只能使用一次，用过即从池子永久移出。<br>　　除言灵与天梯外，每招冷却 1 回合，冷却结束自动切换到池中下一招；技能框的大字与小字会同步换成当前招式。</p>
     <p><b>领域·真赝相爱</b>　3 点咒力（里香在场不消耗）·葛笼封锁＋伤害 +25%，每局一次。展开时 <b>100% 必定触发对拼</b>：胜率由推挤结束当下的指针位置决定（起点 70%／苦战·无量 50%）；★ 宿傩中过无量空处 ⇒ <b>乙骨必胜（100%）</b>：<b>胜</b> ⇒ 伏魔御厨子的结界当场碎裂、宿傩陷入术式熔断；<b>败</b> ⇒ 乙骨术式熔断、伏魔御厨子成立。成立后宿傩立即被笼罩，每 2 回合发动一次弥须葛笼；★ 乙骨的「真赝相爱」<b>不会被魔虚罗从外侧击碎</b>（对拼获胜后持续到乙骨退场）。</p>
     <p><b>反转术式（4 技·3 点咒力）</b>　回复 <b>37.5 点</b>，CD 2 回合，术式熔断中也可用。</p>
@@ -4535,7 +4535,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
       <div class="btn" data-act="guard" id="btnGuard"><svg aria-hidden="true" class="ico"><use href="#ic-guard"></use></svg>无下限<small>不可侵·3 回合</small></div>
       <div class="btn b-hollow" data-act="hollow" id="btnUlt"><svg aria-hidden="true" class="ico"><use href="#ic-hollow"></use></svg>虚式·茈<small>CD 3 回合</small></div>
       <div class="btn b-he" data-act="he" id="btnHe" style="display:none"><svg aria-hidden="true" class="ico"><use href="#ic-bolt"></use></svg>术式反转·赫<small>就绪</small></div>
-      <div class="btn" data-act="okkorct" id="btnOkkoRct" style="display:none"><svg aria-hidden="true" class="ico"><use href="#ic-spark"></use></svg>反转术式<small>回复 25% 最大生命</small></div>
+      <div class="btn" data-act="okkorct" id="btnOkkoRct" style="display:none"><svg aria-hidden="true" class="ico"><use href="#ic-spark"></use></svg>反转术式<small>回复 25 最大生命</small></div>
       <div class="btn b-void" data-act="void" id="btnVoid" style="display:none"><svg aria-hidden="true" class="ico"><use href="#ic-domain"></use></svg>无量空处<small>领域展开</small></div>
       <div class="btn b-vow" data-act="vow" id="btnVow"><svg aria-hidden="true" class="ico"><use href="#ic-vow"></use></svg>束缚<small>立束缚换强化</small></div>
     </div>
@@ -12141,11 +12141,10 @@ function rikaLeave(keepCopy){
   S.rikaCopyKeep=false;
   S.rikaCopy=''; S.rikaCopyPend=''; S.rikaCopyNext=''; S.rikaCopyCd=0; S.rikaPool=null;
   S.rikaCd=4;
-  S.ceCap=100;
-  S.gojo.ce=CE_PIP*3;   /* ★ v542 里香退场：咒力只余 3 点（召唤时被里香吸走大半） */
+  S.ceCap=100;   /* ★ v735 召唤不再吸走咒力上限 ⇒ 退场也不再强行砍到 3 点，保留当前咒力 */
   if(S.target==='rika') S.target='sukuna';
   say('rika','「……忧太，我先回去了。」');
-  say('sys','里香退场：「模仿术式」随之消失，二技能回到「里香·召唤」（冷却 4 回合）；咒力只余 3 点。');
+  say('sys','里香退场：「模仿术式」随之消失，二技能回到「里香·召唤」（冷却 4 回合）。');
   syncHud();
 }
 /* 咒力拳的目标：敌方任一在场单位（宿傩 / 魔虚罗 / 颚吐） */
@@ -24504,6 +24503,10 @@ function drawFlames(){   /* ★ v85 重做：参考「灶·开」fugaFlame 素�
 function padShouldShow(){
   try{
     if(!S || S.phase!=='fight') return false;
+    /* ★ v735 用户指定：规则引导讲技能框那一步时，技能框必须一直看得见 ——
+       这个判断必须放在 acted / actsLeft 之前，否则「本回合已出过招」会先把栏位收掉。 */
+    if(typeof GUIDE_ON!=='undefined' && GUIDE_ON) return true;
+    { const _g=document.getElementById('guideOv'); if(_g && !_g.classList.contains('hide')) return true; }
     if(S.paused) return false;
     if(S.acted && (S.actsLeft||0)<=0) return false;   /* ★ v713 行动次数联动：还有次数就不收起 */
     if((S.actsLeft||0)>0 && (S.shikWait||0)>0.35) return false;   /* ★ v713 技能演出期间先不弹 */
@@ -24512,8 +24515,6 @@ function padShouldShow(){
     if(S.cine) return false;
     if(S.para) return false;
     if((S.actsLeft||0)>0) return true;   /* ★ v725 还有行动次数 ⇒ 技能框不下滑，除非用光 */
-    if(typeof GUIDE_ON!=='undefined' && GUIDE_ON) return true;   /* ★ v718 用户指定：规则引导动画期间技能框不收起 */
-    { const _g=document.getElementById('guideOv'); if(_g && !_g.classList.contains('hide')) return true; }   /* ★ v718 引导遮罩还在也算 */
     if(document.querySelector('.screen:not(.hide)')) return false;
     return true;
   }catch(e){ return false; }
@@ -25378,7 +25379,7 @@ function syncHud(){
       const kr='R'+(S.okkoRevCd||0);
       if(b.__lbl!==kr){
         b.__lbl=kr;
-        b.innerHTML= ICO('spark')+'反转术式<small>'+(S.okkoRevCd>0?('CD '+S.okkoRevCd+' 回合'):'回复 25% 最大生命·熔断中可用')+'</small>';
+        b.innerHTML= ICO('spark')+'反转术式<small>'+(S.okkoRevCd>0?('CD '+S.okkoRevCd+' 回合'):'回复 25 最大生命')+'</small>';   /* ★ v735 去「熔断中可用」与百分号 */
       }
     }
     if(a==='vow' && S.hero==='ita68'){   /* ★ v595 第4键＝反转术式 */
@@ -26138,7 +26139,7 @@ const SEL_INFO={
     ['反转术式','濒死 ≤25% 时领悟，每局一次，回复 25%']]},
   okkotsu:{role:'万能型，里香在场时最强',rows:[
     ['太刀·呪斩','1 点咒力（里香在场免费）；近身斩击，可触发黑闪'],
-    ['里香·召唤','3 点咒力；咒力上限 −50%，里香在场 5 回合；期间乙骨所有技能免费（标「…」）、分担半伤；退场时咒力只余 3 点'],
+    ['里香·召唤','3 点咒力；里香在场 5 回合；期间乙骨所有技能免费（标「…」）、分担半伤；退场后进入 4 回合冷却'],
     ['模仿术式','五招随机：穿血 15~20／言灵／解／捌／天梯 10~15'],
     ['轮换规则','每招冷却 1 回合自动换下一招；言灵与天梯全局各一次'],
     ['领域·真赝相爱','3 点咒力（里香在场免费）·对拼 70%（困难 50%）·伤害 +25%·每局一次'],
@@ -26225,7 +26226,7 @@ const HERO_BTN={
           if(g<3) return '罪状 '+g+'/3 不足';
           return n>=2?'死刑·处刑人之剑':('没收刑 '+(n+1)+'/3'); }],},
   okkotsu:{atk:['black','太刀·呪斩','7.5~10.5 伤害'],
-        guard:['guard','里香·召唤',S=>(S.rikaCd||0)>0?('CD '+S.rikaCd+' 回合'):'里香 5 回合 · 咒力 −50%'],
+        guard:['guard','里香·召唤',S=>(S.rikaCd||0)>0?('CD '+S.rikaCd+' 回合'):'里香 5 回合'],
         rika:['spark','模仿术式',S=>{ const d=(S.rikaCopy&&typeof COPY_DEF!=='undefined')?COPY_DEF[S.rikaCopy]:null; return (d?d.nm+'．'+d.sub:'解析中……')+((S.rikaCopyCd||0)>0?('．冷却 '+S.rikaCopyCd+' 回合'):''); }],
         ult:['domain','领域·真赝相爱',S=>S.okoUsed?'已无法开启领域':'伤害 +25%'],},   /* ★ v731 删「葛笼封锁」 */   /* ★ v525 用户指定：消耗已有徽标，小字不再写「N 点咒力」 */   /* ★ v77 重做／★ v116 文案 */
   itadori:{atk:['fist','径庭拳','8~11.2 ＋ 二段 4~6'],
@@ -26311,7 +26312,7 @@ const HERO_LINES={
             ['suku','「我感兴趣的——只有那把剑。」'],
             ['sys','日车宽见登场！三技能「审判·下达」需要「罪状 ≥3」才能发动（法槌举证 → 领域展延质询锁罪状）。前两次只判没收；第 3 次起化为「处刑人之剑」—— 一阶段（受肉之躯）直接处刑（100% 最大生命），二阶段（原身）承受 60%；每局仅能出鞘一次。']],
   okkotsu:[['okko','「一直以来都是五条老师在当那个怪物——现在他不在了，换我来。」'],
-            ['sys','乙骨忧太登场！二技能「里香·召唤」：咒力上限减半，换里香登场 5 回合（里香在场 ⇒ 技能不耗咒力、二技能变「模仿术式」）。第 4 技「反转术式」：回复 25% 最大生命，CD 2 回合，熔断中也可用。'],
+            ['sys','乙骨忧太登场！二技能「里香·召唤」：耗 3 点咒力，换里香登场 5 回合（里香在场 ⇒ 技能不耗咒力、二技能变「模仿术式」）。第 4 技「反转术式」：回复 25 最大生命，CD 2 回合。'],
             ['comm','里香：「忧太，我会一直陪着你。」']],
   maki:[['maki','「没有咒力——所以你的适应、你的领域，对我都是废纸。」'],
             ['sys','禅院真希登场！释魂刀无视适应（魔虚罗无法适应非术式攻击）；「无声突袭」冷却 3 回合，首造灵魂级创伤。'],
@@ -27024,8 +27025,7 @@ function okkoGuard(){
     flash('fPurple'); shake();
     addFx({type:'rikaWord',dur:1.25,x:GX()+198*SC,y:GY-200*SC});   /* ★ v404 里香召唤专属文字特效（下移避开顶部回合条）／★ v407 右移 78 */
   },120);
-  /* ★ v60 代价只有一条：咒力上限 −50%（里香吸走一半） */
-  S.ceCap=50; S.gojo.ce=Math.min(S.ceCap,S.gojo.ce);
+  /* ★ v735 用户指定：取消「咒力上限 −50%」的代价 —— 里香在场不再压缩咒力池 */
   /* ★ v243 用户指定：里香没有生命值、不可被杀死；存在 5 回合，或「咒力解放」后退场 */
   S.rika=true;  S.rikaT=RIKA_TURNS; S.rikaCopy=''; S.rikaCopyKeep=false; S.rikaCd=0;
   /* ★ v731 用户指定：里香一登场就把她的机制说明挂在气泡上，一直留到下回合开始 */
