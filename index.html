@@ -2331,7 +2331,13 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 #pauseOv .cta{margin-top:14px;pointer-events:auto;transform:scale(.86);transform-origin:center;}
 /* ★ v719 暂停页按钮排：存档 + 世界线跳跃并排 */
 #pauseOv .pauseBtns{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;}
-#pauseOv .pauseBtns .cta{margin-top:14px;}
+#pauseOv .pauseBtns .cta{margin-top:10px;}
+/* ★ v740 用户指定：手机端暂停页的「存档」「世界线跳跃」缩到 0.6 倍 */
+@media (max-width:820px),(pointer:coarse){
+  #pauseOv .pauseBtns .cta{padding:8px 18px;font-size:12px;letter-spacing:3px;border-width:3px;box-shadow:4px 4px 0 rgba(0,0,0,.3);}
+  #pauseOv .pauseBtns .cta .ctaSub{font-size:8.5px;letter-spacing:1.5px;margin-top:2px;}
+  #pauseOv .pauseBtns .cta{margin-top:8px;}
+}
 #btnPauseSave .ctaSub{display:block;font-size:.72em;opacity:.72;letter-spacing:0;}
 /* ★ v694 暂停页：最近一条旁述／气泡 */
 #pauseOv .plast{max-width:min(92%,720px);margin:6px auto 0;padding:calc(7px*var(--k)) calc(12px*var(--k));
@@ -4483,7 +4489,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
       <canvas id="cv"></canvas>
       <!-- ★ v266 音乐盒已移除 -->
       <div id="bgmBtn" title="背景音乐开关"><svg aria-hidden="true" class="ico"><use href="#ic-note"></use></svg><i aria-hidden="true" class="ml"></i></div>
-      <div id="turnBar" style="display:none"><div id="pauseBtn" title="暂停 / 继续"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path class="icPause" d="M7 4h4v16H7zM13 4h4v16h-4z"/><path class="icPlay" d="M8 4l12 8-12 8z"/></svg></div><div class="tb" id="turnTxt">10.0s</div><button id="skipBtn" title="跳过本回合 —— 未用完的行动力攒到下回合">跳过<small>SKIP</small></button><i id="streetTip"></i></div>
+      <div id="turnBar" style="display:none"><div id="pauseBtn" title="暂停 / 继续"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path class="icPause" d="M7 4h4v16H7zM13 4h4v16h-4z"/><path class="icPlay" d="M8 4l12 8-12 8z"/></svg></div><div class="tb" id="turnTxt">10.0s</div><button id="skipBtn" title="跳过本回合 —— 未用完的行动作废">跳过<small>SKIP</small></button><i id="streetTip"></i></div>
       <div id="redAlert"></div>
       <div id="warnMark">！</div>
       <div class="flash" id="fPurple"></div>
@@ -7271,6 +7277,7 @@ function skipTurn(){
   try{
     if(!S || S.phase!=='fight') return;
     if(!S.turnCtl || S.acted || S.turnWait || (S.cutin||0)>0 || S.paused || QTE.active) return;
+    /* ★ v740 熔断时即便回合控制未开闸也允许跳过（此时没有任何可用技能） */
     if(typeof sukActing==='function' && sukActing()) return;   /* ★ v649 敌方演出期间不能跳过 */
     if((S.tbHold||0)>0) return;
     S.turnWait=1;
@@ -7633,6 +7640,7 @@ function gojoVoid(){
              需手动以反转术式治愈（同时解锁第 2 次无量空处展开）。 */
           S.gojoDom=0; S.gojoVoidT=0; S.sukuDom=1; S.sukuDomFirst=true;   /* ★ v192 领域成立 ⇒ 当回合解＋捌双发 */   /* ★ v475 落败侧回一般立绘 */
           S.gojoBurn=true;          /* ★ v92 对拼输掉 ⇒ 五条悟·术式熔断 */
+          try{ say('gojo','「术式熔断——用反转术式修复。」'); }catch(e){}   /* ★ v740 玩家自身气泡 */
           /* ★ v733 玩家侧改由立绘右上角角标常驻显示，这里不再闪一次性大字（原 v657 fxBurnTag('gojo')） */
           addFx({type:'sukuDomWord',dur:2.4});   /* ★ v459 领域名字样同步放慢 */
           flash('fRed'===null?'fWhite':'fWhite'); shake();
@@ -12738,6 +12746,7 @@ function sukunaOpenDomain(force){
     /* ★ v653 用户指定：领域被粉碎就要进术式熔断（与对拼落败同待遇） */
     if(S.hero==='gojo' && !S.gojoBurn){
       S.gojoBurn=true;
+      try{ say('gojo','「术式熔断——用反转术式修复。」'); }catch(e){}   /* ★ v740 */
       /* ★ v733 同上：角标已常驻，不再叠一次性大字 */
       say('sys','★ 术式熔断——领域被粉碎的冲击反噬术式：五条悟除「反转术式」外无法使用任何技能！');
     }
@@ -12881,6 +12890,7 @@ function domMahaCollapse(){
   /* ★ v653 用户指定：五条的无量空处被外力击碎 ⇒ 同样进入术式熔断（只有反转术式能用） */
   if(inVoid && S.hero==='gojo' && !S.gojoBurn){
     S.gojoBurn=true;
+    try{ say('gojo','「术式熔断——用反转术式修复。」'); }catch(e){}   /* ★ v740 */
     /* ★ v733 同上 */
     say('sys','★ 术式熔断——无量空处被从外侧击碎，五条悟的术式随之熔断：除「反转术式」外无法使用任何技能！');
   }
@@ -15607,7 +15617,9 @@ function update(dt){
     try{
       const _sb=$('skipBtn');
       if(_sb){
-        const _off=(S.tbHold||0)>0 || !S.turnCtl || !!S.acted || !!S.turnWait || (S.cutin||0)>0 || S.paused || QTE.active || sukActing();
+        let _off=(S.tbHold||0)>0 || !S.turnCtl || !!S.acted || !!S.turnWait || (S.cutin||0)>0 || S.paused || QTE.active || sukActing();
+        /* ★ v740 用户指定：术式熔断时什么技能都用不了，只剩「跳过」这条路 —— 必须可点 */
+        if(S.gojoBurn||S.okkBurn){ _off=(S.paused||QTE.active||(S.cutin||0)>0); }
         _sb.classList.toggle('off',!!_off);
       }
     }catch(e){}
