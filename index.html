@@ -7623,7 +7623,7 @@ function gojoVoid(){
              需手动以反转术式治愈（同时解锁第 2 次无量空处展开）。 */
           S.gojoDom=0; S.gojoVoidT=0; S.sukuDom=1; S.sukuDomFirst=true;   /* ★ v192 领域成立 ⇒ 当回合解＋捌双发 */   /* ★ v475 落败侧回一般立绘 */
           S.gojoBurn=true;          /* ★ v92 对拼输掉 ⇒ 五条悟·术式熔断 */
-          fxBurnTag('gojo');   /* ★ v657 统一样式 */
+          /* ★ v733 玩家侧改由立绘右上角角标常驻显示，这里不再闪一次性大字（原 v657 fxBurnTag('gojo')） */
           addFx({type:'sukuDomWord',dur:2.4});   /* ★ v459 领域名字样同步放慢 */
           flash('fRed'===null?'fWhite':'fWhite'); shake();
           say('sys','★ 伏魔御厨子成立：领域内的必中斩击每回合对五条悟造成 10% 最大生命伤害。');
@@ -12724,7 +12724,7 @@ function sukunaOpenDomain(force){
     /* ★ v653 用户指定：领域被粉碎就要进术式熔断（与对拼落败同待遇） */
     if(S.hero==='gojo' && !S.gojoBurn){
       S.gojoBurn=true;
-      fxBurnTag('gojo');
+      /* ★ v733 同上：角标已常驻，不再叠一次性大字 */
       say('sys','★ 术式熔断——领域被粉碎的冲击反噬术式：五条悟除「反转术式」外无法使用任何技能！');
     }
     try{ stopAllOtherDomainBgm(); }catch(e){}
@@ -12867,7 +12867,7 @@ function domMahaCollapse(){
   /* ★ v653 用户指定：五条的无量空处被外力击碎 ⇒ 同样进入术式熔断（只有反转术式能用） */
   if(inVoid && S.hero==='gojo' && !S.gojoBurn){
     S.gojoBurn=true;
-    fxBurnTag('gojo');
+    /* ★ v733 同上 */
     say('sys','★ 术式熔断——无量空处被从外侧击碎，五条悟的术式随之熔断：除「反转术式」外无法使用任何技能！');
   }
   syncHud();
