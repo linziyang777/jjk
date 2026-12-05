@@ -1685,6 +1685,11 @@ body.kashimo-noGuard #pad .btn[data-act="guard"]{}
 #pad.locked .btn small{opacity:.55;}
 #pad.locked .btn .ico{opacity:.7;}
 .btn.b-hollow{background:#f0e9ff;}
+/* ★ v731 用户指定：乙骨「领域·真赝相爱」整框粉紫（参考五条悟 hollow 样式，但做成实色渐变） */
+.btn.b-yuta{background:linear-gradient(180deg,#f3e3ff 0%,#c9a2f5 100%);color:#2b0f3d;
+  box-shadow:4px 4px 0 var(--ink),inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -4px 0 rgba(88,28,135,.16);}
+.btn.b-yuta small{opacity:.9;color:#4a1d63;}
+.btn.b-yuta .ico{color:#7c3aed;filter:drop-shadow(0 1px 0 rgba(60,20,90,.35));}
 /* ★ 难度选择（标题页） */
 #diffRow{display:flex;gap:10px;align-items:center;margin:12px 0 4px;}
 .diffRowLabel{font-size:12px;font-weight:700;letter-spacing:2px;opacity:.65;}
@@ -5994,7 +5999,7 @@ function sukInterval(){ return [3,2.5,2,2][clamp(S.stage,1,4)-1]; }
 /* =========================================================
    4. 战斗日志（漫画对话框）
    ========================================================= */
-let queue=[],showing=false,qTimer=0;
+let queue=[],showing=false,qTimer=0,qHold=false;   /* ★ v731 qHold＝当前气泡常驻 */
 const bubble=$('bubble'),logList=$('logList');
 const WHO={gojo:['五条悟','w-gojo'],suku:['宿傩','w-suku'],narr:['旁白','w-narr'],sys:['旁述','w-sys'],
   kash:['鹿紫云一','w-kash'], ita:['虎杖悠仁','w-ita'], comm:['解说','w-comm'],
@@ -6008,14 +6013,14 @@ function say(who,text){
   /* ★ v278 用户指定：不再显示「旁白：…」气泡（旁述／系统提示保留） */
   /* ★ v692 用户反馈「旁白太不起眼」：上一版它根本不显示（v278 直接 return）。
      现在放行，并用 .narr 样式（左粗线 + 字号提一档）区分于角色台词。 */
-  queue.push([who,text]);
+  queue.push([who,text,!!arguments[2]]);   /* ★ v731 第三参数＝常驻气泡（等下一次清场才收） */
   try{ window.__lastSay={who:who, text:String(text==null?'':text)}; }catch(e){}   /* ★ v694 暂停页用 */
   if(queue.length>7) queue.shift();
 }
 /* ★ v666 立刻清空气泡（连正在显示的那句一起收掉） */
 function clearSayNow(hide){
   try{ queue.length=0; }catch(e){}
-  try{ showing=false; qTimer=0; }catch(e){}
+  try{ showing=false; qTimer=0; qHold=false; }catch(e){}
   try{ if(typeof bubble!=='undefined'&&bubble){ bubble.className=''; bubble.innerHTML=''; bubble.__live=false; if(hide) bubble.style.display='none'; } }catch(e){}
 }
 /* ★ v666 用户指定：气泡不许跑到别的界面去 —— 选人／结算／暂停／引导 一律不显示 */
@@ -6038,9 +6043,10 @@ function flushSay(){
      ② 入场按说话人分四式（我方左弹／宿傩右砸／审判者印章下压／旁述淡入／系统上浮）；
      ③ 换行前先播 80ms「缩退淡出」，句子之间不再硬切。 */
   if(!showing && queue.length){
-    const w=queue[0][0], txt=queue[0][1];
+    const w=queue[0][0], txt=queue[0][1], hold=queue[0][2];
     queue.shift();
     showing=true;
+    qHold=!!hold;   /* ★ v731 常驻气泡不计时 */
     const _len=String(txt==null?'':txt).length;
     qTimer=1.65+Math.min(3.1,_len*0.052);   /* ★ v729 用户反馈看不清：基数 1.10→1.65，上限 3.4→4.75 秒 */
     /* ★ v533 自适应：连打／技能演出中加速，队列积压时再加速，避免下一招放完了气泡还在播上一套 */
@@ -6077,6 +6083,7 @@ function flushSay(){
     /* ★ v598 点气泡立刻读下一句（手快的人不必干等） */
     try{ if(bubble && !bubble.__skip){ bubble.__skip=1; bubble.addEventListener('click',function(ev){ try{ ev.stopPropagation(); }catch(_){} qTimer=0; }); } }catch(e){}
   }else if(showing){
+    if(qHold) return;   /* ★ v731 常驻气泡：不倒数、不自动消失 */
     qTimer-=0.016;
     if(qTimer<=0) showing=false;
   }
@@ -8659,10 +8666,10 @@ function syncVoidBtn(){
   const k='vd'+S.gojoVoidCnt+vmax+(S.gojoDom>0?1:0)+(S.sukuDom>0?1:0);
   if(b.__hl!==k){
     b.__hl=k;
-    b.innerHTML=ICO('domain')+'无量空处<small>'+
+    b.innerHTML=ICO('domain')+'领域·无量空处<small>'+   /* ★ v731 大字加前缀 */
       (S.gojoDom>0?('领域技能')   /* ★ v139 用户指定：展开中小字改显「领域技能」，避免空小字 */
       :((vleft<=0)?((vmax<2)?'已无法开启领域·反转术式可刷新':'已无法开启领域')   /* ★ v116 用户指定文案 */
-      :'领域展开'))+'</small>';
+      :'信息洪流'))+'</small>';   /* ★ v731 小字改「信息洪流」 */
   }
   const dim=(vleft<=0||S.gojoDom>0||S.gojoVoidT>0||S.domClash||S.acted||(typeof playerCanAct==='function'&&!playerCanAct()));   /* ★ v676 */   /* ★ v512 六眼：不判咒力 */
   if(b.__dim!==dim){ b.__dim=dim; b.classList.toggle('dim',dim); }
@@ -13427,6 +13434,7 @@ S.turnN++;
   try{ turnDmgReset(); }catch(e){}   /* ★ v692 回合起点重置打断计数 */
   /* ★ v28：新回合行动次数 = 1 + 攒下的奖励行动 */
   S.actsLeft=1;   /* ★ v725 新回合固定 1 次行动；本回合内的额外出手由技能当场发放，不跨回合 */
+  try{ clearSayNow(true); }catch(e){}   /* ★ v731 新回合开始 ⇒ 收掉上一回合挂着的常驻旁述 */
   S.bonus=0;
   $('turnTxt').textContent=turnSec().toFixed(1)+'s';   /* ★ v694 用户要求去掉「第 X 回合」 */   /* ★ v440 用户指定：去掉「×N行动」（行动力改由右侧胶囊显示） */
   /* 攻击结算完成后清掉残留的防御姿态；但若玩家已在新回合出招（acted=true）则不动它，
@@ -25236,6 +25244,7 @@ function syncHud(){
         /* ★ 乙骨 / 真希：3 号位查表（进度写在按钮小字里） */
         if(S.hero==='okkotsu'){ if((!S.rika && S.gojo.ce<ceCost('okkotsu','hollow'))||S.okoUsed) dim=true; }
         else if(S.hero==='maki'){ if(S.makiCd>0) dim=true; }
+        try{ const _uy=(S.hero==='okkotsu'); if(b.__uy!==_uy){ b.__uy=_uy; b.classList.toggle('b-yuta',_uy); } }catch(e){}   /* ★ v731 乙骨领域框粉紫 */
         const ut=(HERO_BTN[S.hero]||{}).ult;
         if(ut){
           const lbl=btnLabel(ut[2]);
@@ -25361,7 +25370,7 @@ function syncHud(){
       if(b.__lbl!==k){
         b.__lbl=k;
         b.innerHTML= itaFull
-          ? ICO('domain')+'领域展开<small>黑闪已解锁·可发动</small>'
+          ? ICO('domain')+'领域展开<small>黑闪解锁</small>'   /* ★ v731 用户指定：删「已」与「可发动」 */
           : ICO('vow')+'立束缚<small>'+(vAllUsed?'束缚已全部立下':'每条一次·换强化')+'</small>';
         if(itaDom) b.innerHTML+=vowSwapSpanHtml();   /* ★ v593 角标随 innerHTML 重写一并补回（否则被冲掉） */
       }
@@ -26192,10 +26201,10 @@ const HERO_BTN={
   okkotsu:{atk:['black','太刀·呪斩','7.5~10.5 伤害'],
         guard:['guard','里香·召唤',S=>(S.rikaCd||0)>0?('CD '+S.rikaCd+' 回合'):'里香 5 回合 · 咒力 −50%'],
         rika:['spark','模仿术式',S=>{ const d=(S.rikaCopy&&typeof COPY_DEF!=='undefined')?COPY_DEF[S.rikaCopy]:null; return (d?d.nm+'．'+d.sub:'解析中……')+((S.rikaCopyCd||0)>0?('．冷却 '+S.rikaCopyCd+' 回合'):''); }],
-        ult:['domain','领域·真赝相爱',S=>S.okoUsed?'已无法开启领域':'葛笼封锁 · 伤害+25%'],},   /* ★ v525 用户指定：消耗已有徽标，小字不再写「N 点咒力」 */   /* ★ v77 重做／★ v116 文案 */
+        ult:['domain','领域·真赝相爱',S=>S.okoUsed?'已无法开启领域':'伤害 +25%'],},   /* ★ v731 删「葛笼封锁」 */   /* ★ v525 用户指定：消耗已有徽标，小字不再写「N 点咒力」 */   /* ★ v77 重做／★ v116 文案 */
   itadori:{atk:['fist','径庭拳','8~11.2 ＋ 二段 4~6'],
         guard:['guard','简易领域','中和必中·受伤 −25%'],   /* ★ v525 消耗已有徽标 */
-        ult:['blood','赤血操术·穿血',S=>S.itaUltCd>0?('CD '+S.itaUltCd+' 回合'):'15~20 · 留下血契']},
+        ult:['blood','赤血操术·穿血',S=>S.itaUltCd>0?('CD '+S.itaUltCd+' 回合'):'15~20 · 剧毒']},   /* ★ v731 血契 → 剧毒 */
   maki:{atk:['black','释魂刀','15 · 无视适应'],   /* ★ v389 1 技名由渲染层按玩家选定的咒具覆写 */
         /* ★ v408：架势冷却 3 回合；全开仍只在血量 ≤35% 出现，但按下无视冷却 */
         /* ★ v421 用户指定：全开门槛 ≤50%、与架势并存、两技 CD 各自独立（全开无 CD、一生一次） */
@@ -26993,6 +27002,8 @@ function okkoGuard(){
   S.ceCap=50; S.gojo.ce=Math.min(S.ceCap,S.gojo.ce);
   /* ★ v243 用户指定：里香没有生命值、不可被杀死；存在 5 回合，或「咒力解放」后退场 */
   S.rika=true;  S.rikaT=RIKA_TURNS; S.rikaCopy=''; S.rikaCopyKeep=false; S.rikaCd=0;
+  /* ★ v731 用户指定：里香一登场就把她的机制说明挂在气泡上，一直留到下回合开始 */
+  try{ say('narr','旁白：里香在场 5 回合 —— 模仿术式开启（每招 CD 1 回合，自动切换到下一招）；她替你扛下攻击、也吃满领域的必中。', true); }catch(e){}
   S.okkoSummonArt=1; S.okkoSummonTurn=S.turnN;   /* ★ v713 召唤姿立绘（跨回合出招后恢复） */
   try{ fxOkkoSummonFocus(); }catch(e){}   /* ★ v716 切立绘时给一段聚焦演出（参考言灵术式） */
   try{__haptic(45);}catch(e){}   /* ★ v586 震动：里香登场 */
