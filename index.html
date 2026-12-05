@@ -1602,7 +1602,7 @@ html.rot .hud.bottom,html.land .hud.bottom{padding-bottom:0;}   /* ★ v757 */
   position:absolute;bottom:calc(92px + 26px*var(--k));
   /* ★ v750 用户反馈：换行后末行太短、右侧留白浪费 —— 用 fit-content + text-wrap:balance
      让浏览器把各行长度摊匀，容器跟着最长行收，不再固定顶在 max-width 上。 */
-  width:fit-content;max-width:min(94%,760px);   /* ★ v770 宽度改由 shrinkBubbleWidth() 精确计算 */
+  width:fit-content;max-width:min(86%,30em);   /* ★ v771 一行最多约 30 字（原 760px 太宽不好读） */
   white-space:normal;overflow-wrap:anywhere;
   background:#fff;border:3px solid var(--ink);border-radius:4px;
   padding:calc(7px*var(--k)) calc(12px*var(--k));
@@ -1644,7 +1644,7 @@ html.rot .hud.bottom,html.land .hud.bottom{padding-bottom:0;}   /* ★ v757 */
 #bubbleX:before{border-bottom-color:#fff;top:-17px;z-index:1;}
 #bubble .who{font-weight:900;letter-spacing:1px;white-space:nowrap;
   border-right:3px solid var(--ink);padding-right:calc(8px*var(--k));flex:0 0 auto;}
-#bubble .txt{flex:1;}
+#bubble .txt{flex:1 1 auto;min-width:0;}
 .w-gojo{color:var(--blue);} .w-suku{color:var(--red);}
 .w-kash{color:#b8860b;}
 .w-ita{color:#c0392b;} .w-comm{color:#5a5a5a;}
@@ -6094,19 +6094,25 @@ function shrinkBubbleWidth(){
     b.style.width='';
     const cs=getComputedStyle(b);
     const lh=parseFloat(cs.lineHeight)||20;
-    const h1=b.offsetHeight;
-    if(!h1) return;
-    /* 单行：不动（已经是最窄） */
-    if(h1<=lh*1.45) return;
-    const maxW=b.getBoundingClientRect().width;
-    if(!(maxW>0)) return;
-    let lo=Math.max(90,maxW*0.30), hi=maxW;
-    for(let i=0;i<12 && hi-lo>1.5;i++){
-      const mid=(lo+hi)/2;
-      b.style.width=mid+'px';
-      if(b.offsetHeight>h1+0.5) lo=mid; else hi=mid;
-    }
-    b.style.width=Math.ceil(hi+0.5)+'px';
+    const r0=b.getBoundingClientRect();
+    if(!r0.width) return;
+    /* 单行：不动 */
+    if(r0.height<=lh*1.45) return;
+    const txtEl=b.querySelector('.txt');
+    if(!txtEl) return;
+    /* ★ v771 用 Range 量每一行的实际宽度，取最宽那行。
+       旧版二分法在 flex 容器里会一路压到一字一行（中文 min-width 可以是一个字）。 */
+    const range=document.createRange();
+    range.selectNodeContents(txtEl);
+    const rects=range.getClientRects();
+    if(!rects || !rects.length) return;
+    let maxLine=0;
+    for(let i=0;i<rects.length;i++){ if(rects[i].width>maxLine) maxLine=rects[i].width; }
+    if(!(maxLine>0)) return;
+    /* 非文字部分（内边距＋边框＋说话人标签）的占宽 */
+    const padX=r0.width - txtEl.getBoundingClientRect().width;
+    const target=Math.max(maxLine+padX+2, Math.min(r0.width, 140));
+    b.style.width=Math.ceil(target)+'px';
   }catch(e){}
 }
 function flushSay(){
@@ -26241,14 +26247,14 @@ function switchBGM(track){
       /* ★ v638 用户报「宿傩击杀语音没念完」：死亡语音窗口内换曲不能立刻起播 BGM ——
          手机上媒体元素起播可能抢走音频焦点把语音掐断。窗口过了再起，BGM 不缺席只是晚几秒。 */
       if(typeof S!=='undefined' && S && S.deathVoiceUntil && Date.now()<S.deathVoiceUntil){
-        setTimeout(_kick, Math.min(2600, S.deathVoiceUntil-Date.now()+250));
+        setTimeout(_kick, Math.min(600, S.deathVoiceUntil-Date.now()+250));   /* ★ v771 用户反馈「角色登场了音乐还没来」：死亡语音最多挡 0.6 秒（原 2.6 秒） */
         return;
       }
       /* ★ v651 再兜一层：门是估值算的，人真的还在念就继续等（死亡语音念完才让 BGM 上来） */
       try{
         const _dg=window.__deathVoiceGuard;
         if(_dg&&_dg.el&&!_dg.el.ended&&!_dg.el.error){
-          setTimeout(_kick, 320);
+          setTimeout(_kick, 150);
           return;
         }
       }catch(e){}
@@ -29453,6 +29459,8 @@ $('btnStart').addEventListener('click',()=>{
     setInterval(function(){
       try{
         if(document.hidden) return;
+        /* ★ v771 关键：游戏暂停时不能被 watchdog 又拉起来（这就是「点暂停还在响」的原因） */
+        if(typeof S!=='undefined' && S && S.paused) return;
         if(typeof bgmMuted!=='undefined' && bgmMuted) return;
         if(typeof bgmSuspendedByDomain!=='undefined' && bgmSuspendedByDomain) return;
         var el=ensureBgm(); if(!el) return;
@@ -29462,7 +29470,7 @@ $('btnStart').addEventListener('click',()=>{
           var pr=el.play(); if(pr&&pr.catch) pr.catch(function(){});
         }
       }catch(e){}
-    }, 1500);
+    }, 500);   /* ★ v771 用户指定：0.5 秒检查一次，上停/下停更快 */
   }catch(e){}
   /* ★ v768 用户指定：BGM 从开场视频就起播，且一直延续到进入战斗。
      浏览器在首次手势前不允许出声，所以：① 开场就发起 play()（被拦就静音跑着）；
