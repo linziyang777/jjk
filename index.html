@@ -7571,7 +7571,7 @@ function gojoVoid(){
       say('sys','★ 无量空处从内侧击碎伏魔御厨子：场景变为无量空处——宿傩无法发动攻击、每回合受到 5% 最大生命侵蚀。');
       domainShiftResolve();
       try{ domainSetWinner('player'); }catch(e){}
-      playDomSfx('challenge', 5.5); try{ resumeMainBgm(); setTimeout(function(){ try{ resumeMainBgm(); }catch(e){} }, 5600); }catch(e){}   /* ★ v323 用户指定：胜利语音与背景音乐同时播（不再等语音播完才恢复 BGM） */   /* ★ v141 五条从内侧击碎伏魔御厨子 ⇒ 成功展开，播挑战者语音 */
+      window.playSoloVoice('challenge',0,5.9,0.92); try{ resumeMainBgm(); setTimeout(function(){ try{ resumeMainBgm(); }catch(e){} }, 5600); }catch(e){}   /* ★ v323 用户指定：胜利语音与背景音乐同时播（不再等语音播完才恢复 BGM） */   /* ★ v141 五条从内侧击碎伏魔御厨子 ⇒ 成功展开，播挑战者语音 */
       const mahaOn=!!(S.maha && !S.mahaDead);
       if(mahaOn){
         /* ★ v295 用户指定：魔虚罗在场时不再当场斩碎 —— 撑满两回合，第三回合开始时崩碎（domMahaCollapse） */
@@ -7598,7 +7598,7 @@ function gojoVoid(){
       say('sys','★ 宿傩的「伏魔御厨子」本局已展开 '+sukuDomMax()+' 次——无法再对拼，无量空处直接成立：宿傩无法发动攻击、每回合受到 5% 最大生命侵蚀。'+((S.maha&&!S.mahaDead)?'（下一回合魔虚罗将从外侧击碎它）':'（魔虚罗已被击破——无人能击碎，持续到五条悟退场）'));
       domainShiftResolve();
       try{ domainSetWinner('player'); }catch(e){}
-      playDomSfx('challenge', 5.5).then(()=>resumeMainBgm());
+      window.playSoloVoice('challenge',0,5.9,0.92).then(()=>resumeMainBgm());
       syncHud();
       return;
     }
@@ -7691,7 +7691,7 @@ function gojoVoid(){
             /* ★ v141 五条成功展开 ⇒ 计时继续后播「你是这里的挑战者」，播完恢复原 BGM */
             /* ★ v396 用户指定：对拼获胜后的领域曲改为与胜利语音「同时」起播（不再等语音播完才响）。 */
             try{ window.__ujakuAt=Date.now(); playExtraBgm('ujaku',0.8); }catch(e){}
-            playDomSfx('challenge', 5.5).then(()=>resumeMainBgm());
+            window.playSoloVoice('challenge',0,5.9,0.92).then(()=>resumeMainBgm());
           });
         }else{
           /* ★ 宿傩胜：场景变为伏魔御厨子
