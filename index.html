@@ -1656,7 +1656,7 @@ html.rot .hud.bottom,html.land .hud.bottom{padding-bottom:0;}   /* ★ v757 */
 /* ★ v391 鹿紫云一：2 号位不再是「无防御」——改成非防御型的「电荷放出」（耗尽电荷换取伤害与一回合电场）。
    仍然没有任何格挡／治疗技能，无防御的设计取向不变，所以整格隐藏的规则一并移除。 */
 body.kashimo-noGuard #pad .btn[data-act="guard"]{}
-#pad{display:flex;gap:calc(9px*var(--k));padding:calc(4px*var(--k)) 12px calc(8px*var(--k));   /* ★ v533 11→4 */
+#pad{display:flex;gap:calc(9px*var(--k));padding:2px 12px calc(8px*var(--k));   /* ★ v765 与血条之间留 2px */   /* ★ v533 11→4 */
   z-index:7;position:relative;}
 /* ★ v78 五条悟有 5 个按钮：略微收紧字号与间距，避免手机端挤爆 */
 #pad.five{gap:calc(6px*var(--k));padding-left:8px;padding-right:8px;}
@@ -12841,7 +12841,10 @@ function sukunaOpenDomain(force){
   }catch(e){}
   const _sfx=window.playSoloVoice('sukuDom', Math.max(0, DOM_LEAD.sukuDom - 0.30), 5.80, 0.92)   /* ★ v224 已做人声分离，不再掐尾 */;
   S.sukuDomUsed=(S.sukuDomUsed||0)+1;
-  S.sukuDom=1; S.sukuDomFirst=true; S.sukuOpenT=5.0;   /* ★ v729 用户指定：整体 5.0 秒（扩散时长按比例缩放） */
+  /* ★ v765 用户指定：对拼（推挤）已经把领域立起来了，这里就不要再播一遍 5 秒展开动画 */
+  const _domAlreadyOn = (S.sukuDom||0)>0;
+  S.sukuDom=1; S.sukuDomFirst=true;
+  S.sukuOpenT = _domAlreadyOn ? 0 : 5.0;   /* ★ v729 独立展开时整体 5.0 秒 */
   S.sukuDomIn=0;   /* ★ v715 领域场景改为「以宿傩为圆心扩散」的进度，0→1 */
   try{__haptic(70);}catch(e){}   /* ★ v586 震动：宿傩领域展开 */   /* ★ v459 用户指定：单独展开动画放慢 3.4 → 5.0s */
   /* ★ v273 用户指定：宿傩单独展开伏魔御厨子时同样播「领域展开」大字（纯文字版，无结印图） */
