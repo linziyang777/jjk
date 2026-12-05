@@ -1687,7 +1687,7 @@ body.kashimo-noGuard #pad .btn[data-act="guard"]{}
 #pad.locked .btn{pointer-events:none;opacity:.40;filter:saturate(.25);}
 #pad.locked .btn small{opacity:.55;}
 #pad.locked .btn .ico{opacity:.7;}
-.btn.b-hollow{background:#f0e9ff;}
+.btn.b-hollow{background:#f0e9ff;border-color:var(--ink) !important;}   /* ★ v753 黑边 */
 /* ★ v751 用户指定：术式顺转·苍 也用苍拳那套蓝底，只是边框黑 */
 .btn.b-cang{background:linear-gradient(180deg,#f2fbff 0%,#d5efff 100%);color:#0b4a6b;border-color:var(--ink);}
 .btn.b-cang .ico{color:#0b6f9e;}
@@ -1735,16 +1735,16 @@ body.kashimo-noGuard #pad .btn[data-act="guard"]{}
 }
 /* ★ v26 三号位技能按角色配色：日车＝金黄（处刑人之剑）／真希＝黑（释魂刀）／虎杖＝黑红（赤血操术） */
 .btn.b-gold{background:linear-gradient(180deg,#ffe08a 0%,#e0a020 100%);color:#3a2a00;
-  border-color:#7a5200;animation:ultGold .9s ease-in-out infinite;}
+  border-color:var(--ink);animation:ultGold .9s ease-in-out infinite;}   /* ★ v753 黑边 */
 /* ★ v419 用户指定：日车三技能（处刑人之剑）图标改 #FCCC8B，加一层极淡的深色投影保住可读性。 */
 .btn.b-gold .ico{color:#FCCC8B;filter:drop-shadow(0 1px 0 rgba(72,42,6,.55));}
 .btn.b-gold small{opacity:.95;color:#4a3600;}
 .btn.b-black{background:linear-gradient(180deg,#2c2c33 0%,#0c0c10 100%);color:#e8e8f2;
-  border-color:#000;box-shadow:5px 5px 0 #000;animation:ultBlack .9s ease-in-out infinite;}
+  border-color:var(--ink);box-shadow:5px 5px 0 var(--ink);animation:ultBlack .9s ease-in-out infinite;}
 .btn.b-black .ico{color:#cfd3ff;}
 .btn.b-black small{opacity:.85;color:#b9c0d8;}
 .btn.b-bred{background:linear-gradient(180deg,#5a0d12 0%,#25060a 100%);color:#ffd9d2;
-  border-color:#8c1b12;box-shadow:5px 5px 0 #8c1b12;animation:ultBred .9s ease-in-out infinite;}
+  border-color:var(--ink);box-shadow:5px 5px 0 var(--ink);animation:ultBred .9s ease-in-out infinite;   /* ★ v753 黑边 */}
 .btn.b-bred .ico{color:#ff6a4a;}
 .btn.b-bred small{opacity:.85;color:#ffb3a2;}
 @keyframes ultGold{
@@ -2934,8 +2934,8 @@ table.res td.k{background:var(--ink);color:#fff;width:52%;letter-spacing:1px;}
 }
 .btn.b-hollow .ico{color:#7c3aed;}
 /* ★ v40 「赫」红色按钮 + 式神目标切换列 */
-.btn.b-he{background:linear-gradient(180deg,#ff6a5a 0%,#c0392b 100%);color:#fff;border-color:#7a1a10;
-  box-shadow:5px 5px 0 #7a1a10;}
+.btn.b-he{background:linear-gradient(180deg,#ff6a5a 0%,#c0392b 100%);color:#fff;border-color:var(--ink);   /* ★ v753 黑边 */
+  box-shadow:5px 5px 0 var(--ink);}
 .btn.b-he .ico{color:#fff;}
 .btn.b-he small{opacity:.92;color:#ffe6e0;}
 /* ★ v105 乙骨「反转术式」第 4 技：回复绿 */
