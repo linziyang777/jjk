@@ -9326,7 +9326,7 @@ function kashAtk(){
     /* ★ v393 电压：每一层电荷让雷的输出 +12%（3 层 = +36%），但同时让自己更脆（见 hurtHero） */
     const _mul=1+0.05*_ch;   /* ★ v712 用户指定：层增益 10% → 5%（满 5 层 ×1.25） */
     const d=Math.round(10*_mul*10)/10;   /* ★ v712 用户指定：基础 10 点 ×（1+5%×层） */
-    say('kash',pick(['「雷——」','「提高音量！！」','「生前葬，开场。」']));
+    say('kash',pick(['「雷——」','「提高音量！！」','「生前葬，开场。」','「让我看看你有多强。」','「再来。」']));
     /* ★ v391 原作向：鹿紫云的术式就是把咒力转成电。宿傩上回合用了术式 ⇒ 残留的咒力一并吸过来，
        这一击多蓄 1 层（打得到、也吸得到）。所以「宿傩越凶，你充得越快」——但他也越容易把你打死。 */
     const _evi=!!(S.sukLast && S.sukLast!=='rct');
@@ -9369,7 +9369,7 @@ function kashDischarge(){
   addFx({type:'kashBolt',dur:0.6});
   shake(); SFX.atk();
   fxManga('放电',GX()+104*SC,GY-238*SC,true,'#e030c8');
-  say('kash','「散开。」');
+  say('kash',pick(['「散开。」','「全放出去——！」']));
   setTimeout(()=>{
     if(S.phase!=='fight') return;
     const d=12*_ch;   /* ★ v712 用户指定：12 点 × 层数（1/2/3 层 = 12/24/36） */
@@ -9420,7 +9420,7 @@ function kashUlt(){
     /* ★ v541 用户指定：幻兽琥珀**不再造成任何伤害** —— 它换的不是输出，是活命。
        原「必中」大字＋雷光贯穿＋50% 最大生命一击整段撤除，第二拍只做「电自脚下升起」。 */
     addFx({type:'kashAura',dur:0.95,x:GX(),y:GY-92*SC});
-    say('kash','「——雷，还没停。」');
+    say('kash',pick(['「——雷，还没停。」','「这一手，我留了很久。」']));
     say('narr','旁白：四百年的咒力在体内炸开。他没有朝对手出手 —— 这一次，他把所有的电都留给了自己。');
     say('sys','★ 幻兽琥珀·解放 —— 进入形态：接下来 2 回合生命不会被清空（致命伤只把血压到 1），每回合额外 +1 层电荷。撑过去回到常态，撑不过去就消散下场。');
     syncHud();
@@ -11592,7 +11592,7 @@ function sukunaAttack(){
       if(S.hero==='gojo'&&curHp<30 && !S.healUsed) tryHeal();
       if(S.hero==='itadori'&&S.itadori.hp<30 && !S.itaHeal){
         S.itaHeal=true; S.itadori.hp=Math.min(S.maxHp,S.itadori.hp+30);
-        say('ita','「反转术式——还站得住。」');
+        say('ita','「还没结束……」');
       }
     }
     syncHud();
@@ -12640,7 +12640,7 @@ function fireWave(){
       if(S.hero==='gojo'&&chp<30 && !S.healUsed) tryHeal();
       if(S.hero==='itadori'&&S.itadori.hp<30 && !S.itaHeal){
         S.itaHeal=true; S.itadori.hp=Math.min(S.maxHp,S.itadori.hp+30);
-        say('ita','「反转术式——还站得住。」');
+        say('ita','「还没结束……」');
       }
     }
     syncHud();
@@ -17769,7 +17769,7 @@ function itaUlt(){
   S.gojo.pose='cast'; S.gojo.poseT=0.9;
   fxManga('赤血操术·穿血',GX()+124*SC,GY-252*SC,true,'#c0392b',false,false,0,1);   /* ★ v407 左右消散 */
   skillBeat({charge:560,cast:0.9,stop:0.13,flash:'flashRed',slow:0.50,word:'穿血'});   /* ★ v86 赤血：红色爆闪 */
-  say('ita','「这招以血蒙眼怎么样啊，宿傩！？」');
+  say('ita','「这就是大哥的术式！」');
   setTimeout(()=>{
     if(S.phase!=='fight') return;
     addFx({type:'bloodShot',dur:0.88,y:H*0.43});
@@ -18230,7 +18230,7 @@ function i68Imm(){
   markActed('guard');
   fxManga('无下限',GX()+40*SC,GY-292*SC,true,'#d7263d');
   try{ addFx({type:'guard',dur:0.9}); }catch(e){}
-  say('ita','「无数细小的解——汇聚。」');
+  say('ita','「解。」');
   say('sys','★ 解·仿无下限：接下来 2 回合，一切物理攻击（近身、斩击、冲撞）尽数无效；术式与领域仍会伤到你。');
   syncHud();
 }
@@ -26299,7 +26299,8 @@ function beginNext(h){
     say('sys','★ 魔虚罗已在场——「适应」开始解析无下限：不可侵还可支撑 2 回合。');
   }
   S.phase='fight';
-  try{ if(h==='maki') warmMakiSfx(); }catch(e){}   /* ★ v728 真希上场即预热挥刀音 */
+  try{ if(h==='maki') warmMakiSfx(); }catch(e){}
+  try{ if(h==='kashimo') say('kash',pick(['「四百年了——总算有个像样的对手。」','「别让我失望。」'])); }catch(e){}   /* ★ v730 鹿紫云一登场台词 */   /* ★ v728 真希上场即预热挥刀音 */
   switchBGM(h==='okkotsu'?'okko':(h==='gojo'?'gojo':'main'));   /* ★ v457 乙骨专属／五条原主曲／其余常态 BGM */
   /* 与鹿紫云一/虎杖一致的通用重置（★ v62：旧适应条残留已删） */
   S.timeScale=1; S.slowT=0; S.slowDur=0;   /* ★ v63 慢动作清零 */
@@ -26690,7 +26691,7 @@ function higuUlt(){
   try{__haptic(60);}catch(e){}   /* ★ v586 震动：审判·下达 */
   const _n=S.higuVerdictN||0;
   /* ★ v448 用户指定：处刑人之剑不再「绕过血条」，改为固定 60% 最大生命；且每局只能出鞘一次。 */
-  if(_n>=2 && S.higuExecUsed){ say('higu','「处刑人之剑——一局只能出鞘一次。」'); return; }
+  if(_n>=2 && S.higuExecUsed){ say('higu','「结束了！」'); return; }   /* ★ v730 台词替换（原：处刑人之剑——一局只能出鞘一次） */
   const _death=(_n>=2)&&!S.higuExecUsed;
   S.gojo.ce-=ceCost('higuruma','hollow');
   markActed('hollow');
@@ -27050,7 +27051,7 @@ function okkoUlt(){
     flash('fPurple'); shake();
   },950);
   say('okko','「领域展开——真赝相爱。」');
-  say('okko','「——邪去侮的梯子。」');
+  say('okko','「——雅各布天梯！」');
   say('comm','里香：「忧太，这次换我陪你到最后。」');
   flash('fPurple'); shake();
   /* ★ v77 重做：领域不再直接造成伤害 —— 展开当回合宿傩立即被「弥须葛笼」笼罩，
@@ -27181,7 +27182,7 @@ function makiAtk(){
     /* ★ v389 原作向：咒具不再自动轮换 —— 由玩家点 1 技右上角的切换角标自选 */
     syncHud();
   },150);
-  say('maki', W.k==='释魂刀'?'「这刀上没有咒力。你的『适应』，对它不管用。」':(W.k==='游云'?'「三节棍——不跟你讲道理。」':'「先吃你一击。回头连本带利。」'));
+  say('maki', W.k==='释魂刀'?'「你的『适应』，对它不管用。」':(W.k==='游云'?'「三节棍。」':'「不过如此。」'));
 }
 function makiGuard(){
   if(S.acted) return;
@@ -27199,7 +27200,7 @@ function makiGuard(){
     S.gojo.pose='cast'; S.gojo.poseT=0.7;
     flash('fWhite'); shake(); SFX.hollow();
     addFx({type:'makiAwaken',dur:1.45});   /* ★ v420 全开动画重做 */
-    say('maki','「不藏了。天与咒缚——全开。」');
+    say('maki','「见识一下我的全力！」');
     syncHud();
     return;
   }
@@ -27221,7 +27222,7 @@ function makiGuard(){
   markActed('guard');
   addFx({type:'makiStance',dur:1.05});   /* ★ v420 架势动画重做 */
   SFX.block();
-  say('maki','「来。看是你的术式快，还是我这副身体快。」');
+  say('maki','「来。是你的术式快，还是我这副身体快。」');
   say('sys','天与咒缚·架势：本回合只有「解」「捌」与领域必中（皆减半）、颚吐「虎葬·碎击」、魔虚罗「斩击」伤得到真希，其余全部架开（只免伤，不反击）；后续 2 回合伤害减半。');
   if(S.makiAwaken) say('sys','★ 全开状态常驻（输出 +25%）—— 架势与全开互不干涉，本回合两者同时生效。');
 }
