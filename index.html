@@ -2521,7 +2521,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
   border:calc(1.4px*var(--k)) solid #4a2b8a;background:#e6e1d5;
   transform:skewX(-12deg);transition:background .14s ease,box-shadow .14s ease;}
 .bar.adapt.pips i.on{background:linear-gradient(180deg,#c39bff,#6d3ee0);box-shadow:inset 0 calc(-1.4px*var(--k)) 0 rgba(0,0,0,.22);}
-.bar.adapt.pips b{position:static;transform:none;color:#3a2a5c;font-size:max(calc(10px*var(--k)),12.5px);font-weight:900;   /* ★ v715 与血条读数同字号 */   /* ★ v714 9 → 8 */
+.bar.adapt.pips b{position:static;transform:none;color:#3a2a5c;font-size:max(calc(9.5px*var(--k)),12px);font-weight:900;   /* ★ v728 再小 0.5 */   /* ★ v715 与血条读数同字号 */   /* ★ v714 9 → 8 */
   margin-left:calc(4px*var(--k));white-space:nowrap;}
 .hud .row.merged .bar.adapt.pips{flex:0 0 auto;min-width:0;}
 .hud .row.merged .bar.hp{flex:1 1 auto;min-width:0;}
@@ -7774,8 +7774,7 @@ function hurtHero(d,kind){
       }else{
         fxText(GX()+rnd(-12,12),GY-188*SC,'天与咒缚','#3a3f45',false,1);
         say('sys','天与咒缚·架势 —— 这一击被架开了（只有「解」「捌」「领域必中」「虎葬·碎击」「斩击」伤得到真希）。');
-        S.makiRead=0;   /* ★ v408 见切机制已取消（变数保留只为相容旧存档／HUD key） */
-        S.makiParry=(S.makiParry||0)+1;            /* ★ v388 本回合架开次数 ⇒ 回合末反击 */
+        S.makiRead=0; S.makiParry=0;   /* ★ v728 见切／反击已整体删除 */
         syncHud(); return;
       }
     }else if(!basePhys){
@@ -8275,7 +8274,7 @@ function actAtk(allowBlack){
   markActed('atk');
   /* ★ v574 用户指定：苍·拳（近身殴打）黑闪率额外 +5% */
   const _fistNow=gojoFistMode();
-  const blackP=0.08+Math.min(0.15,S.blackChain*0.05)+(_fistNow?0.05:0);   /* ★ v393 黑闪连锁：每次黑闪后概率 +5%，3 层封顶 +15% */
+  const blackP=0.20+Math.min(0.15,S.blackChain*0.05)+(_fistNow?0.05:0);   /* ★ v728 基础 8% → 20% */   /* ★ v393 黑闪连锁：每次黑闪后概率 +5%，3 层封顶 +15% */
   const black=(allowBlack!==false)&&_fistNow&&blackHit(blackP);   /* ★ v600 自定义局可调倍率 */   /* ★ v599 用户指定：只有「苍·拳」能打出黑闪，「苍」及其他术式不行 */
   /* ★ v140 判定将打出黑闪 ⇒ 先暂停＋压暗＋出黄条 QTE，点中才真的打出黑闪 */
   const gojoApply=(doBlack)=>{
@@ -11936,7 +11935,7 @@ const COPY_DEF={
   blood:{nm:'赤血操术·穿血', sub:'15~20% ．附着血契', exec:function(){
       try{ addFx({type:'bloodShot',dur:0.88,y:H*0.43}); }catch(e){}   /* ★ v350 只绝血柱 */
       hitSukuna(rnd(SUK_MAXHP*0.15,SUK_MAXHP*0.20),true,'hollow',false,false,'rika_copy_blood');   /* ★ v394 与虎杖版同口径 */
-      if(S.blood<3){ S.blood++; say('sys','剧毒附着 ×'+S.blood+'——宿傩每回合收到 '+(S.blood*3)+' 点持续侵蚀。'); }
+      if(S.blood<3){ S.blood++; say('sys','血·剧毒附着 ×'+S.blood+'——宿傩每回合收到 '+(S.blood*3)+' 点持续侵蚀。'); }
       else say('sys','血契已满（×3），持续侵蚀 9 点/回合。');}},
   /* 言灵术式：定住宿傩（连同场上式神）一回合，并给乙骨追加一次行动；用后永久移出池子 */
   kotodama:{nm:'言灵术式', sub:'定身一回合．追加一次行动', exec:function(){
@@ -13229,14 +13228,16 @@ function sukunaTurn(){
     say('suku',pick(['「解。」','「——在这个范围里，你跑不掉的。」']));
     say('sys',_itaNull
       ? '★ 伏魔御厨子——「解」「捌」的必中斩击被虎杖的「简易领域（新·阴流）」中和，没有造成伤害。'
-      : '★ 伏魔御厨子——「解」把领域内无咒力的一切斩成粉碎，「捌」则贴着你的咒力一刀切下：受到 '+sukPct(sd)+' 点伤害（落花之情正在抵消后续的连击）。');
+      : (S.hero==='gojo'
+        ? '★ 伏魔御厨子——「解」把领域内无咒力的一切斩成粉碎，「捌」则贴着你的咒力一刀切下：受到 '+sukPct(sd)+' 点伤害（落花之情正在抵消后续的连击）。'
+        : '★ 伏魔御厨子——「解」把领域内无咒力的一切斩成粉碎，「捌」则贴着你的咒力一刀切下：受到 '+sukPct(sd)+' 点伤害。'));   /* ★ v728 用户指定：落花之情是五条专属，其他人不出现这段旁述 */
   }
   /* 血契侵蚀（虎杖的穿血残留） */
   if(S.blood>0 && S.phase==='fight'){
     const bd=S.blood*3;
     S.suk.hp=Math.max(0,S.suk.hp-bd); S.total+=bd; streetAdd(bd);
     fxText(SX()+rnd(-16,16),GY-158*SC,'-'+sukPct(bd),'#111',false,0,{dmg:true});
-    say('sys','剧毒侵蚀——宿傩受到 '+sukPct(bd)+' 点持续伤害（剧毒 ×'+S.blood+'）');
+    say('sys','血·剧毒侵蚀——宿傩受到 '+sukPct(bd)+' 点持续伤害（血·剧毒 ×'+S.blood+'）');
     syncHud();
   }
   /* ★ v666 用户指定：灶·开的灼烧改在「玩家回合开始」受击 —— 宿傩回合内不再扣血 */
@@ -13276,17 +13277,8 @@ function sukunaTurn(){
     S.rikaT--;
     if(S.rikaT<=0 && typeof rikaLeave==='function') rikaLeave(true);   /* ★ v212：时限到退场 ⇒ 模仿术式仍可使用 */
   }
-  /* ★ v388 见切·反击：本回合每架开一次，回合末回敬一记（最多 2 刀） */
-  if(S.hero==='maki' && (S.makiParry||0)>0 && S.suk.hp>0 && S.phase==='fight'){
-    const _pn=Math.min(2,S.makiParry);
-    const _pd=Math.round((4+Math.random()*3)*_pn*10)/10;
-    S.suk.hp=Math.max(0,S.suk.hp-_pd);
-    addFx({type:'makiSlash',dur:0.5});
-    fxText(SX()+rnd(-16,16),GY-204*SC,'见切·反击 '+sukPct(_pd),'#3a3f45',true);
-    say('sys','★ 见切·反击 —— 真希顺着架开的空档回敬 '+_pn+' 刀，造成 '+sukPct(_pd)+' 伤害。');
-    syncHud();
-  }
-  S.makiParry=0;   /* ★ v390 只清反击计数；架势／龙骨改由「下一次宿傩回合开头」按回合戳清除 */
+  /* ★ v728 用户指定：删除「见切·反击」机制 —— 架开只是免伤，不再回敬伤害 */
+  S.makiParry=0;
   /* ★ v191 真希「天与咒缚·架势」＝只覆盖这一个宿傩回合（含式神行动）。
      ★ v390 修复：原本在这里 S.makiStance=0 / S.makiBrace=0，但宿傩的攻击是延迟落地的
      （sukunaAttack 内 setTimeout），清除比伤害更早 ⇒ 架势的第二段、龙骨的 −35% 与蓄力全部失效。
@@ -15530,7 +15522,7 @@ function update(dt){
   if(S.gojoVoidT>0) S.gojoVoidT-=dt;   /* ★ v78 无量空处结印演出计时 */
   if(S.sukuDomArtT>0) S.sukuDomArtT=Math.max(0,S.sukuDomArtT-dt);   /* ★ v396 宿傩领域姿计时（对拼演出用） */
   if(S.sukuOpenT>0) S.sukuOpenT=Math.max(0,S.sukuOpenT-dt);
-  if(S.sukuDom>0 && (S.sukuDomIn==null || S.sukuDomIn<1)) S.sukuDomIn=Math.min(1,(S.sukuDomIn||0)+dt/1.45);   /* ★ v715 域场扩散 1.45s */   /* ★ v399 宿傺领域展开特写计时 */
+  if(S.sukuDom>0 && (S.sukuDomIn==null || S.sukuDomIn<1)) S.sukuDomIn=Math.min(1,(S.sukuDomIn||0)+dt/4.35);   /* ★ v728 扩散放慢 3 倍（1.45 → 4.35s），整体特写时长不变 */   /* ★ v399 宿傺领域展开特写计时 */
   if(S.makiBlinkT>0) S.makiBlinkT=Math.max(0,S.makiBlinkT-dt);   /* ★ v399 真希瞬身计时 */
   if(S.okkoDomIn!=null&&S.okkoDomIn<1) S.okkoDomIn=Math.min(1,S.okkoDomIn+dt/1.05);
   if(S.okkoDomIn!=null&&S.okkoDomIn>=1&&S.okkoDomCast) S.okkoDomCast=false;   /* ★ v486 展开完成才复原立绘 */   /* ★ v103 真赝相爱场景自左向右展开 */
@@ -16159,6 +16151,20 @@ function drawSukuDomBg(){
   ctx.globalAlpha=0.07+0.05*(0.5+0.5*Math.sin(S.t*1.1));
   ctx.fillStyle='#c01818'; ctx.fillRect(0,0,W,H);
   ctx.restore();
+  /* ★ v728 用户指定：上下边缘的白色虚化改成黑色压边（图本身边缘发白，这里用黑盖掉） */
+  try{
+    const _bt=H*0.085;
+    let _g1=ctx.createLinearGradient(0,0,0,_bt);
+    _g1.addColorStop(0,'rgba(4,2,6,1)'); _g1.addColorStop(1,'rgba(4,2,6,0)');
+    ctx.fillStyle=_g1; ctx.fillRect(0,0,W,_bt);
+    let _g2=ctx.createLinearGradient(0,H-_bt,0,H);
+    _g2.addColorStop(0,'rgba(4,2,6,0)'); _g2.addColorStop(1,'rgba(4,2,6,1)');
+    ctx.fillStyle=_g2; ctx.fillRect(0,H-_bt,W,_bt);
+    /* 极上/极下两条硬黑带，彻底断掉白边 */
+    ctx.fillStyle='rgba(4,2,6,0.96)';
+    ctx.fillRect(0,0,W,Math.max(2,H*0.012));
+    ctx.fillRect(0,H-Math.max(2,H*0.012),W,Math.max(2,H*0.012));
+  }catch(e){}
 }
 /* ★ v166 帧率优化·静态背景烘焙：大字「咒」（两次 shadowBlur 描边）＋远景天际线＋前景楼群
    每帧内容完全一样，却每帧重画 —— 大号字带 shadowBlur 是单帧最贵的操作之一。
@@ -17663,7 +17669,7 @@ function itaAtk(){
   S.gojo.pose='atk'; S.gojo.poseT=0.34;
   addRes(6);
   const d1=rnd(SUK_MAXHP*0.0533,SUK_MAXHP*0.0747);   /* ★ v395 口径统一：径庭拳 5.33~7.47%（原写死 10~14 点） */
-  const blackP=0.19+Math.min(0.15,S.blackChain*0.05);   /* ★ v593 用户指定：虎杖单独再 +5%（0.14→0.19）；虎杖：被黑闪偏爱，基础概率更高 */
+  const blackP=0.30+Math.min(0.15,S.blackChain*0.05);   /* ★ v728 基础 19% → 30% */   /* ★ v593 用户指定：虎杖单独再 +5%（0.14→0.19）；虎杖：被黑闪偏爱，基础概率更高 */
   const black=blackHit(blackP);
   /* ★ v140 判定将打出黑闪 ⇒ 先暂停＋压暗＋出黄条 QTE（虎杖的黄条更长），点中才真的打出黑闪 */
   const itaApply=(doBlack)=>{
@@ -17791,7 +17797,7 @@ function itaUlt(){
          只打本体、不带群体伤害，CD 维持 2 回合。 */
       S.blood=0;
       S.itaPoison=2;
-      say('sys','★ 剧毒侵入宿傩体内：接下来 2 回合，每回合 −5 生命，其攻击伤害 −20%。');
+      say('sys','★ 血·剧毒侵入宿傩体内：接下来 2 回合，每回合 −5 生命，其攻击伤害 −20%。');
       addRes(8);
       syncHud();
     },390);
@@ -18187,7 +18193,7 @@ function i68Blood(){
       /* 中毒：强度取强化后的版本；重复施加则刷新回合数并取较强档 */
       S.i68Poison=boost?3:2;
       S.i68PoisonPow=boost?1:0;
-      say('sys','★ 剧毒侵入宿傩体内：接下来 '+S.i68Poison+' 回合，每回合 −5 生命，其攻击伤害 −'+(boost?25:20)+'%。');
+      say('sys','★ 血·剧毒侵入宿傩体内：接下来 '+S.i68Poison+' 回合，每回合 −5 生命，其攻击伤害 −'+(boost?25:20)+'%。');
       syncHud();
     }, CHUAN_GROW_MS);
   };
@@ -18202,7 +18208,7 @@ function itaPoisonTick(){
   try{ hitSukuna(d,false,'poison',false,true,'ita_poison',true,false,false,false,true); }
   catch(e){ S.suk.hp=Math.max(0,S.suk.hp-d); }
   fxText(SX()+rnd(-16,16),GY-196*SC,'剧毒 -'+d,'#8b5cf6',false,0,{dmg:true});
-  say('sys','剧毒侵蚀——宿傩 −'+d+' 生命'+(S.itaPoison>0?'（剩余 '+S.itaPoison+' 回合）':'（毒已散尽）'));
+  say('sys','血·剧毒侵蚀——宿傩 −'+d+' 生命'+(S.itaPoison>0?'（剩余 '+S.itaPoison+' 回合）':'（毒已散尽）'));
   syncHud();
 }
 function i68PoisonTick(){
@@ -26290,6 +26296,7 @@ function beginNext(h){
     say('sys','★ 魔虚罗已在场——「适应」开始解析无下限：不可侵还可支撑 2 回合。');
   }
   S.phase='fight';
+  try{ if(h==='maki') warmMakiSfx(); }catch(e){}   /* ★ v728 真希上场即预热挥刀音 */
   switchBGM(h==='okkotsu'?'okko':(h==='gojo'?'gojo':'main'));   /* ★ v457 乙骨专属／五条原主曲／其余常态 BGM */
   /* 与鹿紫云一/虎杖一致的通用重置（★ v62：旧适应条残留已删） */
   S.timeScale=1; S.slowT=0; S.slowDur=0;   /* ★ v63 慢动作清零 */
@@ -26927,7 +26934,7 @@ function okkoAtk(){
   markActed('atk');
   /* ★ v393 乙骨一技能「太刀·咒斩」可自发黑闪（标准 8% 起，连闪 +5%/次、3 层封顶 +15%）。
      黑闪判定（QTE 金条）通过后才进入结算 —— 与五条「苍」/虎杖「径庭拳」同一套 v140 机制。 */
-  const blackP=0.08+Math.min(0.15,S.blackChain*0.05);   /* ★ v600 倍率在掷骰处乘 */
+  const blackP=0.20+Math.min(0.15,S.blackChain*0.05);   /* ★ v728 基础 8% → 20% */   /* ★ v600 倍率在掷骰处乘 */
   const black=Math.random()<blackP;
   const okkoApply=(doBlack)=>{
   try{ const _oc=document.getElementById('okkoCutIn'), _oi=document.getElementById('okkoCutImg');
@@ -27083,6 +27090,21 @@ const MAKI_W=[
 ];
 function makiWeapon(){ return MAKI_W[(S.makiW||0)%3]; }
 
+/* ★ v728 真希挥刀音效预热：提前建元素、静音播一次让浏览器把 PCM 解出来，
+   之后点技能时 playCineSfx 只需 currentTime=0，不再有首解延迟。 */
+function warmMakiSfx(){
+  try{
+    if(window.__makiWarm) return; window.__makiWarm=1;
+    window.__cineEls=window.__cineEls||{};
+    if(!window.__cineEls[V676_MAKI]){
+      const a=new Audio(V676_MAKI); a.preload='auto';
+      try{ if(typeof soloHost==='function'){ const _h=soloHost(); if(_h&&!a.parentNode) _h.appendChild(a); } }catch(e){}
+      window.__cineEls[V676_MAKI]=a;
+    }
+    const el=window.__cineEls[V676_MAKI];
+    try{ el.muted=true; const p=el.play(); if(p&&p.then) p.then(function(){ try{ el.pause(); el.currentTime=0; el.muted=false; }catch(e){} }).catch(function(){ try{ el.muted=false; }catch(e){} }); }catch(e){}
+  }catch(e){}
+}
 function makiAtk(){
   if(S.acted) return;
   /* ★ v390 天与咒缚·全开改为主动：这里不再自动觉醒（见 makiGuard 开头） */
@@ -27090,7 +27112,9 @@ function makiAtk(){
   /* ★ v542 体力：释魂刀 2 点 / 游云·龙骨 1 点 */
   if(S.gojo.ce<ceCost('maki','atk')){ say('sys','体力不足 '+cePipFor('maki','atk')+' 点——挥不动这把咒具。'); return; }
   S.gojo.ce-=ceCost('maki','atk');
-  try{ playCineSfx(V676_MAKI,1.0); }catch(e){}   /* ★ v677 真希挥刀（原始峰值 0.91，只做小幅提升） */
+  /* ★ v728 用户反馈「音效比点击晚半拍」：根因是首次 new Audio 才去解码。这里提前预热过（见 warmMakiSfx），
+     并且把播放提到最前面，紧跟点击那一帧。 */
+  try{ playCineSfx(V676_MAKI,1.0); }catch(e){}
   /* ★ v408 游云：用满 4 次 ⇒ 这一回合多一次行动。
      必须在 markActed 之前把 actsLeft +1，否则 markActed 已经把回合交出去了、加了也没用。 */
   let _yunExtra=0;
