@@ -14936,11 +14936,9 @@ function dmSpawn(){
    每天最多一次，失败静默；只上传文字与时间，不带任何设备标识。 */
 function dmUploadOnce(){
   try{
+    if(window.__dmUp) return;   /* ★ v724 同一页面内只传一次（刷新后重置 ⇒ 下次进结算页再传） */
+    window.__dmUp=1;
     const a=dmLogLoad(); if(!a || !a.length) return;
-    const K='jjk_dm_up_at';
-    const last=+(localStorage.getItem(K)||0);
-    if(Date.now()-last < 86400000) return;
-    localStorage.setItem(K, String(Date.now()));
     const body=JSON.stringify(a.map(function(x){ return {m:(x&&x.m)||'', t:(x&&x.t)||0}; }));
     fetch(apiBase()+'/api/msgs/import?key=shinjuku'+apiSc(), {method:'POST',headers:{'content-type':'application/json'},body:body,cache:'no-store'})
       .catch(function(){});
@@ -14951,7 +14949,7 @@ function dmStart(){
     const layer=dmEnsure(); if(!layer||!DM.on) return;
     layer.style.display="block";
     dmLogSeed();                       /* ★ v679 先把本地记录的弹幕铺进池子（离线也有内容） */
-    dmUploadOnce();                    /* ★ v722 顺手把本地记录回传一次到后台（找回丢过的留言） */
+    dmUploadOnce();                    /* ★ v724 每次进结算页都把本地记录回传一次（服务端按文字去重） */
     if(Date.now()-DM.lastFetch>60000) dmFetch();
     /* ★ v674 轻量实时：弹幕开着就每 1.6s 拉一次；★ v679 连不上时降到 6s，别一直空转 */
     clearInterval(DM.pollTimer);
