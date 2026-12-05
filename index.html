@@ -1510,6 +1510,8 @@ html.rot #resultScreen .srvCard,html.land #resultScreen .srvCard{padding:9px 11p
 }
 .bar.hp i{background:repeating-linear-gradient(135deg,var(--red) 0 9px,#b01c30 9px 18px);}
 .bar.adapt i{background:repeating-linear-gradient(135deg,var(--purple) 0 9px,#6d3ee0 9px 18px);}
+/* ★ v783 用户指定：适应·解析条的数字再小 0.3x（10→7px） */
+#adaptBar b{font-size:calc(7px*var(--k)) !important;}
 .bar.ghp i{background:repeating-linear-gradient(135deg,var(--blue) 0 9px,#1e4e80 9px 18px);}
 .bar.ce  i{background:repeating-linear-gradient(135deg,#2b6cb0 0 9px,#10346e 9px 18px);}   /* ★ v754 同族青蓝 */
 /* ★ v99 咒力条碎裂：斜向裂缝 + 抖动 + 灰化（纯 CSS，无外部图） */
@@ -6060,7 +6062,9 @@ const WHO={gojo:['五条悟','w-gojo'],suku:['宿傩','w-suku'],narr:['旁白','
 /* ★ v36 气泡列位：我方角色 → 左侧角色脚下；宿傩/式神 → 右侧脚下；旁白/系统 → 两人正中 */
 const SAY_SIDE={gojo:'p-hero',kash:'p-hero',ita:'p-hero',nobara:'p-hero',higu:'p-hero',okko:'p-hero',maki:'p-hero',
   suku:'p-suku',judge:'p-suku',narr:'p-mid',sys:'p-mid',comm:'p-mid'};
-function say(who,text){
+function say(who,text,hold,now){
+  /* ★ v783 now=true：立即顶掉当前气泡（不排队）—— 领域对拼要“推挤条出现时就读”用 */
+  if(now){ try{ queue.length=0; }catch(e){} try{ showing=false; }catch(e){} }
   /* ★ v278 用户指定：不再显示「旁白：…」气泡（旁述／系统提示保留） */
   /* ★ v692 用户反馈「旁白太不起眼」：上一版它根本不显示（v278 直接 return）。
      现在放行，并用 .narr 样式（左粗线 + 字号提一档）区分于角色台词。 */
@@ -7533,9 +7537,8 @@ function gojoVoid(){
       say('narr','旁白：时间、空间都消失了 —— 只有无限的信息洪流。');
       say('suku','「……什么都，做不了。」');
     }else{
-      /* ★ v782 用户指定：宿傩的展开台词与相撞旁白都提到推挤条出现之前 */
-      say('suku','「领域展开——伏魔御厨子。」');
-      say('narr','旁白：另一股领域已经先一步咬进来。两股领域正面相撞。');
+      /* ★ v783 用户指定：台词与旁白同时呈现（合并为一个气泡，避免排队先后） */
+      say('suku','「领域展开——伏魔御厨子。」<br>另一股领域已经先一步咬进来。两股领域正面相撞。');
     }
     syncHud();
   },550);
@@ -7616,7 +7619,6 @@ function gojoVoid(){
       if(_p&&_p.then){ _p.then(function(){ if(_sukuSfxResolve) _sukuSfxResolve(); }, function(){ if(_sukuSfxResolve) _sukuSfxResolve(); }); }
       else { if(_sukuSfxResolve) _sukuSfxResolve(); }
       /* ★ v782 宿傩台词已提前到 550ms 分岔处，这里只留推挤条出现时的旁白 */
-      say('narr','旁白：谁的领域构造更精密，谁就能碾过对方。');
       /* v366 对拼后（语音毕）起领域曲 —— 不再写死 5000ms（那时语音仍在念，会盖尾） */
       _sukuSfx.then(function(){ try{ if(S.phase==='fight' && S.sukuDom>0 && sukuBgmEl && sukuBgmEl.paused && !bgmMuted) startSukuBgm(); }catch(e){} });
     };
@@ -7627,6 +7629,8 @@ function gojoVoid(){
     /* ★ v440 用户指定：对拼画面左右各一半，左＝无量空处、右＝伏魔御厨子 ——
        五条这一侧也要竖排自己的领域名，与右侧「伏魔御厨子」对称。 */
     addFx({type:'voidWord',dur:4.4,ox:W*0.098,oy:H*0.415});
+    /* ★ v783 推挤条出现后约 1 秒（正在推挤中）再读，并顶掉前一条气泡 */
+    setTimeout(function(){ try{ if(S.phase==='fight' && S.domClash) say('narr','旁白：谁的领域构造更精密，谁就能碾过对方。',false,true); }catch(e){} },1050);
     S.domClash={t:0,inDur:0.92,holdDur:0.88,winDur:1.05,phase:'in',shatterDur:1.90}; S.pushV=0.62; S.pushWin=2.46; S.domClash.pushWin=2.46; S.pushTickN=0; S.pushN=0; S.pushHit=0; S.pushPain=0;   /* ★ v417 推挤：起点 62%、判定窗口 2.46s */ /* ★ v475 宿傩领域姿改到对拼结束、伏魔御厨子真正成立后才切（见 winner 分支） */   /* ★ v306 用户指定：对撞动画再略加快（合计 2.14s，仍早于 2.53s 的语音巨响落点） */   /* ★ v305 用户指定：推入提速——in+hold 合计 2.53s，恰好是宿傩语音那一声巨响（音档 3.44s − 前导 0.91s）；巨响一落就由胜方领域推向对方。 */   /* ★ v281 用户指定：推入放慢 */
     addFx({type:'sukuDomWord',dur:4.4});   /* ★ v281 字样停留加长 */
     S.suk.pose='cast'; S.suk.poseT=1.0;
@@ -11920,11 +11924,11 @@ function ceCtlFinish(ok){
       try{ fxHealNum(_hg); }catch(e){}
       try{ flash('fWhite'); shake(0.6); }catch(e){}
       try{ fxText(GX(),GY-214*SC,'咒力操控','#22d3ee',true,0,{sz:1.0,inkOnly:true}); }catch(e){}
-      try{ say('sys','★ 咒力操控成功 —— 咒力 +2 格、体力 +2 格（+'+_hg+'）、本回合行动力 +1：可以再出一招！'); }catch(e){}
+      try{ say('sys','★ 咒力操控成功 —— 咒力/体力恢复、本回合行动力 +1：可以再出一招！'); }catch(e){}
     }catch(e){}
     try{ syncHud(); }catch(e){}
   }else{
-    try{ say('sys','★ 咒力操控失败 —— 字序没接上，咒力没有回流（本次没有加成）。'); }catch(e){}
+    try{ say('sys','★ 咒力操控失败 —— 咒力没有回流'); }catch(e){}
   }
   if(typeof cb==='function') cb(!!ok);
 }
