@@ -1539,6 +1539,10 @@ html.rot #resultScreen .srvCard,html.land #resultScreen .srvCard{padding:9px 11p
 /* ★ v264 用户指定：玩家血条贴回技能框上方 —— 底部 HUD 吃掉剩余空间
    （v263 画布满铺后不再占 flex 流，需要它把玩家 HUD 压回底部） */
 #stage>.hud.bottom{margin-top:auto;}
+/* ★ v725 用户指定：技能框下滑时，玩家血条等数值条一起滑到近底部；技能框顶出来时再被一起顶回原位。
+   纯位移，不改高度 ⇒ #field 尺寸不动，不会触发画布重设。 */
+#stage>.hud.bottom{transition:transform .34s cubic-bezier(.22,.92,.2,1);}
+#stage.padOff>.hud.bottom{transform:translateY(calc(var(--padH,76px) * 0.72));}
 /* ★ v550 撤销 v546 的整行限宽（用户澄清：2:1 指的是**同一行里两条本身**，不是上下两行）。
    两行都恢复满宽，比例由下面的主条 flex:2 / 副条 flex:1 控制。 */
 #stage>.hud:not(.bottom){width:100%;}
@@ -2832,17 +2836,18 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 
 /* ★ v432 行动力胶囊（只在 actsLeft>1 时出现，提示「这回合还能再打一次」） */
 #actsChip{position:absolute;right:2.6%;top:12.5%;z-index:26;pointer-events:none;   /* ★ v443 已改挂 #turnBar，下面的覆盖规则生效 */
-  background:#14171c;color:#fff;font-weight:900;letter-spacing:1px;
-  font-size:calc(11px*var(--k,1));padding:.34em .62em;border:2px solid #fff;border-radius:999px;
-  box-shadow:0 0 0 2px #14171c, 3px 3px 0 rgba(0,0,0,.45);
-  opacity:0;transform:translateY(-6px);transition:opacity .18s ease,transform .18s ease;}
-#actsChip.on{opacity:1;transform:translateY(0);}
+  background:rgba(20,23,28,.72);color:#fff;font-weight:900;letter-spacing:.5px;
+  font-size:calc(9.5px*var(--k,1));padding:.24em .46em;border:0;border-radius:999px;   /* ★ v725 再小一号、去边框 */
+  box-shadow:none;
+  opacity:0;transform:translateY(-4px) scale(.94);
+  transition:opacity .42s cubic-bezier(.2,.7,.3,1),transform .42s cubic-bezier(.2,.7,.3,1);   /* ★ v725 渐显 */}
 /* ★ v443 用户指定：「行动力」示意移到倒计时正右侧。
    用绝对定位挂在 #turnBar 的右缘外侧 —— 这样回合条本身仍以画面中心对齐，
    倒计时不会因为多了一个胶囊而整体左偏。 */
 /* ★ v519 跳过键回到时间框右侧 ⇒ 行动力胶囊再往右让到跳过键之外 */
 #turnBar #actsChip{position:absolute;left:50%;top:50%;right:auto;margin-left:calc(185px*var(--k,1));
   z-index:31;transform:translateY(-50%);white-space:nowrap;}
+#actsChip.on{opacity:1;transform:translateY(0) scale(1);}   /* ★ v725 渐显到位 */
 #turnBar #actsChip.on{transform:translateY(-50%);}
 /* ★ v440 用户指定：「行动力」二字加粗（描边补足字重的视觉份量） */
 /* v670 去粗去描边：小字号下 900 + 0.55px 描边会糊 */ #actsChip b{font-weight:600;letter-spacing:.03em;-webkit-text-stroke:0;text-shadow:none;}
@@ -7249,14 +7254,13 @@ function skipTurn(){
     if(!S.turnCtl || S.acted || S.turnWait || (S.cutin||0)>0 || S.paused || QTE.active) return;
     if(typeof sukActing==='function' && sukActing()) return;   /* ★ v649 敌方演出期间不能跳过 */
     if((S.tbHold||0)>0) return;
-    const _rest=Math.max(0,(S.actsLeft||1)-1);
     S.turnWait=1;
-    S.bonus=(S.bonus||0)+_rest;
+    S.bonus=0;   /* ★ v725 用户指定：跳过不再保留多余行动（本回合没用完就作废） */
     S.turnWarn=false; S.perfectOn=false;
     $('redAlert').classList.remove('on','perfect');
     $('warnMark').classList.remove('on','perfect');
     S.acted=true; S.lastAct='';
-    say('sys','★ 你选择暂避锋芒 —— 本回合结束，宿傩出手。'+(S.bonus>0?'（未用完的行动力 '+S.bonus+' 次攒到下回合）':''));
+    say('sys','★ 你选择暂避锋芒 —— 本回合结束，宿傩出手。');
     syncHud();
     afterFx(function(){
       if(!S || S.phase!=='fight') return;
@@ -7309,7 +7313,7 @@ function domainShift(){
 
   S.acted=true; S.lastAct='';                          /* 锁定技能栏：演出期间不可操作 */
   S.guardUp=false; S.blockT=0;
-  S.bonus=(S.bonus||0)+Math.max(0,(S.actsLeft||1)-1);  /* 本回合未用完的行动攒到新回合 */
+  S.bonus=0;   /* ★ v725 不再跨回合保留 */
   S.actsLeft=0;
   S.turn=turnSec(); S.turnWarn=false;                  /* 时间暂停：读秒停摆 */
   $('redAlert').classList.remove('on'); $('warnMark').classList.remove('on');
@@ -7656,9 +7660,8 @@ function domainShiftResolve(){
   S.turnN++;                                           /* 直接开始新回合 */
   try{ ceRegenOnTurnStart(); }catch(e){}                /* ★ v567 回合开始立即恢复 2 格咒力／体力 */
   try{ mahaTurnStart(); }catch(e){}                    /* ★ v543 魔虚罗回合开始被动 */
-  S.actsLeft=1+(S.bonus||0);                           /* ★ v713 取消领域额外 +1 行动：直接进入下一回合 */
+  S.actsLeft=1;                                       /* ★ v725 新回合固定 1 次行动，不再继承上回合余量 */
   try{ turnDmgReset(); }catch(e){}
-  if(S.bonus>0) say('sys','★ 未用完的行动攒下 —— 本回合可行动 '+S.actsLeft+' 次！');
   S.bonus=0;
   S.acted=false; S.lastAct=''; S.turnWarn=false;
   S.turn=turnSec();                                    /* 重新计时 */
@@ -13426,10 +13429,7 @@ S.turnN++;
   }else{ S.domLife=0; }
   try{ turnDmgReset(); }catch(e){}   /* ★ v692 回合起点重置打断计数 */
   /* ★ v28：新回合行动次数 = 1 + 攒下的奖励行动 */
-  S.actsLeft=1+(S.bonus||0);
-  if(S.bonus>0){
-    say('sys','★ 犹豫的代价与补偿：上回合未出招 —— 本回合可行动 '+S.actsLeft+' 次（连发多个技能）！');
-  }
+  S.actsLeft=1;   /* ★ v725 新回合固定 1 次行动；本回合内的额外出手由技能当场发放，不跨回合 */
   S.bonus=0;
   $('turnTxt').textContent=turnSec().toFixed(1)+'s';   /* ★ v694 用户要求去掉「第 X 回合」 */   /* ★ v440 用户指定：去掉「×N行动」（行动力改由右侧胶囊显示） */
   /* 攻击结算完成后清掉残留的防御姿态；但若玩家已在新回合出招（acted=true）则不动它，
@@ -15631,7 +15631,7 @@ function update(dt){
            未用掉的行动次数攒下来，下回合可以连发（以此类推）
            ★ v115：先等当前回合的招式动画播完，才重开读秒并让宿傩出手（双方动画不重叠）。 */
         S.turnWait=1;
-        S.bonus=(S.bonus||0)+(S.actsLeft||0);
+        S.bonus=0;   /* ★ v725 读秒耗尽同样不保留多余行动 */
         S.turnWarn=false;
         syncHud();
         afterFx(function(){
@@ -24486,6 +24486,7 @@ function padShouldShow(){
     if(S.domClash) return false;
     if(S.cine) return false;
     if(S.para) return false;
+    if((S.actsLeft||0)>0) return true;   /* ★ v725 还有行动次数 ⇒ 技能框不下滑，除非用光 */
     if(typeof GUIDE_ON!=='undefined' && GUIDE_ON) return true;   /* ★ v718 用户指定：规则引导动画期间技能框不收起 */
     { const _g=document.getElementById('guideOv'); if(_g && !_g.classList.contains('hide')) return true; }   /* ★ v718 引导遮罩还在也算 */
     if(document.querySelector('.screen:not(.hide)')) return false;
