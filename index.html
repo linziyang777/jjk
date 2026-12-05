@@ -2018,10 +2018,14 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 @keyframes idiWhite{0%,60%{transform:scale(0);opacity:0}70%{transform:scale(.55);opacity:.55}
   82%{transform:scale(1.5);opacity:.9}92%{transform:scale(3.2);opacity:.8}100%{transform:scale(4.4);opacity:0}}
 /* ★ v83 需求：领域展开字样上移，贴住画面顶部的回合倒计时（#turnBar 位于 top:8px） */
-#itaDomIn .idiTxt{position:absolute;left:0;right:0;top:clamp(46px,7.5vh,72px);text-align:center;color:#fff;
+#itaDomIn .idiTxt{position:absolute;left:0;right:0;top:clamp(30px,5.2vh,56px);text-align:center;color:#fff;
   font-weight:900;letter-spacing:8px;font-size:clamp(13px,3.2vw,20px);
   text-shadow:0 2px 12px rgba(0,0,0,.9);animation:none;opacity:0;}
-#itaDomIn.on .idiTxt{animation:idiTxt 3.3s ease-out forwards;}
+#itaDomIn .idiTxt img{display:block;margin:0 auto;height:clamp(200px,44vh,380px);width:auto;opacity:0;
+  filter:drop-shadow(0 6px 24px rgba(0,0,0,.65));}
+/* ★ v734 用户指定：改用「领域展开」字图，渐显淡入 */
+#itaDomIn.on .idiTxt img{animation:idiWord 3.3s ease-out forwards;}
+@keyframes idiWord{0%,12%{opacity:0;transform:scale(.93)}42%{opacity:1;transform:scale(1)}82%{opacity:1}97%{opacity:0}}
 #itaDomIn .idiTxt b{display:block;font-size:clamp(24px,6.8vw,48px);letter-spacing:10px;margin:4px 0 3px;}
 #itaDomIn .idiTxt i{display:block;font-style:normal;font-size:clamp(9px,2.4vw,13px);opacity:.85;letter-spacing:3px;}
 @keyframes idiTxt{0%,30%{opacity:0}42%{opacity:1}78%{opacity:1}96%{opacity:0}}
@@ -4623,7 +4627,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <!-- ★ v63 五条悟终幕演出：击败宿傩时——四周收黑 → 立绘显现 -->
     <div id="gzFin"><div id="gzFinVig"></div><div id="gzFinPic"></div><div id="gzFinGlow"></div><div id="gzFinDust"></div></div>
     <!-- ★ v48 虎杖领域展开动画（双手结印 → 黑色球体包裹 → 故乡风景浮现） -->
-    <div id="itaDomIn"><div class="idiBall"></div><div class="idiHands"><img alt id="itaDomSeal"></div><div class="idiTxt"><b>「領域展開」</b><i>—— 给这轮回的诅咒，做个了结吧 ——</i></div></div>
+    <div id="itaDomIn"><div class="idiBall"></div><div class="idiHands"><img alt id="itaDomSeal"></div><div class="idiTxt"><img alt id="idiWordImg"></div></div>
     <div id="yujiDomain">
       <div class="ydK">领域展开</div>
       <div class="ydN">领域展开</div>
@@ -5048,6 +5052,7 @@ IMG.higuSword='assets/9f5895af8237.webp';
 IMG.higuExecArt='assets/4f5e959379c4.webp';
 /* ★ v409 普通场景背景：1600×998 webp（AI 生成、裁切压淡） */
 IMG.bgCity='assets/9dececb2870b.webp';
+IMG.domWord='assets/59677451a1d8.webp';   /* v734 领域展开字图 */
 /* ★ v721 街道破坏度四阶段背景：同一构图线稿，破坏逐级加重（Lv3/Lv4 共用最重那张） */
 IMG.bgCityL1='assets/bf30a3fafbf5.webp';   /* Lv1 轻度：碎窗、细裂缝、零星瓦砾 */
 IMG.bgCityL2='assets/03b3171d2df4.webp';   /* Lv2 中度：立面撕开、瓦砾堆、路面龟裂塌陷 */
@@ -8021,6 +8026,7 @@ function itaDomain(){
   /* ★ v66 展开动画：结印图浮现（画面中间）→ 黑色球体迅速包裹 → 故乡风景浮现 */
   const seal=$('itaDomSeal');
   if(seal && !seal.getAttribute('src')) seal.setAttribute('src', IMG.itaSeal);
+  try{ const _dw=document.getElementById('idiWordImg'); if(_dw && !_dw.getAttribute('src')) _dw.setAttribute('src', IMG.domWord); }catch(e){}   /* ★ v734 领域展开字图 */
   domainAnnounceArmedCall();          /* ★ v90 大字＋虎杖小字（完整演出；须先经 armDomainAnnounce 授权） */
   /* ★ v86 找回并补强「虎杖领域展开动画」：画布层 itaDomWrap 与 DOM 层结印图／大字同步播放
      ——①黑球自中心膨胀吞没全屏 ②球内故乡暖光脉动 ③白色裂纹炸开、黑幕溶解露出故乡。 */
@@ -14029,10 +14035,8 @@ function gojoDown(){
     sp.classList.remove('on'); void sp.offsetWidth; sp.classList.add('on');
   }
   /* ★ v243 用户指定：236 话机场对白改为黑屏演出（白字居中轮播、点击跳过） */
-  deathBlackout([
-    ['narr','旁白：五条悟的咒力，见底了。'],
-    ['gojo','「……抱歉，接下来，交给你们了。」']
-  ].concat(GOJO_DEATH_TALK), function(){
+  /* ★ v734 用户指定：删掉开场两句，腰斩图结束后直接进 236 话机场对白 */
+  deathBlackout(GOJO_DEATH_TALK.slice(), function(){
     try{ afterHeroDownRoute(); }catch(e){}
     /* ★ v459 跳过／定时器竞态补刀：900ms 后还没换页就再路由一次（幂等） */
     /* ★ v490 修「选了角色又被拽回选人页」：这里原本只排除 'select'，
@@ -24569,7 +24573,12 @@ function render(){
     /* ★ v732 用户指定：玩家处于术式熔断时，立绘右上角常驻「熔断」字样 */
     try{
       var _burnOn=!!(S.gojoBurn||S.okkBurn) && (S.hero==='gojo'||S.hero==='okkotsu');
+      /* ★ v734 用户指定：角标渐显 —— 记录首次出现的时刻，0.45 秒内 alpha 0→1 */
+      if(_burnOn){ if(!S.__burnT0) S.__burnT0=performance.now(); } else { S.__burnT0=0; }
       if(_burnOn){
+        var _ba=Math.min(1,(performance.now()-(S.__burnT0||0))/450);
+        _ba=_ba*_ba*(3-2*_ba);   /* 平滑 */
+        ctx.save(); ctx.globalAlpha=_ba;
         var _bx=GX()+(typeof gojoW==='function'?gojoW()*0.42:60*SC), _by=GY-(typeof gojoHeight==='function'?gojoHeight()*0.86:H*0.34);
         ctx.save();
         ctx.translate(_bx,_by); ctx.rotate(-0.12);
@@ -24578,7 +24587,7 @@ function render(){
         ctx.lineWidth=4*SC; ctx.strokeStyle='rgba(10,6,8,.92)';
         ctx.strokeText('熔 断',0,0);
         ctx.fillStyle='#ff4d4d'; ctx.fillText('熔 断',0,0);
-        if(!FX_LITE){ ctx.globalAlpha=.55; ctx.fillStyle='#ff9a9a'; ctx.fillText('熔 断',0,-1.2); }
+        if(!FX_LITE){ ctx.globalAlpha=.55*_ba; ctx.fillStyle='#ff9a9a'; ctx.fillText('熔 断',0,-1.2); }
         ctx.restore();
       }
     }catch(e){}
