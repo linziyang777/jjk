@@ -2020,8 +2020,8 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 /* ★ v83 需求：领域展开字样上移，贴住画面顶部的回合倒计时（#turnBar 位于 top:8px） */
 #itaDomIn .idiTxt{position:absolute;left:0;right:0;top:clamp(30px,5.2vh,56px);text-align:center;color:#fff;
   font-weight:900;letter-spacing:8px;font-size:clamp(13px,3.2vw,20px);
-  text-shadow:0 2px 12px rgba(0,0,0,.9);animation:none;opacity:0;}
-#itaDomIn .idiTxt img{display:block;margin:0 auto;height:clamp(200px,44vh,380px);width:auto;opacity:0;
+  text-shadow:0 2px 12px rgba(0,0,0,.9);animation:none;}   /* ★ v736 去掉容器的 opacity:0 —— 它会把里面的字图整个藏掉（图有自己的淡入） */
+#itaDomIn .idiTxt img{display:block;margin:0 auto;height:clamp(200px,44vh,380px);width:auto;
   filter:drop-shadow(0 6px 24px rgba(0,0,0,.65));}
 /* ★ v734 用户指定：改用「领域展开」字图，渐显淡入 */
 #itaDomIn.on .idiTxt img{animation:idiWord 3.3s ease-out forwards;}
@@ -2336,7 +2336,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
   font-weight:800;font-size:calc(13px*var(--k));line-height:1.45;color:#111;text-align:left;
   box-shadow:4px 4px 0 var(--ink);display:none;}
 #pauseOv .plast.on{display:block;}
-#turnBar .tb{position:static;flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:2px;color:#111;min-height:var(--tbH);box-sizing:border-box;   /* ★ v714 */
+#turnBar .tb{position:static;flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:2px;color:#111;min-height:var(--tbH);height:var(--tbH);box-sizing:border-box;   /* ★ v714 */
   background:#fff;border:2px solid var(--ink);padding:2px 10px;box-shadow:2px 2px 0 var(--ink);white-space:nowrap;}
 #turnBar .tbar{width:100%;height:8px;border:2px solid var(--ink);background:#fff;overflow:hidden;}
 #turnBar .tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4ade80,#facc15 60%,#ef4444);}
@@ -2347,6 +2347,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 #turnBar.tbMute{opacity:0;transition:opacity .18s ease;}
 /* ★ v511 跳过回合：与暂停按钮同区（时间控制），不进技能栏、不挤压按钮宽度 */
 #skipBtn{pointer-events:auto;position:static;flex:0 0 calc(70px*var(--k));justify-content:center;display:inline-flex;align-items:center;gap:calc(3px*var(--k));
+  min-height:var(--tbH);height:var(--tbH);box-sizing:border-box;   /* ★ v736 与暂停键／倒计时框等高 */
   white-space:nowrap;   /* ★ v520d 用户指定：去掉「回合」二字并保证单行，不再折成两行 */
   font-family:inherit;font-size:calc(11px*var(--k));font-weight:900;letter-spacing:1px;line-height:1.15;
   color:#111;background:#fff;border:2px solid var(--ink);padding:calc(4px*var(--k)) calc(9px*var(--k));
@@ -4535,7 +4536,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
       <div class="btn" data-act="guard" id="btnGuard"><svg aria-hidden="true" class="ico"><use href="#ic-guard"></use></svg>无下限<small>不可侵·3 回合</small></div>
       <div class="btn b-hollow" data-act="hollow" id="btnUlt"><svg aria-hidden="true" class="ico"><use href="#ic-hollow"></use></svg>虚式·茈<small>CD 3 回合</small></div>
       <div class="btn b-he" data-act="he" id="btnHe" style="display:none"><svg aria-hidden="true" class="ico"><use href="#ic-bolt"></use></svg>术式反转·赫<small>就绪</small></div>
-      <div class="btn" data-act="okkorct" id="btnOkkoRct" style="display:none"><svg aria-hidden="true" class="ico"><use href="#ic-spark"></use></svg>反转术式<small>回复 25 最大生命</small></div>
+      <div class="btn" data-act="okkorct" id="btnOkkoRct" style="display:none"><svg aria-hidden="true" class="ico"><use href="#ic-spark"></use></svg>反转术式<small>回复 25 生命</small></div>
       <div class="btn b-void" data-act="void" id="btnVoid" style="display:none"><svg aria-hidden="true" class="ico"><use href="#ic-domain"></use></svg>无量空处<small>领域展开</small></div>
       <div class="btn b-vow" data-act="vow" id="btnVow"><svg aria-hidden="true" class="ico"><use href="#ic-vow"></use></svg>束缚<small>立束缚换强化</small></div>
     </div>
@@ -7935,7 +7936,7 @@ function domainAnnounce(){
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   /* ★ v86 修「虎杖领域展开动画丢失」：光靠父层 display 切换不一定能重启子元素的 CSS 动画
      （黑球 / 结印图 的 keyframes 会停在上一轮的终态）——这里对三个子节点逐个强制 reflow 重启。 */
-  ['idiBall','idiHands','idiTxt'].forEach(c=>{
+  ['idiBall','idiHands','idiTxt','idiWordImg'].forEach(c=>{
     const n=el.querySelector('.'+c); if(!n) return;
     n.style.animation='none'; void n.offsetWidth; n.style.animation='';
   });
@@ -25379,7 +25380,7 @@ function syncHud(){
       const kr='R'+(S.okkoRevCd||0);
       if(b.__lbl!==kr){
         b.__lbl=kr;
-        b.innerHTML= ICO('spark')+'反转术式<small>'+(S.okkoRevCd>0?('CD '+S.okkoRevCd+' 回合'):'回复 25 最大生命')+'</small>';   /* ★ v735 去「熔断中可用」与百分号 */
+        b.innerHTML= ICO('spark')+'反转术式<small>'+(S.okkoRevCd>0?('CD '+S.okkoRevCd+' 回合'):'回复 25 生命')+'</small>';   /* ★ v735 去「熔断中可用」与百分号 */
       }
     }
     if(a==='vow' && S.hero==='ita68'){   /* ★ v595 第4键＝反转术式 */
@@ -25519,6 +25520,9 @@ function shikBusy(){
 function playerCanAct(){
   try{
     if(!S || S.phase!=='fight') return false;
+    /* ★ v736 用户指定：规则引导进行中禁止点击技能 —— 先把规则看完再打 */
+    if(typeof GUIDE_ON!=='undefined' && GUIDE_ON) return false;
+    try{ var _gv=document.getElementById('guideOv'); if(_gv && !_gv.classList.contains('hide')) return false; }catch(e){}
     if(S.paused || S.cine || QTE.active || (S.ceCtl&&S.ceCtl.on)) return false;
     if((S.cutin||0)>0 || (S.turnWait||0)>0 || (S.tbHold||0)>0) return false;
     /* ★ v676 与 padAct 的拦截条件对齐：旧版只查演出，不查「开局入场缓冲 tbGate」「领域对拼 domClash」
@@ -26312,7 +26316,7 @@ const HERO_LINES={
             ['suku','「我感兴趣的——只有那把剑。」'],
             ['sys','日车宽见登场！三技能「审判·下达」需要「罪状 ≥3」才能发动（法槌举证 → 领域展延质询锁罪状）。前两次只判没收；第 3 次起化为「处刑人之剑」—— 一阶段（受肉之躯）直接处刑（100% 最大生命），二阶段（原身）承受 60%；每局仅能出鞘一次。']],
   okkotsu:[['okko','「一直以来都是五条老师在当那个怪物——现在他不在了，换我来。」'],
-            ['sys','乙骨忧太登场！二技能「里香·召唤」：耗 3 点咒力，换里香登场 5 回合（里香在场 ⇒ 技能不耗咒力、二技能变「模仿术式」）。第 4 技「反转术式」：回复 25 最大生命，CD 2 回合。'],
+            ['sys','乙骨忧太登场！二技能「里香·召唤」：耗 3 点咒力，换里香登场 5 回合（里香在场 ⇒ 技能不耗咒力、二技能变「模仿术式」）。第 4 技「反转术式」：回复 25 生命，CD 2 回合。'],
             ['comm','里香：「忧太，我会一直陪着你。」']],
   maki:[['maki','「没有咒力——所以你的适应、你的领域，对我都是废纸。」'],
             ['sys','禅院真希登场！释魂刀无视适应（魔虚罗无法适应非术式攻击）；「无声突袭」冷却 3 回合，首造灵魂级创伤。'],
