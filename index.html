@@ -10266,7 +10266,7 @@ function deathBlackout(lines, done, art, leadMs){
 function __v611Vis(){ try{ if(document.hidden){ if(typeof pauseAllAudio==='function') pauseAllAudio();
       try{ if(typeof S!=='undefined' && S && S.phase==='fight' && !S.paused){ S.__autoPaused=1; togglePause(); } }catch(e){}   /* ★ v630 切出即暂停游戏 */ } else { if(typeof S!=='undefined' && S && S.__autoPaused){ S.__autoPaused=0; try{ togglePause(); }catch(e){} }   /* ★ v632 切回来恢复对局 */
       if(typeof autoResumeOnShow==='function') autoResumeOnShow(); } }catch(e){} }
-try{ document.addEventListener('visibilitychange',__v611Vis); window.addEventListener('blur',function(){ try{ if(typeof pauseAllAudio==='function') pauseAllAudio(); }catch(e){} });
+try{ document.addEventListener('visibilitychange',__v611Vis); window.addEventListener('blur',function(){ try{ if(typeof pauseAllAudio==='function') pauseAllAudio(true); }catch(e){} });
   /* ★ v669 用户报「结算页切出浏览器音乐不暂停」：APK／B站容器里切后台未必触发 visibilitychange，
      补 pagehide 与 pageshow 两条 */
   window.addEventListener('pagehide',function(){ try{ if(typeof pauseAllAudio==='function') pauseAllAudio(); }catch(e){} });
@@ -15592,7 +15592,7 @@ let _audioPausedByGame=false;
 /* ★ v428 暂停时记下真正在播的元素（领域语音／独立语音／领域 BGM／开场影片），
    恢复时只把它们放回去；旧版 resumeAllAudio 漏了 domAudioEls，语音一暂停就整段消失。 */
 let _audioResumeEls=[];
-function pauseAllAudio(){
+function pauseAllAudio(soft){
   _audioPausedByGame=true;
   _audGen++;                    /* ★ v462 代次 +1：后台排队的延迟起播全部作废 */
   if(typeof bgmCtx!=='undefined'&&bgmCtx&&bgmCtx.state==='running'){ try{ bgmCtx.suspend(); }catch(e){} }
@@ -15610,7 +15610,12 @@ function pauseAllAudio(){
   /* ★ v685 补：playCineSfx 的常驻音效元素（68 技能音 / 穿血音等）原先不在暂停名单里 */
   try{ for(const _k2 in window.__cineEls){ const _e3=window.__cineEls[_k2]; if(_e3&&_e3.pause) els.push(_e3); } }catch(e){}
   try{ document.querySelectorAll('audio,video').forEach(a=>els.push(a)); }catch(e){}   /* ★ v199 需求①：连 <video>（开场影片）一起暂停 —— 原仅暂停 audio，切页后影片声仍在响 */
-  els.forEach(a=>{ try{ if(a&&!a.paused){ if(_audioResumeEls.indexOf(a)<0) _audioResumeEls.push(a); a.pause(); } }catch(e){} });
+  /* ★ v788 soft=true（窗口失焦但页面仍可见）：不要把正在念的语音一起暂停 ——
+     桌面上点一下别处就会触发 blur，旧版会把语音切断。切后台（hidden）仍然全停。 */
+  els.forEach(a=>{ try{
+    if(soft && !document.hidden && a && (a.__guardUntil||0)>Date.now()) return;
+    if(a&&!a.paused){ if(_audioResumeEls.indexOf(a)<0) _audioResumeEls.push(a); a.pause(); }
+  }catch(e){} });
   /* ★ v685 用户报「手机退出页面仍在播音乐」：单靠 pause() 不够 ——
      Android 的媒体会话（MediaSession）会把被暂停的音轨在后台重新拉起，
      且部分 WebView 在页面冻结后仍继续解码播放。这里对 BGM 层追加**硬静音**
