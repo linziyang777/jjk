@@ -2551,11 +2551,17 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
   transform:skewX(-12deg);transition:background .14s ease,box-shadow .14s ease;
 }
 .bar.ce.pips i.on{background:linear-gradient(135deg,#10346e,#2b6cb0 46%,#9be2ff);box-shadow:inset 0 calc(-1.4px*var(--k)) 0 rgba(0,0,0,.22);}
-/* ★ v755 用户要求：咒力条连「咒力」标签与右侧数值字一起换成同族青蓝 */
-#subTag{background:linear-gradient(135deg,#10346e,#2b6cb0 46%,#9be2ff) !important;color:#04223a !important;
-  text-shadow:0 1px 0 rgba(255,255,255,.45);}
-#subTag small{color:#0b3f66 !important;opacity:.9;}
-#gjCeTxt{color:#0b3f66 !important;}   /* ★ v754 与五条苍同款青蓝 */
+/* ★ v756 用户要求：咒力标签底色青蓝，但文字改白 */
+#subTag{background:linear-gradient(135deg,#9be2ff,#10346e 50%,#2b6cb0) !important;color:#ffffff !important;
+  text-shadow:0 1px 2px rgba(4,20,40,.55);}
+#subTag small{color:#eaf6ff !important;opacity:.92;}
+#gjCeTxt{color:#0b3f66 !important;}
+/* ★ v756 用户要求：五格当成一整条渐变（亮青 → 深蓝 → 中蓝），每格颜色各不相同 */
+#gjCe i:nth-child(1).on{background:#9be2ff !important;}
+#gjCe i:nth-child(2).on{background:#558bb6 !important;}
+#gjCe i:nth-child(3).on{background:#10346e !important;}
+#gjCe i:nth-child(4).on{background:#1d508f !important;}
+#gjCe i:nth-child(5).on{background:#2b6cb0 !important;}   /* ★ v754 与五条苍同款青蓝 */
 /* ★ v518 宿傩适应/解析＝3 格（正好对应适应上限 3 层），血条让出的宽度回到主血条 */
 .bar.adapt.pips{display:flex;align-items:center;gap:calc(3px*var(--k));padding:0 calc(4px*var(--k));
   height:calc(16px*var(--k));border-width:calc(2px*var(--k));background:#f6f3ea;overflow:hidden;}
@@ -14385,7 +14391,7 @@ const ENDINGS=[
   {id:'makiend', kind:'win', nm:'天与咒缚', tag:'NO CURSED ENERGY',
    desc:'没有咒力，也没有退路。真希用一把刀，把诅咒之王留在了新宿。',
    need:'真希终结宿傩'},
-  {id:'sheath', kind:'win', nm:'剑不出鞘', tag:'NO DOMAIN',
+  {id:'sheath', kind:'win', nm:'不出鞘', tag:'NO DOMAIN',
    desc:'一次领域都没展开过。你们把最强的牌扣在手里，靠人和刀把这一夜走完了。',
    need:'全程不展开任何领域并击倒宿傩（日车登场即领域，因此也计入）'},
   {id:'bare', kind:'win', nm:'空手', tag:'BARE HANDED',
