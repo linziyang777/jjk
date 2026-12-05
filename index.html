@@ -5028,6 +5028,10 @@ IMG.higuSword='assets/9f5895af8237.webp';
 IMG.higuExecArt='assets/4f5e959379c4.webp';
 /* ★ v409 普通场景背景：1600×998 webp（AI 生成、裁切压淡） */
 IMG.bgCity='assets/9dececb2870b.webp';
+/* ★ v721 街道破坏度四阶段背景：同一构图线稿，破坏逐级加重（Lv3/Lv4 共用最重那张） */
+IMG.bgCityL1='assets/bf30a3fafbf5.webp';   /* Lv1 轻度：碎窗、细裂缝、零星瓦砾 */
+IMG.bgCityL2='assets/03b3171d2df4.webp';   /* Lv2 中度：立面撕开、瓦砾堆、路面龟裂塌陷 */
+IMG.bgCityL3='assets/a44187ac2274.webp';   /* Lv3+ 重度：建筑成骨架、街道堆满瓦砾、巨坑断裂 */
 IMG.impactInk='assets/c8612fd4d5dd.webp';   /* ★ v451 NANO AI 墨爆（白底转 alpha，已加粗） */   /* ★ v451 NANO AI 墨爆（白底转 alpha，已加粗） */   /* ★ v451 NANO AI 墨爆（白底转 alpha） */
 /* ★ v463 街道破碎 V3：瓦砾带贴图（NANO AI 生成，白底转 alpha） */
 IMG.streetRubble='assets/d16a9959ff36.webp';
@@ -16230,9 +16234,37 @@ function bakeDamage(g,lv,W,H,SC){
   if(lv>=4){ g.fillStyle='rgba(56,50,44,.10)'; g.fillRect(0,0,W,H); }
   g.restore();
 }
+/* ★ v721 用户指定：街道破坏度每升一级就换一张背景场景图（完好 → 轻 → 中 → 重）。
+   领域内不参与：领域背景由各 drawXxxDomBg() 自绘，bgStatic 只在非领域分支被调用；
+   领域结束回到普通场景时，key 里的等级已变 ⇒ 自动按当前等级重新烘焙。
+   按需解码（进入某级才加载那一张），避免开局多占 ~20MB 位图内存。 */
+const _bgLvImg={};
+function bgCityFor(lv){
+  lv=Math.max(0,Math.min(4,lv|0));
+  if(lv<=0) return IMGS.bgCity;
+  const key=(lv>=3?'bgCityL3':(lv===2?'bgCityL2':'bgCityL1'));
+  const hit=_bgLvImg[key];
+  if(hit&&hit.width) return hit;
+  if(!_bgLvImg['_ld_'+key]){
+    _bgLvImg['_ld_'+key]=1;
+    try{
+      const url=IMG[key];
+      if(url){
+        const im=new Image();
+        im.onload=function(){
+          _bgLvImg[key]=im; _bgStatic=null; _bgStaticKey='';
+          try{ if(typeof _CS_BAKE==='object'&&_CS_BAKE){ for(const k in _CS_BAKE) delete _CS_BAKE[k]; } }catch(e){}
+        };
+        im.onerror=function(){ _bgLvImg['_ld_'+key]=0; };
+        im.src=url;
+      }
+    }catch(e){ _bgLvImg['_ld_'+key]=0; }
+  }
+  return IMGS.bgCity;   /* 该级图还没解码好 ⇒ 先沿用完好图，解码完成后自动重绘 */
+}
 function bgStatic(){
   const _lv=(typeof streetLv==='function')?streetLv():0;
-  const key=W+'|'+H+'|'+SC.toFixed(3)+'|'+GY.toFixed(1)+'|'+PERF+'|'+DPR;
+  const key=W+'|'+H+'|'+SC.toFixed(3)+'|'+GY.toFixed(1)+'|'+PERF+'|'+DPR+'|S'+_lv;
   if(_bgStatic&&_bgStaticKey===key) return _bgStatic;
   const c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(W*DPR*PERF)); c.height=Math.max(1,Math.round(H*DPR*PERF));
@@ -16241,7 +16273,8 @@ function bgStatic(){
   g.setTransform(DPR*PERF,0,0,DPR*PERF,0,0);
   g.save();
   /* ★ v409 用户指定：普通场景铺新绘街景（cover 填满；两侧站位区压白，保证立绘剪影可读） */
-  const _bc=IMGS.bgCity;
+  /* ★ v721：图按街道破坏度取（bgCityFor），压白／渐隐参数四级完全一致，换图不跳动 */
+  const _bc=bgCityFor(_lv);
   if(_bc && _bc.width){
     const _k=Math.max(W/_bc.width,H/_bc.height);
     const _bw=_bc.width*_k, _bh=_bc.height*_k;
@@ -16397,7 +16430,7 @@ function csImg(side){
   if(h==='okkotsu') return IMGS.okkoDomBg;
   if(h==='itadori') return IMGS.itaDomBg;
   if(h==='higuruma') return IMGS.higuDomBg;
-  if(h==='maki'||h==='kashimo') return IMGS.bgCity;
+  if(h==='maki'||h==='kashimo') return ((typeof bgCityFor==='function')?bgCityFor(streetLv()):IMGS.bgCity);   /* ★ v721 对拼时也用当前破坏度的街景 */
   return IMGS.gojoVoidBg;
 }
 function csBake(side){
