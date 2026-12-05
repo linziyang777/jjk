@@ -17434,11 +17434,12 @@ function drawSukuna(){
   let _domArt=null, _bust=false, _clashArt=false;
   /* ★ v404 用户指定：对拼专用立绘只在「二阶段（原身）宿傩」对拼时出现；
      一阶段对拼／开启领域演出用回上一版（v396）的领域姿 sukuDom1 + domCutFeather。 */
-  if(S.domClash && tfNow && IMGS.clashSukuArt){ cut=IMGS.clashSukuArt; _clashArt=true; pupKey='clashSukuArt'; }
-  /* ★ v571 用户指定：一阶段（未变身）对拼时，宿傩也要换成「一阶段领域展开」立绘（结印姿），
-     原先这条只在 sukuDomArtT>0 时走，而 sukuDomArtT 从来没被赋值 ⇒ 一阶段对拼一直是普通站姿。 */
+  /* ★ v742 用户指定（优先级最高）：一阶段「领域展开」演出一律用结印特写 —— 不论对拼还是单方展开 */
+  if((S.sukuOpenT||0)>0 && !tfNow && IMGS.sukuOpenArt){ _domArt=IMGS.sukuOpenArt; _bust=true; cut=_domArt; pupKey='sukuOpenArt'; }
+  /* ★ v742 用户指定：二阶段（原身）的「领域展开」演出也用与五条对拼的那张 */
+  else if((S.domClash||(S.sukuOpenT||0)>0) && tfNow && IMGS.clashSukuArt){ cut=IMGS.clashSukuArt; _clashArt=true; pupKey='clashSukuArt'; }
+  /* ★ v571 用户指定：一阶段（未变身）对拼时，宿傩也要换成「一阶段领域展开」立绘（结印姿） */
   else if(S.domClash && !tfNow && IMGS.sukuDom1){ cut=IMGS.sukuDom1; _clashArt=true; pupKey='sukuDom1'; }
-  else if((S.sukuOpenT||0)>0 && !tfNow && IMGS.sukuOpenArt){ _domArt=IMGS.sukuOpenArt; _bust=true; cut=_domArt; pupKey='sukuOpenArt'; }   /* ★ v406 一阶段「领域展开」演出＝上传的结印特写（已去绿幕／水印） */
   else if(!tfNow && (S.sukuDomArtT||0)>0 && IMGS.sukuDom1){ _domArt=IMGS.sukuDom1; cut=_domArt; pupKey='sukuDom1'; }   /* 一阶段对拼仍用 v396 领域姿 */
   else if(S.sukuDom>0){ _domArt=tfNow?IMGS.sukuDom2:IMGS.sukuDomInArt; if(_domArt){ cut=_domArt; pupKey=tfNow?'sukuDom2':'sukuDomInArt'; } }
   /* ★ v399 对拼／特写立绘走「底部羽化」；领域全身姿走左右虚化 */
@@ -17466,7 +17467,7 @@ function drawSukuna(){
   const jit=(p==='hurt')?rnd(-4,4)*s:0;
   let x=SX()+lunge+jit;
   /* ★ v306 用户指定：伏魔御厨子期间的宿傩形象缩到与虎杖领域形象等高（itaHeight()×0.78） */
-  const h=_clashArt ? (sukHeight()*0.96) : (_domArt ? (_bust?itaHeight()*0.74:(tfNow?itaHeight()*0.94:itaHeight()*1.16)) /* ★ v472 二阶段领域立绘缩小 */ : sukHeight()*(tfNow&&IMGS.sukuTrue?0.90:(S.sukuSummonForm?0.70:1)));   /* ★ v406 结印特写用 v399 的 0.74；领域内全身姿维持 v404 加大后的 1.06 */   /* ★ v404 一阶段领域内形象 0.84→1.06（加大约 26%） */   /* ★ v305 领域姿：高度同该阶段普通形象 */   /* ★ v295 召唤姿立绘缩小：虽安后几乎不遮魔虚罗 */   /* ★ v61 原身缩小（1.05 → 0.90）：不再盖住颚吐 */
+  const h=_clashArt ? (sukHeight()*0.96) : (_domArt ? (_bust?itaHeight()*0.74:(tfNow?itaHeight()*0.94:itaHeight()*1.276)   /* ★ v742 用户指定：一阶段领域内立绘再加大 0.1 倍 */) /* ★ v472 二阶段领域立绘缩小 */ : sukHeight()*(tfNow&&IMGS.sukuTrue?0.90:(S.sukuSummonForm?0.70:1)));   /* ★ v406 结印特写用 v399 的 0.74；领域内全身姿维持 v404 加大后的 1.06 */   /* ★ v404 一阶段领域内形象 0.84→1.06（加大约 26%） */   /* ★ v305 领域姿：高度同该阶段普通形象 */   /* ★ v295 召唤姿立绘缩小：虽安后几乎不遮魔虚罗 */   /* ★ v61 原身缩小（1.05 → 0.90）：不再盖住颚吐 */
   const w=h*cut.width/cut.height;
   if(_bust){ const _lim=W-6*s; if(x+w*0.5>_lim) x=_lim-w*0.5; }   /* ★ v399 特写收边 */
   /* ★ v296 用户指定：召唤姿上移到画面中线（约魔虚罗手臂等高） */
