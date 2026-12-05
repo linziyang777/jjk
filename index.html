@@ -6042,7 +6042,7 @@ function flushSay(){
     queue.shift();
     showing=true;
     const _len=String(txt==null?'':txt).length;
-    qTimer=1.10+Math.min(2.30,_len*0.038);   /* ★ v599 用户指定：上轮压太短，回补一档 */
+    qTimer=1.65+Math.min(3.1,_len*0.052);   /* ★ v729 用户反馈看不清：基数 1.10→1.65，上限 3.4→4.75 秒 */
     /* ★ v533 自适应：连打／技能演出中加速，队列积压时再加速，避免下一招放完了气泡还在播上一套 */
     try{
       if(S && (S.acted || (typeof fxBusy==='function' && fxBusy()))) qTimer*=0.92;   /* ★ v599 只轻微压缩 */
@@ -8604,7 +8604,7 @@ document.addEventListener('click',function(e){
     const _tm=$('atkSwap');
     if(_tm){ _tm.classList.remove('spin'); void _tm.offsetWidth; _tm.classList.add('spin'); }
     const _w=['释魂刀','游云','龙骨'][S.makiW];
-    const _d=['魂伤 2 回合·无视适应','三节棍·最高伤害（带咒力，可被适应）','架刀·蓄冲（受伤 −35%，吸收的冲击蓄进下一击）'][S.makiW];
+    const _d=['魂伤 2 回合·无视适应','三节棍·最高伤害（带咒力，可被适应）','架刀·蓄冲（受伤 −20%，把这一击全额吸进刀身）'][S.makiW];
     const _l=['「释魂刀——没有咒力，所以你的『适应』对我没用。」','「游云——不讲道理的那种。」','「龙骨。先接下来，再还给你。」'][S.makiW];
     say('maki',_l);
     say('sys','咒具切换 ——「'+_w+'」：'+_d+'。');
@@ -12747,7 +12747,7 @@ function sukunaOpenDomain(force){
   }catch(e){}
   const _sfx=window.playSoloVoice('sukuDom', Math.max(0, DOM_LEAD.sukuDom - 0.30), 5.80, 0.92)   /* ★ v224 已做人声分离，不再掐尾 */;
   S.sukuDomUsed=(S.sukuDomUsed||0)+1;
-  S.sukuDom=1; S.sukuDomFirst=true; S.sukuOpenT=6.4;   /* ★ v715 用户指定：单独展开演出放慢 5.0 → 6.4 */
+  S.sukuDom=1; S.sukuDomFirst=true; S.sukuOpenT=5.0;   /* ★ v729 用户指定：整体 5.0 秒（扩散时长按比例缩放） */
   S.sukuDomIn=0;   /* ★ v715 领域场景改为「以宿傩为圆心扩散」的进度，0→1 */
   try{__haptic(70);}catch(e){}   /* ★ v586 震动：宿傩领域展开 */   /* ★ v459 用户指定：单独展开动画放慢 3.4 → 5.0s */
   /* ★ v273 用户指定：宿傩单独展开伏魔御厨子时同样播「领域展开」大字（纯文字版，无结印图） */
@@ -15522,7 +15522,7 @@ function update(dt){
   if(S.gojoVoidT>0) S.gojoVoidT-=dt;   /* ★ v78 无量空处结印演出计时 */
   if(S.sukuDomArtT>0) S.sukuDomArtT=Math.max(0,S.sukuDomArtT-dt);   /* ★ v396 宿傩领域姿计时（对拼演出用） */
   if(S.sukuOpenT>0) S.sukuOpenT=Math.max(0,S.sukuOpenT-dt);
-  if(S.sukuDom>0 && (S.sukuDomIn==null || S.sukuDomIn<1)) S.sukuDomIn=Math.min(1,(S.sukuDomIn||0)+dt/4.35);   /* ★ v728 扩散放慢 3 倍（1.45 → 4.35s），整体特写时长不变 */   /* ★ v399 宿傺领域展开特写计时 */
+  if(S.sukuDom>0 && (S.sukuDomIn==null || S.sukuDomIn<1)) S.sukuDomIn=Math.min(1,(S.sukuDomIn||0)+dt/3.40);   /* ★ v729 按 5.0/6.4 等比缩放：4.35 → 3.40s（相对 1.45 仍是 2.35 倍慢） */   /* ★ v399 宿傺领域展开特写计时 */
   if(S.makiBlinkT>0) S.makiBlinkT=Math.max(0,S.makiBlinkT-dt);   /* ★ v399 真希瞬身计时 */
   if(S.okkoDomIn!=null&&S.okkoDomIn<1) S.okkoDomIn=Math.min(1,S.okkoDomIn+dt/1.05);
   if(S.okkoDomIn!=null&&S.okkoDomIn>=1&&S.okkoDomCast) S.okkoDomCast=false;   /* ★ v486 展开完成才复原立绘 */   /* ★ v103 真赝相爱场景自左向右展开 */
@@ -24550,8 +24550,11 @@ function render(){
     if(_jt>0) ctx.restore();
     drawMahoBody();                    /* 魔虚罗躯干在宿傩身后 */
     if(typeof drawKanjuBody==='function') drawKanjuBody();   /* ★ v474 贯牛（宿傩左上侧） */
-    if(typeof drawAgyoBody==='function') drawAgyoBody();   /* ★ v718 用户指定：颚吐压到宿傩立绘之下（与魔虚罗同层） */
+    /* ★ v728 颚吐：静止时压在宿傩之下（v718 要求），冲刺出手时临时抬到宿傩之上，否则整个冲进宿傩身体里看起来「透明消失」 */
+    var _agyoLunge=(typeof lungeK==='function')?lungeK('agyo'):0;
+    if(typeof drawAgyoBody==='function' && _agyoLunge<=0) drawAgyoBody();
     drawSukuna();   /* ★ v191 用户指定：宿傩头顶的魔虚罗转轮已移除（不再呼叫 drawMahoraga） */
+    if(typeof drawAgyoBody==='function' && _agyoLunge>0) drawAgyoBody();   /* ★ v728 冲刺中浮到最上层 */
     drawMakiBlink();   /* ★ v399 真希释魂刀瞬身立绘（画在宿傩之后 ⇒ 压在宿傩右上侧） */
     drawGuardCutin();
     try{ drawAnchorFx(); }catch(e){}
@@ -27178,7 +27181,7 @@ function makiAtk(){
     /* ★ v389 原作向：咒具不再自动轮换 —— 由玩家点 1 技右上角的切换角标自选 */
     syncHud();
   },150);
-  say('maki', W.k==='释魂刀'?'「没有咒力——所以你的『适应』对我没用。」':(W.k==='游云'?'「三节棍——不讲道理的那种。」':'「先接下来，再还给你。」'));
+  say('maki', W.k==='释魂刀'?'「这刀上没有咒力。你的『适应』，对它不管用。」':(W.k==='游云'?'「三节棍——不跟你讲道理。」':'「先吃你一击。回头连本带利。」'));
 }
 function makiGuard(){
   if(S.acted) return;
@@ -27196,7 +27199,7 @@ function makiGuard(){
     S.gojo.pose='cast'; S.gojo.poseT=0.7;
     flash('fWhite'); shake(); SFX.hollow();
     addFx({type:'makiAwaken',dur:1.45});   /* ★ v420 全开动画重做 */
-    say('maki','「——不必再忍了。天与咒缚，全开。」');
+    say('maki','「不藏了。天与咒缚——全开。」');
     syncHud();
     return;
   }
@@ -27218,8 +27221,8 @@ function makiGuard(){
   markActed('guard');
   addFx({type:'makiStance',dur:1.05});   /* ★ v420 架势动画重做 */
   SFX.block();
-  say('maki','「架势——接得住的，才叫斩击。」');
-  say('sys','天与咒缚·架势：本回合只有宿傩「解」「捌」与领域必中（皆减半）、颚吐「虎葬·碎击」、魔虚罗「斩击」伤得到真希，其余全部架开；★ 每架开一次累积 1 层见切（满 2 层下一记「无声突袭」必定要害），回合末自动反击；★ 后续 2 回合伤害减半。');
+  say('maki','「来。看是你的术式快，还是我这副身体快。」');
+  say('sys','天与咒缚·架势：本回合只有「解」「捌」与领域必中（皆减半）、颚吐「虎葬·碎击」、魔虚罗「斩击」伤得到真希，其余全部架开（只免伤，不反击）；后续 2 回合伤害减半。');
   if(S.makiAwaken) say('sys','★ 全开状态常驻（输出 +25%）—— 架势与全开互不干涉，本回合两者同时生效。');
 }
 function makiUlt(){
@@ -27233,7 +27236,7 @@ function makiUlt(){
   try{ if(Math.random()<0.5) window.playSoloVoice('makiSneak', 0, 0.8, 0.92); }catch(e){}
   markActed('hollow');
   S.gojo.pose='cast'; S.gojo.poseT=0.9;
-  say('maki','「——你的胸口，我收下了。」');
+  say('maki','「心脏，我拿走了。」');
   S.hitStop=Math.max(S.hitStop,0.16);   /* ★ v426 打击感：定格更久一点 */
   /* ★ v86 真希是「听不见」的斩击：顿挫最短、余韵最短（slow 0.32） */
   skillBeat({charge:380,cast:0.9,stop:0.11,flash:'fWhite',slow:0.32,word:''});
@@ -29398,6 +29401,9 @@ loadRGBA('kashimo',IMG.kashimo);   /* ★ v62 修复：已有 alpha 的图必须
 loadRGBA('kashBeast',IMG.kashBeast); /* ★v39 幻兽琥珀形态：本身带 alpha，直接过 canvas 顺带拿红版 */
 loadRGBA('okko',IMG.okko);
 loadRGBA('okkoRel',IMG.okkoRel);   /* ★ v70 咒力解放立绘（含 Red 版） */
+loadRGBA('okkoSummon',IMG.okkoSummon);   /* ★ v728 里香召唤姿：此前只加了 IMG 表没进预载 ⇒ IMGS.okkoSummon 恒为 null，换立绘从未生效 */
+loadRGBA('k699amw',IMG.k699amw);       /* ★ v728 幻兽琥珀字样 */
+loadRGBA('k699jutsu',IMG.k699jutsu);   /* ★ v728 術式解放字样 */
 loadRGBA('misago',IMG.misago);
 loadRGBA('fugaFlame',IMG.fugaFlame);   /* ★ v75 「灶·开」火焰图 */     /* ★ v70 弥须葛笼球体 */           /* 乙骨忧太：白底已抠除（含抹水印），保留内部白与网点 */
 loadRGBA('itadori',IMG.itadori);     /* 虎杖悠仁：画布黑边已裁除，白底抠除 */
