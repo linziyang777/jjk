@@ -5165,7 +5165,9 @@ function noiseBuf(){
   }
   return NB;
 }
+const SFX_TRIM=0.8;   /* ★ v769 用户指定：全部音效语音体积 ×0.8 */
 function tone(type,f0,f1,dur,vol,delay){
+  vol=(vol==null?0.2:vol)*SFX_TRIM;
   const c=ac(); if(!c) return;
   const t=c.currentTime+(delay||0);
   const o=c.createOscillator(),g=c.createGain();
@@ -5177,6 +5179,7 @@ function tone(type,f0,f1,dur,vol,delay){
   o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03);
 }
 function nz(dur,vol,f0,f1,delay){
+  vol=(vol==null?0.1:vol)*SFX_TRIM;
   const c=ac(); const b=noiseBuf(); if(!c||!b) return;
   const t=c.currentTime+(delay||0);
   const s=c.createBufferSource(); s.buffer=b;
@@ -25929,7 +25932,7 @@ let bgmObjUrl=null, bgmCtx=null, bgmGain=null, bgmSrcNode=null, bgmGainTried=fal
 /* ★目标音量 0.32（2026-10-06 由 0.5 下调 ≈−4dB：原音量盖过打击音效与人声台词，
    压到 0.32 后 BGM 退为底噪层，SFX 听得清）。元素音量与 Web Audio 增益共用此常量，
    要再调音量只改这一处。 */
-const BGM_VOL=0.40, BGM_FADE=1.0;   /* ★ v767 实测：主 BGM 只有 0.266（约 −11.5dB），而领域附加曲是 0.95，差距过大 ⇒ 五条登场曲几乎听不见。拉到 0.60（约 −4.4dB），与附加曲同量级 */
+const BGM_VOL=0.30, BGM_FADE=1.0;   /* ★ v767 实测：主 BGM 只有 0.266（约 −11.5dB），而领域附加曲是 0.95，差距过大 ⇒ 五条登场曲几乎听不见。拉到 0.60（约 −4.4dB），与附加曲同量级 */
 /* ★ v306 用户指定：追加 BGM（五条领域／宿傩讨伐／虎杖领域）单独一条音量常量。
    上一版沿用小得多的 BGM_VOL，实测「五条领域音乐几乎听不见」⇒ 拉到 0.30（约 +9.5dB）。
    要再调只改这里。 */
@@ -28482,6 +28485,7 @@ try{
 }catch(e){}
 
 function playSoloVoice(key, lead, fallbackSec, vol){
+  vol=(vol==null?1:vol)*(typeof SFX_TRIM!=='undefined'?SFX_TRIM:1);
   const _ag=_audGen;   /* ★ v462 本次请求的音讯代次 */
   if(bgmMuted) return new Promise(function(r){ setTimeout(r,(fallbackSec||0)*1000); });
   /* ★ v506 领域展开会冻结战斗逻辑（freezeCine / domainShift），但音频按真实时间轴走；
@@ -28903,6 +28907,7 @@ setInterval(function(){
 },220);
 /* 播放单段领域音效；返回 Promise（ended 或超时兜底 resolve），保证流程不被卡死 */
 function playDomSfx(key, fallbackSec, lead, _retry, trim){
+  if(trim!=null) trim=trim*(typeof SFX_TRIM!=='undefined'?SFX_TRIM:1);
   prepDomAudio();
   const _ag=_audGen;   /* ★ v462 */
   if(bgmMuted){ return new Promise(function(res){ setTimeout(res,(fallbackSec||0)*1000); }); }   /* ★ v243 静音时领域语音一并静音（保留原时长） */
@@ -29399,6 +29404,39 @@ $('btnStart').addEventListener('click',()=>{
     }catch(e){}
   },false);
   window.addEventListener('pagehide',function(){ try{ const el=ensureBgm(); if(el&&!el.paused) el.pause(); }catch(e){} },false);
+  /* ★ v769 用户指定：手机熄屏就必须停。不靠 pauseAllAudio（它在部分机型上没盖到 bgmEl），这里直接暂停。 */
+  try{
+    document.addEventListener('visibilitychange',function(){
+      try{
+        if(document.hidden){
+          if(bgmEl && !bgmEl.paused) bgmEl.pause();
+          if(typeof sukuBgmEl!=='undefined' && sukuBgmEl && !sukuBgmEl.paused) sukuBgmEl.pause();
+          if(typeof AC!=='undefined' && AC && AC.state==='running') AC.suspend();
+        }
+      }catch(e){}
+    },false);
+    window.addEventListener('blur',function(){
+      try{ if(bgmEl && !bgmEl.paused) bgmEl.pause(); }catch(e){}
+    },false);
+  }catch(e){}
+  /* ★ v769 BGM 保活：不在后台、没被主动静音、也没被领域占用时，
+     只要播放器被不小心暂停了就接着放（不重建、不回 0 秒）。
+     之前「进难度选择页音乐断」就是某处 pause 后没人续上。 */
+  try{
+    setInterval(function(){
+      try{
+        if(document.hidden) return;
+        if(typeof bgmMuted!=='undefined' && bgmMuted) return;
+        if(typeof bgmSuspendedByDomain!=='undefined' && bgmSuspendedByDomain) return;
+        var el=ensureBgm(); if(!el) return;
+        if(el.paused){
+          try{ el.muted=false; }catch(e){}
+          try{ el.volume=BGM_VOL; }catch(e){}
+          var pr=el.play(); if(pr&&pr.catch) pr.catch(function(){});
+        }
+      }catch(e){}
+    }, 1500);
+  }catch(e){}
   /* ★ v768 用户指定：BGM 从开场视频就起播，且一直延续到进入战斗。
      浏览器在首次手势前不允许出声，所以：① 开场就发起 play()（被拦就静音跑着）；
      ② 第一次点屏幕时解除 muted、恢复音量，从当前进度接着放（不重建、不回到 0 秒）。 */
