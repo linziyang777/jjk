@@ -11634,7 +11634,7 @@ function sukunaAttack(){
       SFX.hurt(); shake();
       /* ★ v747 用户指定：和 68 虎杖对战时不能再说「容器／生在没有我的时代」那套 —— 他不是容器，是练了六十八年的人 */
       if(S.hero==='ita68'){
-        say('suku',pick(['「六十八年……还站着啊。」','「那就让我看看，你这六十八年练出了什么。」','「斩。」','「不够。」']));
+        say('suku',pick(['「那就让我看看，你这六十八年练出了什么。」','「斩。」','「不够。」']));
       }else if(S.hero==='gojo'){
         say('suku',pick(['「太慢了。」','「你不过是生在没有我的时代的，凡夫。」','「斩。」','「就这样？」']));
       }else{
@@ -12355,9 +12355,18 @@ function checkStage(){
   if(st===2){
     flashStage('rgba(215,38,61,.78)');
      
-    say('suku', S.hero==='gojo'
-      ? '「……有意思。五条悟，你值得我认真。」'
-      : '「……有意思。四百年前的武痴，也敢站到我面前。」');
+    /* ★ v749 修正：原来非五条角色一律套「四百年前的武痴」（那是鹿紫云一的标签），
+       68 虎杖／真希／日车听起来完全错位。按对手分开说。 */
+    say('suku', (function(){
+      if(S.hero==='gojo') return '「……有意思。五条悟，你值得我认真。」';
+      if(S.hero==='kashimo') return '「……有意思。四百年前的武痴，也敢站到我面前。」';
+      if(S.hero==='ita68') return '「……六十八年。你倒是真的练出来了。」';
+      if(S.hero==='itadori') return '「……容器。还能站着？」';
+      if(S.hero==='maki') return '「……没有咒力的人，站在这里做什么。」';
+      if(S.hero==='okkotsu') return '「……复制别人的术式，也敢挡在我面前。」';
+      if(S.hero==='higuruma') return '「……法庭？在这里没有意义。」';
+      return '「……有意思。还敢站着。」';
+    })());
     say(S.hero==='gojo'?'gojo':(S.hero==='kashimo'?'kash':'ita'), S.hero==='gojo'
       ? '「——会赢的。」'
       : (S.hero==='kashimo' ? '「雷，还没停呢。」' : '「我还没倒下。」'));
@@ -14359,6 +14368,9 @@ const ENDINGS=[
   {id:'makiend', kind:'win', nm:'天与咒缚', tag:'NO CURSED ENERGY',
    desc:'没有咒力，也没有退路。真希用一把刀，把诅咒之王留在了新宿。',
    need:'真希终结宿傩'},
+  {id:'evens', kind:'win', nm:'两不相欠', tag:'NO VOW',
+   desc:'一条束缚都没立。赢下这场仗，靠的是本来就有的东西，不是拿别的东西换来的。',
+   need:'全程不立任何束缚并击倒宿傩'},
   {id:'ruin', kind:'lose', nm:'新宿陷落', tag:'GAME OVER',
    desc:'所有术师力尽——诅咒之王仍站在新宿的废墟上。',
    need:'全部术师倒下（失败结局）'}
@@ -14368,6 +14380,7 @@ function judgeEndings(){
   const kill=S.suk.hp<=0, used=S.usedHeroes||[];
   const last=used.length?used[used.length-1]:'';
   const c={
+    evens:  kill && Object.keys(S.vowUsedHeroes||{}).length===0,   /* ★ v749 两不相欠 */
     true:   !!S.trueWin,
     solo:   kill && used.length===1,
     nogoj:  kill && used.indexOf('gojo')<0,
@@ -17002,7 +17015,7 @@ var PUP={
   /* 68虎杖（兜帽遮头，无头发可动 ⇒ 只做双手；左右幅度 lr 0.4 收敛） */
   /* ★ v713 用户指定：只保留兜帽的飘动 —— 去掉双手摆动（hands 清空），
      整体轻摆由「左右」改成「上下」（lr:0 关横向、bobY 给纵向），幅度比 4px 再收一档。 */
-  ita68feather:{sl:[136,84,136], amp:2.8, handAmp:0, hairSpd:0.55, lr:0.7, bobY:1.6,   /* ★ v745 用户指定：兜帽木偶幅度加大、加纵向起伏 */
+  ita68feather:{sl:[136,84,136], amp:2.3, handAmp:0, hairSpd:0.55, lr:0.7, bobY:1.4,   /* ★ v745 用户指定：兜帽木偶幅度加大、加纵向起伏 */
                 hair:{x0:0.28,x1:0.70,tipsY:0.02,pivotY:0.22},
                 hands:[]},
   /* 日车宽见：常姿持槌双手 / 处刑人形态（右侧竖排字在保护区外） */
