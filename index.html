@@ -13016,12 +13016,12 @@ function kashAmberTick(){
   if(S.amberLethal){
     S.kashimo.hp=0;
     syncHud();
-    say('sys','★ 幻兽琥珀消散 —— 这具身体早就被打穿了，只是琥珀把命按到了最后一刻。');
+    /* ★ v784 用户指定：这条删除，统一用下面那条措辞 */
     heroDown();
     return true;
   }
   S.amberLethal=0;
-  say('sys','★ 幻兽琥珀消散 —— 身体撑住了，回到常态（术式解放本局已用尽）。');
+  say('sys','★ 幻兽琥珀消散 —— 身体撑住了，回到常态。');
   syncHud();
   return false;
 }
@@ -13076,7 +13076,7 @@ function sukunaTurn(){
       try{ stopOkkoDomainBgm(); }catch(e){}
       try{ addFx({type:'domShatter',dur:0.9}); }catch(e){}
       flash('fWhite'); shake();
-      say('sys','★ 真赣相爱崩解——乙骨伶香的术式进入熔断，本回合无法使用技能！');
+      say('sys','★ 真赝相爱崩解——乙骨忧太术式熔断');
       try{ S.acted=true; }catch(e){}
       syncHud();
     }
@@ -13154,8 +13154,7 @@ function sukunaTurn(){
     flash('fPurple'); shake();
     /* ★ v392 极限窗口：预警回合是唯一能「打断」世界斩的机会 ——
        血条打空 ⇒ 受肉崩解／直接击倒，掌印连同这一斩一起作废（见 sukunaTrueForm 的 _pending）。 */
-    say('sys','★ 宿傩结印不语 —— 下一次行动，他就会放出「世界斩」。'
-      +'你只有这一回合：把血条打空，这一斩就会连同掌印一起作废。');
+    say('sys','宿傩开始立下束缚 —— 下一次行动，他就会放出那招致命的斩击。');
     /* ★ v240 用户指定：首发世界斩**不念「龙鳞」**、也不出字 —— 原作里首斩正是以束缚省掉了掌印，
        只留「不发一语、五指虚握」的沉默前兆。只有用过世界斩之后、读仪式条时才会逐段浮现咒词。 */
     try{ const _st=document.getElementById('stage'); if(_st){ _st.classList.remove('wsWarnVig'); void _st.offsetWidth; _st.classList.add('wsWarnVig'); } }catch(e){}   /* ★ v349 预警：四边闪黑，不出文字 */
@@ -13259,7 +13258,7 @@ function sukunaTurn(){
            非笼罩回合照常走随机攻击池。 */
         /* ★ v93 非笼罩回合照常攻击；★ v95 随机池扩展：除「伏魔御厨子」外的全部技能
            ——近身斩击／斩击波／灶·开（二阶段起，与规则文一致）／反转术式（血量偏低随机） */
-        if(!ISOKKO) say('sys','★ 无量空处 —— 宿傩使用「领域展延」：以自身领域包裹己身，强行挣脱无限情报的束缚，恢复行动。');
+        if(!ISOKKO) say('sys','★ 无量空处 —— 宿傩使用「领域展延」：以领域包裹己身，强行挣脱，恢复行动。');
         say('sys','★ '+DOMNAME+' —— 原身宿傩在非笼罩回合强行维持咒力输出，照常发动攻击！'+(ISOKKO?'（仍受剑林绞杀侵蚀）':'（仍受信息洪流侵蚀）'));
         const pool=['melee','wave','melee'];
         if(S.stage>=2) pool.push('flame','flame');
@@ -18507,7 +18506,7 @@ function startI68(){
   try{ playHeroIntro('ita68'); }catch(e){}
   queue.length=0;
   firstOpen().concat([
-    ['ita','「六十八年——我一天都没有停过。」'],
+    ['ita','「……抱歉，这次我不会再送走谁了。」'],
     ['sys','★ 虎杖悠仁【68年后】登场：解·御厨子 ／ 黑闪 ／ 穿血·裂变 ／ 反转术式——四技全免咒力，第 4 键即反转术式（没有束缚）。'],
     ['suku',pick(['「六十八年……你还活着。」','「那股味道，倒是一点没变。」'])]
   ]).forEach((l,i)=>{ setTimeout(()=>say(l[0],l[1]), INTRO_MS+240+i*430); });
@@ -26549,7 +26548,7 @@ const OPENING=[
 let FIRST_OPEN=false;
 function firstOpen(){ if(!FIRST_OPEN) return []; FIRST_OPEN=false; return OPENING; }
 const HERO_LINES={
-  ita68:[['ita','「六十八年——我一天都没停过。」'],['narr','旁白：时间把他磨成了一把刀。黑闪，已经不必再等运气。'],['ita','「……抱歉，这次我不会再送走谁了。」']],
+  ita68:[['narr','旁白：时间把他磨成了一把刀。黑闪，已经不必再等运气。'],['ita','「……抱歉，这次我不会再送走谁了。」']],
   /* ★ v32 五条悟：由玩家自选登场时才有这段（原本写在 start() 的开场里） */
   gojo:[['gojo','「会赢的。」'],
         ['gojo','「你才是挑战者。」'],
