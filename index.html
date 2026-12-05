@@ -1685,6 +1685,8 @@ body.kashimo-noGuard #pad .btn[data-act="guard"]{}
 #pad.locked .btn small{opacity:.55;}
 #pad.locked .btn .ico{opacity:.7;}
 .btn.b-hollow{background:#f0e9ff;}
+/* ★ v732 用户指定：鹿紫云一技能框里的电荷计数小字改紫色 */
+.btn.kash-charge small{color:#9b4dff !important;font-weight:900;text-shadow:0 1px 0 rgba(255,255,255,.5);}
 /* ★ v731 用户指定：乙骨「领域·真赝相爱」整框粉紫（参考五条悟 hollow 样式，但做成实色渐变） */
 .btn.b-yuta{background:linear-gradient(180deg,#f3e3ff 0%,#c9a2f5 100%);color:#2b0f3d;
   box-shadow:4px 4px 0 var(--ink),inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -4px 0 rgba(88,28,135,.16);}
@@ -7854,7 +7856,7 @@ function hurtHero(d,kind){
          本该死的一击只把血压到 1，并记下「这具身体已经死了」，等琥珀结束再结算消散。 */
       S.amberLethal=1; S.kashimo.hp=1;
       try{ fxText(GX()+rnd(-12,12),GY-224*SC,'琥珀·续命','#e030c8',true); }catch(e){}
-      try{ say('sys','★ 幻兽琥珀·强制续命 —— 这一击足够致命，琥珀把命按住了（本回合不会倒下）。'); }catch(e){}
+      try{ say('sys','★ 幻兽琥珀·赌上一切 ——（本回合不会倒下）。'); }catch(e){}
     }else{
       S.kashimo.hp=Math.max(0,_nh);
     }
@@ -7879,7 +7881,7 @@ function hurtHero(d,kind){
     S.higuRct=true;
     healHero(25);
     say('higu','「——反转术式。」');
-    say('sys','★ 濒死领悟反转术式 —— 回复 25% 生命（每局一次）。');
+    say('sys','★ 濒死的反转术式。');
   }
   /* ★ v579 死亡判定收口（用户报「连续放技能后动画大于一切、拒绝死亡」）。
      根因：hurtHero 只扣血、不判死，死亡全靠每条攻击路径自己写一遍 `hp<=0 → heroDown()`；
@@ -7987,7 +7989,7 @@ function itaDomain(){
   if(S.phase!=='fight') return;
   if(S.cutin>0) return;
   if(S.acted) return;
-  if(S.resUsed){ say('sys','领域展开每局只能使用一次。'); return; }
+  if(S.resUsed){ return; }   /* ★ v732 用户指定：删掉「每局只能使用一次」提示 */
   /* ★ v593 用户指定：解锁条件由「生命 <40%」改为「本局打出过一次黑闪」 */
   if(!S.itaDomOk){ say('sys','领域尚未解锁 —— 先打出一记「黑闪」，这份力量才会回应你。'); return; }
   S.resUsed=true; S.res=0;
@@ -8013,7 +8015,7 @@ function itaDomain(){
   $('redAlert').classList.remove('on'); $('warnMark').classList.remove('on');
   SFX.hollow(); flash('fWhite'); shake();
   queue.length=0;
-  say('suku','「……区区一个容器，也敢在我面前展开领域？」');
+  say('suku','「……领域？」');
   say('ita','「——领域展开。」');
   say('comm','日下部：「……那是，虎杖的领域！？」');
   /* ★ v66 展开动画：结印图浮现（画面中间）→ 黑色球体迅速包裹 → 故乡风景浮现 */
@@ -9427,7 +9429,7 @@ function kashUlt(){
     /* ★ v541 用户指定：幻兽琥珀**不再造成任何伤害** —— 它换的不是输出，是活命。
        原「必中」大字＋雷光贯穿＋50% 最大生命一击整段撤除，第二拍只做「电自脚下升起」。 */
     addFx({type:'kashAura',dur:0.95,x:GX(),y:GY-92*SC});
-    say('kash',pick(['「——雷，还没停。」','「这一手，我留了很久。」']));
+    say('kash',pick(['「——雷，还没停。」','「这一招，我准备了太久。」']));
     say('narr','旁白：四百年的咒力在体内炸开。他没有朝对手出手 —— 这一次，他把所有的电都留给了自己。');
     say('sys','★ 幻兽琥珀·解放 —— 进入形态：接下来 2 回合生命不会被清空（致命伤只把血压到 1），每回合额外 +1 层电荷。撑过去回到常态，撑不过去就消散下场。');
     syncHud();
@@ -24564,6 +24566,22 @@ function render(){
     drawSukuna();   /* ★ v191 用户指定：宿傩头顶的魔虚罗转轮已移除（不再呼叫 drawMahoraga） */
     if(typeof drawAgyoBody==='function' && _agyoLunge>0) drawAgyoBody();   /* ★ v728 冲刺中浮到最上层 */
     drawMakiBlink();   /* ★ v399 真希释魂刀瞬身立绘（画在宿傩之后 ⇒ 压在宿傩右上侧） */
+    /* ★ v732 用户指定：玩家处于术式熔断时，立绘右上角常驻「熔断」字样 */
+    try{
+      var _burnOn=!!(S.gojoBurn||S.okkBurn) && (S.hero==='gojo'||S.hero==='okkotsu');
+      if(_burnOn){
+        var _bx=GX()+(typeof gojoW==='function'?gojoW()*0.42:60*SC), _by=GY-(typeof gojoHeight==='function'?gojoHeight()*0.86:H*0.34);
+        ctx.save();
+        ctx.translate(_bx,_by); ctx.rotate(-0.12);
+        ctx.font='900 '+(26*SC).toFixed(1)+'px "STKaiti","KaiTi","Noto Serif SC",serif';
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.lineWidth=4*SC; ctx.strokeStyle='rgba(10,6,8,.92)';
+        ctx.strokeText('熔 断',0,0);
+        ctx.fillStyle='#ff4d4d'; ctx.fillText('熔 断',0,0);
+        if(!FX_LITE){ ctx.globalAlpha=.55; ctx.fillStyle='#ff9a9a'; ctx.fillText('熔 断',0,-1.2); }
+        ctx.restore();
+      }
+    }catch(e){}
     drawGuardCutin();
     try{ drawAnchorFx(); }catch(e){}
   }
@@ -24610,15 +24628,14 @@ function clampTopCluster(el){
 function renderStatus(){
   const row=$('statusRow'); if(!row) return;
   const chips=[];
-  if(S.blackChain>0) chips.push(['black','gold','黑闪连锁 ×'+S.blackChain]);
-if(S.gojoBurn)     chips.push(['melt','purple','五条悟·术式熔断']);   /* ★ v92 对拼输掉方熔断 */
-if(S.sukuBurn)     chips.push(['melt','red','宿傩·术式熔断']);       /* ★ v92 对拼输掉方熔断 */
+  if(S.blackChain>0) chips.push(['black','gold','黑闪概率'+'↑'.repeat(Math.min(3,S.blackChain||0))]);   /* ★ v732 每 5% 一个 ↑（封顶 3） */
+/* ★ v732 用户指定：熔断改到玩家立绘右上角常驻显示，不再占用状态胶囊 */
   /* ★ v243k 用户要求：取消鹿紫云一「正电荷」的显示（机制仍在，仅不显示） */
   /* v671 用户指定：血契机制已从普通虎杖移除，状态栏不再显示血契徽标 */
   if(S.burn>0)       chips.push(['flame','fire','燃烧 '+S.burn+' 回合']);
   if(S.para>0)       chips.push(['para','purple','麻痹·无法行动']);
   if((S.anchor||0)>0) chips.push(['cang','red','引力锚点 ×'+S.anchor]);
-  if((S.heTrap||0)>0) chips.push(['flame','fire','赫·红点 待爆']);
+  if((S.heTrap||0)>0) chips.push(['flame','fire','赫·残留']);
   if((S.sukHard||0)>0) chips.push(['hard','red','宿傩·僵直']);   /* ★ v575 虎杖黑闪 */
   if(S.heroVulnT>0)  chips.push(['vuln','red','防御力 −10%']);
   if(S.trueForm)     chips.push(['flame','red','宿傩原身']);   /* ★ 原身形态 */
@@ -24631,16 +24648,15 @@ if(S.sukuBurn)     chips.push(['melt','red','宿傩·术式熔断']);       /* �
   if(S.vowNextMul>1) chips.push(['kai','gold','次击 ×'+S.vowNextMul]);
   if(S.vowCounterT>0)chips.push(['guard','purple','里香反击 '+(S.vowCounterT>=50?'本局':'残'+S.vowCounterT)]);
   if(S.vowSelfT>0)   chips.push(['blood','red','束缚·自损 残'+S.vowSelfT]);
-  if(S.noAdaptT>0 && (typeof adaptLive!=='function'||adaptLive())) chips.push(['eye','purple','适应封印 残'+S.noAdaptT]);   /* ★ v62 魔虚罗不在场不显示 */
+  if(S.noAdaptT>0 && (typeof adaptLive!=='function'||adaptLive())) chips.push(['eye','purple','被适应 残'+S.noAdaptT]);   /* ★ v62 魔虚罗不在场不显示 */
   if(S.vowBF)        chips.push(['black','gold','黑闪·必中']);
   /* ★ v520h 移除「共鸣 N%」：v77 起领域门槛改为「生命 <40%」，S.res 已无任何机制消费，
      留一个永远涨不完、也不影响任何判定的数字，只会让人以为漏看了什么。 */
-  if(S.hero==='kashimo') chips.push(['bolt','gold','电荷 '+(S.charge||0)+'/5']);
+  /* ★ v732 用户指定：电荷标记已删（技能框里已有计数） */
   if(S.hero==='kashimo' && S.amberOn) chips.push(['bolt','gold','幻兽琥珀·续命 '+Math.max(0,S.amber)+' 回合']);   /* ★ v391 没解放前不显示倒计时 */
-  if(S.hero==='higuruma' && (S.guilt||0)>0) chips.push(['note','gold','罪状 '+(S.guilt||0)+'/3'+(((S.guilt||0)>=2)?'·死刑':'')]);
+  /* ★ v732 用户指定：罪状标记已删 */
   if((S.soulStack||0)>0) chips.push(['blood','purple','灵魂损伤 '+S.soulStack+'/3']);   /* ★ v391 真希：释魂刀留下的永久伤 */
-  if(S.rika) chips.push(['guard','purple','里香 · 残'+S.rikaT+'回合']);
-  else if(S.hero==='okkotsu'&&(S.rikaCd||0)>0) chips.push(['guard','purple','里香召唤 CD '+S.rikaCd]);
+  if(S.rika) chips.push(['guard','purple','里香· '+S.rikaT+' 回合']);   /* ★ v732 用户指定：CD 标记删掉 */
   /* ★ v520e 用户反馈「太杂乱」：单行最多 5 枚，其余折成「+N」。点「+N」临时展开全量，
      6 秒后（或再点一次）自动收回 —— 常驻状态只留最要紧的那几条。 */
   if(!row.__bound){
@@ -25216,6 +25232,7 @@ function syncHud(){
         ['b-gold','b-black','b-bred'].forEach(c=>b.classList.toggle(c,c===uc));
         b.classList.toggle('b-hollow',!uc);
       }
+      try{ var _kc=(S.hero==='kashimo'); if(b.__kc!==_kc){ b.__kc=_kc; b.classList.toggle('kash-charge',_kc); } }catch(e){}   /* ★ v732 电荷小字紫色 */
       if(S.hero==='kashimo'){
         if(S.amberUsed) dim=true;   /* ★ 一生只能解放一次（★ v512 琥珀不耗咒力，电荷清空即是代价） */
         const uk=HERO_BTN.kashimo.ult, kl=btnLabel(uk[2]);
@@ -27130,6 +27147,7 @@ function makiAtk(){
   /* ★ v728 用户反馈「音效比点击晚半拍」：根因是首次 new Audio 才去解码。这里提前预热过（见 warmMakiSfx），
      并且把播放提到最前面，紧跟点击那一帧。 */
   try{ playCineSfx(V676_MAKI,1.0); }catch(e){}
+  say('maki', W.k==='释魂刀'?'「你的『适应』，对它不管用。」':(W.k==='游云'?'「三节棍。」':'「不过如此。」'));   /* ★ v732 台词点击即播 */
   /* ★ v408 游云：用满 4 次 ⇒ 这一回合多一次行动。
      必须在 markActed 之前把 actsLeft +1，否则 markActed 已经把回合交出去了、加了也没用。 */
   let _yunExtra=0;
@@ -27137,8 +27155,9 @@ function makiAtk(){
     S.yunN=(S.yunN||0)+1;
     if(S.yunN>=4){ S.yunN=0; S.actsLeft=(S.actsLeft||1)+1; _yunExtra=1; }
   }
-  if(W.k==='释魂刀') S.makiBlinkT=0.62;   /* ★ v399 释魂刀瞬身 0.62s */
   markActed('atk');
+  setTimeout(function(){   /* ★ v732 动画延后 0.5s */
+  if(W.k==='释魂刀') S.makiBlinkT=0.62;   /* ★ v399 释魂刀瞬身 0.62s */
   S.gojo.pose='atk'; S.gojo.poseT=0.3;
   addFx({type:'makiSlash',dur:1.0}); SFX.atk(); S.hitStop=Math.max(S.hitStop,0.13); /* ★ v471c 真希一技能：放慢＋打击顿帧 */
   fxManga(W.k,GX()+96*SC,GY-236*SC,false,(W.k==='释魂刀'?'#c8ced5':'#cfd8dd'),false,true,0,1);   /* ★ v407 左右消散 */   /* ★ v400 真希一技能：纯线条刀痕文字 */
@@ -27187,13 +27206,13 @@ function makiAtk(){
     }else{
       S.makiBrace=1;
       S.makiBraceT=S.turnN;   /* ★ v390 回合戳 */
-      say('sys','龙骨·架刀 —— 本回合受到的伤害 −35%，被刀身吸收的部分会蓄进下一击。');
+      say('sys','龙骨·架刀 —— 本回合受伤 −20%，这一击的全额伤害被刀身吸住，下次龙骨挥出时返还一半。');
     }
     S.noAdapt=false;
     /* ★ v389 原作向：咒具不再自动轮换 —— 由玩家点 1 技右上角的切换角标自选 */
     syncHud();
   },150);
-  say('maki', W.k==='释魂刀'?'「你的『适应』，对它不管用。」':(W.k==='游云'?'「三节棍。」':'「不过如此。」'));
+  },500);   /* ★ v732 用户指定：一技能的挥刀动画整体延后 0.5 秒再起（台词语音仍是点击当帧） */
 }
 function makiGuard(){
   if(S.acted) return;
