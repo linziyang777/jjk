@@ -10340,8 +10340,7 @@ function heroDown(){
      直接盖在新角色身上（用户所见「角色变透明」）。 */
   clearHeroTimers();
   stageReset();
-  /* ★ v457 所有登场路径统一选曲：五条→原主 BGM、乙骨→专属曲、其余→常态新歌 */
-  try{ switchBGM(h==='okkotsu'?'okko':(h==='gojo'?'gojo':'main')); }catch(e){}
+  /* ★ v787 此处不再切曲：退场只需回主曲（下面 10359 已切 main），旧版先切专属再被覆盖属多余 */
   /* ★ v64 修复：乙骨退场 ⇒ 领域即刻崩解 —— 剑林（场地）绝不能残留到选人 / 下一棒。
      此前收束只在 beginNext 里，鹿紫云一 / 虎杖的 start 函数会绕过 ⇒ 背景残留。 */
   if(S.hero==='okkotsu' && S.okkoDom>0){ S.okkoDom=0; S.okkoDomCast=false; S.misagoT=0; stopOkkoDomainBgm(); }
@@ -11667,7 +11666,7 @@ function fxSukuMelee(){
 function sukunaAttack(){
   /* ★ v455 近身斩击同样是「解／捌」 */
   /* ★ v459 用户指定：每次「解」只有 30% 机率喊语音，连续出解不再每下都喊 */
-  try{ if(Math.random()<0.30 && (!window.__kaiVoiceAt||performance.now()-window.__kaiVoiceAt>500)){ window.__kaiVoiceAt=performance.now(); window.playSoloVoice('sukuKai', 0, 0.7, 0.92); } }catch(e){}
+  try{ if(!window.__kaiVoiceAt||performance.now()-window.__kaiVoiceAt>500){ window.__kaiVoiceAt=performance.now(); window.playSoloVoice('sukuKai', 0, 0.7, 0.92); } }catch(e){}   /* ★ v788 用户指定：每次「解」「捌」都要喊（去掉 30% 概率） */
   $('redAlert').classList.remove('on','perfect');
   $('warnMark').classList.remove('on','perfect');
   S.suk.pose='atk'; S.suk.poseT=0.4;
@@ -12756,7 +12755,7 @@ function summonMaha(withLog){
 function fireWave(){
   /* ★ v455 用户提供原声：「解」同 tick 起播（0.5s 去重防同回合重复） */
   /* ★ v459 用户指定：每次「解」只有 30% 机率喊语音，连续出解不再每下都喊 */
-  try{ if(Math.random()<0.30 && (!window.__kaiVoiceAt||performance.now()-window.__kaiVoiceAt>500)){ window.__kaiVoiceAt=performance.now(); window.playSoloVoice('sukuKai', 0, 0.7, 0.92); } }catch(e){}
+  try{ if(!window.__kaiVoiceAt||performance.now()-window.__kaiVoiceAt>500){ window.__kaiVoiceAt=performance.now(); window.playSoloVoice('sukuKai', 0, 0.7, 0.92); } }catch(e){}   /* ★ v788 用户指定：每次「解」「捌」都要喊（去掉 30% 概率） */
   /* ★ v86 宿傩「解」：无形斩击波 —— 命中瞬间让被斩的空间「错位」再弹回，做出看不见的斩击该有的顿挫 */
   fxJieInk(SX()-104*SC,GY-244*SC);   /* ★ v134 解特效：黑墨勾边赤红大字（参考解特效图风格，程序化复刻） */
   /* ★ v443 用户指定：删掉「自右刮到左」的巨型月牙斩击波（type:'wave'） */
@@ -25999,7 +25998,8 @@ function start(){
      ③ 连静音播放都不行 → 等首次交互时再正常播放。
    三级都走同一条 1 秒渐入曲线。 */
 let bgmEl=null, bgmMuted=(function(){ try{ return localStorage.getItem('jjk_bgm_muted')==='1'; }catch(e){ return false; } })(), bgmFadeRaf=0;   /* ★ v243 静音状态持久化 */
-let bgmTrack='main', okkoObjUrl=null, gojoObjUrl=null;   /* ★ v457 gojoObjUrl＝五条专属曲快取 */   /* ★ v29 角色专属 BGM：当前音轨 / 乙骨音轨缓存 */
+let bgmTrack='main', okkoObjUrl=null, gojoObjUrl=null;
+const BGM_POS={main:0,gojo:0,okko:0};   /* ★ v787 各曲播放位置（切走记住、切回续播） */   /* ★ v457 gojoObjUrl＝五条专属曲快取 */   /* ★ v29 角色专属 BGM：当前音轨 / 乙骨音轨缓存 */
 let bgmObjUrl=null, bgmCtx=null, bgmGain=null, bgmSrcNode=null, bgmGainTried=false, bgmVolW=null;
 /* ★目标音量 0.32（2026-10-06 由 0.5 下调 ≈−4dB：原音量盖过打击音效与人声台词，
    压到 0.32 后 BGM 退为底噪层，SFX 听得清）。元素音量与 Web Audio 增益共用此常量，
@@ -26274,10 +26274,13 @@ function switchBGM(track){
   if(!ok) return;
   bgmTrack=track;
   if(!bgmEl) return;                    /* 播放器未创建：ensureBgm 起播时按 bgmTrack 取源 */
+  /* ★ v787 用户指定：专属曲一律从 0 播、打断原曲；回到主曲时接着上次的位置继续。 */
+  try{ if(bgmEl && !bgmEl.paused && bgmTrack){ BGM_POS[bgmTrack]=bgmEl.currentTime||0; } }catch(e){}
   try{ bgmEl.pause(); bgmEl.src=(track==='okko')?okkoBgmUrl():bgmUrl(); bgmEl.loop=true; }catch(e){ return; }
   /* ★ v786 用户报「乙骨专属 BGM 没从头播」：此处 src 刚换、元数据未就绪，
      currentTime 赋 0 会被吞掉，于是沿用了上一首的位置。这里保留，并在 _kick 真正起播前再强制归零一次。 */
-  try{ if(track==='okko') bgmEl.currentTime=0; }catch(e){}   /* ★ v443 乙骨专属曲从头播 */
+  /* ★ v787 专属曲（okko/gojo）一律从 0；回主曲则等 _kick 里恢复旧位置 */
+  try{ if(track!=='main') bgmEl.currentTime=0; }catch(e){}
   /* ★ v501 修「换曲后偶发整段无声」：旧版只在换源前「碰巧正在播」时才 startBGM。
      只要那一瞬被自动播放策略 / 暂停 / 切页 / Blob 未就绪挡下，换源后的 bgmEl 就永久
      停在 paused，后续没有任何路径再拉它。现在换源后无条件尝试起播，并给未就绪的
@@ -26299,8 +26302,8 @@ function switchBGM(track){
           return;
         }
       }catch(e){}
-      /* ★ v786 乙骨专属曲：真正起播前再强制从头（元数据此时已就绪） */
-      try{ if(bgmTrack==='okko' && bgmEl && bgmEl.readyState>=1) bgmEl.currentTime=0; }catch(e){}
+      /* ★ v787 起播前定位：主曲接着上次的位置；专属曲（okko）一律从 0 */
+      try{ if(bgmEl && bgmEl.readyState>=1){ bgmEl.currentTime = (bgmTrack==='main') ? (BGM_POS.main||0) : 0; } }catch(e){}
       if(bgmEl && bgmEl.paused) startBGM(1.0);
     }catch(e){}
   };
@@ -26817,8 +26820,7 @@ function startNext(h){
      在这里清一次即可覆盖全部。 */
   clearHeroTimers();
   stageReset();
-  /* ★ v457 所有登场路径统一选曲：五条→原主 BGM、乙骨→专属曲、其余→常态新歌 */
-  try{ switchBGM(h==='okkotsu'?'okko':(h==='gojo'?'gojo':'main')); }catch(e){}
+  /* ★ v787 此处不再切曲：退场只需回主曲（下面 10359 已切 main），旧版先切专属再被覆盖属多余 */
   /* ★ v421 用户报「鹿紫云一解放幻兽琥珀后、下场换人了全场仍带紫光」：
      根因是 S.amberUsed / S.amber 这组状态只在 kashimo 自己的逻辑里归零，换人时没人清；
      而琥珀形态的立绘替换、紫粉光环、HUD 标签都挂在 amberUsed 上 ⇒ 一旦残留，
@@ -28629,7 +28631,19 @@ function playSoloVoice(key, lead, fallbackSec, vol){
   try{ if(!el.parentNode){ const _h=soloHost(); if(_h) _h.appendChild(el); } }catch(e){}
   try{ if(el.ended||el.error||el.networkState===3){ el.load(); } }catch(e){}
   try{ el.__warming=0; el.__live=1; el.muted=false; el.volume=(vol==null?0.92:vol); el.currentTime=0; el.loop=false;
-       if(_domV){ el.__domainVoice=1; el.__guardUntil=Date.now()+9000;
+       if(_domV){
+         el.__domainVoice=1; el.__guardUntil=Date.now()+9000;
+         /* ★ v787 用户报「五条领域语音听不到后半句」：文件本身完整（波形两段均在），
+            是播放中被别的音频逻辑 pause 掉了。这里挂 220ms 巡检，发现被误暂停就拉回。 */
+         try{
+           const _gvEl=el; const _gvEnd=Date.now()+((fallbackSec||5)*1000)+1500;
+           const _gvT=setInterval(function(){
+             try{
+               if(_gvEl.ended || Date.now()>_gvEnd){ clearInterval(_gvT); return; }
+               if(_gvEl.paused && (_gvEl.__guardUntil||0)>Date.now()){ var _gp=_gvEl.play(); if(_gp&&_gp.catch) _gp.catch(function(){}); }
+             }catch(e){ clearInterval(_gvT); }
+           },220);
+         }catch(e){}
          /* ★ v536 登记「领域语音正在念」窗口：宿傩自主展开（sukunaOpenDomain）直接调本函数，
             不经过音频总线，旧版没有任何记录 ⇒ 领域曲核对器抢播。 */
          try{
