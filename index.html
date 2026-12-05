@@ -1656,7 +1656,7 @@ html.rot .hud.bottom,html.land .hud.bottom{padding-bottom:0;}   /* ★ v757 */
 /* ★ v391 鹿紫云一：2 号位不再是「无防御」——改成非防御型的「电荷放出」（耗尽电荷换取伤害与一回合电场）。
    仍然没有任何格挡／治疗技能，无防御的设计取向不变，所以整格隐藏的规则一并移除。 */
 body.kashimo-noGuard #pad .btn[data-act="guard"]{}
-#pad{display:flex;gap:calc(9px*var(--k));padding:2px 12px calc(8px*var(--k));   /* ★ v765 与血条之间留 2px */   /* ★ v533 11→4 */
+#pad{display:flex;gap:calc(9px*var(--k));padding:calc(6px*var(--k)) 12px calc(8px*var(--k));   /* ★ v767 与血条之间 6px×缩放 */   /* ★ v533 11→4 */
   z-index:7;position:relative;}
 /* ★ v78 五条悟有 5 个按钮：略微收紧字号与间距，避免手机端挤爆 */
 #pad.five{gap:calc(6px*var(--k));padding-left:8px;padding-right:8px;}
@@ -2290,14 +2290,15 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 }
 
 /* ---------- 背景音乐静音按钮 ---------- */
-#bgmBtn{position:static !important;flex:0 0 var(--tbH);margin-right:calc(6px*var(--k));width:var(--tbH);height:var(--tbH);min-width:var(--tbH);min-height:var(--tbH);max-height:var(--tbH);box-sizing:border-box;padding:0;overflow:hidden;line-height:1;   /* ★ v763 放回顶部按钮组，在暂停键左边，与其等高 */
+#bgmBtn{position:relative !important;flex:0 0 var(--tbH);margin-right:0;   /* ★ v767 靠紧暂停键；relative 才能做 ::after 的定位锢点 */width:var(--tbH);height:var(--tbH);min-width:var(--tbH);min-height:var(--tbH);max-height:var(--tbH);box-sizing:border-box;padding:0;overflow:hidden;line-height:1;   /* ★ v763 放回顶部按钮组，在暂停键左边，与其等高 */
   display:flex;align-items:center;justify-content:center;background:#fff;pointer-events:auto;cursor:pointer;   /* ★ v766 父层 pointer-events:none，这里必须显式开回来 */
   border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
   font-weight:900;font-size:14px;line-height:1;color:var(--ink);user-select:none;}
 #bgmBtn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink);}
 #bgmBtn.muted{opacity:.5;}
-#bgmBtn.muted:after{content:"";position:absolute;left:1px;right:1px;top:50%;
-  height:2.5px;background:var(--red);transform:rotate(-40deg);}
+#bgmBtn.muted:after{content:"";position:absolute;left:2px;right:2px;top:50%;
+  height:2.5px;background:var(--red);transform:rotate(-40deg);pointer-events:none;}
+#bgmBtn{overflow:hidden;}   /* ★ v767 兜底：即使斜线尺寸算错也不会溢出按钮 */
 
 /* ---------- 回合制提示 ---------- */
 /* ★ v110 暂停按钮加到回合倒计时左侧 ⇒ turnBar 由纵排改横排（宽度自适应，仍水平居中） */
@@ -25928,7 +25929,7 @@ let bgmObjUrl=null, bgmCtx=null, bgmGain=null, bgmSrcNode=null, bgmGainTried=fal
 /* ★目标音量 0.32（2026-10-06 由 0.5 下调 ≈−4dB：原音量盖过打击音效与人声台词，
    压到 0.32 后 BGM 退为底噪层，SFX 听得清）。元素音量与 Web Audio 增益共用此常量，
    要再调音量只改这一处。 */
-const BGM_VOL=0.266, BGM_FADE=1.0;
+const BGM_VOL=0.60, BGM_FADE=1.0;   /* ★ v767 实测：主 BGM 只有 0.266（约 −11.5dB），而领域附加曲是 0.95，差距过大 ⇒ 五条登场曲几乎听不见。拉到 0.60（约 −4.4dB），与附加曲同量级 */
 /* ★ v306 用户指定：追加 BGM（五条领域／宿傩讨伐／虎杖领域）单独一条音量常量。
    上一版沿用小得多的 BGM_VOL，实测「五条领域音乐几乎听不见」⇒ 拉到 0.30（约 +9.5dB）。
    要再调只改这里。 */
