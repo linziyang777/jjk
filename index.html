@@ -2290,8 +2290,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 }
 
 /* ---------- 背景音乐静音按钮 ---------- */
-#bgmBtn{display:none !important;}   /* ★ v714 用户指定：音乐按钮暂时隐藏（今后要翻出来，删掉这条即可） */
-#bgmBtn{position:absolute;right:8px;top:calc(46px + 16px*var(--k) + var(--riteShift,0px));z-index:40;width:34px;height:34px;
+#bgmBtn{position:static;flex:0 0 auto;margin-right:calc(6px*var(--k));width:var(--tbH);height:var(--tbH);   /* ★ v763 放回顶部按钮组，在暂停键左边，与其等高 */
   display:flex;align-items:center;justify-content:center;background:#fff;
   border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
   font-weight:900;font-size:14px;line-height:1;color:var(--ink);user-select:none;}
@@ -4517,8 +4516,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <div id="field">
       <canvas id="cv"></canvas>
       <!-- ★ v266 音乐盒已移除 -->
-      <div id="bgmBtn" title="背景音乐开关"><svg aria-hidden="true" class="ico"><use href="#ic-note"></use></svg><i aria-hidden="true" class="ml"></i></div>
-      <div id="turnBar" style="display:none"><div id="pauseBtn" title="暂停 / 继续"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path class="icPause" d="M7 4h4v16H7zM13 4h4v16h-4z"/><path class="icPlay" d="M8 4l12 8-12 8z"/></svg></div><div class="tb" id="turnTxt">10.0s</div><button id="skipBtn" title="跳过本回合 —— 未用完的行动作废">跳过<small>SKIP</small></button><i id="streetTip"></i></div>
+      <div id="turnBar" style="display:none"><div id="bgmBtn" title="背景音乐开关"><svg aria-hidden="true" class="ico"><use href="#ic-note"></use></svg><i aria-hidden="true" class="ml"></i></div><div id="pauseBtn" title="暂停 / 继续"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path class="icPause" d="M7 4h4v16H7zM13 4h4v16h-4z"/><path class="icPlay" d="M8 4l12 8-12 8z"/></svg></div><div class="tb" id="turnTxt">10.0s</div><button id="skipBtn" title="跳过本回合 —— 未用完的行动作废">跳过<small>SKIP</small></button><i id="streetTip"></i></div>
       <div id="redAlert"></div>
       <div id="warnMark">！</div>
       <div class="flash" id="fPurple"></div>
@@ -16947,6 +16945,8 @@ function drawBg(){
     /* ★ v715 用户指定：不是「瞬间换场景」，而是以宿傩为圆心向四周扩散，直到铺满全场。 */
     const _dp=(S.sukuDomIn==null?1:S.sukuDomIn);
     if(_dp<1){
+      /* ★ v763 用户指定：扩散过程中圆外必须是黑色，不能透出底色发白 */
+      ctx.fillStyle='#050308'; ctx.fillRect(0,0,W,H);
       const _cx=SX(), _cy=GY-(typeof sukHeight==='function'?sukHeight()*0.52:H*0.22);
       const _R=Math.hypot(W,H)*1.06*(1-Math.pow(1-Math.max(0,Math.min(1,_dp)),2.1));
       ctx.save();
@@ -31032,7 +31032,7 @@ html,body,#app,#stage,#bootVideo{-webkit-user-select:none;-moz-user-select:none;
 #pushPanel .ppRate{font-weight:900;color:#0a0a0c;background:#f7f6f1;padding:.30em .52em;border-radius:.42em;
   font-size:1.06em;min-width:3.1em;font-variant-numeric:tabular-nums;box-shadow:0 0 0 .12em rgba(10,10,12,.9);}
 #pushPanel .ppRate.bad{color:#a01020;}
-#pushPanel .ppBar{position:relative;width:min(62vw,400px);max-width:100%;height:1.62em;border-radius:.85em;background:#0a0a0c;   /* ★ v748 用户指定：条长缩 0.2 倍 */
+#pushPanel .ppBar{position:relative;width:min(74.4vw,480px);max-width:100%;height:1.62em;margin:0 auto;border-radius:.85em;background:#0a0a0c;   /* ★ v763 加长 0.2 倍并居中 */   /* ★ v748 用户指定：条长缩 0.2 倍 */
   box-shadow:0 0 0 .15em #f7f6f1, 0 .18em .55em rgba(0,0,0,.42);}
 #pushPanel .ppTrack{position:absolute;left:.26em;right:.26em;top:.26em;bottom:.26em;border-radius:.6em;
   background:linear-gradient(90deg,#7d101c,#c22a36);overflow:hidden;}
