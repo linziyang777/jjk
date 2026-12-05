@@ -1114,6 +1114,7 @@ html.land #stage>.hud:not(.bottom){padding-top:calc(2px + 2px*var(--k) + env(saf
   background-color:#fff;
 }
 #stage{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;}
+#stage{--tbH:calc(28px*var(--k));}   /* ★ v714 读秒框/暂停/跳过共用的高度 */
 #stage.shake{animation:shake .1s linear;}
 /* ★ v306 用户指定：领域对拼「对撞」时持续震动，体现两片结界互斩的激烈感（比 shake 更密更小） */
 #stage.clashRumble{animation:clashRumble .17s linear infinite;}
@@ -1628,9 +1629,11 @@ html.rot #resultScreen .srvCard,html.land #resultScreen .srvCard{padding:9px 11p
 @keyframes inUp{0%{opacity:0;transform:translateX(-50%) translateY(14px)}100%{opacity:1;transform:translateX(-50%) translateY(0)}}
 @keyframes inFade{0%{opacity:0}100%{opacity:1}}
 @keyframes outQ{0%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(.94)}}
-#bubble:after,#bubble:before{content:"";position:absolute;left:50%;margin-left:-11px;
+/* ★ v714 用户指定：去掉旁白气泡上方的红色尖角符号（两条伪元素整段关掉） */
+#bubble:after,#bubble:before{content:none!important;display:none!important;border:0!important;}
+#bubbleX:after,#bubbleX:before{content:"";position:absolute;left:50%;margin-left:-11px;
   border:11px solid transparent;border-bottom-color:var(--ink);top:-22px;}
-#bubble:before{border-bottom-color:#fff;top:-17px;z-index:1;}
+#bubbleX:before{border-bottom-color:#fff;top:-17px;z-index:1;}
 #bubble .who{font-weight:900;letter-spacing:1px;white-space:nowrap;
   border-right:3px solid var(--ink);padding-right:calc(8px*var(--k));flex:0 0 auto;}
 #bubble .txt{flex:1;}
@@ -2130,6 +2133,12 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
   font-size:calc(46px*var(--k));font-weight:900;color:#fff;
   text-shadow:0 0 22px rgba(255,255,255,.55),4px 4px 0 rgba(0,0,0,.65);}
 /* ★ v669 宿傩原身出场聚焦：四周压暗 + 中心亮，随演出淡出 */
+/* ★ v714 宿傩二阶段聚焦：全场黑幕 + 立绘从画面中间底部向上有力滑出到中心，随后淡出、二阶段立绘出现 */
+#suku2Cine{position:absolute;inset:0;z-index:46;background:#000;display:none;overflow:hidden;}
+#suku2Cine.on{display:block;}
+#suku2Cine img{position:absolute;left:50%;bottom:-105%;transform:translateX(-50%);height:88%;width:auto;will-change:bottom,opacity;}
+#suku2Cine.on img{animation:suku2Rise 1.15s cubic-bezier(.14,.92,.18,1) forwards;}
+@keyframes suku2Rise{0%{bottom:-105%;opacity:.2}10%{opacity:1}100%{bottom:8%;opacity:1}}
 #trueFocus{position:absolute;inset:0;z-index:14;pointer-events:none;opacity:0;
   background:radial-gradient(ellipse 62% 56% at 50% 47%,
     rgba(0,0,0,0) 0%, rgba(0,0,0,.10) 42%, rgba(0,0,0,.62) 74%, rgba(0,0,0,.92) 100%);
@@ -2243,6 +2252,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 }
 
 /* ---------- 背景音乐静音按钮 ---------- */
+#bgmBtn{display:none !important;}   /* ★ v714 用户指定：音乐按钮暂时隐藏（今后要翻出来，删掉这条即可） */
 #bgmBtn{position:absolute;right:8px;top:calc(46px + 16px*var(--k) + var(--riteShift,0px));z-index:40;width:34px;height:34px;
   display:flex;align-items:center;justify-content:center;background:#fff;
   border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
@@ -2259,7 +2269,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
    改成 block 容器 + 子项绝对定位，任何内核都按同一套坐标走。 */
 #turnBar{position:absolute;left:0;right:0;top:2px;transform:none;z-index:30;   /* ★ v694 上移 6px，与宿傩血条之间留出空隙 */
   display:flex;align-items:center;justify-content:center;gap:calc(6px*var(--k));
-  height:calc(27px*var(--k));pointer-events:none;width:100%;max-width:none;box-sizing:border-box;}
+  height:var(--tbH);pointer-events:none;width:100%;max-width:none;box-sizing:border-box;}   /* ★ v714 27 → var(--tbH) */
 /* ★ v694 倒计时框与宿傩血条之间留一点空隙 */
 #turnBar{margin-bottom:calc(3px*var(--k));}
 /* ★ v459 街道崩坏提示：倒计时正下方、黑白、小字、浅显现，不抢画面 */
@@ -2272,7 +2282,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 /* ★ v519 暂停键回到时间框左侧：左侧补白 = 跳过键宽 − 暂停键宽 26，使左右占位相等、时间框仍居中 */
 /* ★ v520d 跳过键 95→70（去掉「回合」二字），补偿同步 69→44 */
 #pauseBtn{pointer-events:auto;position:static;margin-left:calc(44px*var(--k));flex:0 0 auto;display:flex;align-items:center;justify-content:center;
-  width:calc(26px*var(--k));height:calc(26px*var(--k));background:#fff;color:var(--ink);
+  width:var(--tbH);height:var(--tbH);min-height:var(--tbH);background:#fff;color:var(--ink);   /* ★ v714 26 → var(--tbH) */
   border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer;}
 #pauseBtn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink);}
 #pauseBtn .ico{width:calc(12px*var(--k));height:calc(12px*var(--k));}
@@ -2299,7 +2309,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
   font-weight:800;font-size:calc(13px*var(--k));line-height:1.45;color:#111;text-align:left;
   box-shadow:4px 4px 0 var(--ink);display:none;}
 #pauseOv .plast.on{display:block;}
-#turnBar .tb{position:static;flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:2px;color:#111;
+#turnBar .tb{position:static;flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:2px;color:#111;min-height:var(--tbH);box-sizing:border-box;   /* ★ v714 */
   background:#fff;border:2px solid var(--ink);padding:2px 10px;box-shadow:2px 2px 0 var(--ink);white-space:nowrap;}
 #turnBar .tbar{width:100%;height:8px;border:2px solid var(--ink);background:#fff;overflow:hidden;}
 #turnBar .tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4ade80,#facc15 60%,#ef4444);}
@@ -2313,7 +2323,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
   white-space:nowrap;   /* ★ v520d 用户指定：去掉「回合」二字并保证单行，不再折成两行 */
   font-family:inherit;font-size:calc(11px*var(--k));font-weight:900;letter-spacing:1px;line-height:1.15;
   color:#111;background:#fff;border:2px solid var(--ink);padding:calc(4px*var(--k)) calc(9px*var(--k));
-  min-height:calc(28px*var(--k));box-shadow:2px 2px 0 var(--ink);cursor:pointer;
+  min-height:var(--tbH);box-shadow:2px 2px 0 var(--ink);cursor:pointer;   /* ★ v714 */
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;}
 #skipBtn small{font-size:calc(7.5px*var(--k));letter-spacing:.5px;opacity:.55;font-weight:900;}
 #skipBtn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink);}
@@ -2495,7 +2505,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
   border:calc(1.4px*var(--k)) solid #4a2b8a;background:#e6e1d5;
   transform:skewX(-12deg);transition:background .14s ease,box-shadow .14s ease;}
 .bar.adapt.pips i.on{background:linear-gradient(180deg,#c39bff,#6d3ee0);box-shadow:inset 0 calc(-1.4px*var(--k)) 0 rgba(0,0,0,.22);}
-.bar.adapt.pips b{position:static;transform:none;color:#3a2a5c;font-size:calc(9px*var(--k));font-weight:900;
+.bar.adapt.pips b{position:static;transform:none;color:#3a2a5c;font-size:calc(8px*var(--k));font-weight:900;   /* ★ v714 9 → 8 */
   margin-left:calc(4px*var(--k));white-space:nowrap;}
 .hud .row.merged .bar.adapt.pips{flex:0 0 auto;min-width:0;}
 .hud .row.merged .bar.hp{flex:1 1 auto;min-width:0;}
@@ -4508,6 +4518,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
 
     <!-- ★ v666 咒力操控（防御技 30% 触发） -->
     <div id="trueFocus" aria-hidden="true"></div>
+    <div id="suku2Cine"><img id="suku2Art" alt=""></div>
     <div id="ceCtl">
       <div class="ccDim"></div>
       <div class="ccHead"><b>咒力操控</b><i>6.5 秒内按顺序点出「人外魔境」或「新宿决战」任意一组<br>点错 −0.5 秒 · 成功 +1 行动力</i></div>
@@ -4936,6 +4947,7 @@ fugaFlame:'assets/5018beb8dcce.webp',   /* ★ v75 宿傩「开」火焰图（�
   eight:'assets/93b6a72726bd.webp',
   kashimo:'assets/0ba52cb455d8.webp',
   kashAmber:'assets/87957513db75.webp',
+  k699suku2:'assets/bff93ffc3c4a.png',   /* ★ v714 二阶段聚焦图（去绿底） */
   kashBeast:'assets/adc227491bcc.webp',   /* ★v39 幻兽琥珀形态：亮度抠图+反解混色+白逆光晕，水印已抹 */
   k699amw:'assets/e7a26d5306a5.png',       /* ★ v713 幻兽琥珀字样（左下角，白字紫边） */
   k699jutsu:'assets/e57a234ffbcd.png',   /* ★ v713 術式解放字样（右上角，白字紫边） */
@@ -9882,6 +9894,24 @@ function drawAgyoBody(){
 
 /* ★ 宿傩显现原身（四臂二面）：生命值全满 + 压制力提升。
    原作里他是被逼到极限，才会舍弃伏黑惠的肉体、现出真正的形态。 */
+/* ★ v714 用户指定：宿傩二阶段聚焦 —— 全场黑幕，立绘从画面中间底部向上滑到中心，
+   随后黑幕收起、二阶段立绘出现、游戏继续。 */
+var _suku2At=0;
+function playSuku2Cine(){
+  try{
+    _suku2At=performance.now();
+    const box=document.getElementById('suku2Cine'), im=document.getElementById('suku2Art');
+    if(!box||!im) return;
+    if(!im.getAttribute('src') || im.getAttribute('src')==='') im.src=IMG.k699suku2;
+    box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
+    setTimeout(function(){
+      try{ box.style.transition='opacity .26s ease'; box.style.opacity='0'; }catch(e){}
+      setTimeout(function(){
+        try{ box.classList.remove('on'); box.style.opacity=''; box.style.transition=''; }catch(e){}
+      }, 300);
+    }, 1500);
+  }catch(e){}
+}
 function sukunaTrueForm(){
   /* ★ 以前这里要求 phase==='fight'：一旦琥珀打出的同一瞬间角色也倒下（phase 已变成 'over'），
      整段原身演出就被吞掉 —— 玩家看到的就是「琥珀放完，宿傩什么都没变」。
@@ -9904,6 +9934,7 @@ function sukunaTrueForm(){
   try{ S.hitStop=Math.max(S.hitStop||0,0.26); }catch(e){}
   /* ★ v669 用户指定：原身出场加聚焦 —— 四周压暗、视线锁在他身上 */
   try{ const _tf=document.getElementById('trueFocus'); if(_tf){ _tf.classList.remove('on'); void _tf.offsetWidth; _tf.classList.add('on'); } }catch(e){}
+  try{ playSuku2Cine(); }catch(e){}   /* ★ v714 全场黑幕 + 立绘上滑 */
   try{ say('sys','★ 时间暂停 —— 宿傩正在舍弃伏黑惠的肉体。'); }catch(e){}
   /* 立绘万一没加载成功（移动端内存吃紧时会丢），这里再补一次 */
    if(!IMGS.sukuTrue&&IMG.sukuTrue){ setTimeout(function(){ try{ loadRGBA('sukuTrue',IMG.sukuTrue); }catch(e){} },80); }   /* ★ v662 兜底解码改到下一拍，别在转场帧同步烤 tint */
@@ -15718,7 +15749,8 @@ function speedLines(alpha){
 let _itaDomBaked=null, _itaDomBakedKey='';
 function itaDomBaked_(){
   const im=IMGS.itaDomBg; if(!im) return null;
-  const key=W+'|'+H+'|'+SC.toFixed(3)+'|'+GY.toFixed(1)+'|'+PERF+'|'+DPR;
+  const _lv=(typeof streetLv==='function')?streetLv():0;
+  const key=W+'|'+H+'|'+SC.toFixed(3)+'|'+GY.toFixed(1)+'|'+PERF+'|'+DPR+'|d'+_lv;   /* ★ v714 破坏等级进缓存键 */
   if(_itaDomBaked && _itaDomBakedKey===key) return _itaDomBaked;
   let c, g;
   try{
@@ -16123,8 +16155,62 @@ function getCurseGlyph(){
   return null;
 }
 let _bgStatic=null,_bgStaticKey='';
+/* ★ v714 用户指定：破坏阶段背景走「程序化叠加」—— 按街景破坏等级（0~4）在已经铺好的
+   街景上直接画裂缝、碎石堆、楼体缺口、烟尘，最高级再整体压一层灰。
+   全部烘焙进 bgStatic 的离屏画布，每帧只多一次 drawImage，不掉帧。 */
+function bakeDamage(g,lv,W,H,SC){
+  if(!lv) return;
+  const gy=H*0.62;
+  let seed=97+lv*137;
+  const rnd=function(){ seed=(seed*9301+49297)%233280; return seed/233280; };
+  g.save();
+  /* 地面裂缝 */
+  g.strokeStyle='rgba(20,16,12,'+(0.55+0.07*lv).toFixed(2)+')';
+  g.lineWidth=Math.max(1.4,2.1*SC);
+  for(let i=0;i<lv*5;i++){
+    let x=W*rnd(), y=gy+H*0.02+rnd()*H*0.30;
+    g.beginPath(); g.moveTo(x,y);
+    for(let k=0;k<4;k++){ x+=(rnd()-0.5)*W*0.10; y+=(rnd()-0.28)*H*0.05; g.lineTo(x,y); }
+    g.stroke();
+  }
+  /* 碎石堆 */
+  g.fillStyle='rgba(28,24,20,'+(0.30+0.07*lv).toFixed(2)+')';
+  for(let i=0;i<lv*10;i++){
+    const bw=W*(0.02+rnd()*0.05), bh=H*(0.012+rnd()*0.03);
+    const x=W*rnd(), y=gy+H*(0.02+rnd()*0.30);
+    g.beginPath(); g.moveTo(x,y); g.lineTo(x+bw*0.32,y-bh); g.lineTo(x+bw*0.72,y-bh*0.86); g.lineTo(x+bw,y-bh*0.12); g.lineTo(x+bw*0.94,y); g.closePath(); g.fill();
+  }
+  /* 楼体缺口（用纸色「挖」掉一块，模拟塌了一角） */
+  if(lv>=2){
+    g.fillStyle='rgba(247,244,238,.80)';
+    g.lineWidth=Math.max(1,1.2*SC);
+    g.strokeStyle='rgba(30,26,22,.45)';
+    for(let i=0;i<lv*2;i++){
+      const x=W*((i%2)?(0.60+rnd()*0.34):(0.04+rnd()*0.30));
+      const y=H*(0.10+rnd()*0.28);
+      const w=W*(0.045+rnd()*0.075), h=H*(0.07+rnd()*0.14);
+      g.beginPath();
+      g.moveTo(x,y); g.lineTo(x+w,y+h*0.32); g.lineTo(x+w*0.78,y+h); g.lineTo(x,y+h*0.66);
+      g.closePath(); g.fill(); g.stroke();
+    }
+  }
+  /* 烟尘 */
+  if(lv>=3){
+    for(let i=0;i<6;i++){
+      const cx=W*rnd(), cy=H*(0.16+rnd()*0.34), r=H*(0.05+rnd()*0.09);
+      const rg=g.createRadialGradient(cx,cy,r*0.2,cx,cy,r);
+      rg.addColorStop(0,'rgba(104,96,88,'+(0.20+0.05*lv).toFixed(2)+')');
+      rg.addColorStop(1,'rgba(118,110,102,0)');
+      g.fillStyle=rg; g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.fill();
+    }
+  }
+  /* 最高级整体压灰 */
+  if(lv>=4){ g.fillStyle='rgba(56,50,44,.10)'; g.fillRect(0,0,W,H); }
+  g.restore();
+}
 function bgStatic(){
-  const key=W+'|'+H+'|'+SC.toFixed(3)+'|'+GY.toFixed(1)+'|'+PERF+'|'+DPR;
+  const _lv=(typeof streetLv==='function')?streetLv():0;
+  const key=W+'|'+H+'|'+SC.toFixed(3)+'|'+GY.toFixed(1)+'|'+PERF+'|'+DPR+'|d'+_lv;   /* ★ v714 破坏等级进缓存键 */
   if(_bgStatic&&_bgStaticKey===key) return _bgStatic;
   const c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(W*DPR*PERF)); c.height=Math.max(1,Math.round(H*DPR*PERF));
@@ -16163,6 +16249,7 @@ function bgStatic(){
   _bgFade.addColorStop(1,'rgba(247,244,238,0.9)');
   g.fillStyle=_bgFade; g.fillRect(0,H*0.90,W,H*0.10);
   g.restore();
+  try{ bakeDamage(g,_lv,W,H,SC); }catch(e){}   /* ★ v714 按破坏等级把背景画坏 */
   _bgStatic=c; _bgStaticKey=key; return c;
 }
 /* ★ v444 用户指定：领域对拼的「气流冲击」——
@@ -16745,7 +16832,7 @@ var PUP={
   /* 68虎杖（兜帽遮头，无头发可动 ⇒ 只做双手；左右幅度 lr 0.4 收敛） */
   /* ★ v713 用户指定：只保留兜帽的飘动 —— 去掉双手摆动（hands 清空），
      整体轻摆由「左右」改成「上下」（lr:0 关横向、bobY 给纵向），幅度比 4px 再收一档。 */
-  ita68feather:{sl:[136,84,136], amp:1.6, handAmp:0, hairSpd:0.55, lr:0, bobY:3,
+  ita68feather:{sl:[136,84,136], amp:1.6, handAmp:0, hairSpd:0.55, lr:1.3, bobY:0,   /* ★ v714 左右约 2px（dw*0.005*1.3） */
                 hair:{x0:0.28,x1:0.70,tipsY:0.02,pivotY:0.22},
                 hands:[]},
   /* 日车宽见：常姿持槌双手 / 处刑人形态（右侧竖排字在保护区外） */
@@ -17736,7 +17823,7 @@ function drawIta68Art(){
   const gx=GX(), gy=GY, scv=SC;
   /* ★ v683 用户指定：68 待机由「上下浮动」改为「左右轻微浮动」（幅度 4px，比原来 5px 更收敛）。
      仅在「非黑闪窗口 / 非穿血窗口 / 非瞬身中」叠加，避免干扰既有校准位。 */
-  const _idleBob=(!_bfW&&!_ch&&(!('number'===typeof S.i68DashAt)||((_now-S.i68DashAt)/1000)>=(S.i68DashDur||1.15)))?(Math.sin(S.t*1.9)*2*scv):0;   /* ★ v713 左右浮动 4px → 上下 2px */
+  const _idleSway=(!_bfW&&!_ch&&(!('number'===typeof S.i68DashAt)||((_now-S.i68DashAt)/1000)>=(S.i68DashDur||1.15)))?(Math.sin(S.t*1.9)*2*scv):0;   /* ★ v714 待机轻摆：左右 2px */
   /* ★ v597 黑闪瞬身：0~0.20 突进、0.20~0.64 定在宿傩身前、0.64~0.88 回位 */
   let _dx=0, _sc=1;
   const _dd=S.i68DashDur||1.15;
@@ -17758,7 +17845,7 @@ function drawIta68Art(){
   /* ★ v596e 与宿傩同高、同脚底基线（GY）：drawImage 顶部=gy-hh、底部=gy
      ★ v599 用户指定：穿血时立绘不再站在原位，而是落到放射图案里那个虚化人形的座位上（红圈处） */
   const hh=sukHeight()*(_ch?0.738:(_bfW?0.92:1)), ww=hh*(im.width/im.height);   /* ★ v649 穿血漫画图案 0.9×（0.82→0.738） */   /* ★ v612 穿血立绘 0.82 */   /* ★ v604 黑闪立绘略小 */
-  let ax=gx-ww/2-10*scv+_dx, ay=gy-hh+(_pup68?0:_idleBob);   /* ★ v713 待机浮动改纵向 */   /* ★ v683 待机改左右轻微浮动；★ v689 接木偶后交由 pupDraw（lr 0.4） */
+  let ax=gx-ww/2-10*scv+_dx+(_pup68?0:_idleSway), ay=gy-hh;   /* ★ v714 轻摆回左右 */   /* ★ v713 待机浮动改纵向 */   /* ★ v683 待机改左右轻微浮动；★ v689 接木偶后交由 pupDraw（lr 0.4） */
   /* ★ v652 穿血：立绘留在自己的站位上 —— 图案的放射中心与空洞都按 i68HeroBox 对齐，
      挪到别处会被图案整个盖住（用户报「立绘看不见」）。 */
   if(_ch){ ax+=16*scv; ay=(gy-sukHeight()*0.5)-hh*0.5-10*scv; }   /* ★ v653 用户指定：立绘再往右上少许 */
@@ -25995,7 +26082,7 @@ function btnLabel(v){ return (typeof v==='function')?v(S):v; }
    五条悟本人的「你才是挑战者」下移到 HERO_LINES.gojo，由玩家真的选到他时才说。
    FIRST_OPEN 由 start() 置位，第一位术师登场发言时消费一次即清空（换人不重播）。 */
 const OPENING=[
-  ['narr','旁白：时间来到十二月二十四日。史上最强咒术师五条悟，与诅咒之王两面宿傩的决战，在新宿正式拉开序幕。'],
+  ['narr','旁白：时间来到十二月二十四日。与诅咒之王两面宿傩的决战，在新宿正式拉开序幕。'],
   ['suku','「来吧——让我看看，你们能撑到第几棒。」'],
   ['sys','宿傩生命首次跌破 100 后召唤魔虚罗——同一技能第 2 次伤害 80%、第 3 次起 50%（最低五成）；击破后适应条归零，但已适应的招式仍减伤，宿傩改为解析对手、越打越疼。']
 ];
