@@ -1602,7 +1602,7 @@ html.rot .hud.bottom,html.land .hud.bottom{padding-bottom:0;}   /* ★ v757 */
   position:absolute;bottom:calc(92px + 26px*var(--k));
   /* ★ v750 用户反馈：换行后末行太短、右侧留白浪费 —— 用 fit-content + text-wrap:balance
      让浏览器把各行长度摊匀，容器跟着最长行收，不再固定顶在 max-width 上。 */
-  width:fit-content;max-width:min(94%,760px);text-wrap:balance;
+  width:fit-content;max-width:min(94%,760px);   /* ★ v770 宽度改由 shrinkBubbleWidth() 精确计算 */
   white-space:normal;overflow-wrap:anywhere;
   background:#fff;border:3px solid var(--ink);border-radius:4px;
   padding:calc(7px*var(--k)) calc(12px*var(--k));
@@ -1656,7 +1656,7 @@ html.rot .hud.bottom,html.land .hud.bottom{padding-bottom:0;}   /* ★ v757 */
 /* ★ v391 鹿紫云一：2 号位不再是「无防御」——改成非防御型的「电荷放出」（耗尽电荷换取伤害与一回合电场）。
    仍然没有任何格挡／治疗技能，无防御的设计取向不变，所以整格隐藏的规则一并移除。 */
 body.kashimo-noGuard #pad .btn[data-act="guard"]{}
-#pad{display:flex;gap:calc(9px*var(--k));padding:calc(6px*var(--k)) 12px calc(8px*var(--k));   /* ★ v767 与血条之间 6px×缩放 */   /* ★ v533 11→4 */
+#pad{display:flex;gap:calc(9px*var(--k));padding:calc(10px*var(--k)) 12px calc(8px*var(--k));   /* ★ v770 与血条之间 10px×缩放 */   /* ★ v533 11→4 */
   z-index:7;position:relative;}
 /* ★ v78 五条悟有 5 个按钮：略微收紧字号与间距，避免手机端挤爆 */
 #pad.five{gap:calc(6px*var(--k));padding-left:8px;padding-right:8px;}
@@ -6084,6 +6084,31 @@ function sayScreenBlocked(){
   }catch(e){ return true; }
   return false;
 }
+/* ★ v770 用户反馈：气泡换行后右侧留一大片空白。
+   CSS 做不到「换行后容器自动收到最宽行宽度」（max-content 会一直撑到上限）。
+   这里用二分法找「行数不变的最小宽度」，每次气泡更新只跑十几次 reflow，频率很低可忽略。 */
+function shrinkBubbleWidth(){
+  try{
+    const b=(typeof bubble!=='undefined')?bubble:document.getElementById('bubble');
+    if(!b) return;
+    b.style.width='';
+    const cs=getComputedStyle(b);
+    const lh=parseFloat(cs.lineHeight)||20;
+    const h1=b.offsetHeight;
+    if(!h1) return;
+    /* 单行：不动（已经是最窄） */
+    if(h1<=lh*1.45) return;
+    const maxW=b.getBoundingClientRect().width;
+    if(!(maxW>0)) return;
+    let lo=Math.max(90,maxW*0.30), hi=maxW;
+    for(let i=0;i<12 && hi-lo>1.5;i++){
+      const mid=(lo+hi)/2;
+      b.style.width=mid+'px';
+      if(b.offsetHeight>h1+0.5) lo=mid; else hi=mid;
+    }
+    b.style.width=Math.ceil(hi+0.5)+'px';
+  }catch(e){}
+}
 function flushSay(){
   /* ★ v666 跨界面兜底：不在战斗里就一律收掉排队与正在显示的气泡 */
   try{ if(sayScreenBlocked()){ clearSayNow(true); return; } }catch(e){}
@@ -6120,7 +6145,9 @@ function flushSay(){
       }else{
         bubble.innerHTML='<span class="who '+info[1]+'">'+info[0]+'</span><span class="txt">'+txt+'</span>';
       }
-      void bubble.offsetWidth; bubble.classList.add(ent);
+      void bubble.offsetWidth;
+      try{ shrinkBubbleWidth(); }catch(e){}   /* ★ v770 换行后收宽 */
+      bubble.classList.add(ent);
       pushLog(info[0],info[1],txt);
     };
     if(bubble.__live){
