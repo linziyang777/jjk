@@ -1407,7 +1407,7 @@ html.rot #resultScreen .srvCard,html.land #resultScreen .srvCard{padding:9px 11p
 /* ★ v232 「苍·拳」形态：技能框改青底 + 蓝粗线，与「苍」的白底墨线一眼可分 */
 #pad .btn.b-fist{
   background:linear-gradient(180deg,#f2fbff 0%,#d5efff 100%);
-  border-color:#0b4a6b;box-shadow:4px 4px 0 #0b4a6b;
+  border-color:var(--ink);box-shadow:5px 5px 0 var(--ink);   /* ★ v751 统一黑边 */
 }
 #pad .btn.b-fist .ico{color:#0b6f9e;}
 #pad .btn.b-fist small{color:#0b4a6b;opacity:.85;}
@@ -1688,10 +1688,18 @@ body.kashimo-noGuard #pad .btn[data-act="guard"]{}
 #pad.locked .btn small{opacity:.55;}
 #pad.locked .btn .ico{opacity:.7;}
 .btn.b-hollow{background:#f0e9ff;}
+/* ★ v751 用户指定：术式顺转·苍 也用苍拳那套蓝底，只是边框黑 */
+.btn.b-cang{background:linear-gradient(180deg,#f2fbff 0%,#d5efff 100%);color:#0b4a6b;border-color:var(--ink);}
+.btn.b-cang .ico{color:#0b6f9e;}
+.btn.b-cang small{color:#0b4a6b;opacity:.85;}
+/* ★ v751 用户指定：术式顺转·苍 也用苍拳那套蓝底，只是边框黑 */
+.btn.b-cang{background:linear-gradient(180deg,#f2fbff 0%,#d5efff 100%);color:#0b4a6b;border-color:var(--ink);}
+.btn.b-cang .ico{color:#0b6f9e;}
+.btn.b-cang small{color:#0b4a6b;opacity:.85;}
 /* ★ v732 用户指定：鹿紫云一技能框里的电荷计数小字改紫色 */
 .btn.kash-charge small{color:#9b4dff !important;font-weight:900;text-shadow:0 1px 0 rgba(255,255,255,.5);}
 /* ★ v731 用户指定：乙骨「领域·真赝相爱」整框粉紫（参考五条悟 hollow 样式，但做成实色渐变） */
-.btn.b-yuta{background:linear-gradient(180deg,#f3e3ff 0%,#c9a2f5 100%);color:#6b21a8;   /* ★ v744 文字改粉紫 */
+.btn.b-yuta{background:linear-gradient(180deg,#f3e3ff 0%,#c9a2f5 100%);color:#6b21a8;border-color:var(--ink) !important;box-shadow:5px 5px 0 var(--ink);   /* ★ v751 黑边 */
   box-shadow:4px 4px 0 var(--ink),inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -4px 0 rgba(88,28,135,.16);}
 .btn.b-yuta small{opacity:.95;color:#7e22ce;}
 .btn.b-yuta .ico{color:#7c3aed;filter:drop-shadow(0 1px 0 rgba(60,20,90,.35));}
@@ -2495,15 +2503,15 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 @media (max-width:430px){#dmSeal{display:none;}}
 
 /* ---------- 束缚按钮 ---------- */
-.btn.b-vow{flex:0.74;background:#fff2f2;border-color:var(--red);color:var(--red);}
+.btn.b-vow{flex:0.74;background:#fff2f2;border-color:var(--ink);color:var(--red);}   /* ★ v751 白红底＋黑边 */
 .btn.b-vow small{opacity:.75;}
 .btn.vowed{background:var(--red);color:#fff;}
 /* ★ v748 用户指定：「全功率·咒力放出」必须整框粉紫（含标题字）——
    .btn.b-vow 定义在本条之后会盖掉 .b-yuta，这里用更高特异度强制覆盖 */
-.btn.b-vow.b-yuta{background:linear-gradient(180deg,#f3e3ff 0%,#c9a2f5 100%) !important;
-  border-color:#a855f7 !important;color:#6b21a8 !important;}
-.btn.b-vow.b-yuta small{color:#7e22ce !important;opacity:.95 !important;}
-.btn.b-vow.b-yuta .ico{color:#7c3aed !important;filter:drop-shadow(0 1px 0 rgba(60,20,90,.3));}
+.btn.b-vow.b-release{background:linear-gradient(180deg,#f3e3ff 0%,#c9a2f5 100%) !important;
+  border-color:var(--ink) !important;color:#6b21a8 !important;box-shadow:5px 5px 0 var(--ink) !important;}
+.btn.b-vow.b-release small{color:#7e22ce !important;opacity:.95 !important;}
+.btn.b-vow.b-release .ico{color:#7c3aed !important;filter:drop-shadow(0 1px 0 rgba(60,20,90,.3));}
 .btn.vowed small{opacity:.9;}
 
 /* ---------- 「龙鳞」仪式条 ---------- */
@@ -25525,8 +25533,11 @@ function syncHud(){
       b.innerHTML+=vowSwapSpanHtml();
     }
     if(b.__vsw!==md){ b.__vsw=md; b.classList.toggle('vowSwapOn',true); }
+    /* ★ v751 修：原来只在状态变化时 toggle，切到别的角色后 b-yuta 会残留 ⇒ 别人的立束缚也变紫。
+       这里每帧按当前角色强制同步，并且改用独立类 b-release。 */
     const _py=(md===0);
-    if(b.__yutaRel!==_py){ b.__yutaRel=_py; b.classList.toggle('b-yuta',_py); }
+    b.classList.toggle('b-release',_py);
+    b.classList.remove('b-yuta');
   }
   else if(a==='vow' && S.hero!=='ita68'){
       /* ★ v593 用户指定：领域解锁看「黑闪」（itaDomOk），第 4 键显示哪种形态看切换角标模式 */
@@ -25535,6 +25546,7 @@ function syncHud(){
       /* ★ v100 key 必须含角色/已用/熔断状态：否则切换角色后 b.__lbl 不变，旧角色的小字残留（误显「本局已立束缚」） */
       const vAllUsed=(VOWS_BY_HERO[S.hero]||VOWS_BY_HERO.gojo).every(v=>S.vowUsedHeroes[S.hero+'|'+v.id]);
       const k=itaDom?('itaD'+(itaFull?'1':'0')):('vow'+S.hero+(vAllUsed?'F':'')+(S.vowTurn===S.turnN?'U':''));   /* ★ v105 束缚不受熔断影响 */
+      b.classList.remove('b-release','b-yuta');   /* ★ v751 非乙骨放出态一律摘干净 */
       if(b.__lbl!==k){
         b.__lbl=k;
         b.innerHTML= itaFull
