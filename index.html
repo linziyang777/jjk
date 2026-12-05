@@ -2087,18 +2087,19 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 }
 
 /* ---------- ★ v666 咒力操控（防御技 30% 触发的小游戏） ---------- */
-#ceCtl{position:absolute;inset:0;z-index:36;display:none;pointer-events:none;--ccTop:46px;}
+#ceCtl{position:absolute;inset:0;z-index:28;display:none;pointer-events:none;--ccTop:46px;}   /* ★ v721 低于暂停遮罩(29)，不再凌驾于暂停界面 */
 #ceCtl.on{display:block;}
 #ceCtl .ccDim{position:absolute;inset:0;
   background:radial-gradient(ellipse 88% 80% at 50% 52%,rgba(4,5,12,.70) 0%,rgba(2,3,8,.85) 70%,rgba(1,2,6,.92) 100%);}
 #ceCtl .ccHead{position:absolute;left:0;right:0;top:calc(var(--ccTop) + 1px);text-align:center;}
-#ceCtl .ccHead b{display:block;font-size:calc(20px*var(--k));font-weight:900;letter-spacing:.18em;color:#eaf7ff;
+#ceCtl .ccHead b{display:block;font-size:calc(27px*var(--k));   /* ★ v721 20 → 27 */font-weight:900;letter-spacing:.18em;color:#eaf7ff;
   text-shadow:0 0 12px rgba(59,130,246,.9),2px 2px 0 #000;
   text-shadow:0 0 10px rgba(56,189,248,.75),2px 2px 0 #000,0 0 20px rgba(0,0,0,.95);}
-#ceCtl .ccHead i{display:block;font-style:normal;font-size:calc(12.5px*var(--k));font-weight:900;letter-spacing:.6px;
-  color:#fff;opacity:.58;margin-top:2px;text-shadow:1px 1px 0 #000,0 0 10px rgba(0,0,0,.95);}
-#ceCtl .ccTarget{position:absolute;left:0;right:0;top:calc(var(--ccTop) + 32px);text-align:center;
-  font-size:calc(12.5px*var(--k));font-weight:900;letter-spacing:6px;color:#fff;
+#ceCtl .ccHead i{display:block;font-style:normal;font-size:calc(15.5px*var(--k));font-weight:900;letter-spacing:.5px;
+  color:#fff;opacity:.86;margin-top:5px;   /* ★ v721 12.5 → 15.5、提亮 */text-shadow:1px 1px 0 #000,0 0 10px rgba(0,0,0,.95);}
+#ceCtl .ccTarget{position:absolute;right:calc(3% + env(safe-area-inset-right));left:auto;top:calc(var(--ccTop) + 2px);
+  text-align:right;max-width:46%;
+  font-size:calc(17px*var(--k));font-weight:900;letter-spacing:4px;color:#fff;   /* ★ v721 12.5 → 17，并挪到右上角 */
   text-shadow:2px 2px 0 #000,0 0 14px rgba(0,0,0,.95);}
 #ceCtl .ccTarget span{opacity:.24;transition:opacity .1s linear,color .1s linear;}
 /* ★ v685 目标条分两行（两组各一行），任一行攒满即通过 */
@@ -2106,12 +2107,12 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 #ceCtl .ccTarget .ccLine+.ccLine{opacity:.86;}
 #ceCtl .ccTarget span.done{opacity:1;color:#9ec7ff;text-shadow:0 0 12px rgba(59,130,246,.95),2px 2px 0 #000;}
 #ceCtl .ccTarget span.now{opacity:1;color:#ffe9a8;text-shadow:0 0 14px rgba(245,197,66,.95),2px 2px 0 #000;}
-#ceCtl .ccBar{position:absolute;left:27%;right:27%;top:calc(var(--ccTop) + 57px);height:4px;
+#ceCtl .ccBar{position:absolute;left:33%;right:33%;top:calc(var(--ccTop) + 62px);height:5px;   /* ★ v721 跟着下移加粗 */
   background:rgba(255,255,255,.13);overflow:hidden;}
 #ceCtl .ccBar i{display:block;height:100%;width:100%;
   background:linear-gradient(90deg,rgba(56,189,248,.5),rgba(172,232,255,.95));
   box-shadow:0 0 10px rgba(56,189,248,.85);}
-#ceCtl .ccField{position:absolute;left:1%;right:1%;top:calc(var(--ccTop) + 66px);bottom:24%;}
+#ceCtl .ccField{position:absolute;left:1%;right:1%;top:calc(var(--ccTop) + 74px);bottom:24%;}   /* ★ v721 */
 /* ★ v666b 去方框：只留字＋重阴影，靠旋转／斜切／大小／透明度做出「乱」的手感 */
 #ceCtl .ccChip{position:absolute;pointer-events:auto;cursor:pointer;line-height:1;font-weight:900;
   color:#fff;background:none;border:0;padding:0;
@@ -2136,7 +2137,14 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 /* ★ v714 宿傩二阶段聚焦：全场黑幕 + 立绘从画面中间底部向上有力滑出到中心，随后淡出、二阶段立绘出现 */
 #suku2Cine{position:absolute;inset:0;z-index:46;background:#000;display:none;overflow:hidden;}
 #suku2Cine.on{display:block;}
-#suku2Cine img{position:absolute;left:50%;bottom:-105%;transform:translateX(-50%);height:88%;width:auto;will-change:bottom,opacity;}
+#suku2Cine img{position:absolute;left:50%;bottom:-105%;transform:translateX(-50%);height:88%;width:auto;will-change:bottom,opacity;
+  /* ★ v723 用户指定：四边缘虚化（上下左右各留 7% 羽化带） */
+  -webkit-mask-image:linear-gradient(to right,rgba(0,0,0,0) 0%,#000 7%,#000 93%,rgba(0,0,0,0) 100%),
+    linear-gradient(to bottom,rgba(0,0,0,0) 0%,#000 6%,#000 94%,rgba(0,0,0,0) 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,rgba(0,0,0,0) 0%,#000 7%,#000 93%,rgba(0,0,0,0) 100%),
+    linear-gradient(to bottom,rgba(0,0,0,0) 0%,#000 6%,#000 94%,rgba(0,0,0,0) 100%);
+  mask-composite:intersect;}
 #suku2Cine.on img{animation:suku2Rise .85s cubic-bezier(.14,.92,.18,1) forwards;}
 @keyframes suku2Rise{0%{bottom:-105%;opacity:.2}10%{opacity:1}100%{bottom:8%;opacity:1}}
 #trueFocus{position:absolute;inset:0;z-index:14;pointer-events:none;opacity:0;
@@ -11686,6 +11694,8 @@ function startCeCtl(cb){
   if(!el||!f){ if(typeof cb==='function') cb(false); return; }
   ceCtlAbort();
   S.ceCtl={on:true,t:0,cb:(typeof cb==='function')?cb:null,g1:{},g2:{}};
+  /* ★ v721 用户指定：小游戏一开始就把整局冻住 —— 回合读秒、宿傩动作、特效全部停，结束再继续 */
+  try{ if(!S.paused){ S.__ceCtlPaused=1; S.paused=true; } }catch(e){}
   const tg=document.getElementById('ccTarget');
   /* ★ v685 目标条改成两行，两组各自点亮；随便攒满哪一行都算过 */
   if(tg) tg.innerHTML=
@@ -11779,6 +11789,7 @@ function ceCtlFinish(ok){
   const c=S&&S.ceCtl; if(!c||!c.on) return;
   const cb=c.cb;
   c.on=false; c.cb=null;
+  try{ if(S.__ceCtlPaused){ S.__ceCtlPaused=0; S.paused=false; } }catch(e){}   /* ★ v721 解冻 */
   try{ const el=document.getElementById('ceCtl'); if(el) el.classList.remove('on'); }catch(e){}
   try{ const f=document.getElementById('ccField'); if(f) f.innerHTML=''; }catch(e){}
   if(ok){
@@ -14921,11 +14932,26 @@ function dmSpawn(){
     }catch(e){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },dur); }
   }catch(e){}
 }
+/* ★ v722 用户要求：把玩家浏览器里存着的弹幕记录上传回后台，用来复原被清掉的留言。
+   每天最多一次，失败静默；只上传文字与时间，不带任何设备标识。 */
+function dmUploadOnce(){
+  try{
+    const a=dmLogLoad(); if(!a || !a.length) return;
+    const K='jjk_dm_up_at';
+    const last=+(localStorage.getItem(K)||0);
+    if(Date.now()-last < 86400000) return;
+    localStorage.setItem(K, String(Date.now()));
+    const body=JSON.stringify(a.map(function(x){ return {m:(x&&x.m)||'', t:(x&&x.t)||0}; }));
+    fetch(apiBase()+'/api/msgs/import?key=shinjuku'+apiSc(), {method:'POST',headers:{'content-type':'application/json'},body:body,cache:'no-store'})
+      .catch(function(){});
+  }catch(e){}
+}
 function dmStart(){
   try{
     const layer=dmEnsure(); if(!layer||!DM.on) return;
     layer.style.display="block";
     dmLogSeed();                       /* ★ v679 先把本地记录的弹幕铺进池子（离线也有内容） */
+    dmUploadOnce();                    /* ★ v722 顺手把本地记录回传一次到后台（找回丢过的留言） */
     if(Date.now()-DM.lastFetch>60000) dmFetch();
     /* ★ v674 轻量实时：弹幕开着就每 1.6s 拉一次；★ v679 连不上时降到 6s，别一直空转 */
     clearInterval(DM.pollTimer);
@@ -17344,7 +17370,7 @@ function drawSukuna(){
   const tfNow=!!S.trueForm;
   /* ★ v291 附身形态召唤式神 ⇒ 换成「召唤立绘」，式神全灭才恢复（原身形态不受影响） */
   if(S.sukuSummonForm && (S.mahaDead||!S.maha) && !S.agyo) S.sukuSummonForm=false;
-  let cut=(tfNow&&IMGS.sukuTrue)?IMGS.sukuTrue
+  let cut=(tfNow&&IMGS.sukuTrue)?smartFeather(IMGS.sukuTrue)   /* ★ v723 二阶段立绘四边缘虚化 */
     :((S.sukuSummonForm&&IMGS.sukuSummon)?IMGS.sukuSummon:IMGS.suku);
   let pupKey=(tfNow&&IMGS.sukuTrue)?'sukuTrue':((S.sukuSummonForm&&IMGS.sukuSummon)?'sukuSummon':'suku');   /* ★ v688 木偶动画接入点 */
   /* ★ v305 用户指定：伏魔御厨子展开期间换成「领域姿」（一阶段／二阶段各一张，绿幕已抠、边缘已羽化） */
@@ -30126,6 +30152,7 @@ function loop(now){
       S.timeScale=S.slowT<=0?1:slowWarp(S.slowT,S.slowDur);   /* ★ v524 三段变速曲线 */
     }
   }catch(e){ frameErr('clock',e); }
+  try{ if(S.ceCtl && S.ceCtl.on) ceCtlTick(rdt); }catch(e){}   /* ★ v721 冻住世界时小游戏照样走表 */
   try{ update(rdt*(S.hitStop>0?1:(S.timeScale||1))); }catch(e){ frameErr('update',e); }
   try{ riteBreakTick(); }catch(e){ frameErr('rite',e); }
   try{ syncPadState(); }catch(e){ frameErr('pad',e); }
