@@ -2028,7 +2028,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 #itaDomIn.txtOnly .idiTxt b,#itaDomIn.txtOnly .idiTxt i{display:none;}
 /* ★ v734 用户指定：改用「领域展开」字图，渐显淡入 */
 #itaDomIn.txtOnly.on .idiTxt img{animation:idiWord 2s ease-out forwards;}   /* ★ v738 只对非虎杖生效，2 秒 */
-@keyframes idiWord{0%{opacity:0;transform:scale(.94)}12%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}100%{opacity:0}}   /* ★ v737 点击即现，保持到 1.7s，2s 收尾 */
+@keyframes idiWord{0%{opacity:0;transform:scale(.94)}12%{opacity:.9;transform:scale(1)}86%{opacity:.9;transform:scale(1)}100%{opacity:0}}   /* ★ v747 整体透明度 0.9 */   /* ★ v737 点击即现，保持到 1.7s，2s 收尾 */
 #itaDomIn .idiTxt b{display:block;font-size:clamp(24px,6.8vw,48px);letter-spacing:10px;margin:4px 0 3px;}
 #itaDomIn .idiTxt i{display:block;font-style:normal;font-size:clamp(9px,2.4vw,13px);opacity:.85;letter-spacing:3px;}
 @keyframes idiTxt{0%,30%{opacity:0}42%{opacity:1}78%{opacity:1}96%{opacity:0}}
@@ -11626,7 +11626,14 @@ function sukunaAttack(){
       fxText(GX()+rnd(-12,12),GY-170*SC,'-'+heroLoss(d),'#111',false,0,{dmg:true});
       fxShards(GX()+20*SC,GY-130*SC,'163,38,45',false);
       SFX.hurt(); shake();
-      say('suku',pick(['「太慢了。」','「你不过是生在没有我的时代的，凡夫。」','「斩。」','「就这样？」']));
+      /* ★ v747 用户指定：和 68 虎杖对战时不能再说「容器／生在没有我的时代」那套 —— 他不是容器，是练了六十八年的人 */
+      if(S.hero==='ita68'){
+        say('suku',pick(['「六十八年……还站着啊。」','「那就让我看看，你这六十八年练出了什么。」','「斩。」','「不够。」']));
+      }else if(S.hero==='gojo'){
+        say('suku',pick(['「太慢了。」','「你不过是生在没有我的时代的，凡夫。」','「斩。」','「就这样？」']));
+      }else{
+        say('suku',pick(['「太慢了。」','「斩。」','「就这样？」','「这点程度？」']));
+      }
       const curHp=S.hero==='kashimo'?S.kashimo.hp:(S.hero==='itadori'?S.itadori.hp:(S.hero==='ita68'?S.ita68.hp:S.gojo.hp));
       if(curHp<=0){
         syncHud(); heroDown(); return;
@@ -18086,7 +18093,7 @@ function i68OnBlack(fn){
   const gb=i68BoostPick();
   if(gb==='jie') say('sys','★ 黑闪强化：「解·御厨子」升格 —— 伤害 40，化为迅猛的网格斩击！');
   else if(gb==='blood') say('sys','★ 黑闪强化：「穿血·裂变」升格 —— 伤害 25，剧毒延长至 3 回合、宿傩攻击 −25%！');
-  else say('sys','★ 又一记黑闪——两项术式均已臻至极限（黑闪率 '+(i68BlackP()*100).toFixed(0)+'%）');
+  else say('sys','★ 又一记黑闪——两项术式都已臻至极限。');   /* ★ v747 去掉黑闪率数字 */
   try{ syncHud(); }catch(e){}   /* ★ v660 强化后立刻刷新技能框（旧版要等下次 syncHud，框里还写着 30） */
   /* 黑闪冲击造成硬直（同虎杖口径，但 68 虎杖每记黑闪都触发） */
   if(S.suk.hp>0 && !sukuInShadow()){   /* ★ v646 影遁免伤时黑闪打不出硬直 */
@@ -18381,7 +18388,7 @@ function startI68(){
   queue.length=0;
   firstOpen().concat([
     ['ita','「六十八年——我一天都没有停过。」'],
-    ['sys','★ 虎杖悠仁【68年后】登场：解·御厨子 ／ 黑闪（CD 1 回合） ／ 穿血·裂变 ／ 反转术式——四技全免咒力，黑闪必中且越打越强，第 4 键即反转术式（没有束缚）。'],
+    ['sys','★ 虎杖悠仁【68年后】登场：解·御厨子 ／ 黑闪 ／ 穿血·裂变 ／ 反转术式——四技全免咒力，第 4 键即反转术式（没有束缚）。'],
     ['suku',pick(['「六十八年……你还活着。」','「那股味道，倒是一点没变。」'])]
   ]).forEach((l,i)=>{ setTimeout(()=>say(l[0],l[1]), INTRO_MS+240+i*430); });
   syncHud();
