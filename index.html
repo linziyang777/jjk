@@ -15772,7 +15772,7 @@ let _itaDomBaked=null, _itaDomBakedKey='';
 function itaDomBaked_(){
   const im=IMGS.itaDomBg; if(!im) return null;
   const _lv=(typeof streetLv==='function')?streetLv():0;
-  const key=W+'|'+H+'|'+SC.toFixed(3)+'|'+GY.toFixed(1)+'|'+PERF+'|'+DPR+'|d'+_lv;   /* ★ v714 破坏等级进缓存键 */
+  const key=W+'|'+H+'|'+SC.toFixed(3)+'|'+GY.toFixed(1)+'|'+PERF+'|'+DPR;
   if(_itaDomBaked && _itaDomBakedKey===key) return _itaDomBaked;
   let c, g;
   try{
@@ -16232,7 +16232,7 @@ function bakeDamage(g,lv,W,H,SC){
 }
 function bgStatic(){
   const _lv=(typeof streetLv==='function')?streetLv():0;
-  const key=W+'|'+H+'|'+SC.toFixed(3)+'|'+GY.toFixed(1)+'|'+PERF+'|'+DPR+'|d'+_lv;   /* ★ v714 破坏等级进缓存键 */
+  const key=W+'|'+H+'|'+SC.toFixed(3)+'|'+GY.toFixed(1)+'|'+PERF+'|'+DPR;
   if(_bgStatic&&_bgStaticKey===key) return _bgStatic;
   const c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(W*DPR*PERF)); c.height=Math.max(1,Math.round(H*DPR*PERF));
@@ -16271,7 +16271,7 @@ function bgStatic(){
   _bgFade.addColorStop(1,'rgba(247,244,238,0.9)');
   g.fillStyle=_bgFade; g.fillRect(0,H*0.90,W,H*0.10);
   g.restore();
-  try{ bakeDamage(g,_lv,W,H,SC); }catch(e){}   /* ★ v714 按破坏等级把背景画坏 */
+  /* ★ v720 用户指定：去掉背景上的程序化破坏叠加，恢复干净街景 */
   _bgStatic=c; _bgStaticKey=key; return c;
 }
 /* ★ v444 用户指定：领域对拼的「气流冲击」——
@@ -16779,7 +16779,7 @@ function drawBg(){
   /* ★ v166 静态背景层：一次 drawImage 取代每帧重绘（见上方 bgStatic） */
   const _bs=bgStatic();
   if(_bs) ctx.drawImage(_bs,0,0,W,H);
-  drawStreetDamage();   /* ★ v450 街道破坏度：裂缝／粉尘逐级叠加 */
+  /* ★ v720 用户指定：街道破坏带（裂缝／碎石／粉尘）一并去掉 */
   /* ★ v555 用户指定：删除宿傩攻击时的黑色放射线群（S.speed 保留，其余特效不受影响） */
 }
 
