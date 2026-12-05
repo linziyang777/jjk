@@ -7288,7 +7288,12 @@ function markActedApply(a, won){
      防御技单独走「立即交棒」分支（见下）。 */
   if(a==='guard'){
     /* ★ v666 咒力操控成功 ⇒ 延续这个回合：先 +1 行动力，再走原本的扣除，扣完还剩 1 次就能再出一招 */
-    if(won) S.actsLeft=(S.actsLeft||1)+1;
+    if(won){
+      S.actsLeft=(S.actsLeft||1)+1;
+      /* ★ v773 用户反馈「看不到行动次数 +1」：数值链是对的（+1 再 -1，净保留 1 次额外行动），这里补上可见反馈 */
+      try{ say('sys','★ 呪力操控成功 —— 行动力 +1，本回合还可以再出一招。'); }catch(e){}
+      try{ if(typeof fxText==='function') fxText(GX()+120*SC,GY-300*SC,'+1 行动','#8a1f1f',true); }catch(e){}
+    }
     /* ★ v226 用户指定：回血／防御技能用掉之后也**立即交棒**，不再空等读秒 */
     S.actsLeft=Math.max(0,(S.actsLeft||1)-1);
     if((S.actsLeft||0)>0){
@@ -9013,7 +9018,7 @@ function actHollow(){
     S.__groupAtk=true;   /* ★ v760 茈是群伤：本体必吃 */
     hitSukuna(d,true,'hollow',false,false,'gojo_hollow');   /* ★ v427 标记「虚式·茈」击杀 */
     S.__groupAtk=false;
-    try{ if(typeof damageShiki==='function'){ if(S.kanju) damageShiki('kanju',d,true); if(S.agyo) damageShiki('agyo',d,true); } }catch(e){}   /* ★ v715 虚式·茈是群体伤害：场上式神一并吃判定（贯牛可被打断） */
+    try{ if(typeof damageShiki==='function'){ if(S.kanju) damageShiki('kanju',d,true); if(S.agyo) damageShiki('agyo',d,true); if(S.maha && !S.mahaDead && (S.mahaHp||0)>0) damageShiki('maha',d,true); } }catch(e){}   /* ★ v773 用户指定：茈是全体攻击，魔虚罗也要吃 */
     say('narr',pick(['旁白：红与蓝相撞，虚构的质量吞没了整条街。','旁白：茈——不存在于这个世界的冲击，正面命中。','旁白：硝烟散去，宿傩的半边身子消失了。']));
   },1040);
   syncHud();
@@ -9067,7 +9072,7 @@ function hollowUnlimited(){
     S.__groupAtk=true;   /* ★ v760 茈是群伤：本体必吃 */
     hitSukuna(_hd,true,'hollow',false,false,'gojo_hollow');   /* ★ v427 标记「无限制·茈」击杀 */
     S.__groupAtk=false;
-    try{ if(typeof damageShiki==='function'){ if(S.kanju) damageShiki('kanju',_hd,true); if(S.agyo) damageShiki('agyo',_hd,true); } }catch(e){}   /* ★ v715 群体判定 */
+    try{ if(typeof damageShiki==='function'){ if(S.kanju) damageShiki('kanju',_hd,true); if(S.agyo) damageShiki('agyo',_hd,true); if(S.maha && !S.mahaDead && (S.mahaHp||0)>0) damageShiki('maha',_hd,true); } }catch(e){}   /* ★ v773 全体（含魔虚罗） */
     /* ★ 代价：解除上限的茈会波及自身 —— ★ v222 用户要求降低反噬：40% → **20%**（现有生命的） */
     const back=Math.round(S.gojo.hp*0.2);
     S.gojo.hp=Math.max(1,S.gojo.hp-back);
