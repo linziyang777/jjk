@@ -12089,7 +12089,7 @@ function rikaCopyUse(){
   setTimeout(function(){
     if(S.phase!=='fight') return;
     if(!S.rika && !S.rikaCopyKeep) return;
-    if(S.rika) say('rika','「忧太，这个我记得。」');
+    /* ★ v745 用户指定：删掉「忧太，这个我记得」 */
     say('sys','★ 模仿术式——「'+k.nm+'」'+(S.rika?'（里香在场，不消耗咒力）':''));
     k.exec();
     syncHud();
@@ -16986,7 +16986,7 @@ var PUP={
   /* 68虎杖（兜帽遮头，无头发可动 ⇒ 只做双手；左右幅度 lr 0.4 收敛） */
   /* ★ v713 用户指定：只保留兜帽的飘动 —— 去掉双手摆动（hands 清空），
      整体轻摆由「左右」改成「上下」（lr:0 关横向、bobY 给纵向），幅度比 4px 再收一档。 */
-  ita68feather:{sl:[136,84,136], amp:1.6, handAmp:0, hairSpd:0.55, lr:1.3, bobY:0,   /* ★ v714 左右约 2px（dw*0.005*1.3） */
+  ita68feather:{sl:[136,84,136], amp:2.8, handAmp:0, hairSpd:0.55, lr:0.7, bobY:1.6,   /* ★ v745 用户指定：兜帽木偶幅度加大、加纵向起伏 */
                 hair:{x0:0.28,x1:0.70,tipsY:0.02,pivotY:0.22},
                 hands:[]},
   /* 日车宽见：常姿持槌双手 / 处刑人形态（右侧竖排字在保护区外） */
@@ -17978,7 +17978,7 @@ function drawIta68Art(){
   const gx=GX(), gy=GY, scv=SC;
   /* ★ v683 用户指定：68 待机由「上下浮动」改为「左右轻微浮动」（幅度 4px，比原来 5px 更收敛）。
      仅在「非黑闪窗口 / 非穿血窗口 / 非瞬身中」叠加，避免干扰既有校准位。 */
-  const _idleSway=(!_bfW&&!_ch&&(!('number'===typeof S.i68DashAt)||((_now-S.i68DashAt)/1000)>=(S.i68DashDur||1.15)))?(Math.sin(S.t*1.9)*2*scv):0;   /* ★ v714 待机轻摆：左右 2px */
+  const _idleSway=(!_bfW&&!_ch&&(!('number'===typeof S.i68DashAt)||((_now-S.i68DashAt)/1000)>=(S.i68DashDur||1.15)))?(Math.sin(S.t*1.9)*5*scv):0;   /* ★ v745 用户指定：待机改纵向浮动（上下一共 10px） */
   /* ★ v597 黑闪瞬身：0~0.20 突进、0.20~0.64 定在宿傩身前、0.64~0.88 回位 */
   let _dx=0, _sc=1;
   const _dd=S.i68DashDur||1.15;
@@ -18000,7 +18000,7 @@ function drawIta68Art(){
   /* ★ v596e 与宿傩同高、同脚底基线（GY）：drawImage 顶部=gy-hh、底部=gy
      ★ v599 用户指定：穿血时立绘不再站在原位，而是落到放射图案里那个虚化人形的座位上（红圈处） */
   const hh=sukHeight()*(_ch?0.738:(_bfW?0.92:1)), ww=hh*(im.width/im.height);   /* ★ v649 穿血漫画图案 0.9×（0.82→0.738） */   /* ★ v612 穿血立绘 0.82 */   /* ★ v604 黑闪立绘略小 */
-  let ax=gx-ww/2-10*scv+_dx+(_pup68?0:_idleSway), ay=gy-hh;   /* ★ v714 轻摆回左右 */   /* ★ v713 待机浮动改纵向 */   /* ★ v683 待机改左右轻微浮动；★ v689 接木偶后交由 pupDraw（lr 0.4） */
+  let ax=gx-ww/2-10*scv+_dx, ay=gy-hh+_idleSway;   /* ★ v745 浮动移到纵向 */   /* ★ v714 轻摆回左右 */   /* ★ v713 待机浮动改纵向 */   /* ★ v683 待机改左右轻微浮动；★ v689 接木偶后交由 pupDraw（lr 0.4） */
   /* ★ v652 穿血：立绘留在自己的站位上 —— 图案的放射中心与空洞都按 i68HeroBox 对齐，
      挪到别处会被图案整个盖住（用户报「立绘看不见」）。 */
   if(_ch){ ax+=16*scv; ay=(gy-sukHeight()*0.5)-hh*0.5-10*scv; }   /* ★ v653 用户指定：立绘再往右上少许 */
@@ -26379,7 +26379,7 @@ function btnLabel(v){ return (typeof v==='function')?v(S):v; }
    FIRST_OPEN 由 start() 置位，第一位术师登场发言时消费一次即清空（换人不重播）。 */
 const OPENING=[
   ['narr','旁白：时间来到十二月二十四日。与诅咒之王两面宿傩的决战，在新宿正式拉开序幕。'],
-  ['suku','「来吧——让我看看，你们能撑到第几棒。」'],
+  ['suku','「一个一个上？——别让我觉得无聊就行。」'],   /* ★ v745 原作向改写 */
   ['sys','宿傩生命首次跌破 100 后召唤魔虚罗——同一技能第 2 次伤害 80%、第 3 次起 50%（最低五成）；击破后适应条归零，但已适应的招式仍减伤，宿傩改为解析对手、越打越疼。']
 ];
 let FIRST_OPEN=false;
