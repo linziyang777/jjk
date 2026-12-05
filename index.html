@@ -7460,10 +7460,10 @@ function gojoVoid(){
        旧版走 playDomSfx 共用通道，对拼流程里的 stopDomSfx / 音效抢占会把它掐掉；
        改走 v428 为此加的独立克隆通道 playSoloVoice（不写 domCur、不受 stopDomSfx 影响）。 */
     const _pr=(typeof window.playSoloVoice==='function')
-      ? domainVoice(_vk, DOM_LEAD[_vk]||0, 5.9, 1.0)   /* ★ v503 主声部：与宿傩同响时五条要听得清 */
+      ? domainVoice(_vk, DOM_LEAD[_vk]||0, 3.7, 1.0)   /* ★ v786 素材已剪掉中间长静音，实测 3.58s */   /* ★ v503 主声部：与宿傩同响时五条要听得清 */
       : playDomSfx(_vk, 4.2, DOM_LEAD[_vk]||0);
     /* ★ v783 用户报「五条语音没念完」：窗口 5.3s 比素材 5.5s 还短，尾音被 ujaku 盖掉。延长到 6.8s 并挂防打断守卫 */
-    try{ window.__gojoVoiceP=_pr; window.__gojoVoiceUntil=Date.now()+6800; }catch(e){}
+    try{ window.__gojoVoiceP=_pr; window.__gojoVoiceUntil=Date.now()+4400; }catch(e){}
     try{ const _ge=window.__lastSoloVoice; if(_ge) _ge.__guardUntil=Date.now()+8000; }catch(e){}
     /* ★ v501 宿傩那句在五条开口后 160ms 起（原 4.25s）；两条独立音轨各自念完 */
     /* ★ v502 玩家语音开口后 160ms 起宿傩；不对拼则只记玩家胜，随后 seal 等语音念完 */
@@ -12379,7 +12379,7 @@ function rikaRelease(){
   S.okkoRelT=3.25;   /* 立绘解放版覆盖 2.55s 纯爱砲动画到命中后复原 */
   try{
     const _lead=(typeof DOM_LEAD!=='undefined'&&DOM_LEAD.yutaRelease!=null)?DOM_LEAD.yutaRelease:0.15;
-    const _rv=playDomSfx('yutaRelease', 2.4, _lead);
+    const _rv=window.playSoloVoice('yutaRelease', _lead||0, 2.4, 0.9);
     if(_rv&&_rv.then){ _rv.then(function(){ setTimeout(ensureBgmAfterVoice,140); }); }
   }catch(e){}
   setTimeout(ensureBgmAfterVoice, 6200);   /* ★ v421 兜底：语音偏长／被 gate 收掉时也补一次 */
@@ -12414,7 +12414,8 @@ function rikaRelease(){
     hitSukuna(d,true,'hollow',false,true,'rika_release',true);
     S.__groupAtk=false;   /* ★ v760 群伤打完复位 */
     /* ★ v776 用户指定：咒力放出是群伤，贯牛也要吃判定（原来只有颌吐和魔虚罗） */
-    try{ if(typeof damageShiki==="function" && S.kanju && (S.kanjuHp||0)>0) damageShiki("kanju", Math.round(d/0.85), true); }catch(e){}
+    /* ★ v786 用户确认：咒力放出是群伤 —— 贯牛吃全额伤害（无视选中目标） */
+    try{ if(typeof damageShiki==="function" && S.kanju && (S.kanjuHp||0)>0) damageShiki("kanju", d, true); }catch(e){}
     if(S.agyo) agyoDown();
     if(S.maha) killMaha();
     rikaLeave(true);   /* ★ v212：无限制咒力解放＝里香主动释放全部咒力（时限/使用耗尽）⇒ 模仿术式仍可用 */
@@ -18374,12 +18375,11 @@ function i68Blood(){
       const d=dmg;
       try{ playCineSfx(SFX_JIE_URI,2.6); }catch(e){}   /* ★ v665b 音量 +7dB（软限幅） */   /* ★ v664 与伤害数字同帧起音 */
       try{ shake(1.6); flash('fHit'); }catch(e){}
+      /* ★ v786 用户指定：穿血也是群伤 —— 无论选中谁，本体与全部式神都吃伤害 */
+      S.__groupAtk=true;
       hitSukuna(d,false,'hollow',false,false,'i68_blood',true);
-      /* ★ v616 群体伤害：解/穿血同时打在场所有式神（伤害与本体同值，不走式神侧减伤） */
-      try{
-        const _sd=Math.round(d/0.85); if(typeof damageShiki==='function'){ if(S.agyo && (S.agyoHp||0)>0) damageShiki('agyo',_sd,true); if(S.kanju && (S.kanjuHp||0)>0) damageShiki('kanju',_sd,true); }
-        if(typeof damageShiki==='function' && S.maha && !S.mahaDead && (S.mahaHp||0)>0) damageShiki('maha',Math.round(d/0.85),true);
-      }catch(e){}
+      S.__groupAtk=false;
+      try{ groupShikiHit(d,true); }catch(e){}
       try{ fxText(SX()-70*SC,GY-160*SC,'ザシュッ','#8b1a1a',true); }catch(e){}
       try{ __haptic(45); }catch(e){}   /* ★ v620 穿血打到右侧震动 */
       sfxOn('block',1.25);   /* ★ v624 闷击声；★ v661 改为强制发声并加大（旧版 0.5 且总开关关闭 ⇒ 完全没声） */
@@ -25846,7 +25846,7 @@ $('pad').addEventListener('touchstart',e=>{
   e.preventDefault();
   /* ★ v185 用户要求：里香语音再提前 —— 移动端 touchstart（比 click 早百余毫秒）即起播 */
   if(el.dataset.act==='guard' && S.hero==='okkotsu' && !S.rika && !((S.rikaCd||0)>0) && !S.acted){
-    try{ if(!window.__rikaT||performance.now()-window.__rikaT>800){ window.__rikaT=performance.now(); playDomSfx('yutaRika', 4.15, DOM_LEAD.yutaRika); setTimeout(function(){ try{ if(S.phase==='fight'&&!(extraBgmEls&&extraBgmKey)) resumeMainBgm(); }catch(e){} }, 4400);   /* ★ v352 里香语音播完回归 BGM */ setTimeout(function(){ try{ if(S.phase==='fight'&&!(extraBgmEls&&extraBgmKey)) resumeMainBgm(); }catch(e){} }, 4400);   /* ★ v352 里香语音播完回归 BGM */ } }catch(e2){}
+    try{ if(!window.__rikaT||performance.now()-window.__rikaT>800){ window.__rikaT=performance.now(); window.playSoloVoice('yutaRika', DOM_LEAD.yutaRika||0, 4.15, 0.9); setTimeout(function(){ try{ if(S.phase==='fight'&&!(extraBgmEls&&extraBgmKey)) resumeMainBgm(); }catch(e){} }, 4400);   /* ★ v352 里香语音播完回归 BGM */ setTimeout(function(){ try{ if(S.phase==='fight'&&!(extraBgmEls&&extraBgmKey)) resumeMainBgm(); }catch(e){} }, 4400);   /* ★ v352 里香语音播完回归 BGM */ } }catch(e2){}
   }
   padAct(el.dataset.act);
 },{passive:false});
@@ -25857,7 +25857,7 @@ $('pad').addEventListener('pointerdown',e=>{
   if(e.target&&e.target.closest&&(e.target.closest('#atkSwap')||e.target.closest('#vowSwap'))) return;
   const el=e.target.closest('.btn'); if(!el) return;
   if(el.dataset.act==='guard' && S.hero==='okkotsu' && !S.rika && !((S.rikaCd||0)>0) && !S.acted){
-    try{ if(!window.__rikaT||performance.now()-window.__rikaT>800){ window.__rikaT=performance.now(); playDomSfx('yutaRika', 4.15, DOM_LEAD.yutaRika); } }catch(e2){}
+    try{ if(!window.__rikaT||performance.now()-window.__rikaT>800){ window.__rikaT=performance.now(); window.playSoloVoice('yutaRika', DOM_LEAD.yutaRika||0, 4.15, 0.9); } }catch(e2){}
   }
 },{passive:true});
 $('pad').addEventListener('click',e=>{
@@ -26275,6 +26275,8 @@ function switchBGM(track){
   bgmTrack=track;
   if(!bgmEl) return;                    /* 播放器未创建：ensureBgm 起播时按 bgmTrack 取源 */
   try{ bgmEl.pause(); bgmEl.src=(track==='okko')?okkoBgmUrl():bgmUrl(); bgmEl.loop=true; }catch(e){ return; }
+  /* ★ v786 用户报「乙骨专属 BGM 没从头播」：此处 src 刚换、元数据未就绪，
+     currentTime 赋 0 会被吞掉，于是沿用了上一首的位置。这里保留，并在 _kick 真正起播前再强制归零一次。 */
   try{ if(track==='okko') bgmEl.currentTime=0; }catch(e){}   /* ★ v443 乙骨专属曲从头播 */
   /* ★ v501 修「换曲后偶发整段无声」：旧版只在换源前「碰巧正在播」时才 startBGM。
      只要那一瞬被自动播放策略 / 暂停 / 切页 / Blob 未就绪挡下，换源后的 bgmEl 就永久
@@ -26297,6 +26299,8 @@ function switchBGM(track){
           return;
         }
       }catch(e){}
+      /* ★ v786 乙骨专属曲：真正起播前再强制从头（元数据此时已就绪） */
+      try{ if(bgmTrack==='okko' && bgmEl && bgmEl.readyState>=1) bgmEl.currentTime=0; }catch(e){}
       if(bgmEl && bgmEl.paused) startBGM(1.0);
     }catch(e){}
   };
@@ -27286,7 +27290,7 @@ function okkoGuard(){
     say('sys','「里香·召唤」冷却中 —— 还需 '+S.rikaCd+' 回合。'); return;
   }
   /* ★ v157 用户指定：里香语音略微提前 —— 先出声，视觉爆点（闪光/震屏/漫画字）晚 120ms 跟上，让语音引领演出 */
-  try{ if(!window.__rikaT||performance.now()-window.__rikaT>800){ window.__rikaT=performance.now(); playDomSfx('yutaRika', 4.15, DOM_LEAD.yutaRika); } }catch(e){}
+  try{ if(!window.__rikaT||performance.now()-window.__rikaT>800){ window.__rikaT=performance.now(); window.playSoloVoice('yutaRika', DOM_LEAD.yutaRika||0, 4.15, 0.9); } }catch(e){}
   /* ★ v542 咒力：里香·召唤 3 点（此时里香尚未在场，照常收费） */
   if(S.gojo.ce<ceCost('okkotsu','guard')){ say('sys','咒力不足 '+cePipFor('okkotsu','guard')+' 点——里香无法显形。'); return; }
   S.gojo.ce-=ceCost('okkotsu','guard');
@@ -29131,10 +29135,10 @@ function startOkkoDomainBgm(_fromZero){
   suspendMainBgm();          /* 记录并暂停原 BGM（乙骨专属／主 BGM 同一元素） */
   killSukuBgm();             /* ★ v459 立即硬停宿傩领域曲，杜绝两首同播 */
   stopDomSfx();              /* 避免与领域语音叠加 */
-  /* ★ v421 用户指定：领域展开时**从头播放**（原：从第 4 秒）；对拼胜利续播时不动播放位置 */
+  /* ★ v786 用户确认：乙骨**领域**曲（AIZO）从第 4 秒起播；专属登场曲才是从头。 */
   try{
     if((el.__resume||0)>0.4){ el.currentTime=el.__resume; el.__s4=1; el.__resume=0; }   /* ★ v479 续播 */
-    else { el.currentTime=4; el.__s4=0; }                                               /* 首次一律第 4 秒 */
+    else { el.currentTime=4; el.__s4=0; }                                               /* 首次第 4 秒 */
   }catch(e){}
   if(!el.__s4) okkoDomSeek4(el);   /* 元数据未就绪时补一刀 */
   /* ★ v179 音量对齐：实测 AIZO 响度比「伏魔御厨子 BGM」高约 4dB（3s 窗最大 RMS：-6.6 vs -9.8 dBFS），
@@ -30646,7 +30650,7 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{ resize(); layou
 const BGM_SRC='assets/33b5cd778f6a.mp3';   /* ★ v457 常态 BGM：MASATO - REMEMBER */
 const OKKO_BGM_SRC='assets/4d386f02b57e.mp3';   /* ★ v29 乙骨忧太登场专属 BGM（《心似烟火 DJ》· Penn） */
 /* ★ v141 领域展开联动音效（四段，已做响度归一化至同一基准 -9.58 dBFS） */
-const SND_GOJO_DOMAIN='assets/3b4c22944631.mp3';   /* 五条悟领域展开·无量空处 5.46s */
+const SND_GOJO_DOMAIN='assets/448edde5f31d.mp3';   /* 五条悟领域展开·无量空处 3.58s（已剪掉中间 1.62s 静音） */
 const SND_SUKU_DOMAIN='assets/11f8813438e8.mp3';   /* ★ v454 用户提供原声（4.41s，-17.38 LUFS）；前导静音已在构建期裁掉 */   /* 宿傩领域展开 4.75s */
 /* ★ v145 新增：五条语音二选一（领域展开）＋ 黑闪音效（全角色通用） */
 /* v148 乙骨忧太新增音效：召唤里香 / 无限制咒力解放（与既有音效同链路归一化 -13.5dBFS） */
