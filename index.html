@@ -2018,14 +2018,14 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 @keyframes idiWhite{0%,60%{transform:scale(0);opacity:0}70%{transform:scale(.55);opacity:.55}
   82%{transform:scale(1.5);opacity:.9}92%{transform:scale(3.2);opacity:.8}100%{transform:scale(4.4);opacity:0}}
 /* ★ v83 需求：领域展开字样上移，贴住画面顶部的回合倒计时（#turnBar 位于 top:8px） */
-#itaDomIn .idiTxt{position:absolute;left:0;right:0;top:clamp(30px,5.2vh,56px);text-align:center;color:#fff;
+#itaDomIn .idiTxt{position:absolute;left:0;right:0;top:clamp(30px,5.2vh,56px);text-align:center;color:#fff;opacity:1 !important;
   font-weight:900;letter-spacing:8px;font-size:clamp(13px,3.2vw,20px);
   text-shadow:0 2px 12px rgba(0,0,0,.9);animation:none;}   /* ★ v736 去掉容器的 opacity:0 —— 它会把里面的字图整个藏掉（图有自己的淡入） */
 #itaDomIn .idiTxt img{display:block;margin:0 auto;height:clamp(200px,44vh,380px);width:auto;
   filter:drop-shadow(0 6px 24px rgba(0,0,0,.65));}
 /* ★ v734 用户指定：改用「领域展开」字图，渐显淡入 */
-#itaDomIn.on .idiTxt img{animation:idiWord 3.3s ease-out forwards;}
-@keyframes idiWord{0%,12%{opacity:0;transform:scale(.93)}42%{opacity:1;transform:scale(1)}82%{opacity:1}97%{opacity:0}}
+#itaDomIn.on .idiTxt img{animation:idiWord 2s ease-out forwards;}   /* ★ v737 全场统一 2 秒 */
+@keyframes idiWord{0%{opacity:0;transform:scale(.94)}12%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}100%{opacity:0}}   /* ★ v737 点击即现，保持到 1.7s，2s 收尾 */
 #itaDomIn .idiTxt b{display:block;font-size:clamp(24px,6.8vw,48px);letter-spacing:10px;margin:4px 0 3px;}
 #itaDomIn .idiTxt i{display:block;font-style:normal;font-size:clamp(9px,2.4vw,13px);opacity:.85;letter-spacing:3px;}
 @keyframes idiTxt{0%,30%{opacity:0}42%{opacity:1}78%{opacity:1}96%{opacity:0}}
@@ -2033,7 +2033,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 #itaDomIn.txtOnly .idiBall,#itaDomIn.txtOnly .idiHands{display:none;}
 #itaDomIn.noSub .idiTxt i{display:none;}
 #itaDomIn.txtOnly .idiTxt{top:clamp(26px,4.4vh,46px);}   /* ★ v300 上移 */
-#itaDomIn.on.txtOnly .idiTxt{animation:idiTxtS 2.1s ease-out forwards;}
+/* ★ v737 删掉容器动画：idiTxtS 的终态是 opacity:0，会把里面的字图一起藏掉。容器一律常显，淡入交给 img。 */
 @keyframes idiTxtS{0%,18%{opacity:0}34%{opacity:1}82%{opacity:1}100%{opacity:0}}
 /* ---------- 虚式·茈 漫画抠图闪屏（白底已透明，保留字与特效） ---------- */
 #hollowCut{position:absolute;inset:8% 6%;z-index:16;display:none;   /* ★ v305 用户指定：图案缩小居中 */
@@ -7936,16 +7936,17 @@ function domainAnnounce(){
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   /* ★ v86 修「虎杖领域展开动画丢失」：光靠父层 display 切换不一定能重启子元素的 CSS 动画
      （黑球 / 结印图 的 keyframes 会停在上一轮的终态）——这里对三个子节点逐个强制 reflow 重启。 */
-  ['idiBall','idiHands','idiTxt','idiWordImg'].forEach(c=>{
+  ['idiBall','idiHands','idiTxt'].forEach(c=>{
     const n=el.querySelector('.'+c); if(!n) return;
     n.style.animation='none'; void n.offsetWidth; n.style.animation='';
   });
+  try{ const _iw=document.getElementById('idiWordImg'); if(_iw){ _iw.style.animation='none'; void _iw.offsetWidth; _iw.style.animation=''; } }catch(e){}   /* ★ v737 字图用 ID 重启（原来按 class 找永远落空） */
   clearTimeout(el.__t); el.__t=null;
-  el.__shownAt=Date.now(); el.__dur=ita?3.3:(_slow?3.6:2.1);   /* ★ v88 看门狗用 */
+  el.__shownAt=Date.now(); el.__dur=ita?3.3:2.4;   /* ★ v737 字图 2s，看门狗留 0.4s 余量 */
   el.dataset.armed='1';                            /* ★ v90 标记「本次演出已由合法路径授权」 */
   /* ★ v253 用户指定：领域展开字样演出期间保持回合倒计时可见 —— 记一段时间戳，
      syncStageChrome 据此不把 S.cutin 当成「整屏遮盖」。 */
-  S.domAnnUntil=performance.now()+(ita?3500:(_slow?3900:2400));
+  S.domAnnUntil=performance.now()+(ita?3500:2400);   /* ★ v737 与 2s 字图对齐 */
   try{ syncStageChrome(); }catch(e){}
 }
 /* ★ v90 领域展开授权令牌：只有真正发动领域技能的路径会把 allowDomainAnnounce 置位一次，
