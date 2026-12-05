@@ -25233,7 +25233,9 @@ function renderSukIntent(k){
    皮肤层有一条 `#gjCe i{background:rgba(56,132,255,1) !important}`，
    而格子上的 `.on` 类并不一定存在 ⇒ CSS 的 nth-child 选不上。
    这里改成 JS 直接写内联 !important，不受任何选择器影响。 */
-const CE_PIP_STOPS=['#9be2ff','#558bb6','#10346e','#1d508f','#2b6cb0'];
+/* ★ v780 用户改主意：五格统一用第一格的亮青渐变 */
+const CE_PIP_ON='linear-gradient(180deg,#3ea6ff,#0485F2)';
+const CE_PIP_STOPS=[CE_PIP_ON,CE_PIP_ON,CE_PIP_ON,CE_PIP_ON,CE_PIP_ON];
 function paintCePips(){
   try{
     const box=document.getElementById('gjCe'); if(!box) return;
@@ -29492,9 +29494,20 @@ $('btnStart').addEventListener('click',()=>{
         }
       }catch(e){}
     },false);
-    window.addEventListener('blur',function(){
+    /* ★ v780 用户报「切出浏览器音乐还在响」：原来 blur 只暂停了 bgmEl，
+       合成音走的是另一颗 AudioContext，长尾音（领域嗡鸣、死亡音）会在后台继续。 */
+    const __hardSilence=function(){
       try{ if(bgmEl && !bgmEl.paused) bgmEl.pause(); }catch(e){}
-    },false);
+      try{ if(typeof sukuBgmEl!=='undefined' && sukuBgmEl && !sukuBgmEl.paused) sukuBgmEl.pause(); }catch(e){}
+      try{ if(typeof okkoBgmEl!=='undefined' && okkoBgmEl && !okkoBgmEl.paused) okkoBgmEl.pause(); }catch(e){}
+      try{ if(typeof domAudioEls==='object' && domAudioEls){ for(var k in domAudioEls){ var e=domAudioEls[k]; if(e&&e.pause&&!e.paused) e.pause(); } } }catch(e){}
+      try{ if(typeof AC!=='undefined' && AC && AC.state==='running') AC.suspend(); }catch(e){}
+      try{ if(typeof bgmCtx!=='undefined' && bgmCtx && bgmCtx.state==='running') bgmCtx.suspend(); }catch(e){}
+    };
+    window.addEventListener('blur',__hardSilence,false);
+    window.addEventListener('pagehide',__hardSilence,false);
+    document.addEventListener('freeze',__hardSilence,false);
+    document.addEventListener('visibilitychange',function(){ if(document.hidden) __hardSilence(); },false);
   }catch(e){}
   /* ★ v769 BGM 保活：不在后台、没被主动静音、也没被领域占用时，
      只要播放器被不小心暂停了就接着放（不重建、不回 0 秒）。
