@@ -2521,12 +2521,13 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
    视觉上像第三条血条且离宿傩很远。改挂在宿傩血条同一行右端 —— 与《杀戮尖塔》
    「敌人血条 + 意图」同构，读到血条就同时读到它下一步要干什么。 */
 #intentRow{display:none;min-width:0;margin:calc(12px*var(--k)) 0 0;justify-content:flex-end;padding:0 calc(38px*var(--k)) 0 calc(10px*var(--k));pointer-events:none;}   /* ★ v520h：整行铺满，会截获暂停键的点击 */   /* ★ v520f 与血条留 12k 空隙、右侧留 38k 给音乐键 */
-#sukIntent{display:inline-flex;align-items:center;max-width:calc(230px*var(--k));min-width:0;gap:calc(5px*var(--k));
-  background:#111;color:#fff;border:2px solid #111;padding:calc(2px*var(--k)) 8px calc(1px*var(--k));
-  transform:skewX(-8deg);box-shadow:2px 2px 0 rgba(0,0,0,.3);white-space:nowrap;}
-#sukIntent .ii{width:calc(7px*var(--k));height:calc(7px*var(--k));background:#c0392b;display:block;flex:none;}
-#sukIntent .it{font-weight:900;font-size:calc(11.5px*var(--k));letter-spacing:0;line-height:1.15;}
-#sukIntent small{font-size:calc(9px*var(--k));font-weight:700;opacity:.72;letter-spacing:0;
+/* ★ v781 用户指定：宿傎意图标志整体 ×1.2（230→276 / 11.5→13.8 字号 / 红点 7→8.4 等） */
+#sukIntent{display:inline-flex;align-items:center;max-width:calc(276px*var(--k));min-width:0;gap:calc(6px*var(--k));
+  background:#111;color:#fff;border:2.4px solid #111;padding:calc(2.4px*var(--k)) 9.6px calc(1.2px*var(--k));
+  transform:skewX(-8deg);box-shadow:2.4px 2.4px 0 rgba(0,0,0,.3);white-space:nowrap;}
+#sukIntent .ii{width:calc(8.4px*var(--k));height:calc(8.4px*var(--k));background:#c0392b;display:block;flex:none;}
+#sukIntent .it{font-weight:900;font-size:calc(13.8px*var(--k));letter-spacing:0;line-height:1.15;}
+#sukIntent small{font-size:calc(10.8px*var(--k));font-weight:700;opacity:.72;letter-spacing:0;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
 #sukIntent .it{flex:none;}
 #sukIntent.danger{border-color:#c0392b;animation:sukIntPulse .62s infinite alternate;}
