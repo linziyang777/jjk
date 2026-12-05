@@ -1090,7 +1090,7 @@ html.rot #app{
 /* ★ v36 旋转 90° 后，#app 的「上下两端」分别落在屏幕的左右两条边上；
    原来 #pad 与上 HUD 是完全贴边的，被手机圆角/挖孔一裁就「技能显示看不全」。
    这里各留 10px（竖屏的 100dvw 恰好等于屏宽，没有多余空间，只能从内部让）。 */
-html.rot #pad{padding-bottom:calc(8px*var(--k) + 14px);}
+html.rot #pad{padding-bottom:calc(2px*var(--k));   /* ★ v746 用户指定：底部留白太多，整体下移 */}
 html.rot #stage>.hud:not(.bottom){padding-top:calc(2px + 2px*var(--k) + env(safe-area-inset-top));}   /* ★ v665 用户指定：宿傩血条再上移（原 18+10k 压得过低） */
 html.rot #rotTip{display:flex;}
 /* ---------- 手机横屏：直接铺满（与网页端同宽，消除信箱黑边） ---------- */
@@ -1101,7 +1101,7 @@ html.land #app{
   aspect-ratio:auto;margin:0;
   box-shadow:0 0 40px rgba(0,0,0,.6);
 }
-html.land #pad{padding-bottom:calc(8px*var(--k) + 14px);}
+html.land #pad{padding-bottom:calc(2px*var(--k));   /* ★ v746 同上 */}
 html.land #stage>.hud:not(.bottom){padding-top:calc(2px + 2px*var(--k) + env(safe-area-inset-top));}   /* ★ v665 同 rot */
 #rotTip{position:fixed;left:0;right:0;bottom:6px;z-index:99;display:none;
   align-items:center;justify-content:center;pointer-events:none;
@@ -13007,8 +13007,11 @@ function sukunaTurn(){
   if(_down) S.sukuDown=Math.max(0,(S.sukuDown||0)-1);
   const _stun=(S.copyStun||0)>0 || _soulStun || _down;
   /* ★ v575 虎杖黑闪硬直：只封宿傩本体的出招，式神照常行动（与言灵定身区分开） */
-  const _hard=(S.sukHard||0)>0;
-  if(_hard) S.sukHard=Math.max(0,(S.sukHard||0)-1);
+  /* ★ v746 用户指定：僵直只吃掉「打出它的那一回合之后紧接的一次宿傩攻击」。
+     用回合戳判定，避免设置时机／递减时机错位导致多封或漏封。 */
+  const _hard=(S.sukHard||0)>0 && (S.sukHardTurn==null || (S.turnN||0)<=(S.sukHardTurn+1));   /* ★ v746 只认紧接的那一回合 */
+  if((S.sukHard||0)>0) S.sukHard=Math.max(0,S.sukHard-1);
+  if(!_hard){ S.sukHard=0; S.sukHardTurn=null; }
   if(!_soulStun && !_down) S.copyStun=Math.max(0,(S.copyStun||0)-1);
   /* ★ v465 诛伏赐死：领域内禁止暴力 —— 日车未下达过一次三技能判决前，宿傩本体不得发动攻击（式神不受此限） */
   /* ★ v470 用户指定：法庭纪律（禁令）有时限 —— 日车首发撑到第 5 回合开始，其余位次只到第 3 回合开始
@@ -17736,7 +17739,7 @@ function itaAtk(){
         }
         /* ★ v575 用户指定：虎杖对宿傩打出黑闪 ⇒ 宿傩被打出硬直，当回合无法发动攻击（式神不受影响） */
         if(_tg0==='sukuna' && S.suk.hp>0 && !sukuInShadow()){   /* ★ v646 影遁免伤时黑闪打不出硬直 */
-          S.sukHard=1;
+          S.sukHard=1; S.sukHardTurn=(S.turnN||0); S.sukHardTurn=(S.turnN||0);   /* ★ v746 记下打出的回合 */
           setTimeout(function(){
             if(S.phase!=='fight') return;
             if(!(S.sukHard>0)) return;
@@ -17965,6 +17968,9 @@ function drawIta68Art(){
   let im = _bfW ? ((_mx>=1 ? (i68Img('bf')||i68Img('bfIn')) : (i68Img('bfIn')||i68Img('bf'))))
                : (_ch?i68Img('chuanxue'):i68Img('feather'));   /* ★ v606 必须是 let：下面要给 im 换蒙版图，const 会每帧抛错 ⇒ 整个渲染循环挂掉（黑屏） */
   if(!im) return;
+  /* ★ v746 修「68 虎杖兜帽木偶从没生效」：原来在 fitImg 之后用 im===i68Img('feather') 判断，
+     但 fitImg 对大图会返回一个新的 canvas 对象，引用必然不相等 ⇒ _pup68 恒为 null。这里先记标志再降采样。 */
+  const _isFeather=(im===i68Img('feather'));
   im = fitImg(im, 1500);   /* ★ v694 降采样（穿血/黑闪图都很大） */
   /* ★ v656 修「TOY/拆分版里穿血立绘不显示」：外链资源首次使用时可能还没解码完（naturalWidth=0），
      旧代码拿它算宽高会得到 NaN，drawImage 静默什么都不画。这里退回到已加载的常态立绘，
@@ -17978,7 +17984,7 @@ function drawIta68Art(){
   const gx=GX(), gy=GY, scv=SC;
   /* ★ v683 用户指定：68 待机由「上下浮动」改为「左右轻微浮动」（幅度 4px，比原来 5px 更收敛）。
      仅在「非黑闪窗口 / 非穿血窗口 / 非瞬身中」叠加，避免干扰既有校准位。 */
-  const _idleSway=(!_bfW&&!_ch&&(!('number'===typeof S.i68DashAt)||((_now-S.i68DashAt)/1000)>=(S.i68DashDur||1.15)))?(Math.sin(S.t*1.9)*5*scv):0;   /* ★ v745 用户指定：待机改纵向浮动（上下一共 10px） */
+  const _idleSway=(!_bfW&&!_ch&&(!('number'===typeof S.i68DashAt)||((_now-S.i68DashAt)/1000)>=(S.i68DashDur||1.15)))?(Math.sin(S.t*1.9)*2*scv):0;   /* ★ v746 用户指定：上下各 2px（共 4px） */
   /* ★ v597 黑闪瞬身：0~0.20 突进、0.20~0.64 定在宿傩身前、0.64~0.88 回位 */
   let _dx=0, _sc=1;
   const _dd=S.i68DashDur||1.15;
@@ -17996,7 +18002,7 @@ function drawIta68Art(){
     _sc=1+0.05*f;
   }
   /* ★ v689 木偶动画：常态立绘（feather）接入手/身体微动；黑闪／穿血是瞬态姿势图不接 */
-  const _pup68=(im===i68Img('feather'))?'ita68feather':null;
+  const _pup68=_isFeather?'ita68feather':null;   /* ★ v746 用降采样前的标志 */
   /* ★ v596e 与宿傩同高、同脚底基线（GY）：drawImage 顶部=gy-hh、底部=gy
      ★ v599 用户指定：穿血时立绘不再站在原位，而是落到放射图案里那个虚化人形的座位上（红圈处） */
   const hh=sukHeight()*(_ch?0.738:(_bfW?0.92:1)), ww=hh*(im.width/im.height);   /* ★ v649 穿血漫画图案 0.9×（0.82→0.738） */   /* ★ v612 穿血立绘 0.82 */   /* ★ v604 黑闪立绘略小 */
@@ -18084,7 +18090,7 @@ function i68OnBlack(fn){
   try{ syncHud(); }catch(e){}   /* ★ v660 强化后立刻刷新技能框（旧版要等下次 syncHud，框里还写着 30） */
   /* 黑闪冲击造成硬直（同虎杖口径，但 68 虎杖每记黑闪都触发） */
   if(S.suk.hp>0 && !sukuInShadow()){   /* ★ v646 影遁免伤时黑闪打不出硬直 */
-    S.sukHard=1;
+    S.sukHard=1; S.sukHardTurn=(S.turnN||0);
     setTimeout(function(){
       if(S.phase!=='fight'||!(S.sukHard>0)) return;
       fxText(SX()-10*SC,GY-228*SC,'僵直','#C20001',true);
