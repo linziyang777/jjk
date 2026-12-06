@@ -9567,8 +9567,10 @@ function kashUlt(){
   S.amberUsed=true;
   /* ★ v456 用户提供原声：幻兽琥珀解放与演出同一 tick 起播 */
   /* ★ v797 用户指定：点击 3 技能就起钢琴音效，与语音同时播（playCineSfx 是独立元素，不占语音通道） */
-  try{ playCineSfx(SND_KASH_GUITAR, 1.0); }catch(e){}
-  try{ window.playSoloVoice('kashAmber', 0, 3.3, 0.92); }catch(e){}
+  /* ★ v805 用户报「三技能语音被音效截断」：吉他降到 0.62 当垫底，
+     语音拉到 1.0 并延长守卫，保证人声完整。 */
+  try{ window.playSoloVoice('kashAmber', 0, 4.2, 1.0); }catch(e){}
+  try{ setTimeout(function(){ playCineSfx(SND_KASH_GUITAR, 0.62); }, 60); }catch(e){}
   S.charge=0;   /* ★ v540 琥珀仍以「清空电荷」为代价（电荷不再当解锁门票） */
   /* ★ v540 用户指定：琥珀 = 强制续命 2 回合的限时形态（解放当回合不计数）：
      期间生命不会被清空、每回合额外 +1 层电荷；结束时生命早已为空 ⇒ 立绘消散下场，
@@ -11051,12 +11053,19 @@ function heDrawSpeed(g, t, ox, oy) {
 }
 
 /* ---------------- 主绘制：t 为已播秒数 ---------------- */
+/* ★ v806 镜头语言：蓄力阶段推近做特写 → 喷射瞬间快速拉远露出全貌。
+   返回 1 附近的比例系数，作用于特效层整体（不动 UI 与背景，避免影响操作）。 */
+function heCamK(t){
+  if(t <= HE_T.spark) return 1;
+  if(t < HE_T.burst) return 1 + 0.17 * heSS(HE_T.spark, HE_T.chargeEnd, t);
+  return 1.17 - 0.36 * heEO3(heRamp(t, HE_T.burst, HE_T.flash + 0.25));
+}
 function heRenderFx(g, t) {
   var ox = HeFx.ox, oy = HeFx.oy, R = HeFx.R;
   var pal = HeFx.pal || HE_PAL_RED, ringPal = HeFx.ring || HE_RING_RED;
   var I = heIntensity(t), or = heOrbRadius(t, R);
   var boil = Math.floor(t * 15);
-  var zoom = 1 + 0.035 * heSS(HE_T.spark, HE_T.burst, t);
+  var zoom = (1 + 0.035 * heSS(HE_T.spark, HE_T.burst, t)) * heCamK(t);   /* ★ v806 叠加镜头推拉 */
   var amp = 1.2 + 6.5 * Math.pow(heRamp(t, HE_T.spark, HE_T.chargeEnd), 2) + 9 * heRamp(t, HE_T.burst, HE_T.burst + 0.15);
   var shx = (heVN(t * 41) - 0.5) * 2 * amp, shy = (heVN(t * 37 + 9) - 0.5) * 2 * amp;
 
@@ -11116,6 +11125,21 @@ function warmHeFx(){
   }catch(e){}
 }
 try{ window.HeFx=HeFx; window.heRenderFx=heRenderFx; window.HE_FX_DUR=HE_FX_DUR; window.HE_PAL_RED=HE_PAL_RED; window.HE_RING_RED=HE_RING_RED; window.HE_PAL_PUR=HE_PAL_PUR; window.HE_RING_PUR=HE_RING_PUR; }catch(e){}
+/* ★ v806 判定「此刻是否有语音在念」——技能音效据此自动避让。
+   除了逐个检查正在播放的 solo 元素，还认 __voiceAt 时间戳：
+   语音和音效常常同一 tick 起播，元素还没真正开始播时也该算它在说。 */
+function anyVoicePlaying(){
+  try{
+    if(window.__voiceAt && (Date.now()-window.__voiceAt) < 900) return true;
+    if(typeof domAudioEls!=='object' || !domAudioEls) return false;
+    for(var k in domAudioEls){
+      if(k.indexOf('__solo_')!==0) continue;
+      var e=domAudioEls[k];
+      if(e && !e.paused && !e.ended && (e.currentTime||0)>0.02) return true;
+    }
+  }catch(e){}
+  return false;
+}
 function playCineSfx(uri,vol){
   /* ★ v638 用户报「68 技能音效会打断 BGM／其他音乐」：旧版每次 new Audio() 起一个全新媒体元素，
      手机（荣耀等 WebView）上新元素起播可能抢走系统音频焦点 ⇒ BGM 被掐。
@@ -11143,8 +11167,11 @@ function playCineSfx(uri,vol){
       try{ el.currentTime=0; }catch(e){}
       /* ★ v665 vol>1 的调用走软限幅增益链（68 虎杖 1／3 技能） */
       try{
-        if(vol!=null && vol>1){ if(!_cineBoost(el, vol)) el.volume=1; }
-        else if(vol!=null){ el.volume=vol; }
+        /* ★ v806 统一 ducking：有语音在念时，音效压到 62%；且一律不超 1.0 */
+        var _v=(vol==null?0.85:vol);
+        try{ if(typeof anyVoicePlaying==='function' && anyVoicePlaying()) _v=_v*0.62; }catch(e){}
+        if(_v>1) _v=1;
+        el.volume=_v;
       }catch(e){}
       const p=el.play();
       if(p&&p.then) p.then(function(){ el.__playing=true; }).catch(function(){ el.__playing=false; if(_tries<=4) setTimeout(_go,200); });
@@ -11884,6 +11911,8 @@ function hiDraw(g,cfg,art,t){
 let HI_RAF=0, HI_TOK=0;
 function playHeroIntro(h){
   const e=$('heroIntro'); if(!e) return;
+  /* ★ v805 用户指定：鹿紫云一登场语音要在**登场动画开始时**就起播（旧版挂在战斗初始化，晚了） */
+  try{ if(h==='kashimo') playSkillSfx(SND_KASH_ENTER, 0.95); }catch(e){}
   const cfg=HI_CFG[h]||HI_CFG.gojo;
   /* ★ v158 修复「登场动画不播放」：stageReset()（★ v132）会给出场页打内联
      display:none / animation:none，而内联样式优先于样式表的 #heroIntro.on{display:flex;
@@ -27100,7 +27129,7 @@ function beginNext(h){
   S.phase='fight';
   try{ if(h==='maki') warmMakiSfx(); }catch(e){}
   try{ if(h==='gojo' && typeof warmHeFx==='function') setTimeout(warmHeFx, 120); }catch(e){}   /* ★ v804 赫特效预热 */
-  try{ if(h==='kashimo'){ playSkillSfx(SND_KASH_ENTER, 0.95); say('kash',pick(['「四百年了——总算有个像样的对手。」','「别让我失望。」'])); } }catch(e){}   /* ★ v801 登场音效 */   /* ★ v730 鹿紫云一登场台词 */   /* ★ v728 真希上场即预热挥刀音 */
+  try{ if(h==='kashimo') say('kash',pick(['「四百年了——总算有个像样的对手。」','「别让我失望。」'])); }catch(e){}   /* 语音已移到 playHeroIntro */   /* ★ v801 登场音效 */   /* ★ v730 鹿紫云一登场台词 */   /* ★ v728 真希上场即预热挥刀音 */
   switchBGM(h==='okkotsu'?'okko':(h==='gojo'?'gojo':'main'));   /* ★ v457 乙骨专属／五条原主曲／其余常态 BGM */
   /* 与鹿紫云一/虎杖一致的通用重置（★ v62：旧适应条残留已删） */
   S.timeScale=1; S.slowT=0; S.slowDur=0;   /* ★ v63 慢动作清零 */
@@ -29160,7 +29189,7 @@ function playSoloVoice(key, lead, fallbackSec, vol){
       }
     }catch(e){}
   }
-  try{ domAudioEls['__solo_'+key]=el; window.__lastSoloVoice=el;
+  try{ domAudioEls['__solo_'+key]=el; window.__lastSoloVoice=el; window.__voiceAt=Date.now();   /* ★ v806 语音时间戳（音效避让用） */
     /* ★ v775 只保护五条系语音（尤其无限制·茈）：被别的流程 pause 掉时自动续上 */
     try{ if(/gojo|hollow|challenge/i.test(String(key))) __armVoiceGuard(el, ((fallbackSec||4)*1000)+1800); }catch(e){}
     /* ★ v501：对拼双方都要完整念完，切页/暂停巡检的 hardStopVoices 不得掐掉这两条 */
