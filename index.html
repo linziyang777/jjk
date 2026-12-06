@@ -3423,7 +3423,10 @@ html.land #resultScreen > #btnAgain,html.rot #resultScreen > #btnAgain{margin-to
   background:#fff;color:#d7263d;border:2px solid #d7263d;
   font:900 11px/1 sans-serif;letter-spacing:2px;padding:2px 6px;
   box-shadow:3px 3px 0 rgba(215,38,61,.28);}
-#app > .ctaRow{position:absolute;left:0;right:0;bottom:0;z-index:70;width:100%;max-width:none;margin:0;
+/* ★ v790 用户报「结算界面分享 / 世界线按钮有时不见」：
+   原为 position:absolute 贴 #app 底，而结算内容一旦高于视口，#app 也跟着变高
+   ⇒ bottom:0 是「整个页面底」而非「可视区底」，按钮就跑到屏幕外。改成 fixed 钉在视口。 */
+body > .ctaRow{position:fixed;left:0;right:0;bottom:0;z-index:70;width:100%;max-width:none;margin:0;
   padding:7px 10px calc(7px + env(safe-area-inset-bottom));
   background:rgba(247,243,234,.97);box-shadow:0 -2px 0 rgba(26,20,16,.12);display:none;}
 /* ★ v673 结算内容给固定条留出 88px，最后一行不会被压住 */
@@ -10782,6 +10785,8 @@ function eggTipShow(){
   }catch(e){}
 }
 function showSelect(isFirst){
+  /* ★ v790 回到选人 ⇒ 收起结算按钮条（它现在挂在 body 下，不受结算页显隐影响） */
+  try{ var _cr=document.querySelector('body > .ctaRow'); if(_cr) _cr.style.display='none'; }catch(e){}
   try{ stopSummonCine(); }catch(e){}   /* ★ v660 回选人前先收掉召唤演出 */
   try{ var _sn=document.getElementById('selNote'); if(_sn){ if(typeof isRandRoster==='function' ? isRandRoster() : isHard()){ _sn.style.display=''; _sn.textContent=DF().label+'模式：本次仅能选择 '+DF().lim+' 位术师 —— 全员倒下或击败宿傩，方进入结算。'; } else { _sn.style.display='none'; } } }catch(e){}   /* __selNoteSync v446 */
   S.phase='select';
@@ -15000,8 +15005,9 @@ function buildResultCols(){
   /* ★ v673 用户指定：三按钮在 TOY 里也要固定 —— 挂到 #app 用 absolute 贴底，
      不再依赖 #resultScreen 的滚动容器（B站 容器里 sticky 不生效）。显示由 showResult 控制。 */
   try{
-    const appEl=document.getElementById('app');
-    if(appEl && _ctaRow){ appEl.appendChild(_ctaRow); _ctaRow.style.display='flex'; }
+    /* ★ v790 用户报「按钮有时不见」：原挂在 #app 下，而 #app 会被
+       appViewportSync 设 translateY(-offset) 平移 ⇒ 按钮跟着被移出视口。改挂 body。 */
+    if(_ctaRow){ document.body.appendChild(_ctaRow); _ctaRow.style.display='flex'; }
   }catch(e){}
   L.__built=1;
 }
@@ -26131,9 +26137,9 @@ if(window.__appHidden && document.hidden) return; /*x*/
   if(extraBgmKey===k){
     const o=extraBgmEls[k];
     if(o){
-      /* ★ v537 用户指定：结算曲每次从头 —— 旧版命中「同 key 已在播」就直接 return，
-         元素停在上局/中断处，听起来就是「没有从头播放」。 */
-      if(k==='specialz'||k==='finish'){ try{ o.currentTime=0; }catch(_){} try{ extraBgmPos[k]=0; }catch(_){} }
+      /* ★ v790 用户报「战斗里已经起播，进结算又从头重复」：
+         只有它处于暂停（上一局残留）时才归零；正在播就不动。 */
+      if((k==='specialz'||k==='finish') && o.paused){ try{ o.currentTime=0; }catch(_){} try{ extraBgmPos[k]=0; }catch(_){} }
       if(o.paused){ const p=o.play(); if(p&&p.catch)p.catch(()=>{}); }
     }
     return;
