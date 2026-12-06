@@ -7539,6 +7539,9 @@ function gojoVoid(){
       say('narr','旁白：时间、空间都消失了 —— 只有无限的信息洪流。');
       say('suku','「……什么都，做不了。」');
     }else{
+      /* ★ v789 用户指定：对拼一开始就直接起玩家的领域曲（不等语音）；
+         胜：保持继续；负：切宿傎曲从头（见 domainMusicPlay） */
+      try{ if(typeof S!=='undefined' && S && S.hero==='okkotsu') startOkkoDomainBgm(); else if(S && S.hero==='itadori') playExtraBgm('yuji',0.8,true); else playExtraBgm('ujaku',0.8,true); }catch(e){}
       /* ★ v783 用户指定：台词与旁白同时呈现（合并为一个气泡，避免排队先后） */
       say('suku','「领域展开——伏魔御厨子。」<br>另一股领域已经先一步咬进来。两股领域正面相撞。');
     }
@@ -8221,6 +8224,7 @@ const WIN_TALK={
 };
 function heroWinOutro(){
   if(S.phase!=='over') S.phase='over';
+  try{ S.paused=false; }catch(e){}   /* ★ v789 结算不应被残留的暂停状态挡住音频 */
   /* ★ v777 用户要求：击败宿傎必须切结算曲（所有角色通用兜底） */
   try{ if(typeof playExtraBgm==='function') playExtraBgm('specialz',0.6); }catch(e){}
   const _h=S.hero;
@@ -26109,16 +26113,18 @@ window.warmBattleAudio=function(h){
       setTimeout(function(){ try{ prewarmExtraBgmAsync('yuji'); }catch(e){} }, 600); }
   }catch(e){}
 };
-function playExtraBgm(k,fade){
+function playExtraBgm(k,fade,force){
   /* ★ v502 领域曲（ujaku/yuji）在语音期间不起；结算曲 specialz/finish 不受影响 */
-  if((k==='ujaku'||k==='yuji') && domainVoicesBusy()) return;
+  if((k==='ujaku'||k==='yuji') && !force && domainVoicesBusy()) return;   /* ★ v789 force：领域对拼要求用户 BGM 立即起，不等语音 */
   /* ★ v568 宿傩领域期间：不让别的额外音轨顶掉伏魔御厨子曲（技能语音念完就消失的根因之一） */
   if(S && S.phase==='fight' && (S.sukuDom||0)>0 && (k==='ujaku'||k==='yuji')) return;
   /* ★ v494 用户报「五条开领域时点暂停，领域音乐照样响」：_goUjaku 是语音 promise 的回调，
      暂停只会 pause 既有元素，挡不住之后才发起的 playExtraBgm。暂停中只记下待播，取消暂停再补。 */
-  if(typeof S!=='undefined' && S && S.paused){ try{ window.__pendingExtraBgm={k:k,fade:fade}; }catch(e){} return; }
+  /* ★ v789 用户报「结算 BGM 不播」：S.paused 残留时结算曲会被记成 pending 而永不消费。
+     specialz / finish 是结算曲，无论什么状态都必须响。 */
+  if(typeof S!=='undefined' && S && S.paused && k!=='specialz' && k!=='finish'){ try{ window.__pendingExtraBgm={k:k,fade:fade}; }catch(e){} return; }
   /* ★ v494 五条领域语音还没念完时，任何路径（startBGM／resumeMainBgm／对拼回调）都不许把 ujaku 起上来 */
-  if(k==='ujaku' && Date.now()<(window.__gojoVoiceUntil||0)) return;
+  if(k==='ujaku' && !force && Date.now()<(window.__gojoVoiceUntil||0)) return;
   try{ const _e0=(extraBgmEls&&extraBgmEls[k]); if(_e0 && extraBgmKey!==k){ _e0.pause(); _e0.currentTime=0; } }catch(e){}   /* v360 领域曲从头播 */
 if(window.__appHidden && document.hidden) return; /*x*/
   if(bgmMuted) return;
@@ -26277,11 +26283,21 @@ function switchBGM(track){
      进选人时 switchBGM('main') 又因 track 相同而 return，五条曲/常态曲都不换。 */
   const ok=(track==='okko')?okkoBgmReady():((track==='gojo')?gojoBgmReady():bgmReady());
   if(!ok) return;
+  /* ★ v789 用户报「登场动画已经在播，进战斗又从头一次」：同一首曲正在播就不要重来，
+     只在它被暂停时续上。（五条曲有 52s 入点 BGM_START，重来会被跳回 0 就听成重播） */
+  if(track===bgmTrack && bgmEl && !bgmEl.paused) return;   /* 正在播就不重来；暂停时仍走正常流程，避免换源错位 */
   bgmTrack=track;
   if(!bgmEl) return;                    /* 播放器未创建：ensureBgm 起播时按 bgmTrack 取源 */
   /* ★ v787 用户指定：专属曲一律从 0 播、打断原曲；回到主曲时接着上次的位置继续。 */
   try{ if(bgmEl && !bgmEl.paused && bgmTrack){ BGM_POS[bgmTrack]=bgmEl.currentTime||0; } }catch(e){}
-  try{ bgmEl.pause(); bgmEl.src=(track==='okko')?okkoBgmUrl():bgmUrl(); bgmEl.loop=true; }catch(e){ return; }
+  /* ★ v789 选人界面卡一下：每次都重设 src 会让浏览器重新解码整首主曲（243s）。
+     同一个源就不重设，只需恢复播放。 */
+  try{
+    bgmEl.pause();
+    const _wantSrc=(track==='okko')?okkoBgmUrl():bgmUrl();
+    if(_wantSrc && bgmEl.getAttribute('src')!==_wantSrc){ bgmEl.src=_wantSrc; }
+    bgmEl.loop=true;
+  }catch(e){ return; }
   /* ★ v786 用户报「乙骨专属 BGM 没从头播」：此处 src 刚换、元数据未就绪，
      currentTime 赋 0 会被吞掉，于是沿用了上一首的位置。这里保留，并在 _kick 真正起播前再强制归零一次。 */
   /* ★ v787 专属曲（okko/gojo）一律从 0；回主曲则等 _kick 里恢复旧位置 */
@@ -28966,7 +28982,8 @@ function domainAudioSeal(winner){
 }
 function domainMusicPlay(winner){
   if(!winner) return;
-  if(winner==='suku'){ try{ startSukuBgm(); }catch(e){} return; }
+  /* ★ v789 用户指定：宿傎胜出 ⇒ 宿傎 BGM 从头播（清掉续播标记） */
+  if(winner==='suku'){ try{ if(typeof sukuBgmEl!=='undefined' && sukuBgmEl) sukuBgmEl.__resume=0; startSukuBgm(); }catch(e){} return; }
   try{
     if(typeof S!=='undefined' && S && S.hero==='okkotsu') startOkkoDomainBgm();
     else if(typeof S!=='undefined' && S && S.hero==='itadori') playExtraBgm('yuji',0.8);
