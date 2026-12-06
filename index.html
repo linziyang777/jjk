@@ -9542,6 +9542,8 @@ function kashUlt(){
   }
   S.amberUsed=true;
   /* ★ v456 用户提供原声：幻兽琥珀解放与演出同一 tick 起播 */
+  /* ★ v797 用户指定：点击 3 技能就起钢琴音效，与语音同时播（playCineSfx 是独立元素，不占语音通道） */
+  try{ playCineSfx(SND_KASH_GUITAR, 1.0); }catch(e){}
   try{ window.playSoloVoice('kashAmber', 0, 3.3, 0.92); }catch(e){}
   S.charge=0;   /* ★ v540 琥珀仍以「清空电荷」为代价（电荷不再当解锁门票） */
   /* ★ v540 用户指定：琥珀 = 强制续命 2 回合的限时形态（解放当回合不计数）：
@@ -30758,7 +30760,8 @@ const SND_SUKU_BGM='assets/ecee6d093cb2.mp3';
 /* ★ v793 鹿紫云 / 宿傎 雷电音效（用户提供原声） */
 const SND_KASH_ZAP1='assets/0af2ab9e987e.mp3';   /* 1.50s 一技能·无二段雷 */
 const SND_KASH_ZAP2='assets/69fe6deafe7b.mp3';   /* 2.37s 一技能·有二段雷 */
-const SND_SUKU_ZAP='assets/f94b63362484.mp3';     /* 1.40s 宿傎神武解 */      /* 伏魔御厨子领域 BGM 42.41s（循环） */
+const SND_SUKU_ZAP='assets/f94b63362484.mp3';     /* 1.40s 宿傎神武解 */
+const SND_KASH_GUITAR='assets/c7684ef0bbaa.mp3';   /* 2.19s 幻兽琥珀·电吉他 */      /* 伏魔御厨子领域 BGM 42.41s（循环） */
 
 </script>
 <!-- ===== v98 iOS「加入主画面」引导浮层 ===== -->
