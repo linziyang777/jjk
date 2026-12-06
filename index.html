@@ -3433,26 +3433,26 @@ html.land #resultScreen > #btnAgain,html.rot #resultScreen > #btnAgain{margin-to
    原来 #resultScreen .ctaRow{display:flex} 与 .cta{flex:1 1 0} 两条全部失效
    ⇒ 容器变回普通 div、每个字被迫换行 ⇒ 文字竖排。
    这里把布局补回来，并加 nowrap 彻底阻断竖排。 */
-body > .ctaRow{position:fixed;left:0;right:0;bottom:0;z-index:70;width:100%;max-width:none;margin:0;
+#app > .ctaRow{position:absolute;right:10px;bottom:10px;left:auto;z-index:70;width:auto;max-width:88%;margin:0;
   display:flex !important;gap:12px;
   padding:7px 10px calc(7px + env(safe-area-inset-bottom));
   background:rgba(247,243,234,.97);box-shadow:0 -2px 0 rgba(26,20,16,.12);display:none;}
-body > .ctaRow .cta{flex:1 1 0;min-width:0;white-space:nowrap;
+#app > .ctaRow .cta{flex:0 0 auto;min-width:0;white-space:nowrap;
   padding-left:8px;padding-right:8px;}
-body > .ctaRow .cta .ctaSub{white-space:nowrap;}
-body > .ctaRow{flex-wrap:nowrap;}
+#app > .ctaRow .cta .ctaSub{white-space:nowrap;}
+#app > .ctaRow{flex-wrap:nowrap;}
 /* ★ v796 用户指定：手机**横屏**时这两个按钮要在右下角（学习旧版），
    不是底部通栏。竖屏仍保持底部分两等分。 */
-html.rot body > .ctaRow,
-html.land body > .ctaRow{
+html.rot #app > .ctaRow,
+html.land #app > .ctaRow{
   left:auto;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));
   width:auto;max-width:50vw;gap:8px;padding:7px 8px;border-radius:9px;
   box-shadow:0 4px 18px rgba(0,0,0,.30),0 0 0 2px rgba(26,20,16,.16);
 }
-html.rot body > .ctaRow .cta,
-html.land body > .ctaRow .cta{flex:0 0 auto;min-width:96px;padding:7px 12px;font-size:12px;}
-html.rot body > .ctaRow .cta .ctaSub,
-html.land body > .ctaRow .cta .ctaSub{font-size:8.5px;}
+html.rot #app > .ctaRow .cta,
+html.land #app > .ctaRow .cta{flex:0 0 auto;min-width:96px;padding:7px 12px;font-size:12px;}
+html.rot #app > .ctaRow .cta .ctaSub,
+html.land #app > .ctaRow .cta .ctaSub{font-size:8.5px;}
 /* ★ v673 结算内容给固定条留出 88px，最后一行不会被压住 */
 #resultScreen{padding-bottom:calc(88px + env(safe-area-inset-bottom));}
 
@@ -10834,7 +10834,7 @@ function eggTipShow(){
 }
 function showSelect(isFirst){
   /* ★ v790 回到选人 ⇒ 收起结算按钮条（它现在挂在 body 下，不受结算页显隐影响） */
-  try{ var _cr=document.querySelector('body > .ctaRow'); if(_cr) _cr.style.display='none'; }catch(e){}
+  try{ var _cr=document.querySelector('#app > .ctaRow'); if(_cr) _cr.style.display='none'; }catch(e){}
   try{ stopSummonCine(); }catch(e){}   /* ★ v660 回选人前先收掉召唤演出 */
   try{ var _sn=document.getElementById('selNote'); if(_sn){ if(typeof isRandRoster==='function' ? isRandRoster() : isHard()){ _sn.style.display=''; _sn.textContent=DF().label+'模式：本次仅能选择 '+DF().lim+' 位术师 —— 全员倒下或击败宿傩，方进入结算。'; } else { _sn.style.display='none'; } } }catch(e){}   /* __selNoteSync v446 */
   S.phase='select';
@@ -15065,7 +15065,12 @@ function buildResultCols(){
   try{
     /* ★ v790 用户报「按钮有时不见」：原挂在 #app 下，而 #app 会被
        appViewportSync 设 translateY(-offset) 平移 ⇒ 按钮跟着被移出视口。改挂 body。 */
-    if(_ctaRow){ document.body.appendChild(_ctaRow); _ctaRow.style.display='flex'; }
+    /* ★ v800 用户确认：手机是「竖持 + 画面旋转 90°」（html.rot）。
+       #app 本身带 transform:rotate(90deg)，按钮若挂在 body 就不跟着转 ⇒ 位置必错。
+       所以挂回 #app 内部，用 absolute 定位到它自己的右下角。 */
+    var _appEl=document.getElementById('app');
+    if(_ctaRow && _appEl){ _appEl.appendChild(_ctaRow); _ctaRow.style.display='flex'; }
+    else if(_ctaRow){ document.body.appendChild(_ctaRow); _ctaRow.style.display='flex'; }
   }catch(e){}
   L.__built=1;
 }
