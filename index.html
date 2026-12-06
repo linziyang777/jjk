@@ -6908,8 +6908,10 @@ function fxMisago(){
 const BF_LEAD=0;   /* ★ v423 音档前 0.186s 空白已直接剪掉，无需再靠 seek 补偿 */
 function prewarmBlackFlashSfx(special){
   try{
+    /* ★ v801 用户指定：普通虎杖黑闪在两个音效中随机选一个，这里预热第二条 */
     const _key=special?'__bfElSp':'__bfEl';
     const _src=special?((typeof SND_BLACKFLASH_SP!=='undefined'&&SND_BLACKFLASH_SP)?SND_BLACKFLASH_SP:SND_BLACKFLASH):SND_BLACKFLASH;
+    try{ if(!special && typeof SND_ITA_BF2!=='undefined' && SND_ITA_BF2 && !window.__bfEl2){ const e2=new Audio(); e2.preload='auto'; e2.src=sndUrl(SND_ITA_BF2); e2.volume=0.82; try{ e2.load(); }catch(_e){} window.__bfEl2=e2; } }catch(_e){}
     if(_src && !window[_key]){
       const el=new Audio(); el.preload='auto'; el.src=sndUrl(_src);
       el.volume=0.82;   /* ★ v677 用户指定：黑闪原声略降 */
@@ -6934,9 +6936,11 @@ function playBlackFlashSfx(force,special){
        去重共用 __bfSfxAt，保证同一次黑闪不会一边特别一边普通各响一声。 */
     const _bn=performance.now();
     if(!force && window.__bfSfxAt && _bn-window.__bfSfxAt<1000) return;
-    const _key=special?'__bfElSp':'__bfEl';
+    /* ★ v801普通黑闪从两条里随机选；特殊黑闪仍用专属音轨 */
+    let _key=special?'__bfElSp':'__bfEl';
+    if(!special && Math.random()<0.5 && window.__bfEl2) _key='__bfEl2';
     if(!window[_key]) prewarmBlackFlashSfx(special);
-    const el=window[_key]; if(!el) return;
+    const el=window[_key] || window.__bfEl; if(!el) return;
     /* ★ v774 用户指定：黑闪音效再降 0.1x（只在首次抓到时乘一次，避免反复叠加） */
     try{ if(el.__bTrim!==0.9){ el.__bTrim=0.9; el.volume=(el.volume||1)*0.9; } }catch(e){}
     window.__bfSfxAt=_bn;
@@ -26101,7 +26105,7 @@ const DOMAIN_BGM_LEAD={ujaku:0, yuji:0, itadori:0, specialz:0, finish:0};
    ========================================================= */
 const BGM_SPECIALZ='assets/abd2f789bcf7.mp3';
 const BGM_UJAKU='assets/79aafdc2172d.mp3';
-const BGM_YUJI='assets/6734d5f12f93.mp3';
+const BGM_YUJI='assets/02fec8e91f11.mp3';   /* ★ v801 用户更换：虎杖领域曲换成新曲（39s） */
 const extraBgmEls={};
 const extraBgmUrls={};
 let extraBgmKey='';
@@ -26702,7 +26706,7 @@ function beginNext(h){
   }
   S.phase='fight';
   try{ if(h==='maki') warmMakiSfx(); }catch(e){}
-  try{ if(h==='kashimo') say('kash',pick(['「四百年了——总算有个像样的对手。」','「别让我失望。」'])); }catch(e){}   /* ★ v730 鹿紫云一登场台词 */   /* ★ v728 真希上场即预热挥刀音 */
+  try{ if(h==='kashimo'){ playSkillSfx(SND_KASH_ENTER, 0.95); say('kash',pick(['「四百年了——总算有个像样的对手。」','「别让我失望。」'])); } }catch(e){}   /* ★ v801 登场音效 */   /* ★ v730 鹿紫云一登场台词 */   /* ★ v728 真希上场即预热挥刀音 */
   switchBGM(h==='okkotsu'?'okko':(h==='gojo'?'gojo':'main'));   /* ★ v457 乙骨专属／五条原主曲／其余常态 BGM */
   /* 与鹿紫云一/虎杖一致的通用重置（★ v62：旧适应条残留已删） */
   S.timeScale=1; S.slowT=0; S.slowDur=0;   /* ★ v63 慢动作清零 */
@@ -30801,7 +30805,9 @@ const SND_KASH_ZAP1='assets/0af2ab9e987e.mp3';   /* 1.50s 一技能·无二段�
 const SND_KASH_ZAP2='assets/69fe6deafe7b.mp3';   /* 2.37s 一技能·有二段雷 */
 const SND_SUKU_ZAP='assets/f94b63362484.mp3';     /* 1.40s 宿傎神武解 */
 const SND_KASH_GUITAR='assets/c7684ef0bbaa.mp3';   /* 2.19s 幻兽琥珀·电吉他 */
-const SND_MAKI_CHARGE='assets/fb4cdbc736da.mp3';   /* 2.59s 真希·龙骨蓄力 */      /* 伏魔御厨子领域 BGM 42.41s（循环） */
+const SND_MAKI_CHARGE='assets/fb4cdbc736da.mp3';   /* 2.59s 真希·龙骨蓄力 */
+const SND_KASH_ENTER='assets/b9c6b492397c.mp3';   /* 2.95s 鹿紫云一登场 */
+const SND_ITA_BF2='assets/fa18781d4595.mp3';     /* 2.18s 虎杖黑闪（第二种） */      /* 伏魔御厨子领域 BGM 42.41s（循环） */
 
 </script>
 <!-- ===== v98 iOS「加入主画面」引导浮层 ===== -->
