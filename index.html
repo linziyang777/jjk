@@ -2729,8 +2729,11 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 /* ★ v125 桌面端元素再放大（吃满白色画幅），姓名条上移收紧间隙 */
 /* ★ v157 三列改等宽（repeat(3,auto) 会按内容撑列 —— 9 字提示列被撑宽、列间距不均 = 错位）；
    间距按 --selw；提示文字 nowrap 不再换行（换行曾把名牌压低一整行） */
-.selRow{display:grid;grid-template-columns:repeat(3,var(--selw));gap:calc(var(--selw)*0.12) calc(var(--selw)*0.14);
-  justify-content:center;align-items:start;}
+/* ★ v792 用户报「人数变少时排版乱」：固定 3 列 grid 在 4 人 / 7 人时最后一行只剩 1–3 个且左对齐。
+   改为 flex 自动换行 + 每行居中：任意人数都居中、不偏。 */
+.selRow{display:flex;flex-wrap:wrap;gap:calc(var(--selw)*0.12) calc(var(--selw)*0.14);
+  justify-content:center;align-items:flex-start;}
+.selRow > .selCard{flex:0 0 var(--selw);width:var(--selw);max-width:var(--selw);}
 /* ★ v124 去卡框：只留内容本身 */
 .selCard{width:100%;border:none;background:transparent;
   box-shadow:none;padding:4px 4px 6px;display:flex;flex-direction:column;
@@ -18267,7 +18270,7 @@ function i68JieFx(boost){
   /* ★ v595b 解立绘接入（复用 #bsCut 大图容器，0.6s 闪现） */
   try{ const _bc=document.getElementById('bsCut'), _bi=document.getElementById('bsImg');
     if(_bc&&_bi){ _bi.src=IMG_I68.jie; _bc.classList.remove('on'); void _bc.offsetWidth; _bc.classList.add('on');
-      try{ playCineSfx(SFX_FENG_URI,1.0); }catch(e){}   /* ★ v633 立绘出现：风转场音 */
+      try{ playCineSfx(SFX_FENG_URI,1.6); }catch(e){}   /* ★ v633 立绘出现：风转场音 */
       setTimeout(function(){ try{ _bc.classList.remove('on'); }catch(e){} }, 900); } }catch(e){}
   /* ★ v624 删除「解」的文字图案（用户：出现两个解，都要去掉） */
   /* ★ v597 用户指定顺序：① 先漫画立绘 + 横向白色斩线 ② 260ms 后再起球面切割 */
@@ -27308,6 +27311,9 @@ function okkoAtk(){
 function okkoGuard(){
   if(S.okkBurn){ say('sys','术式熔断——除「反转术式」外无法使用任何技能！'); return; }   /* ★ v387 */
   if(S.acted) return;
+  /* ★ v792 用户指定：选中技能就立卻切换为召喚立绘（原本要等召喚演出回调才切）。
+     演出本身不变，只是立绘提前就位。 */
+  if(!S.rika){ try{ S.okkoSummonArt=1; S.okkoSummonTurn=S.turnN; if(typeof fxOkkoSummonFocus==='function') fxOkkoSummonFocus(); }catch(e){} }
   /* ★ v113 用户要求：里香是「咒灵（式神）」，召唤不是术式 ⇒ 术式熔断期间依然可以召唤里香；
      但里香在场时二技能会变成「模仿术式」（复制他人术式）——那确属术式，熔断期间仍被封锁。 */
   if(S.rika){
