@@ -8259,7 +8259,10 @@ function heroWinOutro(){
   /* ★ v777 用户要求：击败宿傎必须切结算曲（所有角色通用兜底） */
   /* ★ v795 用户指定：结算界面的 SPECIALZ 必须从头。
      先把已有实例拉回 0（战斗中可能已播过一段），再走正常起播。 */
-  try{ var _spz=extraBgmEls && extraBgmEls['specialz']; if(_spz){ try{ _spz.currentTime=0; }catch(_e){} try{ extraBgmPos['specialz']=0; }catch(_e){} } }catch(e){}
+  /* ★ v802 用户报「68 虎杖打死宿傎没有音乐」：旧版无条件 currentTime=0
+     会把正在播的曲子拉回 0，而结算页没有用户手势，再 play() 会被浏览器拒掉 ⇒ 整首静音。
+     只在它已经停下时才归零；正在播就让它接着播。 */
+  try{ var _spz=extraBgmEls && extraBgmEls['specialz']; if(_spz && _spz.paused){ try{ _spz.currentTime=0; }catch(_e){} try{ extraBgmPos['specialz']=0; }catch(_e){} } }catch(e){}
   try{ if(typeof playExtraBgm==='function') playExtraBgm('specialz',0.6); }catch(e){}
   const _h=S.hero;
   /* ★ v427 用茈击杀 ⇒ 走专属台词与专属图（gojoHollowEnd），其余角色照 WIN_ART */
@@ -8390,6 +8393,8 @@ function burnTick(){
 }
 
 function actAtk(allowBlack){
+  /* ★ v802 用户指定：苍加语音，动画开始时同步 */
+  try{ if(typeof S!=='undefined' && S && S.hero==='gojo') playSkillSfx(SND_GOJO_CANG_V, 0.95); }catch(e){}
   if(S.phase!=='fight'||QTE.active) return;
   if(S.para>0){ say('sys','麻痹中——这一回合无法行动（1 回合）。'); return; }
   if(S.cutin>0) return;
@@ -8449,9 +8454,9 @@ function actAtk(allowBlack){
       S.gojoVanish=1;                        /* 立绘瞬身消失 */
       S.hitStop=Math.max(S.hitStop,0.10);
       flash('fWhite'); shake();
-      addFx({type:'gojoFist',dur:0.95,x:_px,y:_py,h:_ih*0.90})   /* ★ v323 苍拳再缩小一点 */;
+      addFx({type:'gojoFist',dur:2.0,x:_px,y:_py,h:_ih*0.90})   /* ★ v323 苍拳再缩小一点 */;
       setTimeout(()=>{
-        addFx({type:'fistBurst',dur:0.58,x:_fistX,y:_burstY,r:118*SC,seed:rnd(0,6.28)});   /* ★ v459 爆点＝拳头 */
+        addFx({type:'fistBurst',dur:1.2,x:_fistX,y:_burstY,r:118*SC,seed:rnd(0,6.28)});   /* ★ v459 爆点＝拳头 */
         S.hitStop=Math.max(S.hitStop,0.16);   /* 打击顿挫 */
         shake(); flash('fWhite');
         /* ★ v240 用户指定：苍·拳命中加上沉闷的殴打冲击音（叠在原有 atk 之上，拳拳到肉） */
@@ -8566,7 +8571,7 @@ function gojoMuLimit(){
   fxManga('无下限',GX()-40*SC,GY-292*SC,true,'#0b1220');
   fxRing(GX()+10*SC,GY-150*SC,'#22d3ee');
   /* ★ v496 用户指定：「天上天下——唯我独尊」从魔虚罗阶段移到「无下限·不可侵」解锁这一帧（本局首次展开）。 */
-  if(!S.muSaid){ S.muSaid=1; say('gojo','「天上天下——唯我独尊。」'); }
+  if(!S.muSaid){ S.muSaid=1; try{ playSkillSfx(SND_GOJO_INF_V, 0.95); }catch(e){} say('gojo','「天上天下——唯我独尊。」'); }   /* ★ v802 无下限语音 */
   say('gojo','「无下限术式——不可侵。」');
   syncHud();
 }
@@ -8882,6 +8887,9 @@ function actHe(){
   /* ★ v512 六眼：赫不消耗咒力 */
   S.gojo.ce=100;   /* ★ v512 六眼：咒力消耗归零（还原原作「无消耗」） */ S.heCd=1;   /* ★ v80 六眼：极低消耗 */
   markActed('he');
+  /* ★ v802 用户指定：赫加语音 + 单独音效，动画开始时同步 */
+  try{ playSkillSfx(SND_GOJO_HE_V, 0.95); }catch(e){}
+  try{ playSkillSfx(SND_GOJO_HE_SFX, 0.95); }catch(e){}
   S.gojo.pose='cast'; S.gojo.poseT=0.6;
   /* ★ v496 原作咒词：赫＝「位相——菠萝蜜——光之柱」 */
   say('gojo','「位相——菠萝蜜——光之柱。」');
@@ -8901,7 +8909,7 @@ function actHe(){
   const _heX=GX()+12*SC+_hLx*Math.cos(_hRot)-_hLy*Math.sin(_hRot);
   const _heY=GY+_hLx*Math.sin(_hRot)+_hLy*Math.cos(_hRot);
   const _heTX=SX()-46*SC, _heTY=GY-142*SC;
-  S.gojoHeUntil=performance.now()+1750;   /* ★ v584 赫演出期间切 gojoCang（拇指握手那张）；截止用 performance.now() 真实时间，别用 dt */
+  S.gojoHeUntil=performance.now()+2100;   /* ★ v802 用户指定：赫动画至少 2s */   /* ★ v584 赫演出期间切 gojoCang（拇指握手那张）；截止用 performance.now() 真实时间，别用 dt */
   if((S.anchor||0)>0){
     /* ---- 相撞：锚点与赫一同射出（紫） ---- */
     const _ap=anchorPos();
@@ -8924,7 +8932,7 @@ function actHe(){
       if(S.phase!=='fight') return;
       let d=rnd(SUK_MAXHP*0.05,SUK_MAXHP*0.07)*2.0;   /* ★ v574 用户指定：倍率 2.0 */
       if(S.agyo) agyoDown();
-      playBomb8bit(0.80);   /* ★ v683 苍赫·相撞＝茈的融合形态，同样播 8bit 爆炸 */
+      playHollowBoom(0.95);   /* ★ v683 苍赫·相撞＝茈的融合形态，同样播 8bit 爆炸 */
       try{ playSkillSfx(SFX_JIE_URI, 0.95); }catch(e){}   /* ★ v799 五条「赫」：命中才响（同 68 穿血） */
       hitSukuna(d,true,'hollow',false,false,'gojo_he');
       say('sys','苍赫·相撞 —— 引力锚点被牵引进赫里：伤害 ×2');
@@ -9031,6 +9039,8 @@ function playBufSfx(uri, vol){
   }catch(e){}
 }
 function playBomb8bit(vol){ playBufSfx(SND_BOMB8BIT, vol==null?0.85:vol); }
+/* ★ v802 用户指定：五条「茈」的爆炸音效换成专用音档 */
+function playHollowBoom(vol){ try{ playCineSfx(SND_GOJO_HOLLOW, vol==null?0.95:vol); }catch(e){} }
 function playTailwhip(vol){ playBufSfx(SND_TAILWHIP, vol==null?0.9:vol); }
 function actHollow(){
   if(S.phase!=='fight'||QTE.active) return;
@@ -9071,7 +9081,7 @@ function actHollow(){
     if(S.phase!=='fight') return;
     let d=rnd(SUK_MAXHP*0.20,SUK_MAXHP*0.25);   /* ★ v394 对齐文案：虚式·茈＝一阶段 25~30% 最大生命（150 基准 ⇒ 37.5~45 点；先除 HERO_DMG，hitSukuna 入口再乘回） */
     d=applyPubVow(d);                                  /* ★ v243 术式公开兑现（共用） */
-    playBomb8bit(0.85);   /* ★ v683 虚式·茈 命中爆炸音 */
+    playHollowBoom(0.95);   /* ★ v683 虚式·茈 命中爆炸音 */
     S.__groupAtk=true;   /* ★ v760 茈是群伤：本体必吃 */
     hitSukuna(d,true,'hollow',false,false,'gojo_hollow');   /* ★ v427 标记「虚式·茈」击杀 */
     S.__groupAtk=false;
@@ -9125,7 +9135,7 @@ function hollowUnlimited(){
     if(S.agyo) agyoDown();                    /* ★ v52 无限制菈连颚吐一起抹除 */
     let _hd=rnd(SUK_MAXHP*0.30,SUK_MAXHP*0.35);   /* ★ v413 46~55% → 36~42%：配术式公开 1.35 后单发上限 85（一阶段 57%），不再一发打空 */   /* ★ v395 用户指定上调：无限制·茈＝46~55% 最大生命（原 46~58 点在 150 基准下只等于 24.5~30.9%，已被普通茈 25~30% 追平） */
     _hd=applyPubVow(_hd);                     /* ★ v243 修 BUG：无限制·茈同样吃「术式公开」×1.8 */
-    playBomb8bit(1.0);   /* ★ v683 无限制·茈 命中爆炸音（最重的一发，音量拉满） */
+    playHollowBoom(0.95);   /* ★ v683 无限制·茈 命中爆炸音（最重的一发，音量拉满） */
     S.__groupAtk=true;   /* ★ v760 茈是群伤：本体必吃 */
     hitSukuna(_hd,true,'hollow',false,false,'gojo_hollow');   /* ★ v427 标记「无限制·茈」击杀 */
     S.__groupAtk=false;
@@ -30807,7 +30817,13 @@ const SND_SUKU_ZAP='assets/f94b63362484.mp3';     /* 1.40s 宿傎神武解 */
 const SND_KASH_GUITAR='assets/c7684ef0bbaa.mp3';   /* 2.19s 幻兽琥珀·电吉他 */
 const SND_MAKI_CHARGE='assets/fb4cdbc736da.mp3';   /* 2.59s 真希·龙骨蓄力 */
 const SND_KASH_ENTER='assets/b9c6b492397c.mp3';   /* 2.95s 鹿紫云一登场 */
-const SND_ITA_BF2='assets/fa18781d4595.mp3';     /* 2.18s 虎杖黑闪（第二种） */      /* 伏魔御厨子领域 BGM 42.41s（循环） */
+const SND_ITA_BF2='assets/fa18781d4595.mp3';     /* 2.18s 虎杖黑闪（第二种） */
+/* ★ v802 五条悟：五个新音频（用户提供） */
+const SND_GOJO_HOLLOW='assets/f02e51158a90.mp3';  /* 2.79s 茈爆炸 */
+const SND_GOJO_HE_V='assets/e91b0a7f322a.mp3';       /* 2.97s 赫语音 */
+const SND_GOJO_CANG_V='assets/e209b32818ac.mp3';    /* 2.53s 苍语音 */
+const SND_GOJO_HE_SFX='assets/a8106aca3a98.mp3';       /* 2.48s 单独赫音效 */
+const SND_GOJO_INF_V='assets/9746a5ce181a.mp3';     /* 4.27s 无下限语音 */      /* 伏魔御厨子领域 BGM 42.41s（循环） */
 
 </script>
 <!-- ===== v98 iOS「加入主画面」引导浮层 ===== -->
