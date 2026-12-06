@@ -2163,7 +2163,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 /* ★ v666 贯牛这类没有字图的式神：定格字样直接用竖排文字 */
 #summonCine .scTxt.tx{background-image:none !important;display:flex;align-items:center;justify-content:center;
   writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.18em;
-  font-size:calc(46px*var(--k));font-weight:900;color:#fff;
+  font-size:calc(92px*var(--k));font-weight:900;color:#fff;   /* ★ v795 用户指定：贯牛字号 ×2.0（46 → 92） */
   text-shadow:0 0 22px rgba(255,255,255,.55),4px 4px 0 rgba(0,0,0,.65);}
 /* ★ v669 宿傩原身出场聚焦：四周压暗 + 中心亮，随演出淡出 */
 /* ★ v714 宿傩二阶段聚焦：全场黑幕 + 立绘从画面中间底部向上有力滑出到中心，随后淡出、二阶段立绘出现 */
@@ -3429,9 +3429,30 @@ html.land #resultScreen > #btnAgain,html.rot #resultScreen > #btnAgain{margin-to
 /* ★ v790 用户报「结算界面分享 / 世界线按钮有时不见」：
    原为 position:absolute 贴 #app 底，而结算内容一旦高于视口，#app 也跟着变高
    ⇒ bottom:0 是「整个页面底」而非「可视区底」，按钮就跑到屏幕外。改成 fixed 钉在视口。 */
+/* ★ v795 用户报「手机上分享 / 世界线按钮变竖排」：.ctaRow 移到 body 之后
+   原来 #resultScreen .ctaRow{display:flex} 与 .cta{flex:1 1 0} 两条全部失效
+   ⇒ 容器变回普通 div、每个字被迫换行 ⇒ 文字竖排。
+   这里把布局补回来，并加 nowrap 彻底阻断竖排。 */
 body > .ctaRow{position:fixed;left:0;right:0;bottom:0;z-index:70;width:100%;max-width:none;margin:0;
+  display:flex !important;gap:12px;
   padding:7px 10px calc(7px + env(safe-area-inset-bottom));
   background:rgba(247,243,234,.97);box-shadow:0 -2px 0 rgba(26,20,16,.12);display:none;}
+body > .ctaRow .cta{flex:1 1 0;min-width:0;white-space:nowrap;
+  padding-left:8px;padding-right:8px;}
+body > .ctaRow .cta .ctaSub{white-space:nowrap;}
+body > .ctaRow{flex-wrap:nowrap;}
+/* ★ v796 用户指定：手机**横屏**时这两个按钮要在右下角（学习旧版），
+   不是底部通栏。竖屏仍保持底部分两等分。 */
+html.rot body > .ctaRow,
+html.land body > .ctaRow{
+  left:auto;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));
+  width:auto;max-width:50vw;gap:8px;padding:7px 8px;border-radius:9px;
+  box-shadow:0 4px 18px rgba(0,0,0,.30),0 0 0 2px rgba(26,20,16,.16);
+}
+html.rot body > .ctaRow .cta,
+html.land body > .ctaRow .cta{flex:0 0 auto;min-width:96px;padding:7px 12px;font-size:12px;}
+html.rot body > .ctaRow .cta .ctaSub,
+html.land body > .ctaRow .cta .ctaSub{font-size:8.5px;}
 /* ★ v673 结算内容给固定条留出 88px，最后一行不会被压住 */
 #resultScreen{padding-bottom:calc(88px + env(safe-area-inset-bottom));}
 
@@ -8232,6 +8253,9 @@ function heroWinOutro(){
   if(S.phase!=='over') S.phase='over';
   try{ S.paused=false; }catch(e){}   /* ★ v789 结算不应被残留的暂停状态挡住音频 */
   /* ★ v777 用户要求：击败宿傎必须切结算曲（所有角色通用兜底） */
+  /* ★ v795 用户指定：结算界面的 SPECIALZ 必须从头。
+     先把已有实例拉回 0（战斗中可能已播过一段），再走正常起播。 */
+  try{ var _spz=extraBgmEls && extraBgmEls['specialz']; if(_spz){ try{ _spz.currentTime=0; }catch(_e){} try{ extraBgmPos['specialz']=0; }catch(_e){} } }catch(e){}
   try{ if(typeof playExtraBgm==='function') playExtraBgm('specialz',0.6); }catch(e){}
   const _h=S.hero;
   /* ★ v427 用茈击杀 ⇒ 走专属台词与专属图（gojoHollowEnd），其余角色照 WIN_ART */
@@ -9440,7 +9464,7 @@ function kashAtk(){
   /* ★ v793 用户指定：① 无二段雷时不画宿傎头顶落雷；② 有二段雷才画；
      ③ 整体时长 +0.5x（0.62 → 0.93）；④ 音效按二段有无分流。 */
   addFx({type:'kashBolt',dur:0.93,noTop:(_ch<4)});
-  try{ playCineSfx((_ch>=4)?SND_KASH_ZAP2:SND_KASH_ZAP1, 1.35); }catch(e){}
+  try{ playCineSfx((_ch>=4)?SND_KASH_ZAP2:SND_KASH_ZAP1, 1.08); }catch(e){}
   shake();   /* ★ v436 打击感：棍击起手同帧轻震（40ms 去重，不会盖掉后续命中重震） */
   SFX.atk();
   fxManga('雷',GX()+96*SC,GY-206*SC,false,'#e030c8',false,false,0,1);   /* ★ v793 用户指定：字往下一些（-236 → -206） */
@@ -9490,6 +9514,7 @@ function kashDischarge(){
   markActed('guard');
   S.gojo.pose='cast'; S.gojo.poseT=0.5;
   addFx({type:'kashBolt',dur:0.6});
+  try{ playCineSfx(SND_KASH_ZAP2, 1.08); }catch(e){}   /* ★ v795 用户指定：电荷放出使用该音效 */
   shake(); SFX.atk();
   fxManga('放电',GX()+104*SC,GY-238*SC,true,'#e030c8');
   say('kash',pick(['「散开。」','「全放出去——！」']));
