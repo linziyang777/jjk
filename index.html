@@ -8916,7 +8916,7 @@ function actHe(){
   const _heY=GY+_hLx*Math.sin(_hRot)+_hLy*Math.cos(_hRot);
   const _heTX=SX()-46*SC, _heTY=GY-142*SC;
   /* ★ v804 用户指定：赫特效换新模块（飞白笔触+手绘环+螺旋尾），速度 x2；有锚点时用紫色 */
-  try{ addFx({type:'heCine',dur:HE_FX_DUR,x:_heX,y:_heY,tx:_heTX,ty:_heTY,r:36.8*SC,purple:((S.anchor||0)>0)}); }catch(e){}
+  try{ addFx({type:'heCine',dur:HE_FX_DUR,x:_heX,y:_heY,tx:_heTX,ty:_heTY,r:25.76*SC,purple:((S.anchor||0)>0)}); }catch(e){}
   S.gojoHeUntil=performance.now()+2100;   /* ★ v802 用户指定：赫动画至少 2s */   /* ★ v584 赫演出期间切 gojoCang（拇指握手那张）；截止用 performance.now() 真实时间，别用 dt */
   if((S.anchor||0)>0){
     /* ---- 相撞：锚点与赫一同射出（紫） ---- */
@@ -9075,18 +9075,18 @@ function actHollow(){
   fxChant('九纲——偏光——乌与声明——表里之间','#e9d5ff');   /* ★ v496 咒词同步显现 */
   say('gojo','「虚式——茈。」');
   fxHollow();
-  skillBeat({charge:980,cast:0.8,stop:0.18,flash:'fPurple',slow:0.55,word:'茈'});   /* ★ v86 顿挫：蓄力→定格→爆闪→余韵 */
+  skillBeat({charge:1400,cast:0.8,stop:0.18,flash:'fPurple',slow:0.55,word:'茈'});   /* ★ v86 顿挫：蓄力→定格→爆闪→余韵 */
   /* 漫画原稿闪屏 */
   setTimeout(()=>{
     const e=$('hollowCut');
     e.classList.remove('on'); void e.offsetWidth; e.classList.add('on');
   },430);
-  setTimeout(()=>{ SFX.hollow(); shake(); flash('fWhite'); flash('fPurple'); try{__haptic(60);}catch(e){} },980);   /* ★ v586 震动：茈爆炸 */
+  setTimeout(()=>{ SFX.hollow(); shake(); flash('fWhite'); flash('fPurple'); try{__haptic(60);}catch(e){} },1400);   /* ★ v812 茈演出拉长至 3.5s（原 980ms） */   /* ★ v586 震动：茈爆炸 */
   setTimeout(()=>{
     if(S.phase!=='fight') return;
     let d=rnd(SUK_MAXHP*0.20,SUK_MAXHP*0.25);   /* ★ v394 对齐文案：虚式·茈＝一阶段 25~30% 最大生命（150 基准 ⇒ 37.5~45 点；先除 HERO_DMG，hitSukuna 入口再乘回） */
     d=applyPubVow(d);                                  /* ★ v243 术式公开兑现（共用） */
-    playHollowBoom(0.95);   /* ★ v683 虚式·茈 命中爆炸音 */
+    playHollowBoom(0.95);   /* ★ v683 虚式·茈 命中爆炸音 */   /* v812 跟随伤害时点（1400ms） */
     S.__groupAtk=true;   /* ★ v760 茈是群伤：本体必吃 */
     hitSukuna(d,true,'hollow',false,false,'gojo_hollow');   /* ★ v427 标记「虚式·茈」击杀 */
     S.__groupAtk=false;
@@ -10056,7 +10056,8 @@ function drawKanjuBody(){
   const w=h*im.width/im.height;
   let x=SX()-sukW()*0.62-w*0.42;
   let y=GY-sukHeight()*0.60;
-  const sh=(S.kanjuPhase==='wind')?Math.sin(S.t*22)*1.6*SC:0;
+  /* ★ v810 用户指定：贯牛上下晃幅度与频率都减小（幅 1.6→0.7，频 22→12） */
+  const sh=(S.kanjuPhase==='wind')?Math.sin(S.t*12)*0.7*SC:0;
   ctx.save();
   ctx.globalAlpha=0.96;
   ctx.drawImage(im,x-w/2+sh,y-h/2,w,h);
@@ -11230,20 +11231,7 @@ function heRenderFx(g, t) {
     g.restore();
   }
 
-  /* ★ v808 修复：白闪必须是「一闪即逝」。
-     旧写法 heRamp(t, flash-0.07, flash) 在 t>=flash 后恒为 1，屏幕一直全白，
-     把冲击环、碎石、烟尘全盖住了。现在做成峰值=一瞬、随后 0.16s 退完。 */
-  var pre = 0;
-  if (t >= HE_T.flash - 0.07 && t < HE_T.flash + 0.16) {
-    pre = t < HE_T.flash ? heRamp(t, HE_T.flash - 0.07, HE_T.flash)
-                         : (1 - heRamp(t, HE_T.flash, HE_T.flash + 0.16));
-  }
-  if (pre > 0) {
-    g.save(); g.globalCompositeOperation = 'lighter';
-    g.fillStyle = 'rgba(255,235,230,' + (pre * pre * 0.55).toFixed(3) + ')';
-    g.fillRect(0, 0, g.canvas.width, g.canvas.height);
-    g.restore();
-  }
+  /* ★ v811 用户指定：去掉白闪。（HE_T.flash 时间点仍保留，冲击段靠它触发） */
 }
 
 /* 调试露出（无害，便于后续定位特效问题） */
@@ -12047,7 +12035,8 @@ let HI_RAF=0, HI_TOK=0;
 function playHeroIntro(h){
   const e=$('heroIntro'); if(!e) return;
   /* ★ v805 用户指定：鹿紫云一登场语音要在**登场动画开始时**就起播（旧版挂在战斗初始化，晚了） */
-  try{ if(h==='kashimo') playSkillSfx(SND_KASH_ENTER, 0.95); }catch(e){}
+  /* ★ v812 订正：kashEntrance.mp3 是鹿紫云一的**登场语音**（2.95s），不是音效 ⇒ 音量拉满 */
+  try{ if(h==='kashimo') playSkillSfx(SND_KASH_ENTER, 1.0); }catch(e){}
   const cfg=HI_CFG[h]||HI_CFG.gojo;
   /* ★ v158 修复「登场动画不播放」：stageReset()（★ v132）会给出场页打内联
      display:none / animation:none，而内联样式优先于样式表的 #heroIntro.on{display:flex;
@@ -26908,7 +26897,14 @@ function okkoBgmUrl(){
 }
 /* 切换 BGM 音轨：换角色登场时调用（'main' / 'okko'）。换曲后 1 秒渐入，音量照旧 */
 function gojoBgmReady(){ try{ return typeof BGM_GOJO!=='undefined' && !!BGM_GOJO; }catch(e){ return false; } }
+/* ★ v810 修「点技能后主 BGM 重播」：BGM_POS 从来没有人写入，
+   switchBGM 切回 main 时取的是记忆值 0 ⇒ 每次都从头。
+   切曲前把当前位置存起来，切回去就能接着放。 */
+function bgmRememberPos(){
+  try{ if(typeof bgmEl!=='undefined' && bgmEl && typeof bgmTrack!=='undefined' && bgmTrack){ BGM_POS[bgmTrack]=bgmEl.currentTime||0; } }catch(e){}
+}
 function switchBGM(track){
+  try{ bgmRememberPos(); }catch(e){}
   if(track===bgmTrack) return;
   /* ★ v501：gojo 曲是 <script id="bgmData"> 里的独立常量，旧版却拿 BGM_SRC 判就绪，
      开场早期（bgmData 尚未解析）会直接 return ⇒ bgmTrack 永远变不成 gojo，
@@ -28771,6 +28767,7 @@ function isDomainBgmPlaying(){
   }catch(e){ return false; }
 }
 function startBGM(fade){
+  try{ bgmRememberPos(); }catch(e){}
   if(S&&S.deathVoiceUntil&&Date.now()<S.deathVoiceUntil) return;   /* ★ v455 死亡语音期间不拉起 BGM */
 if(window.__appHidden && document.hidden) return;
   if(S&&S.phase==='fight'&&S.hero==='gojo'&&(S.gojoDom>0||S.gojoVoidT>0)&&!(S.sukuDom>0)){ try{ playExtraBgm('ujaku',0.8); }catch(e){} return; }   /* ★ v387 宿傩领域中不再拉起无量空处曲 */   /* ★ v336 五条领域期间不回主 BGM */
@@ -30565,12 +30562,11 @@ function playTitleOpen(){
      把三首曲的位置记忆一并清零，并把当前元素拉回 0。 */
   try{ BGM_POS.main=0; BGM_POS.gojo=0; BGM_POS.okko=0; }catch(e){}
   try{ if(typeof switchBGM==='function') switchBGM('main'); }catch(e){}
-  try{
-    if(bgmEl){
-      var _z=function(){ try{ bgmEl.currentTime=0; var _p=bgmEl.play(); if(_p&&_p.catch) _p.catch(function(){}); }catch(e){} };
-      if(bgmEl.readyState>=1) _z(); else { try{ bgmEl.addEventListener('loadedmetadata',_z,{once:true}); }catch(e){} setTimeout(_z,260); }
-    }
-  }catch(e){}
+  /* ★ v813 彻底不碰 BGM：首页这里不做任何归零 / play()。
+     理由：开场影片期间主曲已经在跑（__bootBgmGojo 机制），
+     进首页只需让它接着走。上一版做的「暂停就归零」仍有隐患：
+     若 BGM 在开场后被暂停过（切后台 / 领域曲打断），进首页会再次从头播。
+     不动它最安全；真需要重置的场景只有「重开一局」，那时页面重载、元素本就是新的。 */
   const cl=$('crackLine'); if(cl) cl.classList.add('go');
   const cf=$('crackFlash'); if(cf) cf.classList.add('go');
 }
