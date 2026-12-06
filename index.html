@@ -8922,12 +8922,12 @@ function actHe(){
     const _ap=anchorPos();
     S.anchor=0; S.anchorCd=1;              /* 整枚锚点被抽干 */
     fxManga('术式反转·赫',SX()-140*SC,GY-246*SC,true,'#7c3aed');
-    addFx({type:'heCharge',dur:0.22,x:_ap.x,y:_ap.y,pur:true});
-    addFx({type:'heGather',dur:0.34,x:_ap.x,y:_ap.y,pur:true});
+    
+    
     SFX.atk();
     setTimeout(()=>{
       if(S.phase!=='fight'||S.hero!=='gojo') return;
-      addFx({type:'heBolt',dur:0.26,x0:_ap.x,y0:_ap.y,x1:_heTX,y1:_heTY,pur:true});
+      
     },200);
     setTimeout(()=>{
       if(S.phase!=='fight'||S.hero!=='gojo') return;
