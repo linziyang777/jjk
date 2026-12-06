@@ -8915,7 +8915,7 @@ function actHe(){
   const _heY=GY+_hLx*Math.sin(_hRot)+_hLy*Math.cos(_hRot);
   const _heTX=SX()-46*SC, _heTY=GY-142*SC;
   /* ★ v804 用户指定：赫特效换新模块（飞白笔触+手绘环+螺旋尾），速度 x2；有锚点时用紫色 */
-  try{ addFx({type:'heCine',dur:HE_FX_DUR,x:_heX,y:_heY,r:46*SC,purple:((S.anchor||0)>0)}); }catch(e){}
+  try{ addFx({type:'heCine',dur:HE_FX_DUR,x:_heX,y:_heY,r:36.8*SC,purple:((S.anchor||0)>0)}); }catch(e){}
   S.gojoHeUntil=performance.now()+2100;   /* ★ v802 用户指定：赫动画至少 2s */   /* ★ v584 赫演出期间切 gojoCang（拇指握手那张）；截止用 performance.now() 真实时间，别用 dt */
   if((S.anchor||0)>0){
     /* ---- 相撞：锚点与赫一同射出（紫） ---- */
@@ -10954,13 +10954,15 @@ function heDrawRings(g, t, or, front, ox, oy, pal) {
 
 /* ---------------- 螺旋长尾 ---------------- */
 /* ★ v804 性能：原演示 46 条长尾在手机上偏重，这里按设备降级（低端 18 / 中端 26 / 高端 34） */
-var HE_NRIB = (function(){ var c=navigator.hardwareConcurrency||4; return c<=4?18:(c<=6?26:34); })();
+var HE_NRIB = 10;   /* ★ v807 用户指定：固定 10 条长尾 */
 function heRibbonSpec(i) {
   var R = heRS(i * 3.71 + 11);
   var a0 = R(), a1 = R(), a2 = R(), a3 = R(), a4 = R();
   var tier = i < 8 ? 0 : (i < 28 ? 1 : 2);
-  var deg = tier === 2 ? (-30 + a0 * 26) : (3 + (a0 * 2 - 1) * 23);
-  if (tier === 2 && a1 < 0.3) deg = -52 - R() * 18;
+  /* ★ v807 用户指定：一律向右打出。原式有负角度（tier2 全是 -30~−4、前段也有一半负值）⇒ 整体朝左。
+     现在归一到 3°~32°，全部向右执行。 */
+  var deg = 3 + Math.abs(a0 * 2 - 1) * 29;
+  if (tier === 2 && a1 < 0.3) deg = 8 + R() * 22;
   var w = tier === 0 ? 72 + 46 * a4 : (tier === 1 ? 34 + 30 * a4 : 10 + 16 * a4);
   var front = deg > 1 && (i % 2 === 0);
   return { ang: deg * Math.PI / 180, L: 680 + 980 * a2, turns: 0.45 + 0.7 * a3, a1: a1, w: w, seed: i * 29.7 + 5, dir: (i % 2 ? 1 : -1), front: front };
@@ -10991,6 +10993,7 @@ function heRibbonPath(sp, i, t, K, or, boil, ox, oy) {
 var HE_WF_RIB = function (u) { return (0.40 + 0.60 * heSS(0, 0.12, u)) * (1 - 0.74 * Math.pow(heSS(0.20, 1, u), 1.1)); };
 var HE_RIBS = (function () { var a = []; for (var i = 0; i < HE_NRIB; i++) a.push(heRibbonSpec(i)); return a; })();
 function heDrawRibbons(g, t, or, boil, front, ox, oy, pal) {
+  var R = (typeof HeFx !== "undefined" && HeFx.R) ? HeFx.R : 58;
   var K = heEO3(heRamp(t, HE_T.burst, HE_T.burst + 0.34));
   if (K <= 0) return;
   var hold = heRamp(t, HE_T.flash - 0.02, HE_T.flash);
@@ -10998,7 +11001,9 @@ function heDrawRibbons(g, t, or, boil, front, ox, oy, pal) {
     var sp = HE_RIBS[i];
     if (sp.front !== front) continue;
     var P = heRibbonPath(sp, i, t, K * (1 - 0.35 * hold), or, boil, ox, oy);
-    heBrush(g, P, sp.w * (0.86 + 0.26 * heVN(t * 9 + i)), {
+    /* ★ v807 长尾粗细按光球半径等比缩放（原演示基准 R=58），否则缩小后显得过粗 */
+    var _wScale = R / 58;
+    heBrush(g, P, sp.w * _wScale * (0.86 + 0.26 * heVN(t * 9 + i)), {
       seed: sp.seed, flow: t * 2.4, gap: 0.18, gapF: 26,
       body: pal.body, mid: pal.mid, core: pal.core, wf: HE_WF_RIB,
       nb: heClamp(Math.round(sp.w * 0.09), 3, 9)
@@ -11036,7 +11041,8 @@ function heDrawSpeed(g, t, ox, oy) {
   if (amt <= 0) return;
   var R = heRS(31);
   g.save(); g.globalCompositeOperation = 'lighter';
-  for (var i = 0; i < 46; i++) {
+  /* ★ v807 速度线 46 → 14：原演示是 1600x900 大画面，嵌到游戏小画布上密得像射线，收紧一些 */
+  for (var i = 0; i < 14; i++) {
     var a = -(0.12 + R() * 0.55) * Math.PI + (R() - 0.5) * 0.5;
     var len = 180 + R() * 620, sp = 0.35 + R() * 0.9;
     var off = (t * sp * 2.6 + R()) % 1;
@@ -11059,6 +11065,49 @@ function heCamK(t){
   if(t <= HE_T.spark) return 1;
   if(t < HE_T.burst) return 1 + 0.17 * heSS(HE_T.spark, HE_T.chargeEnd, t);
   return 1.17 - 0.36 * heEO3(heRamp(t, HE_T.burst, HE_T.flash + 0.25));
+}
+/* ★ v807 白闪之后的「打出」段（对应演示 shotB）：
+   两道冲击环 + 落点爆闪 + 余波收尾。演示里的碎石/烟尘略去 —— 在游戏画面上过杂，且开销大。 */
+function heDrawShock(g, t, ox, oy, R) {
+  var k = t - HE_T.flash;
+  if (k <= 0) return;
+  var pal = HeFx.pal || HE_PAL_RED;
+  var i, j;
+  /* 两道弧形冲击环（沿水平方向张开） */
+  for (j = 0; j < 2; j++) {
+    var kk = k - 0.10 * j;
+    if (kk <= 0) continue;
+    var dur = 1.05 - 0.2 * j, u = heSat(kk / dur);
+    var rad = R * 0.8 + R * 26 * heEO3(u) * (1 - 0.25 * j);
+    var wd = (R * 1.3 - R * 0.5 * j) * (1 - u) + R * 0.12;
+    var nseg = 64, P = [];
+    var sq = 0.30 + 0.06 * j, rot = -0.10 + 0.2 * j;
+    var cr = Math.cos(rot), sr = Math.sin(rot);
+    for (i = 0; i <= nseg; i++) {
+      var a = -0.08 * Math.PI + (i / nseg) * (1.16 * Math.PI);
+      var lx = rad * Math.cos(a), ly = rad * Math.sin(a) * sq;
+      P.push({ x: ox + lx * cr - ly * sr, y: oy + lx * sr + ly * cr });
+    }
+    heBrush(g, P, wd, {
+      seed: 31 + j * 9.1, flow: 0, gap: 0.16, gapF: 26, alpha: Math.pow(1 - u, 1.2),
+      body: pal.body, mid: pal.mid, core: "#ffffff",
+      wf: function (v) { return Math.pow(Math.sin(Math.PI * heClamp(v, 0.02, 0.98)), 0.5); }
+    });
+  }
+  /* 落点爆闪 */
+  var uu = heSat(k / 0.42);
+  var rr = R * 1.2 + R * 6 * heEO3(uu);
+  var al = heSat(1 - (k - 0.28) / 0.75);
+  if (al > 0) {
+    g.save(); g.globalCompositeOperation = "lighter";
+    var fg = g.createRadialGradient(ox, oy, rr * 0.05, ox, oy, rr);
+    fg.addColorStop(0, "rgba(255,250,245," + al.toFixed(3) + ")");
+    fg.addColorStop(0.35, "rgba(255,120,105," + (al * 0.85).toFixed(3) + ")");
+    fg.addColorStop(0.7, "rgba(230,25,40," + (al * 0.5).toFixed(3) + ")");
+    fg.addColorStop(1, "rgba(120,0,15,0)");
+    g.fillStyle = fg; g.beginPath(); g.arc(ox, oy, rr, 0, HE_TAU); g.fill();
+    g.restore();
+  }
 }
 function heRenderFx(g, t) {
   var ox = HeFx.ox, oy = HeFx.oy, R = HeFx.R;
@@ -11100,6 +11149,13 @@ function heRenderFx(g, t) {
   heDrawOrb(g, t, or, ox, oy);
   g.globalCompositeOperation = 'source-over';
   g.restore();
+
+  /* ★ v807 白闪之后的打出段（冲击环 + 落点爆闪） */
+  if (t >= HE_T.flash) {
+    g.save();
+    heDrawShock(g, t, ox, oy, R);
+    g.restore();
+  }
 
   /* 白闪 */
   var pre = heRamp(t, HE_T.flash - 0.07, HE_T.flash);
