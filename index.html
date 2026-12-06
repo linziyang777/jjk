@@ -9464,7 +9464,7 @@ function kashAtk(){
   /* ★ v793 用户指定：① 无二段雷时不画宿傎头顶落雷；② 有二段雷才画；
      ③ 整体时长 +0.5x（0.62 → 0.93）；④ 音效按二段有无分流。 */
   addFx({type:'kashBolt',dur:0.93,noTop:(_ch<4)});
-  try{ playCineSfx((_ch>=4)?SND_KASH_ZAP2:SND_KASH_ZAP1, 1.08); }catch(e){}
+  try{ playCineSfx((_ch>=4)?SND_KASH_ZAP2:SND_KASH_ZAP1, 0.95); }catch(e){}
   shake();   /* ★ v436 打击感：棍击起手同帧轻震（40ms 去重，不会盖掉后续命中重震） */
   SFX.atk();
   fxManga('雷',GX()+96*SC,GY-206*SC,false,'#e030c8',false,false,0,1);   /* ★ v793 用户指定：字往下一些（-236 → -206） */
@@ -9513,8 +9513,8 @@ function kashDischarge(){
   S.kashFieldT=S.turnN;
   markActed('guard');
   S.gojo.pose='cast'; S.gojo.poseT=0.5;
-  addFx({type:'kashBolt',dur:0.6});
-  try{ playCineSfx(SND_KASH_ZAP2, 1.08); }catch(e){}   /* ★ v795 用户指定：电荷放出使用该音效 */
+  addFx({type:'kashBolt',dur:2.0});   /* ★ v798 用户指定：电荷放出动画时长拉到 2s */
+  try{ playCineSfx(SND_KASH_ZAP2, 0.95); }catch(e){}   /* ★ v795 用户指定：电荷放出使用该音效 */
   shake(); SFX.atk();
   fxManga('放电',GX()+104*SC,GY-238*SC,true,'#e030c8');
   say('kash',pick(['「散开。」','「全放出去——！」']));
@@ -27572,6 +27572,8 @@ function makiAtk(){
 }
 function makiGuard(){
   if(S.acted) return;
+  /* ★ v798 用户指定：真希二技能（龙骨蓄力）点击就起音效 */
+  try{ playCineSfx(SND_MAKI_CHARGE, 0.95); }catch(e){}
   /* ★ v421 用户指定：全开门槛降到「血量 ≤50%」，且与架势**并存**（不再吃掉架势）。
      两技 CD 各自独立：架势 3 回合冷却；全开没有 CD，但一生只能开一次。
      二技能按钮右上角有切换角标（全开可用时出现），玩家可随时在两者之间切换。 */
@@ -30761,7 +30763,8 @@ const SND_SUKU_BGM='assets/ecee6d093cb2.mp3';
 const SND_KASH_ZAP1='assets/0af2ab9e987e.mp3';   /* 1.50s 一技能·无二段雷 */
 const SND_KASH_ZAP2='assets/69fe6deafe7b.mp3';   /* 2.37s 一技能·有二段雷 */
 const SND_SUKU_ZAP='assets/f94b63362484.mp3';     /* 1.40s 宿傎神武解 */
-const SND_KASH_GUITAR='assets/c7684ef0bbaa.mp3';   /* 2.19s 幻兽琥珀·电吉他 */      /* 伏魔御厨子领域 BGM 42.41s（循环） */
+const SND_KASH_GUITAR='assets/c7684ef0bbaa.mp3';   /* 2.19s 幻兽琥珀·电吉他 */
+const SND_MAKI_CHARGE='assets/fb4cdbc736da.mp3';   /* 2.59s 真希·龙骨蓄力 */      /* 伏魔御厨子领域 BGM 42.41s（循环） */
 
 </script>
 <!-- ===== v98 iOS「加入主画面」引导浮层 ===== -->
