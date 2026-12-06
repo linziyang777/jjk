@@ -8915,7 +8915,7 @@ function actHe(){
   const _heY=GY+_hLx*Math.sin(_hRot)+_hLy*Math.cos(_hRot);
   const _heTX=SX()-46*SC, _heTY=GY-142*SC;
   /* ★ v804 用户指定：赫特效换新模块（飞白笔触+手绘环+螺旋尾），速度 x2；有锚点时用紫色 */
-  try{ addFx({type:'heCine',dur:HE_FX_DUR,x:_heX,y:_heY,r:36.8*SC,purple:((S.anchor||0)>0)}); }catch(e){}
+  try{ addFx({type:'heCine',dur:HE_FX_DUR,x:_heX,y:_heY,tx:_heTX,ty:_heTY,r:36.8*SC,purple:((S.anchor||0)>0)}); }catch(e){}
   S.gojoHeUntil=performance.now()+2100;   /* ★ v802 用户指定：赫动画至少 2s */   /* ★ v584 赫演出期间切 gojoCang（拇指握手那张）；截止用 performance.now() 真实时间，别用 dt */
   if((S.anchor||0)>0){
     /* ---- 相撞：锚点与赫一同射出（紫） ---- */
@@ -8953,11 +8953,11 @@ function actHe(){
     SFX.atk();
     setTimeout(()=>{
       if(S.phase!=='fight'||S.hero!=='gojo') return;
-      addFx({type:'heBolt',dur:0.30,x0:_heX,y0:_heY,x1:_heTX,y1:_heTY});
+  
     },330);
     setTimeout(()=>{
       if(S.phase!=='fight'||S.hero!=='gojo') return;
-      addFx({type:'heRed',dur:0.95,x:_heTX,y:_heTY,x1:SX()+60*SC});
+  
     },605);
     setTimeout(()=>{
       if(S.phase!=='fight') return;
@@ -10781,7 +10781,7 @@ function heEOB(k) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 
 var HE_TAU = Math.PI * 2;
 
 /* 运行时状态：光球中心 / 基准半径 / 调色板 */
-var HeFx = { ox: 0, oy: 0, R: 60, pal: HE_PAL_RED, ring: HE_RING_RED, t: 0, on: false };
+var HeFx = { ox: 0, oy: 0, tx: 0, ty: 0, R: 60, pal: HE_PAL_RED, ring: HE_RING_RED, t: 0, on: false };
 
 /* ---------------- 干笔笔触（核心画笔） ---------------- */
 function heBrush(g, P, wMax, o) {
@@ -11068,6 +11068,81 @@ function heCamK(t){
 }
 /* ★ v807 白闪之后的「打出」段（对应演示 shotB）：
    两道冲击环 + 落点爆闪 + 余波收尾。演示里的碎石/烟尘略去 —— 在游戏画面上过杂，且开销大。 */
+/* ★ v808 打出瞬间的碎石 + 尘粒 + 烟团（对应演示 shotB 的 DEBRIS / DUST / PUFFS）。
+   演示里是 170+260+46，游戏画面小，减到 50/80/18 足够，性能也稳。 */
+var HE_DEBRIS = (function () {
+  var r = heRS(55), a = [];
+  for (var i = 0; i < 70; i++) {
+    var ang = r() * HE_TAU, sp = 340 + Math.pow(r(), 0.7) * 1750;   /* ★ v808 全向炸开（原演示只向上半圈） */
+    var sz = 4 + Math.pow(r(), 2.2) * 26;
+    var q = [], m = 4 + Math.floor(r() * 3);
+    for (var j = 0; j < m; j++) { var aa = j / m * HE_TAU + r() * 0.5, rr = 0.5 + r() * 0.7; q.push([Math.cos(aa) * rr, Math.sin(aa) * rr]); }
+    a.push({ vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, s: sz, q: q, w: (r() * 2 - 1) * 10, tone: r(), delay: r() * 0.05 });
+  }
+  return a;
+})();
+var HE_DUST = (function () {
+  var r = heRS(88), a = [];
+  for (var i = 0; i < 80; i++) {
+    var ang = r() * HE_TAU, sp = 160 + Math.pow(r(), 0.6) * 1900;
+    a.push({ vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, s: 0.8 + r() * 2.2, delay: r() * 0.08, a: 0.4 + r() * 0.6 });
+  }
+  return a;
+})();
+var HE_PUFF = (function () {
+  var r = heRS(77), a = [];
+  for (var i = 0; i < 18; i++) {
+    a.push({ ang: r() * HE_TAU, d: 50 + r() * 640, r0: 18 + r() * 40, grow: 1.6 + r() * 2.2, rise: 50 + r() * 190, delay: r() * 0.26, tone: r() });
+  }
+  return a;
+})();
+function hePuffDraw(g, x, y, r, alpha, tone) {
+  if (r <= 0.5) return;
+  var gr = g.createRadialGradient(x, y, r * 0.15, x, y, r);
+  var base = tone < 0.5 ? 214 : (tone < 0.8 ? 168 : 116);
+  gr.addColorStop(0, "rgba(" + base + "," + (base + 3) + "," + (base + 10) + "," + (alpha * 0.85).toFixed(3) + ")");
+  gr.addColorStop(0.6, "rgba(" + base + "," + (base + 3) + "," + (base + 10) + "," + (alpha * 0.42).toFixed(3) + ")");
+  gr.addColorStop(1, "rgba(" + base + "," + (base + 3) + "," + (base + 10) + ",0)");
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, HE_TAU); g.fill();
+}
+function heDrawDebris(g, t, ox, oy, R) {
+  var k = t - HE_T.flash;
+  if (k <= 0) return;
+  var i, d, kk, x, y;
+  var S = R / 58;   /* 以演示基准半径等比缩放 */
+  /* 烟团（最底层） */
+  g.save();
+  for (i = 0; i < HE_PUFF.length; i++) {
+    d = HE_PUFF[i]; kk = k - d.delay; if (kk <= 0) continue;
+    var u = heSat(kk / 2.2), dd = d.d * (0.25 + 0.75 * heEO3(u));
+    x = ox + Math.cos(d.ang) * dd * S; y = oy + Math.sin(d.ang) * dd * 0.55 * S - d.rise * u * S;
+    hePuffDraw(g, x, y, d.r0 * (0.7 + d.grow * heEO3(u)) * S, 0.95 * heSat(kk * 6) * (1 - 0.45 * u), d.tone);
+  }
+  g.restore();
+  /* 尘粒 */
+  g.save(); g.globalCompositeOperation = "lighter";
+  for (i = 0; i < HE_DUST.length; i++) {
+    d = HE_DUST[i]; kk = k - d.delay; if (kk <= 0 || kk > 1.6) continue;
+    x = ox + d.vx * kk * 0.9 * S; y = oy + d.vy * kk * 0.9 * S + 0.5 * 900 * kk * kk * S;
+    g.fillStyle = "rgba(235,238,245," + (d.a * (1 - kk / 1.6)).toFixed(3) + ")";
+    g.fillRect(x, y, d.s * 2.2 * S, d.s * S);
+  }
+  g.restore();
+  /* 碎石 */
+  for (i = 0; i < HE_DEBRIS.length; i++) {
+    d = HE_DEBRIS[i]; kk = k - d.delay; if (kk <= 0) continue;
+    x = ox + d.vx * kk * 0.9 * S; y = oy + d.vy * kk * 0.9 * S + 0.5 * 1150 * kk * kk * S;
+    var sz = d.s * (1 - 0.25 * heSat(kk / 2)) * S;
+    if (sz < 0.5) continue;
+    g.save(); g.translate(x, y); g.rotate(d.w * kk);
+    g.beginPath();
+    for (var q = 0; q < d.q.length; q++) { var pt = d.q[q]; if (q) g.lineTo(pt[0] * sz, pt[1] * sz); else g.moveTo(pt[0] * sz, pt[1] * sz); }
+    g.closePath();
+    g.fillStyle = d.tone < 0.5 ? "#eef0f4" : (d.tone < 0.82 ? "#b4b7c0" : "#757882");
+    g.fill(); g.lineWidth = 1.3 * S; g.strokeStyle = "#0b0b10"; g.stroke();
+    g.restore();
+  }
+}
 function heDrawShock(g, t, ox, oy, R) {
   var k = t - HE_T.flash;
   if (k <= 0) return;
@@ -11081,7 +11156,7 @@ function heDrawShock(g, t, ox, oy, R) {
     var rad = R * 0.8 + R * 26 * heEO3(u) * (1 - 0.25 * j);
     var wd = (R * 1.3 - R * 0.5 * j) * (1 - u) + R * 0.12;
     var nseg = 64, P = [];
-    var sq = 0.30 + 0.06 * j, rot = -0.10 + 0.2 * j;
+    var sq = 0.52 + 0.08 * j, rot = -0.10 + 0.2 * j;   /* ★ v808 压扁比 0.30→0.52，更像冲击波 */
     var cr = Math.cos(rot), sr = Math.sin(rot);
     for (i = 0; i <= nseg; i++) {
       var a = -0.08 * Math.PI + (i / nseg) * (1.16 * Math.PI);
@@ -11134,8 +11209,7 @@ function heRenderFx(g, t) {
 
   /* 环（后层） */
   if (t < HE_T.burst + 0.34) heDrawRings(g, t, or, false, ox, oy, ringPal);
-  /* 长尾（后层） */
-  heDrawRibbons(g, t, or, boil, false, ox, oy, pal);
+  /* ★ v808 用户指定：去掉长尾，改为石屑 + 烟尘 */
 
   g.restore();
 
@@ -11144,7 +11218,7 @@ function heRenderFx(g, t) {
   g.translate(ox + shx, oy + shy); g.scale(zoom, zoom); g.translate(-ox, -oy);
   if (t < HE_T.burst + 0.34) heDrawRings(g, t, or, true, ox, oy, ringPal);
   heDrawSpeed(g, t, ox, oy);
-  heDrawRibbons(g, t, or, boil, true, ox, oy, pal);
+
   g.globalCompositeOperation = 'lighter';
   heDrawOrb(g, t, or, ox, oy);
   g.globalCompositeOperation = 'source-over';
@@ -11153,15 +11227,23 @@ function heRenderFx(g, t) {
   /* ★ v807 白闪之后的打出段（冲击环 + 落点爆闪） */
   if (t >= HE_T.flash) {
     g.save();
-    heDrawShock(g, t, ox, oy, R);
+    /* ★ v808 冲击点＝宿傎身上（光球是从五条打向他） */
+    heDrawShock(g, t, HeFx.tx, HeFx.ty, R);
+    heDrawDebris(g, t, HeFx.tx, HeFx.ty, R);
     g.restore();
   }
 
-  /* 白闪 */
-  var pre = heRamp(t, HE_T.flash - 0.07, HE_T.flash);
+  /* ★ v808 修复：白闪必须是「一闪即逝」。
+     旧写法 heRamp(t, flash-0.07, flash) 在 t>=flash 后恒为 1，屏幕一直全白，
+     把冲击环、碎石、烟尘全盖住了。现在做成峰值=一瞬、随后 0.16s 退完。 */
+  var pre = 0;
+  if (t >= HE_T.flash - 0.07 && t < HE_T.flash + 0.16) {
+    pre = t < HE_T.flash ? heRamp(t, HE_T.flash - 0.07, HE_T.flash)
+                         : (1 - heRamp(t, HE_T.flash, HE_T.flash + 0.16));
+  }
   if (pre > 0) {
     g.save(); g.globalCompositeOperation = 'lighter';
-    g.fillStyle = 'rgba(255,235,230,' + (pre * pre * 0.72).toFixed(3) + ')';
+    g.fillStyle = 'rgba(255,235,230,' + (pre * pre * 0.55).toFixed(3) + ')';
     g.fillRect(0, 0, g.canvas.width, g.canvas.height);
     g.restore();
   }
@@ -23842,7 +23924,7 @@ const _bfUp=-13*SC; try{ ctx.translate(0,_bfUp); }catch(e){}   /* ★ v326 裂�
       /* ★ v804 五条「赫」新特效（移植自演示页核心层） */
       try{
         var _hk=heRamp(f.t,0,f.dur);
-        HeFx.ox=f.x; HeFx.oy=f.y; HeFx.R=f.r||(46*SC);
+        HeFx.ox=f.x; HeFx.oy=f.y; HeFx.tx=(f.tx!=null?f.tx:f.x+400*SC); HeFx.ty=(f.ty!=null?f.ty:f.y); HeFx.R=f.r||(46*SC);
         HeFx.pal=f.purple?HE_PAL_PUR:HE_PAL_RED;
         HeFx.ring=f.purple?HE_RING_PUR:HE_RING_RED;
         heRenderFx(ctx, f.t);
