@@ -8890,6 +8890,8 @@ function actHe(){
   /* ★ v512 六眼：赫不消耗咒力 */
   S.gojo.ce=100;   /* ★ v512 六眼：咒力消耗归零（还原原作「无消耗」） */ S.heCd=1;   /* ★ v80 六眼：极低消耗 */
   markActed('he');
+  /* ★ v804 用户指定：赫的特效换成新模块（飞白笔触 + 手绘环 + 螺旋长尾），整体速度 x2。
+     在技能起手处就开始；有引力锚点（苍赫相撞）时用紫色。 */
   /* ★ v802 用户指定：赫加语音 + 单独音效，动画开始时同步 */
   try{ playSkillSfx(SND_GOJO_HE_V, 0.95); }catch(e){}
   try{ playSkillSfx(SND_GOJO_HE_SFX, 0.95); }catch(e){}
@@ -8912,6 +8914,8 @@ function actHe(){
   const _heX=GX()+12*SC+_hLx*Math.cos(_hRot)-_hLy*Math.sin(_hRot);
   const _heY=GY+_hLx*Math.sin(_hRot)+_hLy*Math.cos(_hRot);
   const _heTX=SX()-46*SC, _heTY=GY-142*SC;
+  /* ★ v804 用户指定：赫特效换新模块（飞白笔触+手绘环+螺旋尾），速度 x2；有锚点时用紫色 */
+  try{ addFx({type:'heCine',dur:HE_FX_DUR,x:_heX,y:_heY,r:46*SC,purple:((S.anchor||0)>0)}); }catch(e){}
   S.gojoHeUntil=performance.now()+2100;   /* ★ v802 用户指定：赫动画至少 2s */   /* ★ v584 赫演出期间切 gojoCang（拇指握手那张）；截止用 performance.now() 真实时间，别用 dt */
   if((S.anchor||0)>0){
     /* ---- 相撞：锚点与赫一同射出（紫） ---- */
@@ -8936,6 +8940,7 @@ function actHe(){
       let d=rnd(SUK_MAXHP*0.05,SUK_MAXHP*0.07)*2.0;   /* ★ v574 用户指定：倍率 2.0 */
       if(S.agyo) agyoDown();
       playHollowBoom(0.95);   /* ★ v683 苍赫·相撞＝茈的融合形态，同样播 8bit 爆炸 */
+
       try{ playSkillSfx(SFX_JIE_URI, 0.95); }catch(e){}   /* ★ v799 五条「赫」：命中才响（同 68 穿血） */
       hitSukuna(d,true,'hollow',false,false,'gojo_he');
       say('sys','苍赫·相撞 —— 引力锚点被牵引进赫里：伤害 ×2');
@@ -8943,8 +8948,8 @@ function actHe(){
   }else{
     /* ---- 两段式：第一段立即 + 身后埋红点，下一回合开始炸 ---- */
     fxManga('术式反转·赫',SX()-140*SC,GY-246*SC,true,'#d7263d');
-    addFx({type:'heCharge',dur:0.34,x:_heX,y:_heY});
-    addFx({type:'heGather',dur:0.55,x:_heX,y:_heY});   /* ★ v585 形成阶段的汇聚光带（跟着起手点走） */
+    /* ★ v804 用户指定：赫的特效换成新模块（飞白笔触 + 手绘红环 + 螺旋长尾），速度 x2 */
+
     SFX.atk();
     setTimeout(()=>{
       if(S.phase!=='fight'||S.hero!=='gojo') return;
@@ -10748,6 +10753,369 @@ function playSkillSfx(uri,vol){
   }catch(e){}
   try{ playCineSfx(uri,vol); }catch(e){}
 }
+/* ===== v804 五条「赫」新特效 =====
+   移植自用户提供的「赫-特效演示」核心层（飞白笔触 / 手绘红环 / 螺旋长尾 / 光球 / 速度线）。
+   原演示 1600x900、总时长 6.4s；按用户要求整体速度 x2 ⇒ 这里 HE_FX_DUR = 3.2s。
+   颜色做成参数：默认红；「赫 + 苍」融合时传紫色那套。
+   ================================================================ */
+var HE_FX_DUR = 3.2;
+var HE_T = { spark: 0.15, chargeEnd: 0.70, burst: 0.81, flash: 2.00 };
+
+var HE_PAL_RED = { body: '#8a0717', mid: '#f21a2d', core: '#ffe6df' };
+var HE_PAL_PUR = { body: '#3d0a5c', mid: '#8b3ff5', core: '#eee0ff' };
+var HE_RING_RED = { body: '#7d0615', mid: '#ea162a', core: '#ffddd4' };
+var HE_RING_PUR = { body: '#38065c', mid: '#7c2ae8', core: '#e9d8ff' };
+
+function heH1(x) { var s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function heVN(x) { var i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return heH1(i) * (1 - u) + heH1(i + 1) * u; }
+function heRS(seed) { var s = (seed * 9301 + 49297) >>> 0; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+function heClamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
+function heSat(x) { return heClamp(x, 0, 1); }
+function heRamp(t, a, b) { return heSat((t - a) / (b - a)); }
+function heLerp(a, b, k) { return a + (b - a) * k; }
+function heEO3(k) { return 1 - Math.pow(1 - k, 3); }
+function heSS(a, b, x) { var k = heSat((x - a) / (b - a)); return k * k * (3 - 2 * k); }
+function heEOB(k) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); }
+var HE_TAU = Math.PI * 2;
+
+/* 运行时状态：光球中心 / 基准半径 / 调色板 */
+var HeFx = { ox: 0, oy: 0, R: 60, pal: HE_PAL_RED, ring: HE_RING_RED, t: 0, on: false };
+
+/* ---------------- 干笔笔触（核心画笔） ---------------- */
+function heBrush(g, P, wMax, o) {
+  var n = P.length; if (n < 4) return;
+  var seed = o.seed || 0, flow = o.flow || 0;
+  var gap = (o.gap == null ? 0.13 : o.gap), gapF = o.gapF || 20;
+  var wf = o.wf, alpha = (o.alpha == null ? 1 : o.alpha);
+  var L = new Float32Array(n), tot = 0, i;
+  for (i = 1; i < n; i++) { tot += Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y); L[i] = tot; }
+  if (tot < 2) return;
+  var NX = new Float32Array(n), NY = new Float32Array(n), WD = new Float32Array(n);
+  var WL = new Float32Array(n), WR = new Float32Array(n);
+  for (i = 0; i < n; i++) {
+    var a = P[i > 0 ? i - 1 : 0], b = P[i < n - 1 ? i + 1 : n - 1];
+    var dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1;
+    NX[i] = -dy / l; NY[i] = dx / l;
+    var u = L[i] / tot; P[i].u = u;
+    var press = 0.56 + 0.92 * heVN(u * 4.3 + seed * 0.7);
+    var rag = 0.82 + 0.36 * heVN(u * 31 + seed * 1.9);
+    WD[i] = Math.max(0.8, wMax * wf(u) * press * rag);
+    WL[i] = WD[i] * (0.62 + 0.76 * heVN(u * 19 + seed * 2.3));
+    WR[i] = WD[i] * (0.62 + 0.76 * heVN(u * 23 + seed * 3.1));
+  }
+  var runs = [], cur = [];
+  for (i = 0; i < n; i++) {
+    var uu = P[i].u;
+    var edge = uu < 0.08 ? 1 - uu / 0.08 : (uu > 0.55 ? (uu - 0.55) / 0.45 : 0);
+    if (heVN(uu * gapF + seed * 1.31 - flow) < gap + edge * edge * (0.86 - gap)) {
+      if (cur.length > 2) runs.push(cur); cur = [];
+    } else cur.push(i);
+  }
+  if (cur.length > 2) runs.push(cur);
+  if (!runs.length) return;
+  var poly = function (idx, scale) {
+    g.beginPath();
+    for (var k = 0; k < idx.length; k++) {
+      var ii = idx[k], hw = WL[ii] * scale;
+      var x = P[ii].x + NX[ii] * hw, y = P[ii].y + NY[ii] * hw;
+      if (k) g.lineTo(x, y); else g.moveTo(x, y);
+    }
+    for (var k2 = idx.length - 1; k2 >= 0; k2--) {
+      var i2 = idx[k2], hw2 = WR[i2] * scale;
+      g.lineTo(P[i2].x - NX[i2] * hw2, P[i2].y - NY[i2] * hw2);
+    }
+    g.closePath();
+  };
+  var aB = (o.aBody == null ? 0.92 : o.aBody) * alpha;
+  g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = aB; g.fillStyle = o.body;
+  for (var r of runs) { poly(r, 0.50); g.fill(); }
+  g.globalAlpha = aB * 0.92; g.fillStyle = o.mid;
+  for (var r2 of runs) { poly(r2, 0.35); g.fill(); }
+  g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = 0.78 * alpha; g.fillStyle = o.core;
+  for (var r3 of runs) {
+    var seg = [];
+    for (var kk = 0; kk < r3.length; kk++) {
+      var i3 = r3[kk], u3 = P[i3].u;
+      if (heVN(u3 * gapF * 2.3 + seed * 5.7 - flow * 1.6) < 0.30) {
+        if (seg.length > 2) { poly(seg, 0.10); g.fill(); }
+        seg = [];
+      } else seg.push(i3);
+    }
+    if (seg.length > 2) { poly(seg, 0.10); g.fill(); }
+  }
+  var nb = o.nb || heClamp(Math.round(wMax * 0.09), 3, 9);
+  g.lineCap = 'round';
+  for (var bb = 0; bb < nb; bb++) {
+    var f = ((bb + 0.5) / nb) * 2 - 1 + (heH1(seed + bb * 3.1) - 0.5) * 0.22;
+    var af = Math.abs(f);
+    g.strokeStyle = af < 0.30 ? o.core : (af < 0.66 ? o.mid : o.body);
+    g.globalAlpha = (af < 0.30 ? 0.70 : 0.45) * alpha;
+    var dry = 0.6 + 0.8 * heH1(seed + bb * 7.7);
+    var pen = false;
+    for (var j = 0; j < n; j++) {
+      var uj = P[j].u;
+      var edgej = uj < 0.08 ? 1 - uj / 0.08 : (uj > 0.50 ? (uj - 0.50) / 0.50 : 0);
+      if (heVN(uj * gapF * 1.7 * dry + bb * 13.7 + seed * 2.1 - flow * 1.3) < gap * 0.85 + edgej * edgej * 0.8) {
+        if (pen) { g.stroke(); g.beginPath(); pen = false; }
+        continue;
+      }
+      var hw3 = WD[j] * 0.5;
+      var xj = P[j].x + NX[j] * f * hw3, yj = P[j].y + NY[j] * f * hw3;
+      if (!pen) { g.lineWidth = Math.max(0.8, WD[j] * (0.045 + 0.055 * heH1(seed + bb * 5.3))); g.moveTo(xj, yj); pen = true; }
+      else g.lineTo(xj, yj);
+    }
+    if (pen) g.stroke();
+  }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
+
+/* ---------------- 时间曲线 ---------------- */
+function heOrbRadius(t, R) {
+  if (t < HE_T.spark) return 0;
+  if (t < HE_T.chargeEnd) return heLerp(5, R, heEOB(heRamp(t, HE_T.spark, HE_T.chargeEnd))) * (1 + 0.05 * Math.sin(t * 50));
+  if (t < HE_T.burst) return R * (1 - 0.24 * Math.sin(Math.PI * heRamp(t, HE_T.chargeEnd, HE_T.burst)));
+  if (t < HE_T.flash) return R * 1.2 * (1 + 0.05 * Math.sin(t * 42) + 0.06 * (heVN(t * 11) - 0.5));
+  return 0;
+}
+function heIntensity(t) {
+  if (t < HE_T.spark) return 0;
+  if (t < HE_T.burst) return 0.62 * heSS(HE_T.spark, HE_T.chargeEnd, t);
+  if (t < HE_T.flash) return heLerp(0.62, 1, heSS(HE_T.burst, HE_T.burst + 0.18, t));
+  return Math.max(0, 1 - (t - HE_T.flash) * 1.6);
+}
+function heSpinAngle(t) {
+  var tau = Math.max(0, Math.min(t, HE_T.burst) - HE_T.spark), tc = HE_T.chargeEnd - HE_T.spark;
+  var a = 1.0 * tau + 4.6 * tau * tau / tc;
+  if (t > HE_T.chargeEnd) a += (1 + 9.2) * (Math.min(t, HE_T.burst) - HE_T.chargeEnd);
+  if (t > HE_T.burst) a += (1 + 9.2) * 0.25 * Math.min(1, (t - HE_T.burst) / 0.25);
+  return a;
+}
+
+/* ---------------- 手绘红环 ---------------- */
+var HE_RINGS = (function () {
+  var r = heRS(21), a = [];
+  for (var i = 0; i < 9; i++) {
+    a.push({
+      idx: i, k: i / 8,
+      rad: 1.25 + Math.pow(i / 8, 1.3) * 7.0,
+      squash: 0.34 + 0.36 * r(),
+      rot: r() * HE_TAU,
+      spin: (i % 2 ? 1 : -1) * (0.7 + 0.6 * r()),
+      span: (1.05 + 0.75 * r()) * Math.PI,
+      w: 24 + 46 * r() * (i < 3 ? 1.2 : 1),
+      seed: i * 17.3 + 3,
+      a0: r() * HE_TAU
+    });
+  }
+  return a;
+})();
+function heRingPts(Rg, or, t, scale, ox, oy) {
+  var A = heSpinAngle(t) * Rg.spin + Rg.a0;
+  var n = 48, P = [];
+  var rad = or * Rg.rad * scale;
+  var cr = Math.cos(Rg.rot), sr = Math.sin(Rg.rot);
+  for (var i = 0; i <= n; i++) {
+    var u = i / n, a = A + u * Rg.span;
+    var c = Math.cos(a), s = Math.sin(a);
+    var lx = rad * c, ly = rad * s * Rg.squash;
+    P.push({ x: ox + lx * cr - ly * sr, y: oy + lx * sr + ly * cr, d: s });
+  }
+  return P;
+}
+var HE_WF_RING = function (u) { return Math.pow(Math.sin(Math.PI * heClamp(u, 0.02, 0.98)), 0.5); };
+function heDrawRings(g, t, or, front, ox, oy, pal) {
+  var amt = heRamp(t, HE_T.spark + 0.12, HE_T.chargeEnd);
+  var burstK = heRamp(t, HE_T.burst, HE_T.burst + 0.30);
+  if (t < HE_T.spark + 0.12 || burstK >= 1) return;
+  var scale = 1 + 2.6 * heEO3(burstK);
+  var al = (1 - burstK) * (1 - burstK);
+  for (var i = 0; i < HE_RINGS.length; i++) {
+    var Rg = HE_RINGS[i];
+    var appear = heSat((amt - Rg.k * 0.85) / 0.15);
+    if (appear <= 0) continue;
+    var P = heRingPts(Rg, or, t, scale, ox, oy);
+    var m = Math.max(4, Math.floor((P.length - 1) * appear));
+    var full = P.slice(0, m + 1);
+    var hasF = full.some(function (p) { return p.d > 0.02; });
+    var hasB = full.some(function (p) { return p.d < -0.02; });
+    if (front ? !hasF : !hasB) continue;
+    var seg = front ? full.filter(function (p) { return p.d > -0.02; }) : full;
+    if (seg.length < 4) continue;
+    heBrush(g, seg, Rg.w * (0.75 + 0.45 * amt) * Math.min(scale, 1.6), {
+      seed: Rg.seed, flow: 0, gap: 0.17, gapF: 30, alpha: al * (front ? 1 : 0.8),
+      body: pal.body, mid: pal.mid, core: pal.core, wf: HE_WF_RING
+    });
+  }
+}
+
+/* ---------------- 螺旋长尾 ---------------- */
+/* ★ v804 性能：原演示 46 条长尾在手机上偏重，这里按设备降级（低端 18 / 中端 26 / 高端 34） */
+var HE_NRIB = (function(){ var c=navigator.hardwareConcurrency||4; return c<=4?18:(c<=6?26:34); })();
+function heRibbonSpec(i) {
+  var R = heRS(i * 3.71 + 11);
+  var a0 = R(), a1 = R(), a2 = R(), a3 = R(), a4 = R();
+  var tier = i < 8 ? 0 : (i < 28 ? 1 : 2);
+  var deg = tier === 2 ? (-30 + a0 * 26) : (3 + (a0 * 2 - 1) * 23);
+  if (tier === 2 && a1 < 0.3) deg = -52 - R() * 18;
+  var w = tier === 0 ? 72 + 46 * a4 : (tier === 1 ? 34 + 30 * a4 : 10 + 16 * a4);
+  var front = deg > 1 && (i % 2 === 0);
+  return { ang: deg * Math.PI / 180, L: 680 + 980 * a2, turns: 0.45 + 0.7 * a3, a1: a1, w: w, seed: i * 29.7 + 5, dir: (i % 2 ? 1 : -1), front: front };
+}
+function heRibbonPath(sp, i, t, K, or, boil, ox, oy) {
+  var L = sp.L * K * (0.9 + 0.2 * heVN(t * 13 + i * 5.1));
+  var r1 = or * 1.32, r0 = or * (1.85 + 0.85 * sp.a1);
+  var aExit = sp.ang - sp.dir * Math.PI / 2;
+  var nS = 40, P = [];
+  for (var k = 0; k <= nS; k++) {
+    var u = k / nS, a = aExit - sp.dir * sp.turns * HE_TAU * (1 - u), rr = heLerp(r0, r1, heEO3(u));
+    P.push({ x: ox + Math.cos(a) * rr, y: oy + Math.sin(a) * rr });
+  }
+  var ex = P[P.length - 1].x, ey = P[P.length - 1].y;
+  var nT = Math.max(8, Math.floor(L / 24));
+  var bend = (sp.a1 - 0.5) * 0.5;
+  var x = ex, y = ey, ang = sp.ang;
+  var step = L / nT;
+  for (var k2 = 1; k2 <= nT; k2++) {
+    ang += bend * 0.07 + (heVN(k2 * 0.11 + i * 4.7) - 0.5) * 0.05;
+    var wob = (heVN(k2 * 0.23 + i * 9.1 + boil) - 0.5) * 22;
+    x += Math.cos(ang) * step - Math.sin(ang) * wob * 0.14;
+    y += Math.sin(ang) * step + Math.cos(ang) * wob * 0.14;
+    P.push({ x: x, y: y });
+  }
+  return P;
+}
+var HE_WF_RIB = function (u) { return (0.40 + 0.60 * heSS(0, 0.12, u)) * (1 - 0.74 * Math.pow(heSS(0.20, 1, u), 1.1)); };
+var HE_RIBS = (function () { var a = []; for (var i = 0; i < HE_NRIB; i++) a.push(heRibbonSpec(i)); return a; })();
+function heDrawRibbons(g, t, or, boil, front, ox, oy, pal) {
+  var K = heEO3(heRamp(t, HE_T.burst, HE_T.burst + 0.34));
+  if (K <= 0) return;
+  var hold = heRamp(t, HE_T.flash - 0.02, HE_T.flash);
+  for (var i = 0; i < HE_NRIB; i++) {
+    var sp = HE_RIBS[i];
+    if (sp.front !== front) continue;
+    var P = heRibbonPath(sp, i, t, K * (1 - 0.35 * hold), or, boil, ox, oy);
+    heBrush(g, P, sp.w * (0.86 + 0.26 * heVN(t * 9 + i)), {
+      seed: sp.seed, flow: t * 2.4, gap: 0.18, gapF: 26,
+      body: pal.body, mid: pal.mid, core: pal.core, wf: HE_WF_RIB,
+      nb: heClamp(Math.round(sp.w * 0.09), 3, 9)
+    });
+  }
+}
+
+/* ---------------- 光球 ---------------- */
+function heDrawOrb(g, t, or, ox, oy) {
+  if (or <= 0.5) return;
+  var pulse = 1 + 0.04 * Math.sin(t * 38);
+  g.save(); g.globalCompositeOperation = 'lighter';
+  var rg = g.createRadialGradient(ox, oy, or * 0.6, ox, oy, or * 3.2 * pulse);
+  rg.addColorStop(0, 'rgba(255,70,65,.80)'); rg.addColorStop(.35, 'rgba(230,20,40,.36)');
+  rg.addColorStop(1, 'rgba(160,0,20,0)');
+  g.fillStyle = rg; g.beginPath(); g.arc(ox, oy, or * 3.2 * pulse, 0, HE_TAU); g.fill();
+  g.restore();
+  g.save();
+  g.fillStyle = 'rgba(46,0,8,.55)';
+  g.beginPath(); g.arc(ox, oy, or * 1.20, 0, HE_TAU); g.fill();
+  var sg = g.createRadialGradient(ox - or * 0.32, oy - or * 0.36, or * 0.05, ox, oy, or);
+  sg.addColorStop(0, '#ff8376'); sg.addColorStop(.26, '#fa1e2e');
+  sg.addColorStop(.72, '#dc0d1f'); sg.addColorStop(1, '#93061a');
+  g.fillStyle = sg; g.beginPath(); g.arc(ox, oy, or, 0, HE_TAU); g.fill();
+  g.lineWidth = Math.max(1.5, or * 0.045); g.strokeStyle = 'rgba(255,175,165,.6)';
+  g.beginPath(); g.arc(ox, oy, or * 0.985, 0, HE_TAU); g.stroke();
+  g.fillStyle = 'rgba(255,232,224,.58)';
+  g.beginPath(); g.ellipse(ox - or * 0.36, oy - or * 0.42, or * 0.24, or * 0.15, -0.5, 0, HE_TAU); g.fill();
+  g.restore();
+}
+
+/* ---------------- 速度线 ---------------- */
+function heDrawSpeed(g, t, ox, oy) {
+  var amt = heRamp(t, HE_T.burst, HE_T.burst + 0.25) * (1 - heRamp(t, HE_T.flash - 0.2, HE_T.flash));
+  if (amt <= 0) return;
+  var R = heRS(31);
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (var i = 0; i < 46; i++) {
+    var a = -(0.12 + R() * 0.55) * Math.PI + (R() - 0.5) * 0.5;
+    var len = 180 + R() * 620, sp = 0.35 + R() * 0.9;
+    var off = (t * sp * 2.6 + R()) % 1;
+    var d0 = 60 + off * (900 - len);
+    var x0 = ox + Math.cos(a) * d0, y0 = oy + Math.sin(a) * d0;
+    var x1 = x0 + Math.cos(a) * len, y1 = y0 + Math.sin(a) * len;
+    var gr = g.createLinearGradient(x0, y0, x1, y1);
+    gr.addColorStop(0, 'rgba(255,120,110,' + (0.5 * amt).toFixed(3) + ')');
+    gr.addColorStop(1, 'rgba(255,60,60,0)');
+    g.strokeStyle = gr; g.lineWidth = 1.5 + R() * 3.5;
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  }
+  g.restore();
+}
+
+/* ---------------- 主绘制：t 为已播秒数 ---------------- */
+function heRenderFx(g, t) {
+  var ox = HeFx.ox, oy = HeFx.oy, R = HeFx.R;
+  var pal = HeFx.pal || HE_PAL_RED, ringPal = HeFx.ring || HE_RING_RED;
+  var I = heIntensity(t), or = heOrbRadius(t, R);
+  var boil = Math.floor(t * 15);
+  var zoom = 1 + 0.035 * heSS(HE_T.spark, HE_T.burst, t);
+  var amp = 1.2 + 6.5 * Math.pow(heRamp(t, HE_T.spark, HE_T.chargeEnd), 2) + 9 * heRamp(t, HE_T.burst, HE_T.burst + 0.15);
+  var shx = (heVN(t * 41) - 0.5) * 2 * amp, shy = (heVN(t * 37 + 9) - 0.5) * 2 * amp;
+
+  g.save();
+  g.translate(ox + shx, oy + shy); g.scale(zoom, zoom); g.translate(-ox, -oy);
+
+  /* 背景光晕（只在有强度时，不铺满全屏，避免盖住场景） */
+  if (I > 0) {
+    var wg = g.createRadialGradient(ox, oy, 20, ox, oy, R * 9);
+    wg.addColorStop(0, 'rgba(255,45,55,' + (0.34 * I).toFixed(3) + ')');
+    wg.addColorStop(.45, 'rgba(165,10,26,' + (0.20 * I).toFixed(3) + ')');
+    wg.addColorStop(1, 'rgba(50,0,8,0)');
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = wg; g.beginPath(); g.arc(ox, oy, R * 9, 0, HE_TAU); g.fill();
+    g.globalCompositeOperation = 'source-over';
+  }
+
+  /* 环（后层） */
+  if (t < HE_T.burst + 0.34) heDrawRings(g, t, or, false, ox, oy, ringPal);
+  /* 长尾（后层） */
+  heDrawRibbons(g, t, or, boil, false, ox, oy, pal);
+
+  g.restore();
+
+  /* 前层：环 + 速度线 + 长尾 + 光球 */
+  g.save();
+  g.translate(ox + shx, oy + shy); g.scale(zoom, zoom); g.translate(-ox, -oy);
+  if (t < HE_T.burst + 0.34) heDrawRings(g, t, or, true, ox, oy, ringPal);
+  heDrawSpeed(g, t, ox, oy);
+  heDrawRibbons(g, t, or, boil, true, ox, oy, pal);
+  g.globalCompositeOperation = 'lighter';
+  heDrawOrb(g, t, or, ox, oy);
+  g.globalCompositeOperation = 'source-over';
+  g.restore();
+
+  /* 白闪 */
+  var pre = heRamp(t, HE_T.flash - 0.07, HE_T.flash);
+  if (pre > 0) {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    g.fillStyle = 'rgba(255,235,230,' + (pre * pre * 0.72).toFixed(3) + ')';
+    g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+    g.restore();
+  }
+}
+
+/* 调试露出（无害，便于后续定位特效问题） */
+/* ★ v804 预热：首次绘制要初始化环/长尾数组，实测首帧 500ms+，
+   这里用离屏小画布先跑三帧把开销吃掉，避免技能第一次使用时卡一下。 */
+function warmHeFx(){
+  try{
+    var c=document.createElement('canvas'); c.width=240; c.height=240;
+    var g=c.getContext('2d'); if(!g) return;
+    var _ox=HeFx.ox, _oy=HeFx.oy, _R=HeFx.R, _p=HeFx.pal, _r=HeFx.ring;
+    HeFx.ox=120; HeFx.oy=120; HeFx.R=26; HeFx.pal=HE_PAL_RED; HeFx.ring=HE_RING_RED;
+    heRenderFx(g, 0.35); heRenderFx(g, 0.9); heRenderFx(g, 1.5);
+    HeFx.ox=_ox; HeFx.oy=_oy; HeFx.R=_R; HeFx.pal=_p; HeFx.ring=_r;
+  }catch(e){}
+}
+try{ window.HeFx=HeFx; window.heRenderFx=heRenderFx; window.HE_FX_DUR=HE_FX_DUR; window.HE_PAL_RED=HE_PAL_RED; window.HE_RING_RED=HE_RING_RED; window.HE_PAL_PUR=HE_PAL_PUR; window.HE_RING_PUR=HE_RING_PUR; }catch(e){}
 function playCineSfx(uri,vol){
   /* ★ v638 用户报「68 技能音效会打断 BGM／其他音乐」：旧版每次 new Audio() 起一个全新媒体元素，
      手机（荣耀等 WebView）上新元素起播可能抢走系统音频焦点 ⇒ BGM 被掐。
@@ -23385,6 +23753,16 @@ const _bfUp=-13*SC; try{ ctx.translate(0,_bfUp); }catch(e){}   /* ★ v326 裂�
       ctx.restore();
     }
 
+    else if(f.type==='heCine'){
+      /* ★ v804 五条「赫」新特效（移植自演示页核心层） */
+      try{
+        var _hk=heRamp(f.t,0,f.dur);
+        HeFx.ox=f.x; HeFx.oy=f.y; HeFx.R=f.r||(46*SC);
+        HeFx.pal=f.purple?HE_PAL_PUR:HE_PAL_RED;
+        HeFx.ring=f.purple?HE_RING_PUR:HE_RING_RED;
+        heRenderFx(ctx, f.t);
+      }catch(e){}
+    }
     else if(f.type==='kashBolt'){
       /* ★ v436 用户指定：鹿紫云一「雷」重绘（v431 事故修正）。
          v431 的补丁把本分支的渲染代码整段替换错位，塞进了 domBreak（魔虚罗击碎无量空处），
@@ -26721,6 +27099,7 @@ function beginNext(h){
   }
   S.phase='fight';
   try{ if(h==='maki') warmMakiSfx(); }catch(e){}
+  try{ if(h==='gojo' && typeof warmHeFx==='function') setTimeout(warmHeFx, 120); }catch(e){}   /* ★ v804 赫特效预热 */
   try{ if(h==='kashimo'){ playSkillSfx(SND_KASH_ENTER, 0.95); say('kash',pick(['「四百年了——总算有个像样的对手。」','「别让我失望。」'])); } }catch(e){}   /* ★ v801 登场音效 */   /* ★ v730 鹿紫云一登场台词 */   /* ★ v728 真希上场即预热挥刀音 */
   switchBGM(h==='okkotsu'?'okko':(h==='gojo'?'gojo':'main'));   /* ★ v457 乙骨专属／五条原主曲／其余常态 BGM */
   /* 与鹿紫云一/虎杖一致的通用重置（★ v62：旧适应条残留已删） */
