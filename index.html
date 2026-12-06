@@ -8893,8 +8893,9 @@ function actHe(){
   /* ★ v804 用户指定：赫的特效换成新模块（飞白笔触 + 手绘环 + 螺旋长尾），整体速度 x2。
      在技能起手处就开始；有引力锚点（苍赫相撞）时用紫色。 */
   /* ★ v802 用户指定：赫加语音 + 单独音效，动画开始时同步 */
+  /* ★ v809 用户指定：「赫」语音先起并保证念完；单独赫音效延后 1 秒再进，避免同时响互相掩蔽 */
   try{ playSkillSfx(SND_GOJO_HE_V, 0.95); }catch(e){}
-  try{ playSkillSfx(SND_GOJO_HE_SFX, 0.95); }catch(e){}
+  try{ setTimeout(function(){ playSkillSfx(SND_GOJO_HE_SFX, 0.9); }, 1000); }catch(e){}
   S.gojo.pose='cast'; S.gojo.poseT=0.6;
   /* ★ v496 原作咒词：赫＝「位相——菠萝蜜——光之柱」 */
   say('gojo','「位相——菠萝蜜——光之柱。」');
@@ -8924,7 +8925,6 @@ function actHe(){
     fxManga('术式反转·赫',SX()-140*SC,GY-246*SC,true,'#7c3aed');
     
     
-    SFX.atk();
     setTimeout(()=>{
       if(S.phase!=='fight'||S.hero!=='gojo') return;
       
@@ -8941,7 +8941,6 @@ function actHe(){
       if(S.agyo) agyoDown();
       playHollowBoom(0.95);   /* ★ v683 苍赫·相撞＝茈的融合形态，同样播 8bit 爆炸 */
 
-      try{ playSkillSfx(SFX_JIE_URI, 0.95); }catch(e){}   /* ★ v799 五条「赫」：命中才响（同 68 穿血） */
       hitSukuna(d,true,'hollow',false,false,'gojo_he');
       say('sys','苍赫·相撞 —— 引力锚点被牵引进赫里：伤害 ×2');
     },520);
@@ -8950,7 +8949,6 @@ function actHe(){
     fxManga('术式反转·赫',SX()-140*SC,GY-246*SC,true,'#d7263d');
     /* ★ v804 用户指定：赫的特效换成新模块（飞白笔触 + 手绘红环 + 螺旋长尾），速度 x2 */
 
-    SFX.atk();
     setTimeout(()=>{
       if(S.phase!=='fight'||S.hero!=='gojo') return;
   
@@ -8963,7 +8961,6 @@ function actHe(){
       if(S.phase!=='fight') return;
       const d1=rnd(SUK_MAXHP*0.05,SUK_MAXHP*0.07);   /* 第一段 5%~7% */
       S.heTrap=d1*0.7;                                /* 第二段 = 70%，下一回合开始炸 */
-      try{ playSkillSfx(SFX_JIE_URI, 0.95); }catch(e){}
       hitSukuna(d1,true,'hollow',false,false,'gojo_he');
       say('sys','「赫」命中 —— 残留咒力下回合爆炸');
     },640);
