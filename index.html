@@ -14466,7 +14466,7 @@ const ENDINGS=[
    need:'真希终结宿傩'},
   {id:'sheath', kind:'win', nm:'不出鞘', tag:'NO DOMAIN',
    desc:'一次领域都没展开过。你们把最强的牌扣在手里，靠人和刀把这一夜走完了。',
-   need:'全程不展开任何领域并击倒宿傩（日车登场即领域，因此也计入）'},
+   need:'全程不展开领域并击倒宿傩（日车自带领域，不可用）'},
   {id:'bare', kind:'win', nm:'空手', tag:'BARE HANDED',
    desc:'没有黑闪，没有束缚。就是一拳一拳打到底。',
    need:'全程不打出黑闪、不立任何束缚并击倒宿傩'},
@@ -14770,7 +14770,7 @@ let _wT=0, _wKey='', _wRank=0;
 function worldStop(){ if(_wT){ clearInterval(_wT); _wT=0; } }
 function worldPaint(d,win){
   const el=$('rSrvBody'); if(!el) return;
-  const ch=d.challenges|0, cl=d.clears|0, wn=d.winners|0, rk=d.rank|0, on=d.online|0;
+  const ch=d.challenges|0, cl=d.clears|0, wn=d.winners|0, rk=d.rank|0, on=(d.todayClears|0);   /* ★ v791 用户指定：第 4 格改为「今日通关」人数 */
   const rate=ch>0?Math.round(cl/ch*1000)/10:0;
   const mine=(rk>0)?('<span class="srvHi">你是第 <b>'+rk+'</b> 位击败宿傩的人</span>')
     :(win?'<span class="srvHi">本局通关 · 已记入战况</span>'
@@ -14781,7 +14781,7 @@ function worldPaint(d,win){
     +'<div class="srvK"><b>'+ch+'</b><span>累计挑战</span></div>'
     +'<div class="srvK"><b>'+cl+'</b><span>击败宿傩</span></div>'
     +'<div class="srvK"><b>'+rate+'%</b><span>通关率</span></div>'
-    +'<div class="srvK"><b>'+on+'</b><span>此刻在线</span></div>'
+    +'<div class="srvK"><b>'+on+'</b><span>今日通关</span></div>'
     +'</div>'
     +'<div class="srvLine">'+mine+'</div>'
   if(_wKey && _wKey!==key){ el.classList.remove('srvFlash'); void el.offsetWidth; el.classList.add('srvFlash'); }
