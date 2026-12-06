@@ -8110,7 +8110,10 @@ function itaDomain(){
   if(!S.itaDomOk){ say('sys','领域尚未解锁 —— 先打出一记「黑闪」，这份力量才会回应你。'); return; }
   S.resUsed=true; S.res=0;
   try{__haptic(70);}catch(e){}   /* ★ v586 震动：领域展开 */
-  try{ playExtraBgm('yuji',0.5); }catch(e){}   /* ★ v533 统一用 yuji 轨，展开即起播、成立时不重播 */
+  /* ★ v803 用户指定：先播领域展开语音（2.93s），
+     播完再衔接领域音乐（循环至虎杖下场才回背景乐） */
+  try{ playCineSfx(SND_ITA_RAGE, 0.95); }catch(e){}
+  setTimeout(function(){ try{ playExtraBgm('yuji',0.5,true); }catch(e){} }, 3000);   /* force：语音刚完不受闸门影响 */
   /* ★ v193 需求③：虎杖展开领域 ⇒ 宿傩的「伏魔御厨子」**当场消散**（连同其必中斩击一并解除），
      随后才播虎杖的领域展开动画。 */
   if(S.sukuDom>0){
@@ -10396,6 +10399,8 @@ function heroDown(){
      直接盖在新角色身上（用户所见「角色变透明」）。 */
   clearHeroTimers();
   stageReset();
+  /* ★ v803 用户指定：虎杖下场 ⇒ 领域曲停掉、回到背景音乐（不能与主 BGM 叠着响） */
+  try{ if(typeof extraBgmKey!=='undefined' && extraBgmKey==='yuji'){ stopExtraBgm(0.3); extraBgmKey=null; } }catch(e){}
   /* ★ v787 此处不再切曲：退场只需回主曲（下面 10359 已切 main），旧版先切专属再被覆盖属多余 */
   /* ★ v64 修复：乙骨退场 ⇒ 领域即刻崩解 —— 剑林（场地）绝不能残留到选人 / 下一棒。
      此前收束只在 beginNext 里，鹿紫云一 / 虎杖的 start 函数会绕过 ⇒ 背景残留。 */
@@ -30823,7 +30828,8 @@ const SND_GOJO_HOLLOW='assets/f02e51158a90.mp3';  /* 2.79s 茈爆炸 */
 const SND_GOJO_HE_V='assets/e91b0a7f322a.mp3';       /* 2.97s 赫语音 */
 const SND_GOJO_CANG_V='assets/e209b32818ac.mp3';    /* 2.53s 苍语音 */
 const SND_GOJO_HE_SFX='assets/a8106aca3a98.mp3';       /* 2.48s 单独赫音效 */
-const SND_GOJO_INF_V='assets/9746a5ce181a.mp3';     /* 4.27s 无下限语音 */      /* 伏魔御厨子领域 BGM 42.41s（循环） */
+const SND_GOJO_INF_V='assets/9746a5ce181a.mp3';     /* 4.27s 无下限语音 */
+const SND_ITA_RAGE='assets/f363ff9a801c.mp3';           /* 2.93s 虎杖领域展开语音 */      /* 伏魔御厨子领域 BGM 42.41s（循环） */
 
 </script>
 <!-- ===== v98 iOS「加入主画面」引导浮层 ===== -->
