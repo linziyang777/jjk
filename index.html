@@ -8921,6 +8921,7 @@ function actHe(){
       let d=rnd(SUK_MAXHP*0.05,SUK_MAXHP*0.07)*2.0;   /* ★ v574 用户指定：倍率 2.0 */
       if(S.agyo) agyoDown();
       playBomb8bit(0.80);   /* ★ v683 苍赫·相撞＝茈的融合形态，同样播 8bit 爆炸 */
+      try{ playSkillSfx(SFX_JIE_URI, 0.95); }catch(e){}   /* ★ v799 五条「赫」：命中才响（同 68 穿血） */
       hitSukuna(d,true,'hollow',false,false,'gojo_he');
       say('sys','苍赫·相撞 —— 引力锚点被牵引进赫里：伤害 ×2');
     },520);
@@ -8942,6 +8943,7 @@ function actHe(){
       if(S.phase!=='fight') return;
       const d1=rnd(SUK_MAXHP*0.05,SUK_MAXHP*0.07);   /* 第一段 5%~7% */
       S.heTrap=d1*0.7;                                /* 第二段 = 70%，下一回合开始炸 */
+      try{ playSkillSfx(SFX_JIE_URI, 0.95); }catch(e){}
       hitSukuna(d1,true,'hollow',false,false,'gojo_he');
       say('sys','「赫」命中 —— 残留咒力下回合爆炸');
     },640);
@@ -10714,6 +10716,19 @@ function _cineBoost(el, gain){
     return true;
   }catch(e){ return false; }
 }
+/* ★ v799 用户指定：技能若先触发「咒力操控」（QTE 金条），音效要等 QTE 结束、
+   动画真正开始时才响，不要提前自己播。 */
+function playSkillSfx(uri,vol){
+  try{
+    if(typeof QTE!=='undefined' && QTE && QTE.active){
+      var _t=setInterval(function(){
+        if(!(typeof QTE!=='undefined' && QTE && QTE.active)){ clearInterval(_t); try{ playCineSfx(uri,vol); }catch(e){} }
+      },80);
+      return;
+    }
+  }catch(e){}
+  try{ playCineSfx(uri,vol); }catch(e){}
+}
 function playCineSfx(uri,vol){
   /* ★ v638 用户报「68 技能音效会打断 BGM／其他音乐」：旧版每次 new Audio() 起一个全新媒体元素，
      手机（荣耀等 WebView）上新元素起播可能抢走系统音频焦点 ⇒ BGM 被掐。
@@ -11697,6 +11712,7 @@ function fxSukuMelee(){
   setTimeout(()=>{
     if(S.phase!=='fight') return;
     fxManga('捌',SX()-148*SC,GY-238*SC,false,'#d7263d',false,false,0.34);   /* ★ v718 移到宿傩立绘左上角并缩小 */
+    try{ playCineSfx(SFX_JIE_URI, 0.95); }catch(e){}   /* ★ v799 宿傎「捌」：用 68 虎杖 1 技能同款音效 */
     addFx({type:'batsuCharge',dur:0.19,   /* ★ v676 略减慢「捌」 */x:GX()+26*SC,y:GY-140*SC,seed:rnd(1,40)});
   },50);   /* ★ v403 连斩第二拍 70→50ms */
   setTimeout(()=>{
@@ -12802,6 +12818,8 @@ function summonMaha(withLog){
 }
 /* 二阶段起：远程斩击波「解」 */
 function fireWave(){
+  /* ★ v799 用户指定：宿傎「解」用五条『苍』同款音效 */
+  try{ playCineSfx(SFX_FENG_URI, 0.95); }catch(e){}
   /* ★ v455 用户提供原声：「解」同 tick 起播（0.5s 去重防同回合重复） */
   /* ★ v459 用户指定：每次「解」只有 30% 机率喊语音，连续出解不再每下都喊 */
   try{ if(!window.__kaiVoiceAt||performance.now()-window.__kaiVoiceAt>500){ window.__kaiVoiceAt=performance.now(); window.playSoloVoice('sukuKai', 0, 0.7, 0.92); } }catch(e){}   /* ★ v788 用户指定：每次「解」「捌」都要喊（去掉 30% 概率） */
@@ -16137,6 +16155,8 @@ function nobaraLastStand(){
 }
 function itaSoulCut(){
   if(S.acted||S.phase!=='fight') return;
+  /* ★ v799 用户指定：虎杖「灵魂·解」用 68 虎杖 1 技能同款音效 */
+  try{ playSkillSfx(SFX_JIE_URI, 0.95); }catch(e){}
   /* ★ v626 灵魂·解：立绘右上角显示上传的「解」图案（替代原文字动画） */
   try{
     const _jt=document.getElementById('i68JieTxt');
@@ -27029,6 +27049,8 @@ function higuAtk(){
 
 function higuGuard(){
   if(S.acted) return;
+  /* ★ v799 用户指定：日车二技能用真希二技能同款音效 */
+  try{ playSkillSfx(SND_MAKI_CHARGE, 0.95); }catch(e){}
   if(S.gojo.ce<ceCost('higuruma','guard')){ say('sys','咒力不足 1 点，无法展开领域展延！'); return; }
   S.gojo.ce-=ceCost('higuruma','guard');
   /* ★ v487 修「领域展延 = 不死」：旧版这里给 blockT/guardUp ⇒ 接下来 0.9s 的攻击直接归零，
@@ -27573,7 +27595,7 @@ function makiAtk(){
 function makiGuard(){
   if(S.acted) return;
   /* ★ v798 用户指定：真希二技能（龙骨蓄力）点击就起音效 */
-  try{ playCineSfx(SND_MAKI_CHARGE, 0.95); }catch(e){}
+  try{ playSkillSfx(SND_MAKI_CHARGE, 0.95); }catch(e){}
   /* ★ v421 用户指定：全开门槛降到「血量 ≤50%」，且与架势**并存**（不再吃掉架势）。
      两技 CD 各自独立：架势 3 回合冷却；全开没有 CD，但一生只能开一次。
      二技能按钮右上角有切换角标（全开可用时出现），玩家可随时在两者之间切换。 */
@@ -29972,6 +29994,16 @@ function layoutTitleCrack(){
 /* ★ v160 开场：先播影片，影片结束/跳过/超时才触发标题「两图拼合」动画 */
 function playTitleOpen(){
   const ts=$('titleScreen'); if(ts) ts.classList.add('open');
+  /* ★ v799 用户指定：每次重新打开游戏（走完开场影片到首页），BGM 必须从头开播。
+     把三首曲的位置记忆一并清零，并把当前元素拉回 0。 */
+  try{ BGM_POS.main=0; BGM_POS.gojo=0; BGM_POS.okko=0; }catch(e){}
+  try{ if(typeof switchBGM==='function') switchBGM('main'); }catch(e){}
+  try{
+    if(bgmEl){
+      var _z=function(){ try{ bgmEl.currentTime=0; var _p=bgmEl.play(); if(_p&&_p.catch) _p.catch(function(){}); }catch(e){} };
+      if(bgmEl.readyState>=1) _z(); else { try{ bgmEl.addEventListener('loadedmetadata',_z,{once:true}); }catch(e){} setTimeout(_z,260); }
+    }
+  }catch(e){}
   const cl=$('crackLine'); if(cl) cl.classList.add('go');
   const cf=$('crackFlash'); if(cf) cf.classList.add('go');
 }
