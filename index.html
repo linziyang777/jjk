@@ -2729,11 +2729,11 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 /* ★ v125 桌面端元素再放大（吃满白色画幅），姓名条上移收紧间隙 */
 /* ★ v157 三列改等宽（repeat(3,auto) 会按内容撑列 —— 9 字提示列被撑宽、列间距不均 = 错位）；
    间距按 --selw；提示文字 nowrap 不再换行（换行曾把名牌压低一整行） */
-/* ★ v792 用户报「人数变少时排版乱」：固定 3 列 grid 在 4 人 / 7 人时最后一行只剩 1–3 个且左对齐。
-   改为 flex 自动换行 + 每行居中：任意人数都居中、不偏。 */
-.selRow{display:flex;flex-wrap:wrap;gap:calc(var(--selw)*0.12) calc(var(--selw)*0.14);
-  justify-content:center;align-items:flex-start;}
-.selRow > .selCard{flex:0 0 var(--selw);width:var(--selw);max-width:var(--selw);}
+/* ★ v794 用户指定的行列规则精确到人数：2 人 2×1、3 人 3×1、4 人 2×2、6 人 3×2、6+1（彩蛋）左彩蛋 + 3×2。
+   列数由 JS 写 --selCols（见 renderSelCards），这里只管排列方式。 */
+.selRow{display:grid;grid-template-columns:repeat(var(--selCols,3),var(--selw));
+  gap:calc(var(--selw)*0.12) calc(var(--selw)*0.14);
+  justify-content:center;align-items:start;}
 /* ★ v124 去卡框：只留内容本身 */
 .selCard{width:100%;border:none;background:transparent;
   box-shadow:none;padding:4px 4px 6px;display:flex;flex-direction:column;
@@ -10837,6 +10837,12 @@ const CANON_POS={gojo:1,kashimo:2,higuruma:3,itadori:4,okkotsu:4,maki:5,ita68:6}
   /* ★ v517 选人页只在候选集合 / 顺位变化时重建卡片，避免每次进选人页重新解码六张大立绘 */
   const _selKey=left.join(',')+'|'+S.usedHeroes.length;
   if(row.__selKey!==_selKey){ row.__selKey=_selKey;
+  /* ★ v794 用户指定的行列：2 人 2×1、3 人 3×1、4 人 2×2、6 人 3×2。
+     彩蛋（第 7 人）走另一个容器 eggSlot，这里只算正式候选卡张数。 */
+  try{
+    var _cn=left.length, _cols=(_cn<=2?2:(_cn===3?3:(_cn===4?2:3)));
+    row.style.setProperty('--selCols', String(_cols));
+  }catch(e){}
   row.innerHTML=left.map(h=>{
     const info=HERO_INFO[h];
     /* ★ v417 用户指定：五条悟头像改用领域展开立绘；真希·日车用回替换前的原图 */
