@@ -1619,9 +1619,15 @@ html.rot .hud.bottom,html.land .hud.bottom{padding-bottom:0;}   /* ★ v757 */
 /* ★ v219 用户指定：场上有式神（魔虚罗／颚吐）⇒ 血条行出现时，旁述条自动上移避让，不再被压住 */
 /* ★ v234 式神血条行已搬到左上角，旁述条不必再上移避让（规则保留为空，避免历史引用报错） */
 #stage.hasTgt #bubble{bottom:calc(104px + 28px*var(--k));}   /* ★ v694 有式神血条行时再上移 */
-#bubble.narr{padding-left:calc(14px*var(--k));border-left-width:8px;border-left-color:#d7263d;font-size:calc(14.5px*var(--k));}
-#bubble.narr::before{content:///u65c1//u767d/;flex:0 0 auto;font-size:calc(10px*var(--k));font-weight:900;letter-spacing:1px;
-  color:#fff;background:#7a0a12;border-radius:2px;padding:1px 5px;margin-right:calc(6px*var(--k));}
+/* ★ v994 用户指定：旁白款改成黑白（去掉朱红竖条与「旁白」标签），并整体下移避开领域对拼推挤条 */
+#bubble.narr{padding-left:calc(14px*var(--k));border-left-width:8px;border-left-color:var(--ink);font-size:calc(14.5px*var(--k));
+  background:#fff;color:#111;}
+#bubble.narr::before{content:none;}
+
+/* ★ v994 气泡整体下移：原 92px+26k → 62px+20k（推挤条在上方，不再互相遮挡）。
+   用 body 前缀抬高优先级，确保压过上面那条 #bubble 原规则。 */
+body #bubble{bottom:calc(62px + 20px*var(--k));}
+body #stage.hasTgt #bubble{bottom:calc(74px + 22px*var(--k));}
 #bubble.pop{animation:pop .28s cubic-bezier(.2,1.5,.4,1);}
 @keyframes pop{
   0%{transform:translateX(-50%) scale(.5) rotate(-4deg);opacity:0}
@@ -2638,14 +2644,14 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 #riteRow .nametag{white-space:nowrap;flex:0 0 auto;}   /* ★ v536 日文长名不折行、不被压缩 */
 .riteTrack{display:flex;flex:1;gap:3px;}
 .riteSeg{flex:1;text-align:center;border:2px solid var(--ink);background:#fff;
-  font-size:9.5px;font-weight:900;letter-spacing:0;padding:1px 0 2px;color:#9a9a9a;white-space:nowrap;
+  font-size:8.4px;font-weight:900;letter-spacing:0;padding:1px 0 2px;color:#9a9a9a;white-space:nowrap;   /* ★ v994 用户指定：仪式条字样字号减小 */
   box-shadow:1px 1px 0 rgba(0,0,0,.28);}
 .riteSeg.on{background:#e63946;border-color:#111;color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.35);
   box-shadow:0 0 9px rgba(230,57,70,.75),inset 0 0 0 1px rgba(255,255,255,.28),1px 1px 0 rgba(0,0,0,.28);}   /* ★ v222 已读段再提亮（暗红 → 正红 + 内白边） */
 .riteSeg.just{animation:riteFlash .8s ease-out 1;}   /* ★ v222 闪得更久更明显：白 → 金 → 红 */
 @keyframes riteFlash{
-  0%{background:#fff;color:#111;transform:scale(1.22)}
-  35%{background:#ffd54a;color:#111;transform:scale(1.08)}
+  0%{background:#fff;color:#111;transform:scale(1.11)}   /* ★ v994 点亮瞬间的放大也收一档 */
+  35%{background:#ffd54a;color:#111;transform:scale(1.04)}
   100%{background:#d7263d;color:#fff;transform:scale(1)}}
 .riteSeg.cur{background:#ffd54a;border-color:#111;color:#111;animation:mb .3s steps(1) infinite alternate;}
 #riteRow.danger .riteSeg{box-shadow:0 0 10px rgba(215,38,61,.85),1px 1px 0 rgba(0,0,0,.28);}
@@ -6221,17 +6227,20 @@ function flushSay(){
       /* ★ v536 死亡黑幕把气泡层藏起来过，下一位角色开口时恢复（黑幕对白走 dbTxt，不经过这里） */
       try{ bubble.style.display=(String(txt==null?'':txt).trim()==='')?'none':''; }catch(e){}
       bubble.className=side;
-      if(w==='narr'){
+      /* ★ v994 用户指定：narr（旁白）与 sys（原「旁述」）统一归类为「旁白」——
+         都不再显示「旁白|」「旁述|」前缀，样式统一走 .narr 的黑白款。 */
+      if(w==='narr' || w==='sys'){
         bubble.classList.add('narr');
-        const body=String(txt).replace(/^旁白[：:]\s*/,'');
+        const body=String(txt).replace(/^(旁白|旁述)[：:]\s*/,'');
         bubble.innerHTML='<span class="txt">'+body+'</span>';
+        pushLog('旁白','w-narr',body);
       }else{
         bubble.innerHTML='<span class="who '+info[1]+'">'+info[0]+'</span><span class="txt">'+txt+'</span>';
       }
       void bubble.offsetWidth;
       try{ shrinkBubbleWidth(); }catch(e){}   /* ★ v770 换行后收宽 */
       bubble.classList.add(ent);
-      pushLog(info[0],info[1],txt);
+      if(w!=='narr' && w!=='sys') pushLog(info[0],info[1],txt);
     };
     if(bubble.__live){
       bubble.classList.remove('in-l','in-r','in-stamp','in-up','in-fade');
@@ -7811,7 +7820,29 @@ function fxSoulDmg(n){
   fxManga(_t, Math.min(SX()+34*SC, W-22*SC-_tw*0.5), Math.max(54*SC, GY-272*SC), false, '#7c3aed', false, true, undefined, undefined, 0.9);   /* ★ v644 0.9× */
 }
 /* ★ v468 式神消散／击破统一文字：黑字白描边、小字号、渐隐 */
-function fxShikFade(txt,x,y,sz){ addFx({type:'shikFade',dur:1.20,x:x,y:y,txt:txt,sz:sz||24}); }
+function fxShikFade(txt,x,y,sz){ addFx({type:'shikFade',dur:1.20,x:x,y:y,txt:txt,sz:sz||22}); }
+/* ★ v994 用户指定：消散字样贴到「各自式神立绘的上方」，多个同时出现时不再挤在同一个位置。
+   立绘坐标由各 draw*Body 每帧写入（agyo / maha / kanju），没写过就退回旧位置。 */
+let _shikFadeSeq=0;
+function shikFadeAnchor(kind,yOld,xOld){
+  const pad=16*SC;
+  let ax=xOld, ay=yOld;
+  try{
+    if(kind==='agyo' && window.__agyoBox){ ax=window.__agyoBox.x; ay=window.__agyoBox.cy-window.__agyoBox.h*0.5; }
+    else if(kind==='maha' && window.__mahaBox){ ax=window.__mahaBox.x; ay=window.__mahaBox.y-window.__mahaBox.h*0.5; }
+    else if(kind==='kanju' && window.__kanjuBox){ ax=window.__kanjuBox.x; ay=window.__kanjuBox.cy-window.__kanjuBox.h*0.5; }
+  }catch(e){}
+  /* 顶部留出倒计时/血条：不低于画面 11.5% */
+  let y=Math.max(H*0.115, ay-pad);
+  /* 同一时刻连续冒出的字样依次上抬，避免字压字（700ms 窗口内每多一条再抬 26px） */
+  _shikFadeSeq++;
+  try{
+    const _now=(typeof performance!=='undefined'?performance.now():Date.now());
+    if(window.__shikFadeAt && _now-window.__shikFadeAt<700){ y-=26*SC; }
+    window.__shikFadeAt=_now;
+  }catch(e){}
+  return {x:ax, y:Math.max(H*0.09,y)};
+}
 function fxGuard(){ addFx({type:'guard',dur:0.5,x:GX(),y:GY-130*SC}); }
 /* ★ v70 弥须葛笼：乙骨领域内宿傩发动 —— 球体结界套在宿傩形象上，立即消失（★ v77 改为每 2 回合一次、发动回合宿傩不攻击） */
 function fxMisago(){
@@ -8106,25 +8137,16 @@ function soulScissors(s,open){
 }
 /* ★ v408 「捌」重做：不是横扫，是「从目标身上瞬间生出多道交叉赤斩」——
    9 道不等角、不等长的不对称放射斩线，错峰 8~14ms 依次炸开，中心一点白爆。 */
+/* ★ v994 「捌」重做（参考原作动画的密集网格斩）：
+   赤线自宿傩射向对手 → 命中那一瞬整屏铺开横竖交错的细斩网格 → 格子里的画面被切片错位
+   → 整屏反白（线转白、块转黑）→ 线条淡出。
+   v408 的 26 道放射赤斩（redslash）在此移除；乙骨模仿版仍走 fxRedSlash，不受影响。 */
 function fxBatsuNet(cx,cy,fromX,fromY){
-  /* ★ v411 用户指定：捌 不再「直接发生在对手身上」——
-     补上前置的起手：赤线先在宿傩身上亮起、射向对手，命中那一瞬才在对手身上炸开交叉斩网。 */
   const x=(cx===undefined?(GX()+26*SC):cx), y=(cy===undefined?(GY-140*SC):cy);
   const fx0=(fromX===undefined?(SX()-52*SC):fromX), fy0=(fromY===undefined?(GY-176*SC):fromY);
   addFx({type:'batsuDash',dur:0.16,x0:fx0,y0:fy0,x1:x,y1:y,seed:rnd(0,60)});
-  const slashes=[];
-  /* ★ v444 用户指定：线条再多一些 —— 12 → 26 道，分三层错峰炸开：
-     ① i<16 贴身短斩（密、碎） ② 16~23 中层斜斩 ③ 24~25 两道贯穿长斩 */
-  for(let i=0;i<26;i++){
-    const ring=(i<16)?0:((i<24)?1:2);
-    const ln=(ring===0)?rnd(0.09,0.24):((ring===1)?rnd(0.28,0.46):rnd(0.52,0.74));
-    slashes.push({x:x+rnd(-26,26)*SC, y:y+rnd(-24,24)*SC, a:rnd(0,6.283), len:ln,
-      w:(ring===0)?rnd(0.8,1.7):((ring===1)?rnd(1.2,2.3):rnd(1.8,3.0)),
-      bend:rnd(-0.20,0.20), gpAt:rnd(0.40,0.62), seed:rnd(0,60),
-      t:0.086+rnd(0.004,0.014)+i*0.0046});
-  }
-  addFx({type:'redslash',dur:0.46,slashes:slashes,tear:1});
-  /* ★ v444 用户指定：撕裂般的打击感 —— 血屑爆散 + 顿帧 + 震屏 + 红闪，全部压在命中那一瞬 */
+  addFx({type:'batsuGrid',dur:0.62,x:x,y:y,fromX:fx0,seed:rnd(0,60)});
+  /* 撕裂般的打击感：血屑爆散 + 顿帧 + 震屏 + 红闪，全部压在命中那一瞬 */
   addFx({type:'shards',dur:0.46,x:x,y:y,rgb:'163,38,45',big:true});
   setTimeout(function(){
     if(S.phase!=='fight') return;
@@ -9494,7 +9516,7 @@ function actAtk(allowBlack){
     if(_muOff){
       const _ih=H*0.54;
       const _iw=_ih*(IMGS.gojoFist?IMGS.gojoFist.width/IMGS.gojoFist.height:0.87);
-      const _px=SX()-22*SC+_iw*0.32;         /* 图左侧的拳头正好落在宿傩身上 */
+      const _px=SX()-22*SC+_iw*0.32+44*SC;   /* ★ v994 用户指定：出拳立绘再往右挪一点（不够右） */
       /* ★ v240 用户指定：出拳图整体再上移一档（0.52 → 0.68 倍图高），拳头落在宿傩上半身而非腰部 */
       const _py=GY-_ih*0.68;
       /* ★ v459 用户指定：爆点必须落在「攻击立绘的拳头」上。
@@ -10238,8 +10260,8 @@ function applyPubVow(d){
 function hollowPresent(unlimited){
   /* ★ v992 用户指定：茈的语音加淡入（0.40s），起句不再硬切 */
   try{
-    window.playSoloVoice('gojoZi', 0, 3.2, 2.2);
-    const _zi=window.__lastSoloVoice; if(_zi) audioFadeIn(_zi, 1.0, 400);
+    window.playSoloVoice('gojoZi', 0, 3.2, 0.85);   /* ★ v994 用户指定：茈语音音量降低（原 2.2 实际被浏览器夹到满值） */
+    const _zi=window.__lastSoloVoice; if(_zi){ audioFadeIn(_zi, 0.68, 420); audioFadeOutEnd(_zi, 520); }
   }catch(e){ try{ playCineSfx(V676_ZI,1.0); }catch(_){} }
   S.gojo.pose='cast'; S.gojo.poseT=0.8;
   fxChant('九纲——偏光——乌与声明——表里之间','#e9d5ff');   /* ★ v496 咒词同步显现 */
@@ -10777,7 +10799,7 @@ function agyoDown(){
   S.shikKilled=(S.shikKilled||0)+1;   /* ★ v664 调伏仪式判定 */
   S.agyo=false; S.agyoHp=0;
   if(S.target==='agyo') S.target='sukuna';
-  fxShikFade('颚吐·消散',SX()-96*SC,GY-252*SC,24);   /* ★ v468 统一样式：黑字白描边·小字·渐隐 */
+  { const _a=shikFadeAnchor('agyo',GY-252*SC,SX()-96*SC); fxShikFade('颚吐·消散',_a.x,_a.y,22); }   /* ★ v994 贴立绘上方 */
   say('sys','颚吐被击溃——它的治疗与麻痹威胁解除了。');
   syncHud();
 }
@@ -10832,7 +10854,8 @@ function mahaSpaceSlash(){
   try{ startQTE(function(hit){
     if(S.phase!=='fight') return;
     if(hit){
-      fxText(GX(),GY-190*SC,'空间 · 化解','#3fbf72',true);
+      /* ★ v994 用户指定：字样改「闪避」，白字＋黑描边，字号减 1 号 */
+      fxText(GX(),GY-190*SC,'闪避','#ffffff',true,0,{edge:'#0b0a0d',sz:0.94});
       say('sys','你在那一瞬踩住了地面 —— 空间斩从身侧擦过，没有伤到你。');
     }else{
       hurtHero(base,'maha_space');
@@ -10868,7 +10891,7 @@ function mahaSlain(direct){
   adaptOnMahaDown();                       /* ★ v484 */
   if(S.target==='maha') S.target='sukuna';
   S.mahaFade=MAHA_FADE;
-  fxShikFade('魔虚罗·法轮碎裂',SX()-102*SC,GY-258*SC,24);
+  { const _a=shikFadeAnchor('maha',GY-258*SC,SX()-102*SC); fxShikFade('魔虚罗·法轮碎裂',_a.x,_a.y,22); }
   say('sys','★ 法轮碎裂 —— 但已被适应的仍有效。');
   syncHud();
 }
@@ -10957,7 +10980,7 @@ function yugyoBonusNow(){ return Math.min(YUGYO_CAP,(S.yugyoBonus||0)); }
 function bumpYugyo(){ S.yugyoBonus=Math.min(YUGYO_CAP,(S.yugyoBonus||0)+YUGYO_STEP); }
 function yugyoAttack(){
   /* ★ v992 用户指定：宿傩用玉犬时也播一次「十种影法术」字样动画 */
-  try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#7c3aed',false,false,undefined,undefined,0.85); }catch(e){}
+  try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#7c3aed',false,false,undefined,undefined,0.78); }catch(e){}
   try{ window.playSoloVoice('sukuYugyo', 0, 2.25, 0.95); }catch(e){}   /* ★ v993 玉犬语音 */
   const bonus=yugyoBonusNow();
   bumpYugyo();
@@ -10991,7 +11014,7 @@ function summonKanju(withLog){
   /* ★ v666 用户指定：贯牛登场必须是「单独的一拍」—— 走定格演出（时间暂停 → 竖排「贯牛」→ 由下至上显现）。
      演出没播完之前，宿傩本回合的招式（含领域展开）与其它式神都不会开演。 */
   /* ★ v992 用户指定：宿傩用贯牛时也播一次「十种影法术」字样动画 */
-  try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#7c3aed',false,false,undefined,undefined,0.85); }catch(e){}
+  try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#7c3aed',false,false,undefined,undefined,0.78); }catch(e){}
   try{ window.playSoloVoice('sukuKanju', 0, 2.44, 0.95); }catch(e){}   /* ★ v993 贯牛召唤语音 */
   S.kanjuSummoning=true;
   S.kanjuUsed=true;
@@ -11016,7 +11039,7 @@ function kanjuDown(){
   S.shikKilled=(S.shikKilled||0)+1;   /* ★ v664 调伏仪式判定 */
   S.kanju=false; S.kanjuHp=0; S.kanjuPhase=''; S.kanjuUsed=true;
   if(S.target==='kanju') S.target='sukuna';
-  fxShikFade('贯牛·溃散',SX()-96*SC,GY-252*SC,24);
+  { const _a=shikFadeAnchor('kanju',GY-252*SC,SX()-96*SC); fxShikFade('贯牛·溃散',_a.x,_a.y,22); }
   say('sys','★ 贯牛被打断——黑影溃散。');
   syncHud();
 }
@@ -11196,6 +11219,7 @@ function drawKanjuBody(){
   let y=GY-sukHeight()*0.60;
   /* ★ v810 用户指定：贯牛上下晃幅度与频率都减小（幅 1.6→0.7，频 22→12） */
   const sh=(S.kanjuPhase==='wind')?Math.sin(S.t*12)*0.7*SC:0;
+  try{ window.__kanjuBox={x:x, cy:y, h:h}; }catch(e){}   /* ★ v994 供消散字样对齐 */
   ctx.save();
   ctx.globalAlpha=0.96;
   ctx.drawImage(im,x-w/2+sh,y-h/2,w,h);
@@ -11240,6 +11264,7 @@ function drawAgyoBody(){
     x+=(tx-x)*lk; cy-=h*0.05*lk;
     w=lw; h=lh;
   }   /* ★ v288 用户指定：下移，贴近地面一侧 */   /* ★ v50 上移（原 0.38H）：避免下半身被压住 */
+  try{ window.__agyoBox={x:x, cy:cy, h:h}; }catch(e){}   /* ★ v994 供消散字样对齐 */
   ctx.save();
   ctx.globalAlpha=1;                                /* ★ v693 攻击时不淡出 */
   ctx.drawImage(im, x-w/2, cy-h/2, w, h);
@@ -11392,6 +11417,20 @@ function deathBlackout(lines, done, art, leadMs){
     if(_da){ if(S && S.hero==='ita68' && typeof WIN68_URI!=='undefined'){ _da.src=WIN68_URI; _da.dataset.pend='1'; _da.style.display='block'; _da.style.objectFit='contain'; } else { _da.style.display='none'; _da.removeAttribute('src'); _da.dataset.pend=''; } }
   }catch(e){}
 
+  /* ★ v994 用户指定：死亡台词动画期间就把主 BGM 接进来，之后一路续到选人页不重播。
+     等宿傩那句击杀语音念完（deathVoiceUntil）再起，避免盖住人声；最多等 4 秒。
+     mainBgmContinue 是「续播」语义：已经在响就不动，暂停了按记忆位置接上，不会从头来。 */
+  (function _deathBgm(n){
+    try{
+      if(!S || S.phase!=='over') return;
+      if(n<20 && S.deathVoiceUntil && Date.now()<S.deathVoiceUntil){
+        setTimeout(function(){ _deathBgm(n+1); }, 200);
+        return;
+      }
+      if(typeof mainBgmContinue==='function') mainBgmContinue(0.9);
+      else if(typeof startBGM==='function') startBGM(0.9);
+    }catch(e){}
+  })(0);
   const tok=++dbTok;
   let i=0, timer=null, started=false, kick=null;
   function clearT(){ if(timer){ clearTimeout(timer); timer=null; } if(kick){ clearTimeout(kick); kick=null; } }
@@ -14228,7 +14267,7 @@ function setAdaptBar(on){
 const COPY_DEF={
   /* 虎杖悠仁 ③赤血操术·穿血：并附着血契（每回合持续侵蚀） */
   blood:{nm:'赤血操术·穿血', sub:'15~20 ．附着剧毒', exec:function(){
-      try{ addFx({type:'bloodShot',dur:0.88,y:H*0.43}); }catch(e){}   /* ★ v350 只绝血柱 */
+      try{ addFx({type:'bloodShot',dur:0.88,y:H*0.43+50*SC}); }catch(e){}   /* ★ v350 只绝血柱 */
       hitSukuna(rnd(15,20),true,'hollow',false,false,'rika_copy_blood');   /* ★ v871 用户指定：统一改点数（取原百分号前数字） */
       /* ★ v886 用户指定：改为与 68 虎杖 3 技能同款的「剧毒」——2 回合、每回合 −5、宿傩攻击 −20% */
       S.blood=0;
@@ -16404,7 +16443,7 @@ function worldSlashVoiceThenGlass(){
   let fired=false;
   const glass=function(){
     if(fired) return; fired=true;
-    try{ playCineSfx(SND_GLASS_BREAK, 0.95); }catch(e){}
+    try{ playCineSfx(SND_GLASS_BREAK, 0.57); }catch(e){}
   };
   try{
     window.__kaiVoiceOnce(0.95);
@@ -16440,7 +16479,7 @@ function castWorldSlash(instant){
   queue.length=0;
   /* ★ v496 用户指定：首次瞬发「不发一语」——连「解」都不念，只留白芒、满屏墨斩与旁白。 */
   if(instant){
-    try{ playCineSfx(SND_GLASS_BREAK, 0.95); }catch(e){}   /* ★ v992 瞬发没有语音，这一发直接出破碎声 */
+    try{ playCineSfx(SND_GLASS_BREAK, 0.57); }catch(e){}   /* ★ v992 瞬发没有语音，这一发直接出破碎声 */
     say('narr','旁白：没有结印，没有咒词。他以「束缚」换取了这一斩的瞬发 —— 代价，是此后每一次都要追加「咏唱」与「定向」。');
   }else if(first){
     /* ★ v822 用户指定：首次瞬发也要念「解」 */
@@ -17646,6 +17685,23 @@ function showResult(){   /* ★ v372 包一层保底：内部招式报错也要�
   try{ var _r=document.getElementById('resultScreen'); if(_r){ _r.style.removeProperty('display'); _r.classList.remove('hide'); } }catch(_){}
 }
 function showResultInternal(){
+  /* ★ v994 用户报「68 虎杖击败宿傩仍没有结算曲」：击杀分支里那句 playExtraBgm('specialz')
+     可能整条没走到（68 的收尾路径不同），于是 extraBgmEls['specialz'] 压根没建过，
+     下面的补播逻辑看到「元素不存在」就直接跳过了。这里在进结算的第一时间兜底： */
+  try{
+    const _victory=!!(S && (S.suk && S.suk.hp<=0 || S.trueWin || S.__winByHollow));
+    if(_victory && !bgmMuted && typeof extraBgmEls!=='undefined'){
+      if(!extraBgmEls['specialz']){
+        try{ if(typeof getExtraBgm==='function') getExtraBgm('specialz'); }catch(e){}
+      }
+      if(extraBgmEls['specialz']){
+        try{ window.__specialzLock=true; }catch(e){}
+        try{ extraBgmKey='specialz'; }catch(e){}
+        try{ if(typeof specialzWatchdog==='function') specialzWatchdog(); }catch(e){}
+      }
+    }
+  }catch(e){}
+
   /* ★ v395 用户指定：进入结算页后，结算曲（SPECIALZ）接着播，不从头。
      若中途被任何路径 pause 过，这里只 play() 续上，绝不 seek 0。
      ★ v421 用户报「虎杖终结宿傩后结算 BGM 没正常播放」：
@@ -20455,7 +20511,7 @@ function itaUlt(){
   say('ita','「这就是大哥的术式！」');
   setTimeout(()=>{
     if(S.phase!=='fight') return;
-    addFx({type:'bloodShot',dur:0.88,y:H*0.43});
+    addFx({type:'bloodShot',dur:0.88,y:H*0.43+50*SC});
     try{ const _bc=document.getElementById('bsCut'), _bi=document.getElementById('bsImg');
       if(_bc&&_bi){ if(!_bi.getAttribute('src')) _bi.src=IMG.bsCut; _bc.classList.remove('on'); void _bc.offsetWidth; _bc.classList.add('on');
         setTimeout(function(){ try{ _bc.classList.remove('on'); }catch(e){} }, 950); } }catch(e){}
@@ -22365,72 +22421,141 @@ function drawFx(){
       } ctx.restore();
     }
         else if(f.type==='kaiCut'){
-      /* ★ v529 用户指定：白刃交叉锚点＝玩家立绘中心（GX / GY），不再固定在屏幕正中；
-         斩击线随机 1~3 道（f.nl），每道略微错开高度并缩短一点，靠出招方（右端）渐隐虚化。 */
+      /* ★ v994 「解」重做（参考原作动画 + 参考图）：
+         ① 0~62ms   整屏负片反白
+         ② 20~112ms 1~2 道黑色锯齿斩刃自出招方极速划向对侧（细线→张成撕开的锯齿墨刃）
+         ③ 87~300ms 斩口撕开：上下缘不规则锯齿 + 白热芯 + 紫/绿色散边
+         ④ 100~370ms 画面沿斩线被切成两半、各沿法线推开后弹回（空间被斩开）
+         ⑤ 300~620ms 斩口回缩、细菱形碎屑飞散、淡出
+         f.nl=1~2 道；f.ka / f.ka2 为两道各自相对出招角 f.ang 的偏角；f.kl2 为第二道长度系数。 */
       const s=SC, t=f.t/f.dur;
-      const ax=GX(), ay=GY-150*s+(f.ay||0);   /* ← 交叉锚点：玩家立绘中心 */
+      const ax=GX(), ay=GY-150*s+(f.ay||0);   /* 交叉锚点＝对手立绘中心 */
       const ang=(f.ang!==undefined?f.ang:(f.mir?0.16:-0.16));
-      const LL=W*0.88*(0.16+0.84*Math.min(1,t/0.14));
-      const open=Math.max(0,Math.min(1,(t-0.055)/0.20));
-      const close=Math.max(0,Math.min(1,(t-0.62)/0.38));
+      const nl=Math.max(1,Math.min(2,f.nl||1));
+      const grow=Math.max(0,Math.min(1,t/0.14));
+      const gE=grow*grow*(3-2*grow);
+      const open=Math.max(0,Math.min(1,(t-0.14)/0.34));
+      const oE=1-Math.pow(1-open,3);
+      const close=Math.max(0,Math.min(1,(t-0.48)/0.52));
       const fade=Math.max(0,1-close);
+      const sepP=Math.max(0,Math.min(1,(t-0.16)/0.44));
+      const sep=Math.sin(sepP*Math.PI);                       /* 错位量 0→1→0 */
+      const inv=Math.min(1,t/0.10)*Math.max(0,Math.min(1,(0.62-t)/0.20));   /* 负片强度 */
+      const lite=(typeof FX_LITE!=='undefined'&&FX_LITE);
+      const sd=(f.seed||0);
+      const hs=(n)=>{ const x=Math.sin((n+sd)*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+      /* ① 反白成「白底 + 立绘剪影」（参考原作：斩击瞬间整个画面转成白底黑形）。
+         先 difference 把浅色背景压成暗场、立绘压成剪影，再铺一层纸白 ⇒ 白底上黑刃才看得清。
+         HUD 是 DOM，不受画布影响。 */
+      if(inv>0.01){
+        ctx.save();
+        ctx.globalAlpha=inv; ctx.globalCompositeOperation='difference';
+        ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+        ctx.globalCompositeOperation='source-over';
+        ctx.globalAlpha=inv*0.74; ctx.fillStyle='#f7f4ee'; ctx.fillRect(0,0,W,H);
+        ctx.restore();
+      }
+      /* ② 沿主斩线把画面切成两半、各沿法线推开（抓一帧干净画面） */
+      if(sep>0.02 && !lite){
+        if(!f.snap) f.snap=i68GrabFrame();
+        if(f.snap){
+          const a0=(nl===1?ang:(ang-(f.ka!=null?f.ka:0.60)));
+          const ux=Math.cos(a0), uy=Math.sin(a0), nx=-uy, ny=ux;
+          const d=sep*Math.min(W,H)*0.17, sl=sep*Math.min(W,H)*0.05, R=Math.hypot(W,H);
+          /* ★ v994b：错位量必须大于「斩刃+毛刺」的覆盖宽度（实测约 77px）才露得出台阶，
+             同项目 whiteslash 用的是 0.5×短边；这里取 0.17×短边 再叠一段沿斩线的滑移。 */
+          for(let side=-1;side<=1;side+=2){
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(ax-ux*R, ay-uy*R);
+            ctx.lineTo(ax+ux*R, ay+uy*R);
+            ctx.lineTo(ax+ux*R+nx*R*side, ay+uy*R+ny*R*side);
+            ctx.lineTo(ax-ux*R+nx*R*side, ay-uy*R+ny*R*side);
+            ctx.closePath(); ctx.clip();
+            ctx.drawImage(f.snap, nx*d*side+ux*sl*side, ny*d*side+uy*sl*side, W, H);
+            ctx.restore();
+          }
+        }
+      }
       if(fade>0.01){
-        const nl=Math.max(1,Math.min(3,f.nl||1));
+        const N=44;
         for(let li=0;li<nl;li++){
-          /* ★ v530：两道时强制一正一负角度，交点固定在玩家立绘中心（不做事先上下错位） */
-          const L=LL*(li===0?1:(0.70+0.26*((f.kl2!=null?f.kl2:0.5))));   /* ★ v536 第二道长度随机 70%~96% */
-          /* ★ v536 旧版两道恒为 -spread/+spread 的水平对称 X（且完全忽略出招角 ang）⇒ 看着永远一个样。
-             现在各自以 ang 为轴：第一道 ang-ka、第二道 ang+ka2，幅度互不相等，交点仍是玩家立绘中心。 */
-          const spread=(f.ka!=null?f.ka:0.60);
-          const spread2=(f.ka2!=null?f.ka2:spread);
-          const ai=(nl===1?ang:(li===0?(ang-spread):(ang+spread2)));
-          const g=open*(1-close*0.5)*5.2*s;
-          const kvo=ctx.createLinearGradient(-L/2,0,L/2,0);
-          kvo.addColorStop(0,'rgba(10,10,12,1)'); kvo.addColorStop(0.60,'rgba(10,10,12,0.94)');
-          kvo.addColorStop(0.82,'rgba(10,10,12,0.30)'); kvo.addColorStop(1,'rgba(10,10,12,0)');
-          const kwh=ctx.createLinearGradient(-L/2,0,L/2,0);
-          kwh.addColorStop(0,'rgba(255,255,255,1)'); kwh.addColorStop(0.58,'rgba(255,255,255,0.92)');
-          kwh.addColorStop(0.80,'rgba(255,255,255,0.30)'); kwh.addColorStop(1,'rgba(255,255,255,0)');
+          const L=W*0.90*(li===0?1:(0.70+0.26*(f.kl2!=null?f.kl2:0.5)))*gE;
+          if(L<4) continue;
+          const ka=(f.ka!=null?f.ka:0.60), ka2=(f.ka2!=null?f.ka2:ka);
+          const ai=(nl===1?ang:(li===0?(ang-ka):(ang+ka2)));
+          const g=oE*(1-close*0.85)*25*s;
+          const up=[], dn=[];
+          for(let i=0;i<=N;i++){
+            const q=i/N, env=Math.pow(Math.max(0,1-Math.pow(2*q-1,2)),0.62), xx=-L/2+L*q;
+            const t1=(i%2?1.0:0.52)*(0.66+0.68*hs(i*3.7+li*11));
+            const t2=(i%2?0.52:1.0)*(0.66+0.68*hs(i*5.1+li*17+40));
+            up.push([xx,-g*env*t1]); dn.push([xx, g*env*t2]);
+          }
           ctx.save(); ctx.translate(ax,ay); ctx.rotate(ai);
           ctx.lineCap='butt'; ctx.lineJoin='miter';
-          ctx.globalAlpha=fade*0.96; ctx.fillStyle=kvo;
-          ctx.beginPath();
-          ctx.moveTo(-L/2,0);
-          ctx.quadraticCurveTo(0,-g*2.05,L/2,0);
-          ctx.quadraticCurveTo(0,g*2.05,-L/2,0);
+          /* 紫 / 绿色散边（贴墨刃外缘） */
+          const ca=Math.max(0,Math.min(1,(t-0.18)/0.24))*Math.max(0,Math.min(1,(0.46-t)/0.08))*fade;
+          if(ca>0.01){
+            ctx.lineWidth=1.6*s; ctx.globalAlpha=ca*0.85;
+            ctx.strokeStyle='rgba(124,58,237,1)';
+            ctx.beginPath();
+            for(let i=0;i<=N;i++){ const p=up[i]; if(i) ctx.lineTo(p[0],p[1]-2.6*s); else ctx.moveTo(p[0],p[1]-2.6*s); }
+            ctx.stroke();
+            ctx.strokeStyle='rgba(34,197,94,1)';
+            ctx.beginPath();
+            for(let i=0;i<=N;i++){ const p=dn[i]; if(i) ctx.lineTo(p[0],p[1]+2.6*s); else ctx.moveTo(p[0],p[1]+2.6*s); }
+            ctx.stroke();
+          }
+          /* 白描边（任何底色上都看得见墨刃） */
+          ctx.globalAlpha=fade*0.92; ctx.strokeStyle='rgba(255,255,255,.96)'; ctx.lineWidth=3.2*s;
+          ctx.beginPath(); ctx.moveTo(up[0][0],up[0][1]);
+          for(let i=1;i<=N;i++) ctx.lineTo(up[i][0],up[i][1]);
+          for(let i=N;i>=0;i--) ctx.lineTo(dn[i][0],dn[i][1]);
+          ctx.closePath(); ctx.stroke();
+          /* 墨刃本体 */
+          ctx.globalAlpha=fade*0.97; ctx.fillStyle='#0a090c';
+          ctx.beginPath(); ctx.moveTo(up[0][0],up[0][1]);
+          for(let i=1;i<=N;i++) ctx.lineTo(up[i][0],up[i][1]);
+          for(let i=N;i>=0;i--) ctx.lineTo(dn[i][0],dn[i][1]);
           ctx.closePath(); ctx.fill();
-          ctx.globalAlpha=fade; ctx.strokeStyle=kwh; ctx.lineWidth=5*s;
-          ctx.beginPath(); ctx.moveTo(-L/2,0); ctx.lineTo(L/2,0); ctx.stroke();
-          ctx.globalAlpha=fade; ctx.lineWidth=2.6*s;
-          ctx.beginPath(); ctx.moveTo(-L/2,0); ctx.lineTo(L/2,0); ctx.stroke();
-          ctx.globalAlpha=fade*0.92; ctx.lineWidth=1.6*s;
-          for(const sd of [-1,1]){ ctx.beginPath(); ctx.moveTo(-L/2,sd*g); ctx.lineTo(L/2,sd*g); ctx.stroke(); }
-          ctx.globalAlpha=fade*0.8; ctx.strokeStyle='rgba(20,18,22,.85)'; ctx.lineWidth=1.2*s;
-          for(let i=0;i<15;i++){
-            const q=(i+0.5)/15, xx=-L/2+L*q, sd=(i%2?1:-1);
-            const hh=(6+16*Math.abs(Math.sin(i*3.7+(f.seed||0)))*(0.35+0.9*open))*s;
-            const gl=g*(1-Math.pow(2*q-1,2));
-            if(gl<1*s) continue;
-            ctx.globalAlpha=fade*0.8*(1-Math.max(0,(q-0.48)/0.52));
-            ctx.beginPath(); ctx.moveTo(xx,sd*gl); ctx.lineTo(xx+hh*0.7,sd*(gl+hh)); ctx.stroke();
+          /* 外缘毛刺：沿刃口向外扎出的细尖刺（撕裂感，参考原作墨斩的毛边） */
+          if(g>2*s){
+            ctx.globalAlpha=fade*0.95;
+            for(let i=2;i<N-1;i++){
+              const q=i/N, env=Math.pow(Math.max(0,1-Math.pow(2*q-1,2)),0.62);
+              if(env<0.10) continue;
+              const sd2=(i%2?1:-1);
+              const p=(sd2>0?dn[i]:up[i]);
+              const hl=(12+24*hs(i*6.3+li*23+9))*s*env*oE*(1-close);
+              const sl=(4+7*hs(i*4.9+li*31+5))*s;
+              const lean=(hs(i*8.1+li*7+13)-0.5)*1.6;
+              ctx.beginPath();
+              ctx.moveTo(p[0]-sl, p[1]-sd2*1.5*s);
+              ctx.lineTo(p[0]+lean*hl, p[1]+sd2*hl);
+              ctx.lineTo(p[0]+sl, p[1]-sd2*1.5*s);
+              ctx.closePath(); ctx.fill();
+            }
           }
-          ctx.globalAlpha=fade*0.6;
-          for(let i=0;i<8;i++){
-            const q=((i*0.137+(f.seed||0)*0.01)%1)-0.5, xx=L*q, sd=(i%2?1:-1);
-            const gl=g*(1-Math.pow(2*q,2));
-            if(gl<0.5*s) continue;
-            openDiamond(xx,sd*(gl+(5+i*3)*s*open),(6+i*2)*s,(1.6+i*0.4)*s,i*1.1,'26,24,28',
-              fade*0.6*(1-Math.max(0,(q+0.5-0.48)/0.52)));
+          /* 白热芯 */
+          if(oE>0.05){
+            ctx.globalAlpha=fade*Math.min(1,oE*1.2); ctx.strokeStyle='#ffffff';
+            ctx.lineWidth=Math.max(1.2,2.4*s*oE);
+            ctx.beginPath(); ctx.moveTo(-L*0.46,0); ctx.lineTo(L*0.46,0); ctx.stroke();
           }
-          try{
-            ctx.save(); ctx.filter=(typeof FX_LITE!=='undefined'&&FX_LITE)?'none':('blur('+(3.2*s)+'px)'); ctx.globalAlpha=fade*0.55;
-            ctx.strokeStyle='rgba(255,255,255,.62)'; ctx.lineWidth=4.4*s;
-            ctx.beginPath(); ctx.moveTo(L*0.08,0); ctx.lineTo(L*0.47,0); ctx.stroke(); ctx.restore();
-          }catch(e){}
+          /* 沿线细菱形碎屑 */
+          const pp=Math.max(0,Math.min(1,(t-0.16)/0.5));
+          for(let i=0;i<9;i++){
+            const q=0.08+0.84*hs(i*1.7+li*5+3), sd2=(i%2?1:-1);
+            const env=1-Math.pow(2*q-1,2);
+            openDiamond((q-0.5)*L, sd2*(g*env+(12+i*6)*s*(0.35+1.2*pp)), (13+i*3)*s, (2.2+i*0.4)*s,
+              i*1.1+sd2*0.5, '12,10,14', fade*0.92*(1-pp*0.55));
+          }
           ctx.restore();
         }
       }
     }
+
     else if(f.type==='batsuNet'){
       /* ★ v408 「捌」：不对称放射交叉斩 */
       const s=SC, t=f.t/f.dur;
@@ -22521,7 +22646,7 @@ function drawFx(){
       ctx.restore();
     }
     else if(f.type==='batsuCharge'){
-      /* ★ v524 捌 段①：八道赤丝向掌心收束 + 一点赤核（起手，不抢戏） */
+      /* ★ v994 捌 起手：八道赤丝向掌心收束成一点赤核 —— 网格斩的前摇，不抢戏 */
       const s=SC, k=Math.min(1,f.t/f.dur), e=k*k;
       const cx=f.x, cy=f.y, sd=f.seed||3;
       ctx.save(); ctx.lineCap='round';
@@ -22542,28 +22667,150 @@ function drawFx(){
       ctx.beginPath(); ctx.arc(cx,cy,3.2*s*(0.5+e),0,6.283); ctx.fill();
       ctx.restore();
     }
+    else if(f.type==='batsuGrid'){
+      /* ★ v994 「捌」＝密集网格斩（参考原作动画）：
+         ① 0~87ms    横竖交错的细斩线自宿傩一侧向对手一侧生长、瞬间铺满全屏（竖线错峰 12ms、横线错峰 14ms）
+         ② 62~310ms  每个格子里的画面被切片错位（整帧抓屏后逐格推开，幅度 5~23px，部分格横向拉伸）
+         ③ 100~310ms 整屏反白（黑线转白、亮块转黑）
+         ④ 390~620ms 线条淡出，画面归位 */
+      const s=SC, t=f.t/f.dur;
+      const lite=(typeof FX_LITE!=='undefined'&&FX_LITE);
+      if(!f.g){
+        const sd=f.seed||7;
+        const hs=(n)=>{ const x=Math.sin((n+sd)*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+        const NV=lite?8:13, NH=lite?5:8;
+        const vx=[], hy=[];
+        for(let i=0;i<=NV;i++){
+          vx.push(i===0?-4:(i===NV?W+4:((i+(hs(i*2.3+1)-0.5)*0.86)/NV)*W));
+        }
+        for(let j=0;j<=NH;j++){
+          hy.push(j===0?-4:(j===NH?H+4:((j+(hs(j*3.1+7)-0.5)*0.86)/NH)*H));
+        }
+        const cells=[];
+        for(let i=0;i<NV;i++){
+          for(let j=0;j<NH;j++){
+            const a=hs(i*7.3+j*1.9+3), b=hs(i*2.9+j*5.7+11), c=hs(i*4.1+j*3.3+23);
+            const bars=[];
+            const nb=(hs(i*3.7+j*6.3+71)<0.62)?(2+Math.floor(hs(i*9.1+j*2.3+83)*4)):0;
+            for(let k=0;k<nb;k++){
+              bars.push({
+                u:hs(i*5.1+j*1.3+k*7.7+97),
+                h:(0.05+0.16*hs(i*2.7+j*4.9+k*3.1+101)),
+                w:hs(i*6.7+j*3.9+k*5.3+113),
+                dark:hs(i*4.3+j*8.1+k*2.9+127)<0.55
+              });
+            }
+            cells.push({
+              x:vx[i], y:hy[j], w:vx[i+1]-vx[i], h:hy[j+1]-hy[j],
+              dx:((a<0.5?-1:1)*(12+30*c))*s,
+              dy:((b<0.5?-1:1)*(8+22*hs(i+j*9.1+31)))*s,
+              st:0.6+0.9*hs(i*1.3+j*6.1+41),
+              dl:hs(i*5.5+j*2.7+53),
+              bars:bars
+            });
+          }
+        }
+        f.g={vx:vx, hy:hy, cells:cells, fromX:(f.fromX===undefined?W:f.fromX)};
+      }
+      const G=f.g;
+      const sepP=Math.max(0,Math.min(1,(t-0.10)/0.52));
+      const sep=Math.sin(sepP*Math.PI);
+      const inv=Math.max(0,Math.min(1,(t-0.16)/0.06))*Math.max(0,Math.min(1,(0.62-t)/0.14));
+      const fade=Math.max(0,Math.min(1,(1-t)/0.30));
+      /* ① 切片错位：抓一帧干净画面，每格各自推开 */
+      if(sep>0.02 && !lite){
+        if(!f.snap) f.snap=i68GrabFrame();
+        if(f.snap){
+          const sn=f.snap;
+          for(let i=0;i<G.cells.length;i++){
+            const c=G.cells[i];
+            const q=Math.max(0,Math.min(1,(sepP-c.dl*0.35)/0.65));
+            const e=Math.sin(q*Math.PI);
+            if(e<=0.02) continue;
+            ctx.save();
+            ctx.beginPath(); ctx.rect(c.x,c.y,c.w,c.h); ctx.clip();
+            ctx.drawImage(sn, c.x, c.y, c.w, c.h,
+                          c.x+c.dx*e, c.y+c.dy*e, c.w*(1+(c.st-1)*e*0.35), c.h);
+            /* 格内横向条块：被切碎的错位条（参考原作网格斩的条带） */
+            for(let b=0;b<c.bars.length;b++){
+              const br=c.bars[b];
+              const bh=c.h*br.h*(0.4+0.6*e);
+              const bx=c.x-c.w*0.10+(c.w*0.10)*br.w + c.dx*e*0.6;
+              const by=c.y+c.h*br.u;
+              ctx.globalAlpha=0.78*e;
+              ctx.fillStyle=br.dark?'rgba(10,9,12,.94)':'rgba(255,255,255,.86)';
+              ctx.fillRect(bx, by, c.w*1.10, bh);
+            }
+            ctx.restore();
+          }
+        }
+      }
+      /* ② 整屏反白 */
+      if(inv>0.01){
+        ctx.save();
+        ctx.globalAlpha=inv; ctx.globalCompositeOperation='difference';
+        ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+        ctx.restore();
+      }
+      /* ③ 网格线：竖线自上而下、横线自出招侧向对侧生长；黑芯 + 白描边，任何底色都可见 */
+      if(fade>0.01){
+        ctx.save(); ctx.lineCap='butt';
+        const xr=G.fromX;
+        for(let pass=0;pass<2;pass++){
+          for(let i=0;i<G.vx.length;i++){
+            const x=G.vx[i];
+            const g2=Math.max(0,Math.min(1,(t-(i%5)*0.012)/0.12));
+            if(g2<=0) continue;
+            const y1=H*g2;
+            ctx.globalAlpha=fade*(i%3===0?0.95:0.72);
+            ctx.strokeStyle=(pass===0)?'rgba(255,255,255,.90)':((i%4===0)?'rgba(215,38,61,.95)':'rgba(10,9,12,.96)');
+            ctx.lineWidth=((i%3===0?4.0:2.2)+((pass===0)?2.6:0))*s;
+            ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,y1); ctx.stroke();
+          }
+          for(let j=0;j<G.hy.length;j++){
+            const y=G.hy[j];
+            const g2=Math.max(0,Math.min(1,(t-0.03-(j%4)*0.014)/0.12));
+            if(g2<=0) continue;
+            const x1=xr+(0-xr)*g2;
+            ctx.globalAlpha=fade*(j%3===0?0.95:0.72);
+            ctx.strokeStyle=(pass===0)?'rgba(255,255,255,.90)':((j%4===0)?'rgba(215,38,61,.95)':'rgba(10,9,12,.96)');
+            ctx.lineWidth=((j%3===0?4.0:2.2)+((pass===0)?2.6:0))*s;
+            ctx.beginPath(); ctx.moveTo(xr,y); ctx.lineTo(x1,y); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+    }
     else if(f.type==='batsuScar'){
-      /* ★ v524 捌 段③：三道粗焦痕缓慢回缩、边缘碳化（余韵，替掉原来「啪一下全没」） */
+      /* ★ v994 捌 余韵：网格残痕——几段竖/横细斩线缓慢回缩、边缘碳化（对齐网格方向，不再是三道放射焦痕） */
       const s=SC, k=Math.min(1,f.t/f.dur), fade=1-k;
-      const cx=f.x, cy=f.y, sd=(f.seed||3)%5;
+      const cx=f.x, cy=f.y, sd=(f.seed||3)%7;
+      const hs=(n)=>{ const x=Math.sin((n+sd)*127.1+311.7)*43758.5453; return x-Math.floor(x); };
       ctx.save(); ctx.lineCap='butt';
-      for(let i=0;i<3;i++){
-        const a=(i-1)*0.62+sd*0.08, L=(0.20+0.09*((i+sd)%3))*Math.min(W,H)*(1-0.18*k);
-        const dx=Math.cos(a), dy=Math.sin(a);
-        ctx.globalAlpha=fade*0.55;
+      for(let i=0;i<7;i++){
+        const vert=(i%2===0);
+        const off=(hs(i*2.3+1)-0.5)*(vert?W*0.42:H*0.46);
+        const len=(0.16+0.20*hs(i*3.1+5))*Math.min(W,H)*(1-0.55*k);
+        const px=(vert?cx+off:cx), py=(vert?cy:cy+off);
+        const dx=(vert?0:1), dy=(vert?1:0);
+        ctx.globalAlpha=fade*0.62;
         ctx.strokeStyle='rgba(120,12,26,.95)';
-        ctx.lineWidth=(3.4-i*0.8)*s;
+        ctx.lineWidth=(2.6-((i%3)*0.6))*s;
         ctx.beginPath();
-        ctx.moveTo(cx-dx*L, cy-dy*L);
-        ctx.quadraticCurveTo(cx+dy*7*s, cy-dx*7*s, cx+dx*L, cy+dy*L);
+        ctx.moveTo(px-dx*len, py-dy*len);
+        ctx.lineTo(px+dx*len, py+dy*len);
         ctx.stroke();
         ctx.globalAlpha=fade*0.30;
         ctx.strokeStyle='rgba(255,120,90,.85)';
         ctx.lineWidth=1.0*s;
+        ctx.beginPath();
+        ctx.moveTo(px-dx*len, py-dy*len);
+        ctx.lineTo(px+dx*len, py+dy*len);
         ctx.stroke();
       }
       ctx.restore();
     }
+
     else if(f.type==='batsuDash'){
       /* ★ v411 捌 前置：宿傩起手 → 赤线射向对手，末端白爆；斩网在 90ms 后才于对手身上炸开 */
       const s=SC, k=Math.min(1,f.t/f.dur);
@@ -28013,7 +28260,7 @@ function sukuShadowCast(){
   S.suk.pose='cast'; S.suk.poseT=1.0;
   S.sukLast='';                   /* 不是攻击：乙骨术式复制无从参考 */
   /* ★ v992 用户指定：「十种影法术」字号减小 3 号；「影遁」改叫「遁入影子」、同样减小 3 号 */
-  try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#7c3aed',false,false,undefined,undefined,0.85); }catch(e){}
+  try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#7c3aed',false,false,undefined,undefined,0.78); }catch(e){}
   try{ fxText(SX()-20*SC,GY-200*SC,'遁入影子','#8b5cf6',true,0,{sz:0.85}); }catch(e){}
   say('suku','「十种影法术——影。」');
   say('narr','旁白：宿傩的身影沉入脚下的影子——十种影法术的潜影。战场上只剩一滩墨黑。');
@@ -32752,8 +32999,13 @@ function sukuBgmWatchStart(){
           而「宿傩胜出」那一拍若被语音闸挡掉就再也没有人来补；
        ② 旧版每拍都被 domainVoicesBusy() 拦住，一旦语音卡住就永远起不来；
        ③ 现在：对拼期也算「该有音乐」，并且第 8 拍（≈5.6s）之后强制起播，不再问语音闸。 */
-    const alive=!!(S && S.phase==='fight' && (S.sukuDom>0 || S.domClash) && !bgmMuted && !S.paused);
-    if(!alive || _sukuWatchTick>140){ clearInterval(_sukuWatchId); _sukuWatchId=0; return; }
+    /* ★ v994 用户报「宿傩单方面展开、念完语音后没有立即播领域曲」：
+       旧判据把「暂停中」也算成停表条件 ⇒ 只要巡检是在暂停/过场期间起表的，
+       第一拍就自我注销，之后永远没人补播。现在只把「离开战斗 / 领域已结束 / 静音」当停表条件，
+       暂停与切后台只跳过这一拍，等解冻后立刻补上。 */
+    const _stop=!!(!S || S.phase!=='fight' || !(S.sukuDom>0 || S.domClash) || bgmMuted);
+    if(_stop || _sukuWatchTick>140){ clearInterval(_sukuWatchId); _sukuWatchId=0; return; }
+    if(S.paused || document.hidden || window.__appHidden) return;
     let bad=false;
     try{
       if(!sukuBgmEl) bad=true;
@@ -32791,6 +33043,13 @@ function startSukuBgm(_try,_vol,_force){
      现在：元素未建好 ⇒ 短重试；play 被自动播放策略拦下 ⇒ 等下一次使用者手势再起播。 */
   prepDomAudio();
   const _VOL=(_vol==null?0.597:_vol);   /* ★ v428 略降：0.35 → 0.30 */   /* ★ v421 语音期可先给低音量垫底 */
+  /* ★ v994 补洞：prepDomAudio 只要 __ready 就整体早退，若当初 SND_SUKU_BGM 还没定义，
+     sukuBgmEl 会永远为空 ⇒ 领域曲一辈子不响。这里在现场补建一次。 */
+  if(!sukuBgmEl){
+    try{
+      if(typeof SND_SUKU_BGM!=='undefined' && SND_SUKU_BGM && typeof domMkEl==='function') sukuBgmEl=domMkEl(SND_SUKU_BGM,true);
+    }catch(e){}
+  }
   if(!sukuBgmEl){
     const n=_try||0;
     if(n<12 && !bgmMuted && !S.paused) setTimeout(()=>{ try{ startSukuBgm(n+1,_vol); }catch(e){} }, 140);
