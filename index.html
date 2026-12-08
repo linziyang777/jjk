@@ -9226,6 +9226,33 @@ const WIN_TALK={
     ['narr','旁白：天与咒缚的身体，斩断了诅咒之王。']
   ]
 };
+/* ★ v993 用户指定：SPECIALZ 是结算曲、优先级最高，击败宿傩必须响。
+   旧版只在三处各起播一次，任何一处被自动播放策略/元素状态吞掉就整首没有。
+   这里挂一条看门狗：结算期间（phase==='over'）每 500ms 检查一次，没在响就强制 play，
+   最多盯 20 秒；离开结算页（showSelect / 新一局）由锁标记一起清掉。 */
+function specialzWatchdog(){
+  try{
+    if(window.__specialzWDT) clearInterval(window.__specialzWDT);
+    let n=0;
+    window.__specialzWDT=setInterval(function(){
+      n++;
+      if(n>40 || !window.__specialzLock){ clearInterval(window.__specialzWDT); window.__specialzWDT=null; return; }
+      try{
+        if(!S || S.phase!=='over') return;
+        if(typeof bgmMuted!=='undefined' && bgmMuted) return;
+        let el=null;
+        try{ if(typeof getExtraBgm==='function') el=getExtraBgm('specialz'); }catch(e){}
+        if(!el) return;
+        if(el.paused){
+          try{ el.loop=true; el.volume=Math.max(el.volume||0,0.55); }catch(e){}
+          const p=el.play(); if(p&&p.catch) p.catch(function(){});
+          try{ extraBgmKey='specialz'; }catch(e){}
+          try{ suspendMainBgm(0.3); }catch(e){}
+        }
+      }catch(e){}
+    },500);
+  }catch(e){}
+}
 function heroWinOutro(){
   if(S.phase!=='over') S.phase='over';
   try{ S.paused=false; }catch(e){}   /* ★ v789 结算不应被残留的暂停状态挡住音频 */
@@ -9236,7 +9263,9 @@ function heroWinOutro(){
      会把正在播的曲子拉回 0，而结算页没有用户手势，再 play() 会被浏览器拒掉 ⇒ 整首静音。
      只在它已经停下时才归零；正在播就让它接着播。 */
   try{ var _spz=extraBgmEls && extraBgmEls['specialz']; if(_spz && _spz.paused){ try{ _spz.currentTime=0; }catch(_e){} try{ extraBgmPos['specialz']=0; }catch(_e){} } }catch(e){}
+  try{ window.__specialzLock=true; }catch(e){}
   try{ if(typeof playExtraBgm==='function') playExtraBgm('specialz',0.6); }catch(e){}
+  specialzWatchdog();   /* ★ v993 结算曲看门狗：只要还在结算页，没在响就拉起来 */
   /* ★ v927 双保险：不论前面走了哪条分支，都确保结算曲在响 */
   try{
     if(typeof extraBgmKey!=='undefined' && extraBgmKey!=='specialz'){
@@ -10929,6 +10958,7 @@ function bumpYugyo(){ S.yugyoBonus=Math.min(YUGYO_CAP,(S.yugyoBonus||0)+YUGYO_ST
 function yugyoAttack(){
   /* ★ v992 用户指定：宿傩用玉犬时也播一次「十种影法术」字样动画 */
   try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#7c3aed',false,false,undefined,undefined,0.85); }catch(e){}
+  try{ window.playSoloVoice('sukuYugyo', 0, 2.25, 0.95); }catch(e){}   /* ★ v993 玉犬语音 */
   const bonus=yugyoBonusNow();
   bumpYugyo();
   const d=Math.round((S.maxHp||100)*(YUGYO_BASE+bonus));
@@ -10962,6 +10992,7 @@ function summonKanju(withLog){
      演出没播完之前，宿傩本回合的招式（含领域展开）与其它式神都不会开演。 */
   /* ★ v992 用户指定：宿傩用贯牛时也播一次「十种影法术」字样动画 */
   try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#7c3aed',false,false,undefined,undefined,0.85); }catch(e){}
+  try{ window.playSoloVoice('sukuKanju', 0, 2.44, 0.95); }catch(e){}   /* ★ v993 贯牛召唤语音 */
   S.kanjuSummoning=true;
   S.kanjuUsed=true;
   S.kanjuHp=1; S.kanjuMax=1; S.kanjuPhase='wind';
@@ -11258,6 +11289,9 @@ function sukunaTrueForm(){
   /* ★ v669 用户指定：原身出场加聚焦 —— 四周压暗、视线锁在他身上 */
   try{ const _tf=document.getElementById('trueFocus'); if(_tf){ _tf.classList.remove('on'); void _tf.offsetWidth; _tf.classList.add('on'); } }catch(e){}
   try{ playSuku2Cine(); }catch(e){}   /* ★ v714 全场黑幕 + 立绘上滑 */
+  /* ★ v993 用户指定：二阶段登场语音改用新素材（原来这条路径压根没有语音）。
+     与黑幕同一拍起播，音量走 solo 通道默认；fade 只在结尾收。 */
+  try{ playSoloVoice('sukuStage2', 0, 2.44, 0.95); }catch(e){}
   try{ say('sys','★ 时间暂停 —— 宿傩正在舍弃伏黑惠的肉体。'); }catch(e){}
   /* 立绘万一没加载成功（移动端内存吃紧时会丢），这里再补一次 */
    if(!IMGS.sukuTrue&&IMG.sukuTrue){ setTimeout(function(){ try{ loadRGBA('sukuTrue',IMG.sukuTrue); }catch(e){} },80); }   /* ★ v662 兜底解码改到下一拍，别在转场帧同步烤 tint */
@@ -11518,7 +11552,12 @@ function heroDown(){
     const _dvP=window.playSoloVoice(_dvK, 0, _dvSec+0.6, 0.92);
     try{
       const _dvEl=window.__lastSoloVoice;
-      if(_dvEl&&_dvEl.play) window.__deathVoiceGuard={el:_dvEl, until:S.deathVoiceUntil};
+      if(_dvEl&&_dvEl.play){
+        window.__deathVoiceGuard={el:_dvEl, until:S.deathVoiceUntil};
+        /* ★ v993 用户指定：C 句（0.78s 的短句）结尾加淡出，收得不再突兀；
+           元素 volume 先按原值记下，淡出走 audioFadeOutEnd。 */
+        if(_dvK==='sukuDeathC'){ try{ audioFadeOutEnd(_dvEl, 220); }catch(e){} }
+      }
     }catch(e){}
     /* ★ v556 删掉「_dvP.then 就解锁」——play() resolve 只代表起播，不代表念完；
        旧版 resolve 立刻清 guard + deathVoiceUntil + 起 BGM ⇒ 三句尾音被 BGM 盖掉。
@@ -14948,6 +14987,7 @@ function wldBuf(){
 function summonMaha(withLog){
   if(S.maha||S.mahaSummoning||S.mahaDead||S.trueForm) return;   /* 已被抹除 / 原身形态 → 不再登场 */
   S.mahaSummoning=true;
+  try{ window.playSoloVoice('sukuMaha', 0, 2.53, 0.95); }catch(e){}   /* ★ v993 魔虚罗召唤语音 */
   /* ★ v493 用户指定：登场的那个回合不出手 —— 记下召唤发生时的回合戳（此刻 S.turnN 尚未 ++），
      shikigamiAct 在同一个宿傩回合里比对到相等就跳过行动，下一回合才开始正常攻击。 */
   S.mahaBornTurn=(typeof S.turnN==='number')?S.turnN:-1;
@@ -28949,8 +28989,13 @@ if(window.__appHidden && document.hidden) return; /*x*/
     }
     return;
   }
-  /* ★ v306 音乐衔接：旧轨 0.55s 淡出／主 BGM 0.5s 淡出／宿傩领域 BGM 0.5s 淡出，新轨 0.75s 淡入 —— 交叉过渡不硬切 */
-  stopExtraBgm(0.55,true);
+  /* ★ v993 用户指定：A→B 不再叠播（旧版是 A 淡出 0.55s 的同时 B 淡入 0.75s，两首叠着响 0.5s）。
+     现在改成顺接：旧轨 0.28s 淡到 0 并 pause，等它彻底停住（+20ms）才让 B 从 0 起播，
+     再用 0.35s 淡入 —— 交接处没有两首同时发声的窗口。 */
+  const _oldEl=(extraBgmKey && extraBgmEls && extraBgmEls[extraBgmKey])?extraBgmEls[extraBgmKey]:null;
+  const _needGap=!!(_oldEl && !_oldEl.paused && (_oldEl.volume||0)>0.02);
+  stopExtraBgm(_needGap?0.22:0.55,true);
+  const _gap=_needGap?240:0;
   extraBgmKey=k;
   try{ suspendMainBgm(0.5); }catch(e){}
   /* ★ v568 宿傩领域仍开着就不淡出它的领域曲 */
@@ -28978,20 +29023,28 @@ if(window.__appHidden && document.hidden) return; /*x*/
          && !(typeof S!=='undefined'&&S&&S.paused)) startBGM(0.6);
     }catch(_){}
   },4000);
-  const dur=(typeof fade==='number')?fade:0.75;
+  const dur=(_needGap?0.35:((typeof fade==='number')?fade:0.75));
   try{ el.volume=0; var _rp=(extraBgmPos[k]||0);
     /* ★ v537 结算曲不受 extraBgmPos 续播影响，一律 0 秒起 */
     el.currentTime=((k==='specialz'||k==='finish')?0:(_rp>0.4?_rp:(typeof DOMAIN_BGM_LEAD!=='undefined'?(DOMAIN_BGM_LEAD[k]||0):0)));
     extraBgmPos[k]=0; }catch(e){}   /* ★ v479 首次从头；被打断过则续播 */
   /* ★ v492 未就绪就等 canplay 再播（首次切歌时 blob 刚建好、readyState 还是 0） */
-  const _bgGo=function(){ if(el.__bgCancel) return; try{ const q=el.play(); if(q&&q.catch) q.catch(function(){}); }catch(e){} };
+  const _t0=Date.now();
+  let _started=false;
+  const _bgGo=function(){
+    if(_started||el.__bgCancel) return;
+    if(_gap){ const _el2=Date.now()-_t0; if(_el2<_gap){ setTimeout(_bgGo,_gap-_el2+10); return; } }
+    _started=true;
+    try{ const q=el.play(); if(q&&q.catch) q.catch(function(){}); }catch(e){}
+  };
   if(el.readyState<2){
     try{ el.load(); }catch(e){}
     try{ el.addEventListener('canplay',_bgGo,{once:true}); }catch(e){}
     setTimeout(_bgGo,700);
   }else{ _bgGo(); }
-  const t0=Date.now();
+  const t0=_t0+_gap;
   (function up(){
+    if(Date.now()<t0){ setTimeout(up,40); return; }
     const k2=Math.min(1,(Date.now()-t0)/Math.max(60,dur*1000));
     try{ el.volume=BGM_EXTRA_VOL*((typeof EXTRA_BGM_TRIM!=='undefined'&&EXTRA_BGM_TRIM[k])||1)*k2; }catch(e){}
     if(k2<1) setTimeout(up,40);
@@ -28999,6 +29052,8 @@ if(window.__appHidden && document.hidden) return; /*x*/
 }
 function stopExtraBgm(fade,keepPos){
   const key=extraBgmKey; if(!key) return;
+  /* ★ v993 用户指定：SPECIALZ 是最高优先级 —— 击败宿傩后任何路径都不许把它停掉 */
+  if(key==='specialz' && window.__specialzLock) return;
   extraBgmKey='';
   const el=extraBgmEls[key]; if(!el) return;
   const _pos=(keepPos?(el.currentTime||0):0);   /* ★ v479 keepPos：切换/打断保留位置，领域结束则归零 */
@@ -29698,6 +29753,7 @@ function maybeGuide(_n){
 }
 
 function startNext(h){
+  try{ window.__specialzLock=false; if(window.__specialzWDT){ clearInterval(window.__specialzWDT); window.__specialzWDT=null; } }catch(e){}   /* ★ v993 新一局解锁结算曲 */
   /* ★ v840 选角色这一下是真实点击，在手势同步栈里 resume；
      异步回调里的 resume 会被浏览器拒，那就是「手机上没声」的根源。 */
   try{ if(typeof bgmCtx!=='undefined' && bgmCtx && bgmCtx.state==='suspended'){ bgmCtx.resume().catch(function(){}); } }catch(e){}
@@ -31248,6 +31304,10 @@ function prewarmList(){
     add(typeof SND_KASH_AMBER!=='undefined'&&SND_KASH_AMBER,'kashAmber');
     add(typeof SND_KASH_GUITAR!=='undefined'&&SND_KASH_GUITAR,'kashGuitar');
     add(typeof SND_GLASS_BREAK!=='undefined'&&SND_GLASS_BREAK,'glassBreak');   /* ★ v992 世界斩的破碎声 */
+    add(typeof SND_SUKU_STAGE2!=='undefined'&&SND_SUKU_STAGE2,'sukuStage2');   /* ★ v993 二阶段登场语音 */
+    add(typeof SND_SUKU_YUGYO!=='undefined'&&SND_SUKU_YUGYO,'sukuYugyo');
+    add(typeof SND_SUKU_KANJU!=='undefined'&&SND_SUKU_KANJU,'sukuKanju');
+    add(typeof SND_SUKU_MAHA!=='undefined'&&SND_SUKU_MAHA,'sukuMaha');
   }catch(e){}
   return list;
 }
@@ -31266,6 +31326,22 @@ function pwUI(){
     }
   }catch(e){}
 }
+/* ★ v993 用户指定：立绘／特效这些图片也在开场一起预热。
+   原来图片队列要等「进难度页」才放行，第一次进战斗时容易卡一下。
+   这里在语音预热结束后分片跑（每 60ms 最多占 12ms 主线程），不跟开场影片抢。 */
+function imgPrewarmChunked(){
+  try{
+    const q=window.__imgQ||[]; if(!q.length) return;
+    window.__imgQ=[];
+    let i=0;
+    const step=function(){
+      const t0=(typeof performance!=='undefined'?performance.now():Date.now());
+      while(i<q.length && ((typeof performance!=='undefined'?performance.now():Date.now())-t0)<12){ try{ q[i](); }catch(e){} i++; }
+      if(i<q.length) setTimeout(step,60);
+    };
+    setTimeout(step,320);
+  }catch(e){}
+}
 function prewarmAllVoices(){
   if(window.__pwPromise) return window.__pwPromise;
   var list = prewarmList();
@@ -31280,6 +31356,7 @@ function prewarmAllVoices(){
       st.finished=true; st.ms=Date.now()-st.startedAt;
       try{ window.__pwDone=1; }catch(e){}
       try{ pwUI(); }catch(e){}
+      try{ imgPrewarmChunked(); }catch(e){}   /* ★ v993 语音预热结束即开始预热立绘 */
       resolve(st);
     }
     if(!remain){ finish(); return; }
@@ -31423,6 +31500,10 @@ function domPrepSpecs(){
     ['yutaAtk2',    (typeof SND_YUTA_ATK2!=='undefined'?SND_YUTA_ATK2:''),          false],   /* v980 乙骨模仿术式 */
     ['rikaEntry',   (typeof SND_RIKA_ENTRY!=='undefined'?SND_RIKA_ENTRY:''),         false],   /* v980 里香登场 */
     ['rikaAtk',     (typeof SND_RIKA_ATK!=='undefined'?SND_RIKA_ATK:''),             false],   /* v980 里香进攻 */
+    ['sukuStage2',  (typeof SND_SUKU_STAGE2!=='undefined'?SND_SUKU_STAGE2:''),       false],   /* ★ v993 宿傩二阶段登场 */
+    ['sukuYugyo',   (typeof SND_SUKU_YUGYO!=='undefined'?SND_SUKU_YUGYO:''),         false],   /* ★ v993 玉犬 */
+    ['sukuKanju',   (typeof SND_SUKU_KANJU!=='undefined'?SND_SUKU_KANJU:''),         false],   /* ★ v993 贯牛 */
+    ['sukuMaha',    (typeof SND_SUKU_MAHA!=='undefined'?SND_SUKU_MAHA:''),           false],   /* ★ v993 魔虚罗 */
     ['gojoHeSfx',   (typeof SND_GOJO_HE_SFX!=='undefined'?SND_GOJO_HE_SFX:''),      false],   /* ★ v854 赫音效 solo 通道 */   /* ★ v853 赫语音走 solo 通道 */
     ['sukuDom',     (typeof SND_SUKU_DOMAIN!=='undefined'?SND_SUKU_DOMAIN:''),         false],
     ['challenge',   (typeof SND_GOJO_CHALLENGE!=='undefined'?SND_GOJO_CHALLENGE:''),   false],
@@ -31515,10 +31596,14 @@ function prepDomAudio(){
   try{
     const rk=domAudioEls.yutaRika;
     if(rk){
-      rk.muted=true;
+      /* ★ v993 用户指定：预热不许出声 —— muted + volume 0 双保险；
+         并且回收时若这条音轨已被正式播放接管（__warming 被清），一律不许 pause，否则会把正片掐掉。 */
+      rk.__warming=1; rk.muted=true;
+      const _v0=rk.volume; try{ rk.volume=0; }catch(e2){}
+      const _rec=function(){ try{ if(!rk.__warming) return; rk.pause(); rk.currentTime=0; rk.muted=false; rk.volume=_v0; rk.__warming=0; }catch(e2){} };
       const pp=rk.play();
-      if(pp&&pp.then) pp.then(function(){ try{ rk.pause(); rk.currentTime=0; rk.muted=false; }catch(e2){} }).catch(function(){ try{ rk.muted=false; }catch(e2){} });
-      else { try{ rk.pause(); rk.currentTime=0; rk.muted=false; }catch(e2){} }
+      if(pp&&pp.then) pp.then(_rec).catch(function(){ try{ if(rk.__warming){ rk.muted=false; rk.volume=_v0; rk.__warming=0; } }catch(e2){} });
+      else _rec();
     }
   }catch(e){}
   /* ★ v437 乙骨「无限制咒力解放」语音也做静音空跑预热：这句必须在技能动画第一帧就响，
@@ -31526,10 +31611,12 @@ function prepDomAudio(){
   try{
     const yr=domAudioEls.yutaRelease;
     if(yr){
-      yr.muted=true;
+      yr.__warming=1; yr.muted=true;
+      const _v0=yr.volume; try{ yr.volume=0; }catch(e2){}
+      const _rec=function(){ try{ if(!yr.__warming) return; yr.pause(); yr.currentTime=0; yr.muted=false; yr.volume=_v0; yr.__warming=0; }catch(e2){} };
       const yp=yr.play();
-      if(yp&&yp.then) yp.then(function(){ try{ yr.pause(); yr.currentTime=0; yr.muted=false; }catch(e2){} }).catch(function(){ try{ yr.muted=false; }catch(e2){} });
-      else { try{ yr.pause(); yr.currentTime=0; yr.muted=false; }catch(e2){} }
+      if(yp&&yp.then) yp.then(_rec).catch(function(){ try{ if(yr.__warming){ yr.muted=false; yr.volume=_v0; yr.__warming=0; } }catch(e2){} });
+      else _rec();
     }
   }catch(e){}
   try{ if(!window.__bfEl && typeof SND_BLACKFLASH!=='undefined' && SND_BLACKFLASH){ window.__bfEl=new Audio(); window.__bfEl.preload='auto'; window.__bfEl.src=sndUrl(SND_BLACKFLASH); } }catch(e){}
@@ -34119,6 +34206,10 @@ const SND_SUKU_DEATH_C='assets/fae47191ce31.mp3';   /* ★ v455 用户提供宿�
 const SND_SUKU_OPEN='assets/963544693801.mp3';   /* ★ v455 用户提供宿傩原声 */
 const SND_SUKU_KAI='assets/1cedc4490ec3.mp3';   /* ★ v455 用户提供宿傩原声 */
 const SND_GLASS_BREAK='assets/e3cc656e45b9.mp3';   /* ★ v992 用户提供：玻璃破碎（世界斩专用，已 +12dB 归一响度） */
+const SND_SUKU_STAGE2='assets/a5c6ff4620b8.mp3';   /* ★ v993 用户提供：宿傩二阶段（原身）登场语音，已 +11dB 归一响度 */
+const SND_SUKU_YUGYO='assets/abc3113ee616.mp3';     /* ★ v993 用户提供：玉犬 */
+const SND_SUKU_KANJU='assets/38dbe6538198.mp3';     /* ★ v993 用户提供：贯牛 */
+const SND_SUKU_MAHA='assets/37314c33d770.mp3';       /* ★ v993 用户提供：魔虚罗 */
 const SND_KASH_AMBER='assets/a5db5fb24063.mp3';   /* ★ v456 用户提供原声，与全站语音同响度 */
 const SND_MAKI_SNEAK='assets/15960bebe896.mp3';   /* ★ v456 用户提供原声，与全站语音同响度 */
 const SND_BLACKFLASH='assets/d72b07661681.mp3';
