@@ -462,13 +462,13 @@
         各派发一次）、新回合开闸 320ms 输入锁、handOverToSukuna 以 turnHold 幂等。
      ③ 日车「罪状」数量从 1 技小字移到标题「法槌·开廷」右侧：黄字 #ffd63a ＋ 黑勾边、小一号，
         小字只留「举证：证据 x/3」（.btn 是 flex-column，故包一层 .btnTtl 才并排）。 -->
-<!-- ★ v461 用户指定：玩家被宿傩打中的两处（灶·开／神武解·电击）墨爆缩到 46%、透明度 60%、
+<!-- ★ v461 用户指定：玩家被宿傩打中的两处（灶·开／神武解·雷击）墨爆缩到 46%、透明度 60%、
      去掉白墨垫层，只留小墨点＋白芯；打在宿傩身上的输出招（黑闪／无声突袭／处刑人之剑）维持原样。 -->
 <!-- ★ v460 六项（用户指定）：① 新手引导 02 标题改「血量 · 咒力／体力」（真希用体力条）② 引导 03 最右技能改称「立下束缚」
      ③ 立束缚面板去掉残留矩形（缩放/手机下 inset:0 没铺满 ⇒ 外扩阴影补满、撤掉四角暗角），文案改「只能立一次束缚」
      ④ 真希灵魂损伤三格：2 层不再三格全金（砍一刀只加一格，满 3 层才全亮）⑤ 真希要害 ×(1＋0.12×层数)（原 0.2）
      ⑥ 鹿紫云幻兽琥珀门槛 生命 ≤35% → ≤45%，全部说明/资讯卡/按钮提示同步。 -->
-<!-- ★ v440 八项（用户指定）：① 五条悟登场动画立绘改用用户上传图（绿幕＋「豆包AI生成」水印已去，1549×1692 webp；因新图比例 0.915（旧 0.754）偏宽，artH 0.99／左移 84／下移 16，避免压住右侧纵排「无下限」）；② 领域对拼画面左侧同步竖排「无量空处」（与右侧「伏魔御厨子」对称）；③ 宿傩「神武解：电击」起点自腰胯上移到手臂／指尖（GY-sukHeight()×0.70）；④ 鹿紫云一电荷上限 4→5、幻兽琥珀门槛 4→3 层（限界放电同步封顶 5）；⑤ 回合条去掉「×N行动」、右侧行动力胶囊的「行动力」加粗（描边补字重）；⑥ 真希龙骨蓄力条数字改百分比（100% ＝宿傩一阶段 150 点）；⑦ 虎杖定位「稳健」→「容器」；⑧ 「术式公开」规则面板与选人资讯全量对齐现行数值（五条茈 20~25%、鹿紫云上限 5、日车三阶段判决、真希龙骨 % 等） -->
+<!-- ★ v440 八项（用户指定）：① 五条悟登场动画立绘改用用户上传图（绿幕＋「豆包AI生成」水印已去，1549×1692 webp；因新图比例 0.915（旧 0.754）偏宽，artH 0.99／左移 84／下移 16，避免压住右侧纵排「无下限」）；② 领域对拼画面左侧同步竖排「无量空处」（与右侧「伏魔御厨子」对称）；③ 宿傩「神武解：雷击」起点自腰胯上移到手臂／指尖（GY-sukHeight()×0.70）；④ 鹿紫云一电荷上限 4→5、幻兽琥珀门槛 4→3 层（限界放电同步封顶 5）；⑤ 回合条去掉「×N行动」、右侧行动力胶囊的「行动力」加粗（描边补字重）；⑥ 真希龙骨蓄力条数字改百分比（100% ＝宿傩一阶段 150 点）；⑦ 虎杖定位「稳健」→「容器」；⑧ 「术式公开」规则面板与选人资讯全量对齐现行数值（五条茈 20~25%、鹿紫云上限 5、日车三阶段判决、真希龙骨 % 等） -->
 <!-- ★ v441b 选人页重构（用户指定，调用 NANO AI 生图）：把 3×2 候选卡改成「术师名簿」漫画分格版——
      ① 底图：AI 生成的新宿废墟黑白网点背景（1536×1000 webp，右下「AI生成」水印已用软遮罩＋暗角吃掉），
         经纸色多段渐层压到 40% 以下，只在画面上下缘透出，中间保持纸白保证卡片可读；
@@ -814,11 +814,11 @@
      ③ 有读条时把进度条显示出来：renderRite 的显示条件扩展为
         trueForm && fight && (rite>0 || wsWarn || wsCast || !worldUsed)。 -->
 <!-- ★ v214 两项（用户指定）：
-     ① 原身宿傩新增技能「神武解：电击」：动画与鹿紫云一的「雷」完全相同，只是打到**玩家角色**身上
+     ① 原身宿傩新增技能「神武解：雷击」：动画与鹿紫云一的「雷」完全相同，只是打到**玩家角色**身上
         （kashBolt 渲染加 rev 标记镜像方向：电荷附着与必中雷落都改到玩家一侧）；伤害 5% 宿傩最大生命，
         并使我方**麻痹 1 回合**（纯粹无法行动，不因受伤提前解除，与颚吐「鵺鸣·电荷」同一套 S.para）。
         进入随机技能池（普通池 22% ＋ 无量空处内的攻击池）；池入口均要求 S.trueForm && !S.sukuNoShinbu。
-     ② 日车宽见束缚①「没收·神武解」命中 ⇒ 宿傩**本局永久失去**「神武解：电击」——
+     ② 日车宽见束缚①「没收·神武解」命中 ⇒ 宿傩**本局永久失去**「神武解：雷击」——
         新状态 S.sukuNoShinbu（resetBattle 清零），无论宿傩是附身（伏黑惠肉体）还是原身形态都一样；
         束缚卡文案／系统提示／规则面板同步。
      另：用户确认「无限制咒力解放里香退场保留模仿术式」＝ v212 既有实现（rikaLeave(true)），无需改动。 -->
@@ -2130,7 +2130,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 #ceCtl .ccDim{position:absolute;inset:0;
   background:radial-gradient(ellipse 88% 80% at 50% 52%,rgba(4,5,12,.70) 0%,rgba(2,3,8,.85) 70%,rgba(1,2,6,.92) 100%);}
 #ceCtl .ccHead{position:absolute;left:0;right:0;top:calc(var(--ccTop) + 1px);text-align:center;}
-#ceCtl .ccHead b{display:block;font-size:calc(27px*var(--k));   /* ★ v721 20 → 27 */font-weight:900;letter-spacing:.18em;color:#eaf7ff;
+#ceCtl .ccHead b{display:block;font-size:calc(25px*var(--k));   /* ★ v996 用户指定：字号减 2 号（27→25） */font-weight:900;letter-spacing:.18em;color:#eaf7ff;
   text-shadow:0 0 12px rgba(59,130,246,.9),2px 2px 0 #000;
   text-shadow:0 0 10px rgba(56,189,248,.75),2px 2px 0 #000,0 0 20px rgba(0,0,0,.95);}
 #ceCtl .ccHead i{display:block;font-style:normal;font-size:calc(15.5px*var(--k));font-weight:900;letter-spacing:.5px;
@@ -4464,12 +4464,12 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <p><b>影遁（十种影法术）</b>　一阶段常驻技能，随机发动、3 回合冷却：宿傩放弃本回合的攻击沉入影子，<b>下一回合你的攻击全部落空</b>；此时黑闪也打不出僵直。看到「攻击落进影子里」就是这一招被躲掉了。</p>
     <p><b>「解」／「捌」</b>　伏魔御厨子成立后的必中斩击：「解」的斩雨把领域内无咒力之物斩成粉碎；「捌」贴身、按咒力差一刀切下。领域展开的当回合「解＋捌」同时斩下，之后每回合只落「解」—— 伤害一律＝(解 22.5 点＋捌 22.5 点) 的 70% ＝<b>21 点</b>；「落花之情」可抵消后续连击。</p>
     <p><b>灶·开</b>　二阶段起放出火焰，直击 10 点，并点燃场地（3 回合 × 每回合 5 点灼烧）；虎杖的简易领域可灭火。</p>
-    <p><b>神武解：电击</b>　★ 原身形态新增技能（动画与鹿紫云一的「雷」相同，<b>同样自手臂／指尖射出</b>，只是打向玩家角色）：造成 7.5 点伤害，并使我方<b>麻痹 1 回合</b>（纯粹无法行动，不因受伤提前解除）。被日车宽见的束缚「没收·神武解」或「处刑人之剑」首次命中后，宿傩本局永久失去此技能（附身／原身皆然）。</p>
+    <p><b>神武解：雷击</b>　★ 原身形态新增技能（动画与鹿紫云一的「雷」相同，<b>同样自手臂／指尖射出</b>，只是打向玩家角色）：造成 7.5 点伤害，并使我方<b>麻痹 1 回合</b>（纯粹无法行动，不因受伤提前解除）。被日车宽见的束缚「没收·神武解」或「处刑人之剑」首次命中后，宿傩本局永久失去此技能（附身／原身皆然）。</p>
     <p><b>世界斩</b>　原身形态限定的秒杀技（见共通机制）。</p>
     <p><b>式神召唤</b>　魔虚罗（宿傩生命 &lt;100 后）／颚吐（生命 &lt;130 后）。</p>
     <p><b>反转术式</b>　回复 30 点并修复术式熔断 —— 熔断后的下一回合必定发动；其余回合血量 &lt;75% 时也有概率自行发动；另有每换一棒的自愈 15 点（最后一棒不触发）。</p>
     <p><b>弥须葛笼</b>　被「真赝相爱／无量空处」压制时每 2 回合发动一次，球体结界护身（发动回合不攻击）。</p>
-    <p><b>原身／附身形态</b>　受肉之躯被打空 ⇒ 躯体崩解、原身满血登场。原身可使用全部术式 —— 无量空处内原身的「非笼罩回合」也能照常攻击，随机使用常规技能（仍受信息洪流侵蚀）；★ 每个「能正常活动的回合」有 <b>25%</b> 机率直接展开「伏魔御厨子」粉碎无量空处（每局至多一次）；附身（伏黑惠肉体）在无量空处内完全无法行动。</p>
+    <p><b>原身／附身形态</b>　受肉之躯被打空 ⇒ 躯体崩解、原身满血登场。原身可使用全部术式 —— 无量空处内原身的「非笼罩回合」也能照常攻击，随机使用常规技能（仍受脑部损伤）；★ 每个「能正常活动的回合」有 <b>25%</b> 机率直接展开「伏魔御厨子」粉碎无量空处（每局至多一次）；附身（伏黑惠肉体）在无量空处内完全无法行动。</p>
     <p><b>领域展延</b>　在五条悟领域内以自身领域包裹己身，强行挣脱无限情报的束缚、恢复行动。</p>
     <h3 style="--hc:#2b6cb0">五条悟<small>GOJO · 无下限·术式顺转</small></h3>
     <p><b>术式顺转·苍／苍·拳（1 技）</b>　默认<b>「苍·拳」</b>：瞬身近击，<b>15~21 点</b>，<b>黑闪率额外 +5%</b>；按技能框<b>右上角角标</b>可切回「苍」——<b>7.5~10.5 点</b>，并在身前凝成一枚<b>引力锚点</b>。无下限（不可侵）期间锁定为「苍」，切换角标<b>隐藏</b>；不可侵结束后恢复「苍·拳」。</p>
@@ -4497,7 +4497,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <p><b>审判·下达（判决）</b>　第 <b>1、2 次</b>只判「没收」：宿傩被没收一项能力并吃 <b>30 点</b> 伤害；<b>第 3 次起</b>自动化为「<b>处刑人之剑</b>」（本局只能出鞘一次）。<br>　　死刑·一阶段：剑触及受肉之躯 ⇒ <b>直接处刑</b>，造成 <b>150 点</b>（满血直接处刑，当场崩解、宿傩现原身）；死刑·二阶段：原身承受 <b>90 点</b>。<br>　　没收按原作优先级：咒具「神武解」→ 术式「解·捌·伏魔御厨子」→ 咒力「反转术式」→ 身体能力（输出 −15%）。</p>
     <p><b>领域·判决闸门</b>　「诛伏赐死」成立后<b>领域内禁止暴力</b>：宿傩<b>本体</b>按兵不动（式神不受此限），直到日车发动<b>一次三技能「审判·下达」</b>开庭为止；判决落地当下解锁，领域重新展开会再次上锁。★ 这道禁令（法庭纪律）的时限看位次：<b>日车第一位上场 ⇒ 撑到第 5 回合开始失效</b>（1~4 回合有效）；<b>其他位次上场 ⇒ 只撑到第 3 回合开始失效</b>（登场回合起算 2 个回合）。禁令生效期间，日车受到的伤害<b>一律减半</b> —— 宿傩本体动不了手，能打过来的只有式神（颚吐／魔虚罗／贯牛／玉犬），它们只能造成一半伤害。这是攒证据、锁罪状的安全窗口。</p>
     <p><b>反转术式</b>　濒死（≤25% 生命）时领悟，每局一次，回复 25 点生命。</p>
-    <p><b>束缚</b>　没收·神武解（宿傩本局永久失去「神武解：电击」，适应清零且无法再适应／输出 −15%）·有罪判决（罪状 +3，立刻可开庭／受伤 +30%）·辩护人之束缚（回复 25 点生命＋受伤 −15%；满血则受伤改 −25%／输出 −15%）。</p>
+    <p><b>束缚</b>　没收·神武解（宿傩本局永久失去「神武解：雷击」，适应清零且无法再适应／输出 −15%）·有罪判决（罪状 +3，立刻可开庭／受伤 +30%）·辩护人之束缚（回复 25 点生命＋受伤 −15%；满血则受伤改 −25%／输出 −15%）。</p>
     <h3 style="--hc:#7c3aed">乙骨忧太<small>OKKOTSU · 无限咒力·术式复制</small></h3>
     <p><b>太刀·呪斩（1 技·1 点咒力）</b>　<b>15~21 点</b>，可自发黑闪。</p>
     <p><b>里香·召唤（2 技·3 点咒力）</b>　召唤当场耗 3 点，里香登场 <b>5 回合</b>。<b>里香没有生命值、无法被杀死</b>；5 回合到期或施展「无限制咒力解放」后退场。在场期间：乙骨所有技能不消耗咒力；二技能变为「模仿术式」；里香每回合以「咒力拳」出击，并替乙骨分担一半伤害（领域「真赝相爱」期间里香受守护、不再分担）。★ 里香离场后乙骨仍保有已学的模仿术式。</p>
@@ -5074,7 +5074,8 @@ fugaFlame:'assets/5018beb8dcce.webp',   /* ★ v75 宿傩「开」火焰图（�
   sukuTrue:'assets/8d6e837ed99a.webp'
 ,
   gojoVoidSign:'assets/6893ed0bdbe7.webp'
-  ,gojoCang:'assets/374dc84bb7a1.webp'   /* ★ v296 五条悟「仓」形态立绘（绿幕摸图，900x1275） */
+  ,gojoCang:'assets/374dc84bb7a1.webp'
+  ,skJi1:'assets/b0c882b428ab.webp',skRai:'assets/06a5a483b564.webp',skBatsu2:'assets/a8ac6959ff28.webp',skJi2:'assets/391d2186a37e.webp',skFlame2:'assets/14c483d335d0.webp'   /* ★ v296 五条悟「仓」形态立绘（绿幕摸图，900x1275） */
   ,gojoFistPose:'assets/3e882e94caa2.webp'   /* ★ v296 五条悟「仓·拳」受伤态立绘（蓝色咒力，1100x1101） */
   ,gojoFistHit:'assets/fe5126331f3e.webp'    /* ★ v882 苍拳命中态（出现在宿傩身前），与 FistPose 随机二选一 */
   ,gojoMura1:'assets/a330a6b6c229.webp'     /* ★ v882 茈：红蓝汇聚成紫球阶段的立绘 */
@@ -5157,7 +5158,7 @@ const SND_YUTA_ATK1='assets/7de1e2e73cdc.mp3';     /* 乙骨进攻1 1.23s → �
 const SND_YUTA_ATK2='assets/ecece26e47d5.mp3';     /* 乙骨进攻2 1.60s → 模仿术式 */
 const SND_RIKA_ENTRY='assets/f316561505d3.mp3';   /* 里香登场 3.02s → 召唤后（等语音念完） */
 const SND_RIKA_ATK='assets/7a7a849634b7.mp3';       /* 里香进攻 2.07s → 咒力放出 */   /* ★ v942 魔虚罗／颚吐命中·蓄力厚重 */
-const IMGS={i68win:null,bfCalli:null,bfGlow:null,gojo:null,gojoIntroArt:null,gojoRed:null,suku:null,sukuRed:null,agyo:null,okkoDom2:null,rikaArt:null,okkoRel:null,okkoRelRed:null,misago:null,blackCrack:null,itaDomBg:null,itaDomArt:null,fugaFlame:null,gojoVoidSign:null,gojoVoidPose:null,gojoVoidWord:null,gojoVoidBg:null,sukuDomBg:null,sukuDomWord:null,okkoDomBg:null,okkoDomWord:null,okkoDomArt:null,sukuSummon:null,yujiEnd:null,kotodama:null,gojoCang:null,gojoFistPose:null,gojoFistHit:null,gojoMura1:null,gojoMura2:null,muraText:null,kaiText:null,bfTextNew:null,hollowPatW:null,sukuDom1:null,sukuDom2:null,yujiFin:null,itaMid:null,itaLow:null,okkoLow:null,okkoCut:null,higuDomBg:null,higuArt:null,sukuOpenArt:null,sukuDomInArt:null,clashGojoArt:null,clashSukuArt:null,makiBlinkArt:null,makiLow:null,makiOld:null,makiShadow:null,higuSword:null,higuExecArt:null,bgCity:null,kashArc:null,batsuStar:null,clashAir:null,impactInk:null,streetRubble:null,worldSlashInk:null,soulCutInk:null,soulResidue:null,soulBurst:null};
+const IMGS={i68win:null,bfCalli:null,bfGlow:null,gojo:null,gojoIntroArt:null,gojoRed:null,suku:null,sukuRed:null,agyo:null,okkoDom2:null,rikaArt:null,okkoRel:null,okkoRelRed:null,misago:null,blackCrack:null,itaDomBg:null,itaDomArt:null,fugaFlame:null,gojoVoidSign:null,gojoVoidPose:null,gojoVoidWord:null,gojoVoidBg:null,sukuDomBg:null,sukuDomWord:null,okkoDomBg:null,okkoDomWord:null,okkoDomArt:null,sukuSummon:null,yujiEnd:null,kotodama:null,gojoCang:null,gojoFistPose:null,gojoFistHit:null,gojoMura1:null,gojoMura2:null,muraText:null,kaiText:null,bfTextNew:null,hollowPatW:null,sukuDom1:null,sukuDom2:null,yujiFin:null,itaMid:null,itaLow:null,okkoLow:null,okkoCut:null,higuDomBg:null,higuArt:null,sukuOpenArt:null,sukuDomInArt:null,clashGojoArt:null,clashSukuArt:null,makiBlinkArt:null,makiLow:null,makiOld:null,makiShadow:null,higuSword:null,higuExecArt:null,bgCity:null,kashArc:null,batsuStar:null,clashAir:null,impactInk:null,streetRubble:null,worldSlashInk:null,soulCutInk:null,soulResidue:null,soulBurst:null,skJi1:null,skRai:null,skBatsu2:null,skJi2:null,skFlame2:null};
 
 /* ★ v678 图像自愈：手机 WebView 内存吃紧时，个别素材可能解码失败而永久留空
    （表现就是「某几个式神立绘不出来、依赖它们的技能动画也不画」）。
@@ -5882,7 +5883,7 @@ const S={
   blackN:0, whatIf:false, cutin:0,
   hero:'gojo', kashimo:{hp:100,ce:100}, amber:30, amberTagHide:0,   /* ★ v70 ce＝咒力条；amberTagHide＝解放后标签延迟 */
   amberUsed:false, amberOn:0, amberLethal:0, amberCastTurn:0, trueForm:false,   /* ★ v540 琥珀＝2 回合续命形态 */   /* ★ v52 amberSkip：使用当回合不扣倒计时 */      /* ★ 幻兽琥珀是否已解放（一生一次）/ 宿傩是否已显原身 */
-  sukuNoShinbu:false,                 /* ★ v214 日车「没收·神武解」命中 ⇒ 宿傩本局永久失去「神武解：电击」（附身／原身都一样） */
+  sukuNoShinbu:false,                 /* ★ v214 日车「没收·神武解」命中 ⇒ 宿傩本局永久失去「神武解：雷击」（附身／原身都一样） */
   heavyPending:0,                     /* ★ v391 日车：完美格挡换来的「重罪证据」额度（下一次举证变重罪） */
   soulStack:0,                        /* ★ v391 真希：释魂刀留下的灵魂损伤层数（0~3，本局永久，反转术式治不好） */
   soulStun:0,                         /* ★ v392 灵魂损伤 3/3：原身登场的第一回合无法行动 */
@@ -6099,7 +6100,7 @@ function resetBattle(){
   S.guilt=0; S.okoUsed=false; S.okkoDomCast=false; S.makiCd=0; S.sukLast='';
   S.stage=1; S.maha=false; S.mahaFade=0; S.mahaDead=false; S.shikKilled=0; S.sukuSummonForm=false; S.yujiEndAt=0;   /* ★ v291 换装／结局背景重置 */
   S.anaPct=0; S.anaHero='';               /* ★ v484 魔虚罗死后的解析进度 */
-  S.target='sukuna'; S.agyo=false; S.agyoHp=0; S.agyoMax=0; S.agyoCd=0; S.agyoPend=0; S.agyoUsed=false; S.mahaBornTurn=-1; S.agyoBornTurn=-1; S.yugyoBonus=0; S.kanju=false; S.kanjuHp=0; S.kanjuMax=0; S.kanjuPhase=''; S.kanjuUsed=false; S.okkoDom=0; S.okkoSummonArt=0; S.okkoSummonTurn=-1;  S.misagoT=0;   /* v713 召唤姿立绘复位 */ S.rikaDomNote=0; S.gojoDom=0; S.gojoVoidT=0; S.gojoVoidCnt=0; S.gojoVoiceN=0; S.gojoHeUntil=0; S.voidDomBroken=false; S.okkoVoiceUntil=0; S.deathVoiceUntil=0; S.voidMax=1; S.sukuDom=0; S.domClash=null; S.voidMahaT=0; S.sukuOpenT=0; S.sukuDomIn=0; S.makiBlinkT=0; S.higuVerdictN=0; S.higuDomVerdict=0; S.shikWait=0; S.higuExecUsed=false; S.sukuBurn=false; S.gojoBurn=false; S.sukuVoided=false;   /* ★ v81 对拼状态一并清空／★ v92 熔断状态重置 */ S.okkoRelT=0; S.amberTagHide=0; S.rika=false;   S.rikaT=0; S.rikaCopy=''; S.ceCap=100;  S.rikaCd=0; S.rikaCopyCd=0; S.rikaRevCd=0; S.okkoRevCd=0; S.rikaCopyKeep=false; S.rikaCopyPend=''; S.rikaCopyNext=''; S.rikaPool=null; S.copyStun=0; S.copySpent={};   /* ★ v303 一次性招式全局只能用一次 */ S.domLife=0; S.higuDom=0; S.higuJudge=0; S.higuExtend=0; S.makiRead=0; S.makiParry=0; S.makiW=0; S.makiBrace=0; S.makiCharge=0; S.soulWound=0; S.makiAwaken=0; S.makiFull=0; S.makiUsed=0; S.makiGSel=null; S.yunN=0; S.makiGcd=0; S.makiStanceT=0; S.makiBraceT=0;   /* ★ v388/v390 */ stopOkkoDomainBgm();   /* ★ v387 重开一局清掉新机制残留 */
+  S.sukArtHide=0; S.target='sukuna'; S.agyo=false; S.agyoHp=0; S.agyoMax=0; S.agyoCd=0; S.agyoPend=0; S.agyoUsed=false; S.mahaBornTurn=-1; S.agyoBornTurn=-1; S.yugyoBonus=0; S.kanju=false; S.kanjuHp=0; S.kanjuMax=0; S.kanjuPhase=''; S.kanjuUsed=false; S.okkoDom=0; S.okkoSummonArt=0; S.okkoSummonTurn=-1;  S.misagoT=0;   /* v713 召唤姿立绘复位 */ S.rikaDomNote=0; S.gojoDom=0; S.gojoVoidT=0; S.gojoVoidCnt=0; S.gojoVoiceN=0; S.gojoHeUntil=0; S.voidDomBroken=false; S.okkoVoiceUntil=0; S.deathVoiceUntil=0; S.voidMax=1; S.sukuDom=0; S.domClash=null; S.voidMahaT=0; S.sukuOpenT=0; S.sukuDomIn=0; S.makiBlinkT=0; S.higuVerdictN=0; S.higuDomVerdict=0; S.shikWait=0; S.higuExecUsed=false; S.sukuBurn=false; S.gojoBurn=false; S.sukuVoided=false;   /* ★ v81 对拼状态一并清空／★ v92 熔断状态重置 */ S.okkoRelT=0; S.amberTagHide=0; S.rika=false;   S.rikaT=0; S.rikaCopy=''; S.ceCap=100;  S.rikaCd=0; S.rikaCopyCd=0; S.rikaRevCd=0; S.okkoRevCd=0; S.rikaCopyKeep=false; S.rikaCopyPend=''; S.rikaCopyNext=''; S.rikaPool=null; S.copyStun=0; S.copySpent={};   /* ★ v303 一次性招式全局只能用一次 */ S.domLife=0; S.higuDom=0; S.higuJudge=0; S.higuExtend=0; S.makiRead=0; S.makiParry=0; S.makiW=0; S.makiBrace=0; S.makiCharge=0; S.soulWound=0; S.makiAwaken=0; S.makiFull=0; S.makiUsed=0; S.makiGSel=null; S.yunN=0; S.makiGcd=0; S.makiStanceT=0; S.makiBraceT=0;   /* ★ v388/v390 */ stopOkkoDomainBgm();   /* ★ v387 重开一局清掉新机制残留 */
   S.mahaHp=0; S.mahaMax=0; S.mahaSlashCd=0; S.para=0; S.heroVulnT=0; S.cangMark=0; S.heCd=0; S.revCd=0; S.anchor=0; S.anchorCd=0; S.heTrap=0; S.muLimit=0; S.muBroken=false;  S.muBreakAt=0; S.gojoVanish=0; S.fistPick=null; S.muSaid=0;   /* ★ v80 反转术式 CD */
   S.hollowSkip=0; S.hollowUsedTurn=-1; S.hollowFree=false; S.usedUnlimited=false;
    
@@ -7836,6 +7837,8 @@ function fxSoulDmg(n){
   fxManga(_t, Math.min(SX()+34*SC, W-22*SC-_tw*0.5), Math.max(54*SC, GY-272*SC), false, '#7c3aed', false, true, undefined, undefined, 0.9);   /* ★ v644 0.9× */
 }
 /* ★ v468 式神消散／击破统一文字：黑字白描边、小字号、渐隐 */
+/* ★ v996 宿傩场中图案：居中淡入淡出的一张漫画图（解／捌／灶开／雷击 立绘） */
+function fxSukuArt(key,x,y,h,dur){ try{ addFx({type:'sukuArt',dur:dur||1.15,x:x,y:y,h:h,key:key}); }catch(e){} }
 function fxShikFade(txt,x,y,sz){ addFx({type:'shikFade',dur:1.20,x:x,y:y,txt:txt,sz:sz||22}); }
 /* ★ v994 用户指定：消散字样贴到「各自式神立绘的上方」，多个同时出现时不再挤在同一个位置。
    立绘坐标由各 draw*Body 每帧写入（agyo / maha / kanju），没写过就退回旧位置。 */
@@ -8162,8 +8165,8 @@ function soulScissors(s,open){
 function fxBatsuNet(cx,cy,fromX,fromY){
   const x=(cx===undefined?(GX()+26*SC):cx), y=(cy===undefined?(GY-140*SC):cy);
   const fx0=(fromX===undefined?(SX()-52*SC):fromX), fy0=(fromY===undefined?(GY-176*SC):fromY);
-  addFx({type:'batsuDash',dur:0.16,x0:fx0,y0:fy0,x1:x,y1:y,seed:rnd(0,60)});
-  addFx({type:'batsuGrid',dur:0.62,x:x,y:y,fromX:fx0,seed:rnd(0,60)});
+  addFx({type:'batsuDash',dur:0.20,x0:fx0,y0:fy0,x1:x,y1:y,seed:rnd(0,60)});
+  addFx({type:'batsuGrid',dur:1.02,x:x,y:y,fromX:fx0,seed:rnd(0,60)});   /* ★ v996 时长 +0.5s（0.62→1.02），看得清 */
   /* 撕裂般的打击感：血屑爆散 + 顿帧 + 震屏 + 红闪，全部压在命中那一瞬 */
   addFx({type:'shards',dur:0.46,x:x,y:y,rgb:'163,38,45',big:true});
   setTimeout(function(){
@@ -8173,7 +8176,7 @@ function fxBatsuNet(cx,cy,fromX,fromY){
     try{ flash('fHit'); }catch(e){}
     /* ★ v994c 十字斩音效（参考视频截取），压在命中那一瞬 */
     try{ playBufSfx(SND_HACHI_GRID, 0.9); }catch(e){}
-  },148);
+  },230);   /* ★ v996 与拉长后的推进对齐 */
   S.speed=1.4;
 }
 function fxKaiScrape(mir){
@@ -8182,6 +8185,9 @@ function fxKaiScrape(mir){
   addFx({type:'kaiCut',dur:0.62,mir:!!mir,seed:rnd(0,60),ang:kaiRandAng(),ay:rnd(-26,26),nl:1+Math.floor(Math.random()*2),
          ka:0.10+Math.random()*0.70, ka2:0.10+Math.random()*0.70, kl2:Math.random()});   /* ★ v536 双道独立偏角 */
   if(false) addFx({type:'kaiScrape',dur:0.46,mir:!!mir});   /* ★ v403 0.55→0.38 */   /* ★ v401 一道贯穿式开放长斩，取代整块墨痕抠图 */
+  /* ★ v994e 修复：解的新斩击音原先只挂在 fxKaiCut，而 fxKaiCut 全项目无人调用 ——
+     解的真实链路是 fireWave / fxYutaKai → fxKaiScrape，新音效在这条链路上从没响过。补到这里。 */
+  try{ playBufSfx(SND_KAI_SLASH, 0.9); }catch(e){}
   S.speed=1.4;
 }
 /* ★ v134 「解」专属特效（用户指定「直接使用解特效参考图」—— 参考图未落盘，先以程序化漫画字复刻：
@@ -8296,7 +8302,7 @@ function markActedApply(a, won){
     if(won){
       S.actsLeft=(S.actsLeft||1)+1;
       /* ★ v773 用户反馈「看不到行动次数 +1」：数值链是对的（+1 再 -1，净保留 1 次额外行动），这里补上可见反馈 */
-      try{ say('sys','★ 呪力操控成功 —— 行动力 +1，本回合还可以再出一招。'); }catch(e){}
+      try{ say('sys','★ 呪力操控成功 ——本回合可以再出一招。'); }catch(e){}
       try{ if(typeof fxText==='function') fxText(GX()+120*SC,GY-300*SC,'+1 行动','#8a1f1f',true); }catch(e){}
     }
     /* ★ v226 用户指定：回血／防御技能用掉之后也**立即交棒**，不再空等读秒 */
@@ -8402,7 +8408,28 @@ function handOverToSukuna(){
     }, FX_WAIT_MAX);
   }
 }
-/* ★ v77 领域展开通用流程：时间暂停 → 跳过当前回合（宿傩等不能发动攻击）→ 直接开始新回合 +1 行动力 */
+/* ★ v996 用户报「玩家出招结束、语音也结束，但回合不结束、宿傩也不动」：
+   这是交棒链某个环节（演出等待旗 / 定时器被清）断掉后的僵死。这里加一条兜底巡检：
+   只要「已出招 + 没有任何演出等待 + 没有交棒定时器」持续 3 拍（约 2.4s），就强制交棒一次。 */
+(function(){
+  let _stuck=0;
+  setInterval(function(){
+    try{
+      if(!S || S.phase!=='fight' || S.paused || document.hidden || window.__appHidden){ _stuck=0; return; }
+      if(QTE.active || S.cutin>0 || S.domClash || S.ceCtl && S.ceCtl.on){ _stuck=0; return; }
+      if(!S.acted){ _stuck=0; return; }
+      if(S.turnHold || S.turnWait){ _stuck=0; return; }
+      _stuck++;
+      if(_stuck>=3){
+        _stuck=0;
+        try{ console.warn('[turn] 强制交棒（兜底巡检）'); }catch(e){}
+        try{ S.turnWait=0; S.turnHold=null; }catch(e){}
+        try{ handOverToSukuna(); }catch(e){}
+      }
+    }catch(e){ _stuck=0; }
+  },800);
+})();
+/* ★ v77 领域展开通用流程：时间暂停 → 跳过当前回合（宿傩等不能发动攻击）→ 直接开始新回合 + 1 行动力 */
 function domainShift(){
   if(S.turnHold){ clearTimeout(S.turnHold); S.turnHold=null; }
   S.turnWait=0;   /* ★ v115 领域演出会接管回合调度，清掉等待旗标 */
@@ -8433,7 +8460,7 @@ function gojoVoid(){
   if(S.gojoDom>0){ say('sys','「无量空处」已经展开了。'); return; }
   /* ★ v245 本局上限：初始 1 次；每用一次反转术式 +1；最多 2 次 */
   if(S.gojoVoidCnt>=(S.voidMax||1)){
-    say('sys','「无量空处」——本局最多展开 '+(S.voidMax||1)+' 次，已用完'+(((S.voidMax||1)<3)?'（再用「反转术式」治愈，可再解锁 1 次·本局上限 3 次）':'')+'。');
+    say('sys','「无量空处」——最多展开 '+(S.voidMax||1)+' 次'+(((S.voidMax||1)<3)?'（「反转术式」修复大脑，可再追加·极限 3 次）':'')+'。');
     /* ★ v219 原作 229 话：五条领域用尽后，宿傩的评价 */
     say('suku','「再见了，『最强』——你不过是生在没有我的时代的凡夫俗子。」');
     return;
@@ -8540,7 +8567,6 @@ function gojoVoid(){
   }else{
     say('gojo','「领域展开——无量空处。」');
   }
-  say('narr','旁白：一瞬间，无尽的白光灌满整个世界。');
   syncHud();
   /* 场景切换（第四张图：漆黑空间背后的巨大黑洞）＋ 领域名竖排字（第三张图） */
   setTimeout(()=>{
@@ -8590,21 +8616,19 @@ function gojoVoid(){
       flash('fWhite'); shake(); SFX.hollow();
       say('comm','日下部：「领域的内侧——被从里面撕开了！？」');
       say('narr','旁白：伏魔御厨子的结界应声碎裂——无量的情报洪流反过来灌满了这片空间。');
-      say('sys','★ 无量空处从内侧击碎伏魔御厨子：场景变为无量空处——宿傩无法发动攻击、每回合受到 5% 最大生命侵蚀。');
+      say('sys','★ 无量空处从内侧碾压伏魔御厨子——宿傩无法发动攻击、每回合受到脑部损伤');
       domainShiftResolve();
       try{ domainSetWinner('player'); }catch(e){}
       window.playSoloVoice('challenge',0,5.9,0.92); try{ resumeMainBgm(); setTimeout(function(){ try{ resumeMainBgm(); }catch(e){} }, 5600); }catch(e){}   /* ★ v323 用户指定：胜利语音与背景音乐同时播（不再等语音播完才恢复 BGM） */   /* ★ v141 五条从内侧击碎伏魔御厨子 ⇒ 成功展开，播挑战者语音 */
       const mahaOn=!!(S.maha && !S.mahaDead);
       if(mahaOn){
         /* ★ v295 用户指定：魔虚罗在场时不再当场斩碎 —— 撑满两回合，第三回合开始时崩碎（domMahaCollapse） */
-        say('sys','★ 魔虚罗正从外侧一刀一刀地削着结界——「无量空处」还能撑两回合。');
+        say('sys','★ 魔虚罗将从外侧击碎结界——「无量空处」还能撑两回合。');
             }else if(!S.mahaDead){
         /* ★ v90-2 魔虚罗未召唤 ⇒ 一回合后直接召唤并击碎（宿傩回合的 voidMahaT 分支处理） */
         S.voidMahaT=1;
         say('narr','旁白：在黑暗深处，魔虚罗背后的法轮开始转动。');
-        say('sys','★ 下一回合魔虚罗将登场，从外侧啃噬无量空处——撑满两回合后崩碎。');
-      }else{
-        say('sys','★ 魔虚罗已被击破——这么说，是五条赢了！');
+        say('sys','★ 下一回合魔虚罗将从外侧攻击领域');
       }
       syncHud();
       return;
@@ -8617,7 +8641,7 @@ function gojoVoid(){
       S.voidMahaT=1;                     /* 魔虚罗仍会从外侧击碎（已被击破则该分支自行跳过） */
       flash('fWhite'); shake(); SFX.hollow();
       say('suku','「……伏魔御厨子——已经用尽了。」');
-      say('sys','★ 宿傩的「伏魔御厨子」本局已展开 '+sukuDomMax()+' 次——无法再对拼，无量空处直接成立：宿傩无法发动攻击、每回合受到 5% 最大生命侵蚀。'+((S.maha&&!S.mahaDead)?'（下一回合魔虚罗将从外侧击碎它）':'（魔虚罗已被击破——无人能击碎，持续到五条悟退场）'));
+      say('sys','★ 宿傩脑部受损，已无法展开「伏魔御厨子」');
       domainShiftResolve();
       try{ domainSetWinner('player'); }catch(e){}
       window.playSoloVoice('challenge',0,5.9,0.92).then(()=>resumeMainBgm());
@@ -8693,12 +8717,10 @@ function gojoVoid(){
           S.misagoT=1;              /* ★ v92 修复后（原身）下一回合起每 2 回合发动弥须葛笼 */
           if(mahaOn){
             say('comm','日下部：「无量空处成立了——可是结界外侧那圈法阵…」');
-            say('sys','★ 无量空处成立：宿傩无法发动攻击、每回合受到 5% 最大生命侵蚀；魔虚罗就在场上——下一回合开始时，领域会被它从外侧斩碎！');
+            say('sys','★ 无量空处成立：宿傩无法发动攻击、每回合受到脑部损伤');
           }else if(!S.mahaDead){
             say('narr','旁白：在黑暗深处，魔虚罗背后的法轮开始转动。');
-            say('sys','★ 无量空处成立：宿傩无法发动攻击、每回合受到 5% 最大生命侵蚀；下一回合开始时魔虚罗将登场击碎领域！');
-          }else{
-            say('sys','★ 魔虚罗已被击破——这么说，是五条赢了！');
+            say('sys','★ 无量空处成立：宿傩无法发动攻击、每回合受到脑部损伤');
           }
           say('sys','★ 术式熔断——下回合宿傩将直接以反转术式修复。');
           /* ★ v141 等无量空处 + 宿傩领域音效都播完，计时才继续 */
@@ -8709,7 +8731,7 @@ function gojoVoid(){
                亦不再有「全中 15% / 部分 8% / 龟裂 -20%」的一次性结算；领域每回合 5% 侵蚀照常生效。 */
             S.domainUsed=true;
             S.domBest=Math.max(S.domBest||0,DOM_N);   /* 保留「领域支配者」成就的可获得性 */
-            say('sys','★ 无量空处成立 —— 无限的情报灌入宿傩脑内：宿傩无法发动攻击、每回合受到 5% 最大生命侵蚀。');
+            say('sys','★ 无量空处成立：宿傩无法发动攻击、每回合受到脑部损伤');
             /* ★ v141 五条成功展开 ⇒ 计时继续后播「你是这里的挑战者」，播完恢复原 BGM */
             /* ★ v396 用户指定：对拼获胜后的领域曲改为与胜利语音「同时」起播（不再等语音播完才响）。 */
             try{ window.__ujakuAt=Date.now(); playExtraBgm('ujaku',0.8); }catch(e){}
@@ -8868,7 +8890,7 @@ function hurtHero(d,kind){
     fxText(GX()+rnd(-10,10),GY-206*SC,'遗志·免伤','#ffffff',true,0,{inkOnly:true});   /* ★ v638 遗志文字动画改黑白：白字＋黑粗勾边 */
     flash('fWhite'); shake();
     SFX.block();
-    say('sys','★ 遗志继承 —— 上一棒留下的咒力凝成护壁，替【'+(HERO_INFO[S.hero]||{nm:'术师'}).nm+'】挡下了这一击（免伤）。');
+    say('sys','★ 遗志继承 —— 这一击（免伤）。');
     syncHud();
     return;
   }
@@ -8902,7 +8924,7 @@ function hurtHero(d,kind){
         /* 虎葬·碎击 / 魔虚罗斩击：全额穿透 */
       }else{
         fxText(GX()+rnd(-12,12),GY-188*SC,'天与咒缚','#3a3f45',false,1);
-        say('sys','天与咒缚·架势 —— 这一击被架开了（只有「解」「捌」「领域必中」「虎葬·碎击」「斩击」伤得到真希）。');
+        say('sys','天与咒缚 —— （只有「解」「捌」「领域必中」「虎葬·碎击」「斩击」伤得到真希）。');
         S.makiRead=0; S.makiParry=0;   /* ★ v728 见切／反击已整体删除 */
         syncHud(); return;
       }
@@ -8917,7 +8939,6 @@ function hurtHero(d,kind){
   /* ★ v60 里香在场 ⇒ 替乙骨分担一半伤害（换算到式神刻度：×SUK_MAXHP/100）；里香生命归零即退场 */
   /* ★ v77 乙骨领域「真赝相爱」期间：里香受领域守护，不再分担伤害（每局提示一次） */
   if(S.rika && S.hero==='okkotsu' && S.phase==='fight' && S.okkoDom>0 && d>0){
-    if(!S.rikaDomNote){ S.rikaDomNote=1; say('sys','领域「真赝相爱」守护着里香 —— 里香不再分担伤害。'); }
   }else if(S.rika && S.hero==='okkotsu' && S.phase==='fight' && d>0){
     /* ★ v243 用户指定：里香没有生命值、无法被杀死 —— 只替乙骨分担一半伤害，时限到 / 咒力解放才退场 */
     d=Math.round(d*0.5*10)/10;
@@ -9155,7 +9176,7 @@ function itaDomain(){
      ——①黑球自中心膨胀吞没全屏 ②球内故乡暖光脉动 ③白色裂纹炸开、黑幕溶解露出故乡。 */
   addFx({type:'itaDomWrap',dur:2.4});
   setTimeout(()=>{ if(S.phase==='yujiDom'){ shake(); SFX.hollow(); } }, 1100);   /* ①→② 的顿挫：黑球合拢 */
-  setTimeout(()=>{ if(S.phase==='yujiDom') say('narr','旁白：虎杖双手结印（地藏菩萨根本印）—— 黑色的球体结界自远方收束而来，把他与宿傩一同裹进其中。'); }, 1000);
+  setTimeout(()=>{ if(S.phase==='yujiDom') say('narr','旁白：虎杖双手结印—— 结界把宿傩一同裹进其中。'); }, 1000);
   syncHud();
   setTimeout(()=>{ if(S.phase==='yujiDom') yujiResolve(); }, 1800);   /* ★ v86 与画布层「裂开露出故乡」（2.4s×0.74≈1.78s）对齐 */
 }
@@ -9169,7 +9190,6 @@ function yujiResolve(){
   /* ★ v208 需求③：虎杖领域的背景音乐改用**宿傩领域展开 BGM**（同一音轨、同一播放机制：
      起播即暂停主 BGM、循环播放；领域收束／虎杖退场时由既有 stopSukuBgm()＋resumeMainBgm() 收尾） */
   /* ★ v472 修复：领域音乐不再于动画播完时重播（展开时 itaDomain 已起播） */
-  say('narr','旁白：球体内部浮现出他童年故乡的风景 —— 公园、爷爷工作的地方、街道。');
   say('ita','「……这里，是我长大的地方。」');
   say('sys','★ 领域成型：虎杖觉醒灵魂的斩击。');
   /* ★ v536 动画收尾这一拍再确认一次领域曲：展开瞬间的起播可能被自动播放策略／未就绪吞掉。
@@ -9432,7 +9452,7 @@ function fireFlame(){
   /* ★ v684 用户要求加快动画：火焰横扫 1.15s → 0.86s（约快 25%），推进更利落 */
   S.__fugaOn=performance.now();   /* v963 标记灶开起点，供召唤/进攻阻塞判定 */
   addFx({type:'fuga',dur:2.0,x:SX()-140*SC,y:GY-104*SC});   /* ★ v945 用户指定：总时长加到 2 秒（含蓄力） */
-  /* ★ v978 命中爆炸：与预览一致 —— 26 团绕圈 + 44 颗抛物溅射 + 白热核，动画结束(2s)时于玩家位置炸开 */
+  /* ★ v994e 命中段重做：缠身 → 黑场 → 火焰爆起铺满 → 黄白爆闪 → 红色余烬（参考视频，v994f 已删闪电），动画结束(2s)时于玩家位置炸开 */
   setTimeout(function(){
     try{
       if(S.phase!=='fight') return;
@@ -9447,12 +9467,13 @@ function fireFlame(){
     if(S.phase!=='fight') return;
     /* ★ v684 用户指定：灶·开造成伤害时同步播放尾鞭音效（WebAudio 独立通道，不影响语音/BGM） */
     try{ playTailwhip(0.92); }catch(e){}
+    /* ★ v996 用户指定：二阶段「灶·开」场中显现爆焰图案 */
+    try{ if(S.trueForm) fxSukuArt('skFlame2', W*0.52, GY-H*0.34, H*0.70, 1.20); }catch(e){}
     if(blocked){
       fxRing(GX(),GY-130*SC,'#22c1d6');
       fxText(GX(),GY-208*SC,'BLOCK!','#2b6cb0',true);
       SFX.block();
       if(S.hero==='gojo') showGuardFace();
-      say('narr','旁白：无下限把火焰挡在无限之外——但热浪已经烧到了地面。');
     }else{
       /* ★ v817 用户设计：宿傎在**领域内**使用灶·开，伤害翻倍（10 → 20） */
       var _flameDmg = (typeof S!=='undefined' && S && (S.sukuDom||0)>0) ? 30 : 20;   /* ★ v995 用户指定：基础 20 点，领域内 30 点（可被减伤） */
@@ -9461,14 +9482,14 @@ function fireFlame(){
       fxText(GX()+rnd(-12,12),GY-170*SC,'-'+heroLoss(_flameDmg),'#111',false,0,{dmg:true});
       fxImpact(GX()+20*SC,GY-130*SC,false,true);   /* ★ v461 soft：我方受击不再糊大墨爆 */
       SFX.hurt(); shake();
-      say('narr','旁白：火焰缠上肩头——那是宿傩的「灶·开」。');
+      say('narr','旁白：火焰？——是宿傩的「灶·开」！');
     }
     if(S.hero==='itadori'&&blocked){
       say('sys','简易领域隔绝了火焰——场地没有被点燃。');
     }else{
       S.burn=3;
       say('sys','场地被「灶·开」点燃：接下来 3 回合，每回合结束时受到 '+heroPct(5)+' 的灼烧。');
-      if(_flameDmg>10) say('sys','★ 领域内「灶·开」威力翻倍 —— 伤害×2。');
+      if(_flameDmg>10) say('sys','★ 领域内「灶·开」威力提升。');
     }
     syncHud();
     const hp=curHp();
@@ -9537,7 +9558,7 @@ function actAtk(allowBlack){
     if(doBlack){
       /* 黑闪动画与「苍」的技能动画同拍出现（技能动画在上面一行已经起来）；★ v204 音效已提到 QTE 点中瞬间 */
       d*=2; flash('fWhite'); shake(); S.blackN++; S.blackChain=Math.min(3,(S.blackChain||0)+1);
-      setTimeout(function(){ say('sys','术式积极性提升——黑闪率 +5%（累计 +'+Math.min(15,S.blackChain*5)+'%）'); },260);
+      setTimeout(function(){ say('sys','逐渐掌握黑闪的诀窍——黑闪率 +5%（累计 +'+Math.min(15,S.blackChain*5)+'%）'); },260);
     }
     /* ★ v231 用户指定：苍·拳专属演出 ——
        五条瞬身消失 → 宿傩右侧闪现漫画出拳图 → 拳头位置蓝色爆开（顿挫 + 震屏）→ 瞬身回原位。 */
@@ -9582,7 +9603,7 @@ function actAtk(allowBlack){
           say('gojo',pick(['「——拳。」','「太近了。」','「太慢了。」']));
         }
         hitSukuna(d,doBlack,doBlack?'black':'atk',false,false,doBlack?'gojo_black':'gojo_cang');
-        if(doBlack) setTimeout(function(){ say('sys','术式积极性提升——黑闪率 +5%（累计 +'+Math.min(15,S.blackChain*5)+'%）'); },260);
+        if(doBlack) setTimeout(function(){ say('sys','逐渐掌握黑闪的诀窍——黑闪率 +5%（累计 +'+Math.min(15,S.blackChain*5)+'%）'); },260);
       },200);
       return;
     }
@@ -9606,7 +9627,7 @@ function actAtk(allowBlack){
           say('sys','引力锚点仍在（耐久 '+S.anchor+'）或在冷却中 —— 本发「苍」只造成伤害。');
         }
       }
-      if(!doBlack && Math.random()<0.35) say('narr',pick(['旁白：宿傩侧身闪过，斩击划过衣角。','旁白：苍的引力撕开地面，碎石悬浮。','旁白：空气被压缩成一瞬的真空。']));
+      if(!doBlack && Math.random()<0.35) say('narr',pick(['旁白：宿傩侧身闪过，斩击划过衣角。','旁白：苍的引力撕开地面，碎石悬浮。']));
     },doBlack?60:180);
   };
   if(black) blackGate(gojoApply); else gojoApply(false);
@@ -9700,7 +9721,7 @@ function gojoMuLimit(){
   S.gojo.pose='cast'; S.gojo.poseT=0.6;
   markActed('guard');
   flash('fWhite');
-  fxManga('无下限',GX()-40*SC,GY-292*SC,true,'#0b1220');
+  fxManga('无下限',GX()-40*SC,GY-292*SC,true,'#0b1220',false,false,undefined,undefined,0.90);   /* ★ v996 字号减 2 号 */
   fxRing(GX()+10*SC,GY-150*SC,'#22d3ee');
   /* ★ v496 用户指定：「天上天下——唯我独尊」从魔虚罗阶段移到「无下限·不可侵」解锁这一帧（本局首次展开）。 */
   /* ★ v966 用户指定：每次用「无下限·不可侵」都念语音（原来只有本局首次念）。
@@ -9919,7 +9940,7 @@ document.addEventListener('click',function(e){
   const _vs=$('vowSwap');
   if(_vs){ _vs.classList.remove('spin'); void _vs.offsetWidth; _vs.classList.add('spin'); }
   say('sys', S.itaVowPick==='dom'
-    ? '第 4 键切换为「领域展开」—— 按第 4 键即展开领域（每局一次，展开后普攻升级为「灵魂·解」）。'
+    ? '第 4 键切换为「领域展开」。'
     : '第 4 键切换为「立束缚」—— 按第 4 键正常打开束缚面板；点右上角角标随时切回「领域展开」。');
 }, true);
 /* ★ v421 真希二技能切换角标（架势 ⇄ 全开）：切换不消耗行动，按下主按钮才出招 */
@@ -10533,7 +10554,7 @@ function hitSukuna(raw,big,kind,noKill,noScale,sid,argPierce,finisher,allowHostB
   /* ★ v484 适应不再让招式「永久失效」：伤害照常结算，只乘上减伤系数（最低 50%） */
   if(adaptAmt<1){
     d*=adaptAmt;
-    if(adaptAmt<=0.5) fxText(SX()-20*SC,GY-196*SC,'适应','#8b5cf6',false);   /* 旧「免疫」字样改称「适应」 */
+    if(adaptAmt<=0.5) fxText(SX()-20*SC,GY-196*SC,'适应','#ffffff',false,0,{inkW:0.22});   /* ★ v997 用户指定：字样改白色（原紫 #8b5cf6）；描边收细到 0.22，否则粗黑边会把白字心吃掉 */
   }
   /* ★ v657 用户指定：68 虎杖的所有攻击＝直击灵魂 —— 难度系数、看破、街道、适应、任何束缚一律不吃，
      结算值就是技能框写的那个数（raw）。上面的倍率只是"先算一遍"，这里直接拉回原值。 */
@@ -10779,7 +10800,7 @@ function kashUlt(){
        原「必中」大字＋雷光贯穿＋50% 最大生命一击整段撤除，第二拍只做「电自脚下升起」。 */
     addFx({type:'kashAura',dur:0.95,x:GX(),y:GY-92*SC});
     say('kash',pick(['「——雷，还没停。」','「这一招，我准备了太久。」']));
-    say('narr','旁白：四百年的咒力在体内炸开。他没有朝对手出手 —— 这一次，他把所有的电都留给了自己。');
+    say('narr','旁白：四百年前的强者 —— 这一次，赌上一切');
     say('sys','★ 幻兽琥珀·解放 —— 接下来 3 回合生命不会被清空，每回合额外 +1 层电荷。');
     syncHud();
   },1150);
@@ -11261,6 +11282,10 @@ function drawKanjuBody(){
   ctx.restore();
 }
 
+/* ★ v996 宿傩专用场中图案（一阶段「解」＝虎杖结印图／二阶段「捌」＝近身特写／「解」＝腾空／「灶·开」＝爆焰） */
+['skJi1','skRai','skBatsu2','skJi2','skFlame2'].forEach(function(k){
+  try{ const im=new Image(); im.onload=function(){ IMGS[k]=im; }; window.__imgQ.push(function(){ im.src=IMG[k]; }); }catch(e){}
+});
 /* ---------- 式神绘制 ---------- */
 function mahoBodyGeom(){
   const s=SC;
@@ -13848,22 +13873,19 @@ function fxSukuMelee(){
   /* ★ v524 捌 改为三段式：聚（掌前收束赤丝）→ 射（赤线贯穿）→ 炸（26 道赤斩）→ 余（焦痕回缩） */
   setTimeout(()=>{
     if(S.phase!=='fight') return;
-    fxKaiText(true);   /* ★ v884 宿傩「捌」：原文字图案删掉，改「解」字贴图（左上角） */
-    /* ★ v970 用户反馈：捌有时会把这条音效多播一次。加 1.1s 闸门，连斩时只第一拍出声。 */
-    try{
-      const _now=performance.now();
-      if(!window.__jieSfxAt || _now-window.__jieSfxAt>2500){
-        window.__jieSfxAt=_now;
-        playCineSfx(SFX_JIE_URI, 0.95);
-      }
-    }catch(e){}
-    addFx({type:'batsuCharge',dur:0.19,   /* ★ v676 略减慢「捌」 */x:GX()+26*SC,y:GY-140*SC,seed:rnd(1,40)});
-  },50);   /* ★ v403 连斩第二拍 70→50ms */
+    /* ★ v996 用户指定：一阶段「捌」出「解」的文字图案；二阶段改出场中近身特写图案，不再出字 */
+    if(S.trueForm){ fxSukuArt('skBatsu2', W*0.54, GY-H*0.30, H*0.60, 1.15); }
+    else { fxKaiText(true); }
+    /* ★ v994e 用户指定：旧的「穿血」音效删掉，捌只保留新加的十字斩音（fxBatsuNet 内 +148ms）。 */
+    addFx({type:'batsuCharge',dur:0.28,   /* ★ v996 时长 +0.5s：起手拉长 */x:GX()+26*SC,y:GY-140*SC,seed:rnd(1,40)});
+    /* ★ v996 用户指定：释放时整体画面亮度降 30% */
+    try{ addFx({type:'dimDark',dur:1.05,a:0.30}); }catch(e){}
+  },60);
   setTimeout(()=>{
     if(S.phase!=='fight') return;
     fxBatsuNet(GX()+26*SC, GY-140*SC);   /* ★ v411 捌：改为从宿傩射向对手，命中才在他身上炸网 */
     shake(true);
-  },190);
+  },270);   /* ★ v996 与拉长后的起手对齐（原 190） */
   setTimeout(()=>{
     if(S.phase!=='fight') return;
     addFx({type:'batsuScar',dur:0.72,   /* ★ v676 略减慢「捌」 */x:GX()+26*SC,y:GY-140*SC,seed:rnd(1,40)});
@@ -13947,11 +13969,20 @@ function sukunaAttack(){
     syncHud();
   },120);
 }
-/* ★ v214 用户指定：原身宿傩新增技能「神武解：电击」——
+/* ★ v214 用户指定：原身宿傩新增技能「神武解：雷击」——
    · 动画与鹿紫云一的「雷」完全相同，只是**打到玩家角色**身上（kashBolt rev=true 镜像方向）；
    · 伤害 5% 宿傩最大生命，并使我方**麻痹 1 回合**（纯粹无法行动，不因受伤提前解除，与颚吐「鵺鸣·电荷」同一套）；
    · 被日车宽见「没收·神武解」命中后永久失去（S.sukuNoShinbu，附身／原身都一样，本局不再出现）。 */
 function sukuShinbu(){
+  /* ★ v996 用户指定：一阶段用「神武解·雷击」时，自身立绘切换为「宿傩挥刀」那张。
+     做法：立绘隐藏 1.05s，同一位置铺上挥刀图案（二阶段不动，仍是原身立绘）。 */
+  try{
+    if(!S.trueForm && IMGS.skRai){
+      S.sukArtHide=(typeof performance!=='undefined'?performance.now():Date.now())+1050;
+      fxSukuArt('skRai', SX(), GY-(typeof sukHeight==='function'?sukHeight():H*0.62)*0.5,
+                (typeof sukHeight==='function'?sukHeight():H*0.62)*1.02, 1.05);
+    }
+  }catch(e){}
   S.suk.pose='atk'; S.suk.poseT=0.5;
   S.sukLast='';                       /* 电击不供「术式复制」参考 */
   fxManga('神武解',GX()+96*SC,GY-236*SC,false,'#e030c8');
@@ -13968,7 +13999,7 @@ function sukuShinbu(){
     SFX.hurt(); shake();
     S.para=1;                         /* ★ v393 麻痹 1 回合：纯粹无法行动，不因受伤解除 */
     say('suku','「神武解——电击。」');
-    say('sys','★ 神武解：电击 —— 造成 '+heroLoss(d)+' 点伤害；我方**麻痹**：下一回合无法行动（1 回合，不因受伤解除）。');
+    say('sys','★ 神武解：雷击 —— 造成 '+heroLoss(d)+' 点伤害；我方**麻痹**：下一回合无法行动（1 回合，不因受伤解除）。');
     const curHp=S.hero==='kashimo'?S.kashimo.hp:(S.hero==='itadori'?S.itadori.hp:(S.hero==='ita68'?S.ita68.hp:S.gojo.hp));
     if(curHp<=0){ syncHud(); heroDown(); return; }
     syncHud();
@@ -14095,7 +14126,7 @@ function startCeCtl(cb){
   while(cols*rows<n) rows++;
   while((cols-1)*rows>=n) cols--;
   const cw=W0/cols, ch=H0/rows;
-  const base=Math.max(12,Math.min(cw*0.32,ch*0.46,28));
+  const base=Math.max(11,Math.min(cw*0.30,ch*0.43,26));   /* ★ v996 用户指定：乱字字号减 2 号 */
   for(let k=0;k<list.length;k++){
     const gx=k%cols, gy=Math.floor(k/cols);
     const d=document.createElement('div');
@@ -14553,7 +14584,7 @@ function fxYutaHatsu(){
     if(_oc&&_oi){ if(!_oi.getAttribute('src')) _oi.src=IMG.okkoCut; _oc.classList.remove('on'); void _oc.offsetWidth; _oc.classList.add('on');
       setTimeout(function(){ try{ _oc.classList.remove('on'); }catch(e){} }, 800); } }catch(e){}
   /* ★ v296 用户指定：「捌」是从对方身上瞬间生出多道赤红斩击（不是横扫过去） */
-  try{ playCineSfx(SFX_JIE_URI, 0.95); }catch(e){ SFX.slash(); }   /* ★ v869 音效同宿儎的「捌」 */
+  try{ SFX.slash(); }catch(e){}   /* ★ v994e 旧「穿血」音已删，乙骨版只留合成斩击音 */
   fxRedSlash(SX(), GY-165*SC, false);
   fxKaiText(false);   /* ★ v884 乙骨「捌」：原文字图案删掉，改「解」字贴图（自身右上角） */
   shake();
@@ -15129,9 +15160,12 @@ function fireWave(){
   /* ★ v459 用户指定：每次「解」只有 30% 机率喊语音，连续出解不再每下都喊 */
   try{ if(window.__kaiVoiceOnce(0.92)){} }catch(e){}
   /* ★ v86 宿傩「解」：无形斩击波 —— 命中瞬间让被斩的空间「错位」再弹回，做出看不见的斩击该有的顿挫 */
-  fxJieInk(SX()-104*SC,GY-244*SC);   /* ★ v134 解特效：黑墨勾边赤红大字（参考解特效图风格，程序化复刻） */
+  /* ★ v996 用户指定：一阶段「解」改为场中显现虎杖结印图，不再出「解」的文字图案 */
+  if(!S.trueForm) fxSukuArt('skJi1', W*0.44, GY-H*0.30, H*0.62, 1.15);
+  else { fxJieInk(SX()-104*SC,GY-244*SC); fxSukuArt('skJi2', SX()-40*SC, GY-H*0.30, H*0.50, 1.15); }   /* 二阶段「解」：解字 + 腾空图案 */
   /* ★ v443 用户指定：删掉「自右刮到左」的巨型月牙斩击波（type:'wave'） */
   fxKaiScrape();   /* ★ v181 解＝墨痕右→左刮（替换白芒排线，用户指定） */
+  /* ★ v994e 用户指定：旧的「穿血」音效删掉，解只保留新加的斩击音（fxKaiScrape 内）。 */
   SFX.slash(); shake(); flash('fWhite');
   $('redAlert').classList.remove('on','perfect');
   $('warnMark').classList.remove('on','perfect');
@@ -15667,10 +15701,10 @@ function sukunaTurn(){
         /* ★ v93 非笼罩回合照常攻击；★ v95 随机池扩展：除「伏魔御厨子」外的全部技能
            ——近身斩击／斩击波／灶·开（二阶段起，与规则文一致）／反转术式（血量偏低随机） */
         if(!ISOKKO) say('sys','★ 无量空处 —— 宿傩使用「领域展延」：以领域包裹己身，强行挣脱，恢复行动。');
-        say('sys','★ '+DOMNAME+' —— 原身宿傩在非笼罩回合强行维持咒力输出，照常发动攻击！'+(ISOKKO?'（仍受剑林绞杀侵蚀）':'（仍受信息洪流侵蚀）'));
+        say('sys','★ '+DOMNAME+' —— 原身宿傩在非笼罩回合强行维持咒力输出，照常发动攻击！');
         const pool=['melee','wave','melee'];
         if(S.stage>=2) pool.push('flame','flame');
-        if(S.trueForm && !S.sukuNoShinbu) pool.push('bolt');   /* ★ v214 原身新增「神武解：电击」 */
+        if(S.trueForm && !S.sukuNoShinbu) pool.push('bolt');   /* ★ v214 原身新增「神武解：雷击」 */
         /* ★ v452：原身宿傩「展开领域粉碎无量空处」改走分支开头的独立机率 VOID_DOM_BREAK_P，
            不再混进这条随机池被稀释成 1/8；乙骨「真赝相爱」内不给这个选项。 */
         if(rctRandom) pool.push('rct');
@@ -15695,17 +15729,18 @@ function sukunaTurn(){
       S.sukLast='';                       /* 本回合没有出招：术式复制无从参考 */
       addFx({type:DOMWORD,dur:0.9});
       say('sys','★ '+DOMNAME+' —— '+(ISOKKO
-        ? '宿傩以「弥须葛笼」勉强架住四面剑林，腾不出手反击：本回合无法发动攻击。'
+        ? '宿傩以「弥须葛笼」勉强抵抗雅各布天梯：本回合无法发动攻击。'
         : '无限的情报灌入宿傩脑内：本回合无法发动攻击。'));
       riteTryChannel();   /* ★ v240 附身形不会真的读（非原身直接拦掉），保留调用统一入口 */
     }
-    /* ★ v81 信息洪流侵蚀：宿傩每回合 -5% 最大生命 */
-    const vd=SUK_MAXHP*0.05;
-    S.suk.hp=Math.max(0,S.suk.hp-vd); S.total+=vd; streetAdd(vd);
-    fxText(SX()+rnd(-16,16),GY-170*SC,'-'+sukPct(vd),'#111',false,0,{dmg:true});
-    say('sys', ISOKKO
-      ? ('★ 真赝相爱 —— 无尽剑林绞杀，宿傩受到 '+sukPct(vd)+' 点侵蚀。')
-      : ('★ 信息洪流——宿傩受到 '+sukPct(vd)+' 点侵蚀。'));
+    /* ★ v81 信息洪流侵蚀：宿傩每回合 -5% 最大生命
+       ★ v997 用户指定：乙骨「真赝相爱」不再每回合侵蚀宿傩 —— 剑林只压制（无法攻击），不扣血、不出浮字 */
+    if(!ISOKKO){
+      const vd=SUK_MAXHP*0.05;
+      S.suk.hp=Math.max(0,S.suk.hp-vd); S.total+=vd; streetAdd(vd);
+      fxText(SX()+rnd(-16,16),GY-170*SC,'-'+sukPct(vd),'#111',false,0,{dmg:true});
+      say('sys','★ 无量空处——宿傩受到 '+sukPct(vd)+' 点脑部损伤。');
+    }
     /* ★ v86 下一回合开始 ⇒ 魔虚罗击碎无量空处：
          已在场 → 直接由它斩（不重复召唤）；未召唤 → 先登场再斩。两种情况都必须播 domBreak 击碎动画。 */
     if(S.voidMahaT>0 && !ISOKKO){   /* ★ v243 乙骨「真赣相爱」不接入魔虚罗外侧擃碎机制 */
@@ -15728,7 +15763,7 @@ function sukunaTurn(){
   else if(_soulStun){ S.suk.pose='cast'; S.suk.poseT=0.8; S.sukLast='';
     fxManga('灵魂·错位',SX()+28*SC,GY-244*SC,true,'#7c3aed',false,false,undefined,undefined,0.9);   /* ★ v644 0.9× */
     say('suku','「……身体和灵魂，对不上。」');
-    say('sys','★ 灵魂损伤 3/3 —— 灵魂被切开，身体跟不上：宿傩这一回合完全无法行动（再打中他一次，层数就会归零）。'); }
+    say('sys','★ 灵魂损伤 3/3 —— 灵魂受损：宿傩无法行动（再打中他一次，层数就会归零）。'); }
   else if(_down){ S.suk.pose='hurt'; S.suk.poseT=0.9; S.sukLast=''; fxText(SX()-20*SC,GY-206*SC,'灵魂错位','#7c3aed',true,0,{sz:0.9});   /* ★ v644 0.9× */ say('sys','★ 灵魂·解·共鸣留下的错位还没平复 —— 宿傩这一回合完全无法行动（式神同样不动）。'); }
   else if(_stun){ S.suk.pose='cast'; S.suk.poseT=0.8; S.sukLast=''; say('sys','★ 言灵术式「不许动」——宿傩被定住，这一回合完全无法行动。'); }
   else if(S.sukuBurn){ sukunaRCT(); }   /* ★ v653 熔断优先于僵直：被打碎领域/对拼落败后，下一回合必定先以反转术式修复 */
@@ -15738,7 +15773,7 @@ function sukunaTurn(){
   else if(type==='shadow') sukuShadowCast();   /* ★ v652 影遁（一阶段常驻技能） */
   else if(type==='melee') sukunaAttack();
   else if(type==='wave') fireWave();
-  else if(type==='bolt') sukuShinbu();   /* ★ v214 原身「神武解：电击」 */
+  else if(type==='bolt') sukuShinbu();   /* ★ v214 原身「神武解：雷击」 */
   else if(type==='flame' && !(S.sukLost&&S.sukLost.flame)) fireFlame();
   else if(type==='yugyo'){   /* ★ v715 玉犬池：一阶段随机换成「贯牛」（一次性·可打断） */
     if(!S.trueForm && !S.kanju && !S.kanjuUsed && typeof summonKanju==='function' && Math.random()<0.45) summonKanju(true);
@@ -15774,8 +15809,8 @@ function sukunaTurn(){
     say('sys',_itaNull
       ? '★ 伏魔御厨子——「解」「捌」的必中斩击被虎杖的「简易领域（新·阴流）」中和，没有造成伤害。'
       : (S.hero==='gojo'
-        ? '★ 伏魔御厨子——「解」把领域内无咒力的一切斩成粉碎，「捌」则贴着你的咒力一刀切下：受到 '+sukPct(sd)+' 点伤害（落花之情正在抵消后续的连击）。'
-        : '★ 伏魔御厨子——「解」把领域内无咒力的一切斩成粉碎，「捌」则贴着你的咒力一刀切下：受到 '+sukPct(sd)+' 点伤害。'));   /* ★ v728 用户指定：落花之情是五条专属，其他人不出现这段旁述 */
+        ? '★ 伏魔御厨子——「解」把领域内无咒力的一切斩成粉碎，「捌」把有咒力的一切持续切割（落花之情正在抵消后续的连击）。'
+        : '★ 伏魔御厨子——「解」把领域内无咒力的一切斩成粉碎，「捌」把有咒力的一切持续切割。'));   /* ★ v728 用户指定：落花之情是五条专属，其他人不出现这段旁述 */
   }
   /* 血契侵蚀（虎杖的穿血残留） */
   if(S.blood>0 && S.phase==='fight'){
@@ -16320,9 +16355,9 @@ const VOWS_BY_HERO={
   /* 日车宽见：领域「诛伏赐死」——审判 → 没收 → 处刑人之剑 */
   higuruma:[
     {id:'confiscate',name:'没收·神武解', ico:'kai',   who:'higu',
-     gain:'宿傩本局永久失去「神武解：电击」；适应清零且无法再适应', cost:'输出 −15%（收刀入鞘）',
+     gain:'宿傩本局永久失去「神武解：雷击」；适应清零且无法再适应', cost:'输出 −15%（收刀入鞘）',
      line:'「本庭宣判——没收被告的咒具。」',
-     sys:'没收：宿傩本局失去「神武解：电击」、无法再适应——代价：输出 −15%。'},
+     sys:'没收：宿傩本局失去「神武解：雷击」、无法再适应——代价：输出 −15%。'},
     {id:'guilty',   name:'有罪判决',      ico:'melt', who:'higu',
      gain:'罪状 +3（立刻可开庭）',            cost:'永久受伤 +30%（激怒宿傩）',
      line:'「——有罪。罪状，即刻累加。」',
@@ -16522,12 +16557,10 @@ function castWorldSlash(instant){
   /* ★ v496 用户指定：首次瞬发「不发一语」——连「解」都不念，只留白芒、满屏墨斩与旁白。 */
   if(instant){
     try{ playCineSfx(SND_GLASS_BREAK, 0.57); }catch(e){}   /* ★ v992 瞬发没有语音，这一发直接出破碎声 */
-    say('narr','旁白：没有结印，没有咒词。他以「束缚」换取了这一斩的瞬发 —— 代价，是此后每一次都要追加「咏唱」与「定向」。');
+    say('narr','旁白：宿傩以「束缚」换取了瞬发的空间斩击 —— 代价，是此后都要追加「咏唱」与「定向」。');
   }else if(first){
     /* ★ v822 用户指定：首次瞬发也要念「解」 */
     worldSlashVoiceThenGlass();
-    say('narr','旁白：没有结印，没有咒词，没有前摇。世界被从中斩断。');
-    say('comm','解说：宿傩为这一击对自己立下了束缚——此后每一次「斩断世界的斩击」，都必须结印、咏唱、并用手指定方向。');
   }else{
     /* ★ v496 依原作 236 话校准：后续每一发都要咏唱「龙鳞·反发·成双之流星」，再喊「解」。
        ★ v821 用户指定：世界斩也要念「解」的语音（首次瞬发仍保持静默，不影响原设计）。 */
@@ -16730,7 +16763,7 @@ function vowChoose(id){
   /* ---- 日车宽见 ---- */
   else if(id==='confiscate'){
     S.suk.adaptMap={}; S.noAdaptT=VP; S.sukuNoShinbu=true; S.vowOutMul=0.85;
-    say('sys','★ 没收·神武解 —— 宿傩的「神武解：电击」本局再也无法使用（附身／原身皆然）。');
+    say('sys','★ 没收·神武解 —— 宿傩的「神武解：雷击」本局再也无法使用（附身／原身皆然）。');
   }else if(id==='guilty'){
     S.guilt=Math.min(3,S.guilt+3); S.vowFragT=VP;
     flash('fWhite'); shake(); say('higu','「——有罪。」');
@@ -20151,6 +20184,9 @@ function dashScaled(src,w,h){
 function sukuNegOn(){ return !!(S.negUntil && performance.now()<S.negUntil); }
 function gojoNegOn(){ return !!(S.gojoNegUntil && performance.now()<S.gojoNegUntil); }   /* ★ v471 世界斩玩家负片 */
 function drawSukuna(){
+  /* ★ v996 用户指定：「神武解·雷击」时宿傩自身立绘切换成挥刀图案 ——
+     这 1.05 秒内不画原立绘，图案由 fxSukuArt('skRai') 顶上。 */
+  try{ if(S.sukArtHide && (typeof performance!=='undefined'?performance.now():Date.now())<S.sukArtHide) return; }catch(e){}
 
   /* ★ 原身形态：整体切换为四臂二面专用立绘（ taller +5% 增压迫感） */
   const tfNow=!!S.trueForm;
@@ -20788,7 +20824,7 @@ function i68BreakSukuDom(){
   try{ flash('fWhite'); shake(); }catch(e){}
   try{ stopSukuBgm(true); }catch(e){}   /* ★ v664 保留领域曲断点，后续可接着播 */
   setTimeout(function(){ try{ resumeMainBgm(1.0); }catch(e){} }, 900);   /* ★ v664 先让黑闪音效完整播完，再补回主 BGM（原位置续播） */
-  say('narr','旁白：黑闪的一击穿透了结界——伏魔御厨子的咒力骨架自内侧裂开，整片厨子当场崩塌。');
+  say('narr','旁白：攻击重伤了宿傩——伏魔御厨子自内侧裂开，当场崩塌。');
   say('sys','★ 斩击粉碎「伏魔御厨子」——宿傩陷入术式熔断');
   syncHud();
   return true;
@@ -22415,6 +22451,31 @@ function drawFx(){
         ctx.restore();
       }
     }
+            else if(f.type==='dimDark'){
+              /* ★ v996 全屏压暗（捌 释放时整体亮度 −30%） */
+              try{
+                const _k=f.t/f.dur;
+                const _a=(f.a||0.30)*(Math.min(1,_k/0.16)*Math.min(1,Math.max(0,(1-_k)/0.30)));
+                if(_a>0.003){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=_a; ctx.fillStyle='#05060a'; ctx.fillRect(0,0,W,H); ctx.restore(); }
+              }catch(e){}
+            }
+            else if(f.type==='sukuArt'){
+              /* ★ v996 宿傩场中图案：淡入 14%、保持、尾段淡出 */
+              try{
+                const _im=IMGS[f.key];
+                if(_im){
+                  const _k=f.t/f.dur;
+                  const _a=Math.min(1,_k/0.14)*Math.min(1,Math.max(0,(1-_k)/0.30));
+                  if(_a>0.004){
+                    const _h=f.h, _w=_h*_im.width/_im.height;
+                    const _pop=0.985+0.015*Math.min(1,_k/0.30);
+                    ctx.save(); ctx.globalAlpha=_a;
+                    ctx.drawImage(_im,f.x-_w*_pop/2,f.y-_h*_pop/2,_w*_pop,_h*_pop);
+                    ctx.restore();
+                  }
+                }
+              }catch(e){}
+            }
             else if(f.type==='kaiText'){
               /* ★ v884 「解」字贴图：淡入 + 轻微上浮 + 淡出 */
               try{
@@ -22758,8 +22819,8 @@ function drawFx(){
              两档差距拉大；且粗细沿长度有中段鼓包，不再是等宽直条。 */
           /* 粗细用连续幂分布：多数极细（0.6~3px）、一部分中等（4~10px）、少数极粗楔线（15~34px），
              三档之间是连续过渡而不是硬分两档 ⇒ 粗细落差才拉得开 */
-          const wV=(0.6+28*Math.pow(hs(k*2.7+37),3.5))*s;
-          const wH=(0.6+28*Math.pow(hs(k*5.1+43),3.5))*s;
+          const wV=(0.3+14*Math.pow(hs(k*2.7+37),3.5))*s;   /* ★ v996 用户指定：所有十字粗细再变细 50% */
+          const wH=(0.3+14*Math.pow(hs(k*5.1+43),3.5))*s;
           const single=(hs(k*5.3+19)<0.28);                     /* 约三成只画一笔（不成十字） */
           cr.push({
             x:xa+(xb-xa)*(-0.06+1.12*hs(k*3.1+5)),
@@ -23204,12 +23265,31 @@ else if(f.type==='itaPunch'){
         const ww=hh*im.width/im.height;
         const pop=0.94+0.06*(1-Math.pow(1-Math.min(1,k2/0.72),2));
         const _dw=ww*pop, _dh=hh*pop;
-        const _cx=SX()-ww*0.32+_dw*0.5, _cy=GY-hh*0.94+_dh*0.5;
-        ctx.save(); ctx.globalAlpha=al*0.92;
-        ctx.translate(_cx,_cy);
-        ctx.rotate(-Math.PI/18);               /* 逆时针 10° */
-        ctx.drawImage(im,-_dw*0.5,-_dh*0.5,_dw,_dh);
-        ctx.restore();
+        /* ★ v996 用户指定：影子整体左移 20px、下移 15px */
+        const _cx=SX()-ww*0.32+_dw*0.5-20*SC, _cy=GY-hh*0.94+_dh*0.5+15*SC;
+        /* ★ v996 用户指定：消散时改为「向左右两侧分开散掉」——
+           取最后 34% 的时间，把左右两半各向外推开并淡出。 */
+        const _sp=Math.max(0,Math.min(1,(k2-0.66)/0.34));
+        if(_sp<=0.0001){
+          ctx.save(); ctx.globalAlpha=al*0.92;
+          ctx.translate(_cx,_cy); ctx.rotate(-Math.PI/18);
+          ctx.drawImage(im,-_dw*0.5,-_dh*0.5,_dw,_dh);
+          ctx.restore();
+        }else{
+          const _off=_sp*_dw*0.55;
+          for(let _s2=-1;_s2<=1;_s2+=2){
+            ctx.save();
+            ctx.globalAlpha=al*0.92;
+            ctx.translate(_cx+_s2*_off,_cy); ctx.rotate(-Math.PI/18);
+            /* 只画自己那一半：左半 / 右半 */
+            ctx.beginPath();
+            if(_s2<0) ctx.rect(-_dw*0.5,-_dh*0.5,_dw*0.5,_dh);
+            else ctx.rect(0,-_dh*0.5,_dw*0.5,_dh);
+            ctx.clip();
+            ctx.drawImage(im,-_dw*0.5,-_dh*0.5,_dw,_dh);
+            ctx.restore();
+          }
+        }
       }
     }
     /* ★ v474 玉犬②：群犬在玩家身前咬杀 */
@@ -25280,213 +25360,363 @@ else if(f.type==='kaiSlash'){
     }
     
 else if(f.type==='fuga'){
-      /* ★ v75 「灶·开」火焰图：火尖朝左（攻击方向），从宿傩向主角横扫推进 + 起伏摆动 */
-      const k=f.t/f.dur, im=IMGS.fugaFlame;
+      /* ★ v994e 「灶·开」重做（参考两段视频）：
+         z2（1.2s）＝掌中凝火 → 火流自宿傩推向对手
+         z1（14.3s）＝火焰缠上对手身体 → 黑场 → 火焰自地面爆起铺满 → 黄白爆闪 → 红色余烬（闪电已删）
+         本分支只做「蓄力 + 喷出」两拍（0~1.5s 凝火、1.5~2.0s 喷出），
+         缠身/爆起/爆闪/余烬在 fugaBoom 分支。
+         结算时点（+330ms）、人声（1.5s）、震屏（1.05s）、阻塞窗口（2.2s）全部不动。 */
+      const s=SC, t=f.t/f.dur, im=IMGS.fugaFlame;
+      const CH=0.75;                                   /* 蓄力占比：1.5s / 2.0s */
+      const dir=(f.x>W*0.5)?-1:1;                      /* 宿傩在右 ⇒ 火往左喷 */
       if(im){
-        const wW=560*SC, hH=wW*im.height/im.width;
-        /* ★ v942 用户指定：时长不变（0.86s），前 35% 蓄力原地聚集，后 65% 加速推出。
-           蓄力段：不位移、尺寸从 0.42 涨到 1.06 并轻微脉动，透明度渐显；
-           推出段：位移按二次曲线加速（p²），末段比原来更快。 */
-        /* ★ v945 两段式：0~52% 火焰原地浮现并蓄力（抖动越来越猛）；
-           52%~100% 猛推出去（三次方加速 + 尾焰拉长），做到「憋一下再炸开」的力量感。 */
-        const CH=0.75;   /* ★ v975 与预览对齐：蓄力 1.5s、推出 0.5s */
-        let _push=0, _sc=1, _a=1, _jitX=0, _jitY=0, _stretch=1;
-        if(k < CH){
-          const q=k/CH;
-          _push=0;
-          /* 蓄力：先小后大快速胀起，末段高频抖动（蓄势） */
-          _sc=0.30+0.78*Math.pow(q,0.55);
-          _a=Math.min(1,q*3.2);
-          const amp=(q>0.45? (q-0.45)/0.55 : 0)*5.5;
-          _jitX=Math.sin(k*90)*amp*SC;
-          _jitY=Math.cos(k*77)*amp*0.6*SC;
-        }else{
-          const p=(k-CH)/(1-CH);
-          const e=Math.pow(p,1.8);       /* ★ v975 与预览一致：加速（越飞越快） */
-          _push=380*e;
-          _sc=1;                          /* ★ v947 用户澄清：去掉「胀大」，出膛不再放大 */
-          _stretch=1;                     /* 拉伸也去掉 */
-          _a=1;
+        const hs=(n)=>{ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+        const charge=Math.min(1,t/CH);
+        const push=Math.max(0,(t-CH)/(1-CH));
+        const pe=Math.pow(push,1.7);                   /* 越喷越快 */
+        /* ① 暗场：凝火时压暗，喷出瞬间最深，随后亮回 */
+        let dim=0;
+        if(t<CH){ dim=0.72*Math.min(1,t/0.22); }
+        else { dim=0.72*Math.max(0.42,1-push*0.50); }   /* ★ v994e 暗场压到喷出结束，正好接 fugaBoom 黑场 */
+        if(dim>0.002){
+          ctx.save();
+          ctx.fillStyle='rgba(6,3,10,'+dim.toFixed(3)+')';
+          ctx.fillRect(0,0,W,H);
+          ctx.restore();
         }
-        /* ★ v975 暗场：与「赫」同款 0.3x —— 蓄力 25% 起压，射出瞬间最深，命中后亮回 */
-        try{
-          let _dim=0;
-          if(k < CH){
-            const _dq=Math.min(1,k/0.25);
-            _dim=0.70*_dq;
-          }else{
-            const _bt=(k-CH)/(1-CH);
-            _dim=0.70*Math.max(0,1-_bt*1.8);
-          }
-          if(_dim>0.001){
+        /* ② 凝火（0~1.5s）：掌前火核 + 螺旋火舌 + 向心火星，末段高频抖动 */
+        if(t<CH){
+          const q=charge;
+          const amp=(q>0.40?((q-0.40)/0.60):0)*5.5*s;
+          const jx=Math.sin(f.t*90)*amp, jy=Math.cos(f.t*77)*amp*0.6;
+          const ox=f.x+jx, oy=f.y+jy;
+          const R=(34+86*Math.pow(q,0.6))*s*(1+0.05*Math.sin(f.t*31));
+          ctx.save();
+          ctx.globalCompositeOperation='lighter';
+          /* 火核：白芯 → 黄 → 橙 → 暗红 */
+          const cg=ctx.createRadialGradient(ox,oy,0,ox,oy,R);
+          cg.addColorStop(0,'rgba(255,253,244,'+(0.55+0.45*q).toFixed(3)+')');
+          cg.addColorStop(0.22,'rgba(255,224,130,'+(0.45+0.45*q).toFixed(3)+')');
+          cg.addColorStop(0.55,'rgba(255,138,28,'+(0.30+0.40*q).toFixed(3)+')');
+          cg.addColorStop(1,'rgba(190,26,0,0)');
+          ctx.fillStyle=cg;
+          ctx.beginPath(); ctx.arc(ox,oy,R,0,6.284); ctx.fill();
+          /* 螺旋火舌：素材绕火核旋转收拢，越转越快 */
+          const NT=9;
+          for(let i=0;i<NT;i++){
+            const a=(i/NT)*6.284 + q*q*7.5 + hs(i*3.1)*0.5;
+            const rr=R*(1.55-0.70*q)*(0.75+0.5*hs(i*5.3+2));
+            const fw=R*(0.95+0.55*hs(i*2.7+5)), fh=fw*0.62;
             ctx.save();
-            ctx.fillStyle='rgba(4,2,8,'+_dim.toFixed(3)+')';
+            ctx.globalAlpha=(0.30+0.62*q)*(0.55+0.45*Math.abs(Math.sin(i*2.9+q*9)));
+            ctx.translate(ox+Math.cos(a)*rr, oy+Math.sin(a)*rr*0.80);
+            ctx.rotate(a+1.5708+Math.sin(i*1.7+q*6)*0.35);   /* 火尖朝向火核 */
+            ctx.scale((i%2?-1:1),1);
+            ctx.drawImage(im,-fw/2,-fh/2,fw,fh);
+            ctx.restore();
+          }
+          /* 向心火星：自外圈收拢，带细尾 */
+          const NP=30;
+          for(let i=0;i<NP;i++){
+            const a=(i/NP)*6.284 + q*2.4 + hs(i*7.7)*0.6;
+            const base=(250+95*Math.sin(i*3.1))*s;
+            const rr=base*(1-q*0.78);
+            const px=ox+Math.cos(a)*rr, py=oy+Math.sin(a)*rr*0.78;
+            const sz=(1.8+1.6*hs(i*5.7))*s*(0.55+1.5*q);
+            ctx.globalAlpha=Math.min(1,q*2.2)*(0.30+0.70*Math.abs(Math.sin(i*4.1+q*8)));
+            const pg=ctx.createRadialGradient(px,py,0,px,py,sz*3);
+            pg.addColorStop(0,'rgba(255,246,220,.95)');
+            pg.addColorStop(0.42,'rgba(255,170,60,.62)');
+            pg.addColorStop(1,'rgba(255,80,0,0)');
+            ctx.fillStyle=pg;
+            ctx.beginPath(); ctx.arc(px,py,sz*3,0,6.284); ctx.fill();
+            ctx.strokeStyle='rgba(255,196,96,.50)';
+            ctx.lineWidth=sz*0.5;
+            ctx.beginPath();
+            ctx.moveTo(px,py);
+            ctx.lineTo(px+Math.cos(a)*sz*4.5, py+Math.sin(a)*sz*4.5*0.78);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        /* ③ 喷出（1.5~2.0s）：火流自掌前推向对手，白热芯 + 拖尾火舌 + 火星 */
+        else if(push>0){
+          const reach=W*0.54;                          /* 火流总长：到对手身上就停，不横贯全屏 */
+          const hx=f.x+dir*reach*pe, hy=f.y-18*s*pe;   /* 火头位置 */
+          const bw=Math.min(reach*pe, W*0.54);
+          ctx.save();
+          ctx.globalCompositeOperation='lighter';
+          /* 喷出瞬间闪黑（力量感） */
+          const sk=push/0.12;
+          if(sk>0 && sk<1){
+            ctx.save();
+            ctx.globalCompositeOperation='source-over';
+            ctx.fillStyle='rgba(6,2,10,'+(0.70*Math.sin(sk*Math.PI)).toFixed(3)+')';
             ctx.fillRect(0,0,W,H);
             ctx.restore();
           }
-        }catch(e){}
-        /* ★ v975 与预览对齐：
-           ① 蓄力光带 —— 八条来自不同方向的弧带向中心收拢
-           ② 蓄力粒子 —— 34 颗碎火向心聚拢并拖细尾 */
-        if(k < CH){
-          const _q=k/CH;
-          try{
+          /* 火流主体：素材沿喷射方向拉长，多层叠加（保持素材宽高比，别压成一条线） */
+          const NL=6;
+          for(let L=0;L<NL;L++){
+            const k=L/(NL-1);
+            const w=bw*(0.62+0.38*k);
+            const h=w*im.height/im.width*(1.05+0.75*(1-k));
+            const mx=f.x+dir*bw*0.5, my=(f.y+hy)*0.5+Math.sin(f.t*40+L*1.9)*7*s*(1-k);
+            ctx.save();
+            ctx.globalAlpha=(0.80+0.20*(1-k))*(1-0.10*push);
+            ctx.translate(mx,my);
+            ctx.rotate(dir>0?0:(Math.PI));            /* 火尖朝喷射方向 */
+            ctx.drawImage(im,-w/2,-h/2,w,h);
+            ctx.restore();
+          }
+          /* 白热芯：只在火流中段留一道细亮线，不能盖住火焰 */
+          const cx0=f.x+dir*bw*0.12, cx1=f.x+dir*bw*0.86;
+          const lg=ctx.createLinearGradient(cx0,f.y,cx1,hy);
+          lg.addColorStop(0,'rgba(255,250,230,0)');
+          lg.addColorStop(0.30,'rgba(255,250,230,'+(0.72*(1-push*0.5)).toFixed(3)+')');
+          lg.addColorStop(1,'rgba(255,206,100,0)');
+          ctx.strokeStyle=lg;
+          ctx.lineCap='round';
+          ctx.lineWidth=(9-4*push)*s;
+          ctx.beginPath(); ctx.moveTo(cx0,f.y); ctx.lineTo(cx1,hy); ctx.stroke();
+          /* 拖尾火舌：沿火流排开，各自呼吸 */
+          const TN=8;
+          const w0=Math.min(bw, W*0.42);              /* 拖尾基准宽 */
+          for(let i=1;i<=TN;i++){
+            const back=i/TN;
+            const tx=f.x+dir*bw*(1-back*0.90);
+            const seed=i*2.7+f.t*4;
+            const flip=(i%2===0)?-1:1;
+            const breath=0.82+0.18*Math.sin(seed*5.1);
+            const w2=w0*0.24*breath*(1.22-back*0.50), h2=w2*(im.height/im.width)*2.6;
+            ctx.save();
+            ctx.globalAlpha=Math.max(0,0.90*Math.pow(1-back,1.2));
+            ctx.translate(tx, f.y+Math.sin(seed*3.3)*8*s-h2*0.08);
+            ctx.rotate((dir>0?0.1745:Math.PI-0.1745)+Math.sin(seed*2.1)*0.12);
+            ctx.scale(flip,1);
+            ctx.drawImage(im,-w2/2,-h2*0.72,w2,h2);
+            ctx.restore();
+          }
+          /* 喷射火星：沿火流甩出 */
+          const SP=22;
+          for(let i=0;i<SP;i++){
+            const u=hs(i*3.3+1), side=(hs(i*7.9+4)-0.5);
+            const px=f.x+dir*bw*(0.10+0.95*u);
+            const py=f.y+side*bw*0.16*(0.3+u)+Math.sin(f.t*30+i)*4*s;
+            const sz=(1.6+2.4*hs(i*5.1+9))*s;
+            ctx.globalAlpha=(0.35+0.65*hs(i*2.3+7))*(1-push*0.4);
+            const pg=ctx.createRadialGradient(px,py,0,px,py,sz*3);
+            pg.addColorStop(0,'rgba(255,248,224,.95)');
+            pg.addColorStop(0.45,'rgba(255,176,64,.60)');
+            pg.addColorStop(1,'rgba(255,84,0,0)');
+            ctx.fillStyle=pg;
+            ctx.beginPath(); ctx.arc(px,py,sz*3,0,6.284); ctx.fill();
+          }
+          ctx.restore();
+        }
+        /* ④ 掌前火核（全程，火流喷出后仍留一小团余火） */
+        {
+          const q=Math.min(1,t/CH);
+          const R=(t<CH)?((34+86*Math.pow(q,0.6))*s):(120*s*(1-0.55*push));
+          const al=(t<CH)?(0.35+0.65*q):(1-0.75*push);
+          if(R>2 && al>0.02){
             ctx.save();
             ctx.globalCompositeOperation='lighter';
-            /* 光带 */
-            const NB=8;
-            for(let bi=0;bi<NB;bi++){
-              const ang=(bi/NB)*6.284 + Math.sin(bi*2.3)*0.22;
-              const rOut=(320+Math.sin(bi*5.1)*70)*SC*(1-_q*0.55);
-              const rIn =(120+Math.cos(bi*3.7)*40)*SC*(1-_q*0.72);
-              const a0=ang-0.16, a1=ang+0.16;
-              const x0=f.x+Math.cos(a0)*rOut, y0=f.y+Math.sin(a0)*rOut*0.72;
-              const x1=f.x+Math.cos(a1)*rOut, y1=f.y+Math.sin(a1)*rOut*0.72;
-              const x2=f.x+Math.cos(a1*0.9)*rIn, y2=f.y+Math.sin(a1*0.9)*rIn*0.72;
-              const x3=f.x+Math.cos(a0*0.9)*rIn, y3=f.y+Math.sin(a0*0.9)*rIn*0.72;
-              const gg=ctx.createLinearGradient(x0,y0,x3,y3);
-              gg.addColorStop(0,'rgba(255,120,20,0)');
-              gg.addColorStop(0.45,'rgba(255,170,60,'+(0.30+0.30*_q).toFixed(3)+')');
-              gg.addColorStop(1,'rgba(255,244,200,'+(0.55+0.35*_q).toFixed(3)+')');
-              ctx.globalAlpha=Math.min(1,_q*2.0);
-              ctx.fillStyle=gg;
-              ctx.beginPath();
-              ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.lineTo(x2,y2); ctx.lineTo(x3,y3);
-              ctx.closePath(); ctx.fill();
-              ctx.globalAlpha=Math.min(1,_q*2.0)*0.55;
-              ctx.strokeStyle='rgba(255,250,225,'+(0.5*_q).toFixed(3)+')';
-              ctx.lineWidth=2.2*SC;
-              ctx.beginPath();
-              ctx.moveTo((x0+x1)/2,(y0+y1)/2);
-              ctx.quadraticCurveTo(f.x,f.y,(x2+x3)/2,(y2+y3)/2);
-              ctx.stroke();
-            }
-            /* 粒子 */
-            const NP=34;
-            for(let pi=0;pi<NP;pi++){
-              const ang=(pi/NP)*6.284 + _q*1.8;
-              const jitter=Math.sin(pi*7.3+_q*11)*0.18+1;
-              const baseR=(270+Math.sin(pi*3.1)*95)*SC*jitter;
-              const rr=baseR*(1-_q*0.72);
-              const px=f.x+Math.cos(ang)*rr;
-              const py=f.y+Math.sin(ang)*rr*0.78;
-              const sz=(2.2+Math.sin(pi*5.7)*1.6)*SC*(0.6+_q*1.5);
-              ctx.globalAlpha=Math.min(1,_q*2.2)*(0.35+0.65*Math.abs(Math.sin(pi*4.1+_q*8)));
-              const pg=ctx.createRadialGradient(px,py,0,px,py,sz*3);
-              pg.addColorStop(0,'rgba(255,244,214,.95)');
-              pg.addColorStop(0.4,'rgba(255,168,64,.65)');
-              pg.addColorStop(1,'rgba(255,80,0,0)');
-              ctx.fillStyle=pg;
-              ctx.beginPath(); ctx.arc(px,py,sz*3,0,6.284); ctx.fill();
-              ctx.strokeStyle='rgba(255,190,90,'+(ctx.globalAlpha*0.5)+')';
-              ctx.lineWidth=sz*0.5;
-              ctx.beginPath();
-              ctx.moveTo(px,py);
-              ctx.lineTo(px+Math.cos(ang)*sz*4, py+Math.sin(ang)*sz*4*0.78);
-              ctx.stroke();
-            }
-            ctx.restore();
-          }catch(e){}
-        }
-        const cx=f.x - _push*SC + _jitX, cy=f.y + _jitY;
-        /* ★ v949 拖尾重做：改成「火舌」形态（与场地 drawFlames 同款窄高火苗），
-           各自翻转 + 独立呼吸 + 加色混合，沿推出方向排成一串，看得出尾巴。 */
-        if(k>=CH && _push>4){
-          try{
-            const _tn=8;
-            for(let ti=1;ti<=_tn;ti++){
-              const back=ti/_tn;
-              const tx=cx + _push*SC*(back*0.92);
-              const _seed=ti*2.7+k*4;
-              const _flip=(ti%2===0)?-1:1;
-              const _breath=0.82+0.18*Math.sin(_seed*5.1);
-              const _w=wW*0.155*_breath*(1.22-back*0.52);
-              const _h=_w*(im.height/im.width)*2.45;
-              ctx.save();
-              ctx.globalAlpha=Math.max(0,0.78*Math.pow(1-back,1.35));
-              ctx.translate(tx, cy + Math.sin(_seed*3.3)*7*SC - _h*0.10);
-              ctx.rotate(0.1745 + Math.sin(_seed*2.1)*0.11);
-              ctx.scale(_flip,1);
-              ctx.globalCompositeOperation='lighter';
-              ctx.drawImage(im, -_w/2, -_h*0.74, _w, _h);
-              ctx.restore();
-            }
-          }catch(e){}
-        }
-        /* ★ v975 推出瞬间闪黑（与预览一致） */
-        try{
-          const _shK=(k-CH)/0.10;
-          if(_shK>0 && _shK<1){
-            ctx.save();
-            ctx.fillStyle='rgba(6,2,10,'+(0.72*Math.sin(_shK*Math.PI)).toFixed(3)+')';
-            ctx.fillRect(0,0,W,H);
+            const cg=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,R);
+            cg.addColorStop(0,'rgba(255,253,244,'+(al).toFixed(3)+')');
+            cg.addColorStop(0.30,'rgba(255,220,120,'+(al*0.80).toFixed(3)+')');
+            cg.addColorStop(0.70,'rgba(255,120,20,'+(al*0.42).toFixed(3)+')');
+            cg.addColorStop(1,'rgba(180,20,0,0)');
+            ctx.fillStyle=cg;
+            ctx.beginPath(); ctx.arc(f.x,f.y,R,0,6.284); ctx.fill();
             ctx.restore();
           }
-        }catch(e){}
-        const aIn=1, aOut=1-Math.max(0,(k-0.62)/0.38);
-        ctx.save();
-        ctx.globalAlpha=Math.max(0,Math.min(aIn,aOut))*_a;
-        ctx.translate(cx,cy);
-        ctx.rotate(0.1745+Math.sin(k*Math.PI*2)*0.025);   /* v947 顺时针 10°（canvas 正值＝顺时针） */
-        if(_sc!==1 || _stretch!==1) ctx.scale(_sc*_stretch, _sc/Math.sqrt(_stretch));
-        ctx.drawImage(im,-wW/2,-hH/2,wW,hH);
-        /* 残影层：略小、滞后、低透明，增强喷射感 */
-        ctx.globalAlpha=Math.max(0,Math.min(aIn,aOut))*0.45;
-        ctx.translate(46*SC,3*SC);
-        ctx.scale(0.82,0.82);
-        ctx.drawImage(im,-wW/2,-hH/2,wW,hH);
-        ctx.restore();
+        }
       }
     }
     else if(f.type==='fugaBoom'){
-      /* v978 灶开命中爆炸：26 团绕圈 + 44 颗抛物溅射 + 白热核（移植自预览） */
-      const _bim=IMGS.fugaFlame;
-      if(_bim){
+      /* ★ v994e 「灶·开」命中段重做（参考 z1）：
+         ① 0.00~0.26  火焰缠上对手身体（螺旋火舌绕身盘旋上升）+ 红色碎屑
+         ② 0.26~0.44  黑场（整屏压到近黑，只留零星火星）
+         ③ 0.44~0.64  火焰自地面爆起、迅速铺满全屏（橙黄，中间留黑色空洞）
+         ④ 0.64~0.76  黄白爆闪
+         ⑤ 0.76~1.00  红色余烬 + 爆炸核，渐隐（★ v994f：闪电已删）
+         时长 1.35s 不变，伤害结算时点不变。 */
+      const s=SC, t=f.t/f.dur, im=IMGS.fugaFlame;
+      if(im){
         try{
-          const _ep=Math.min(1, f.t/f.dur);
-          const _ex=f.x, _ey=f.y;
-          const _R=(W*0.12+W*0.58*Math.pow(_ep,0.42))*SC*1.6;
-          ctx.save();
-          ctx.globalCompositeOperation='lighter';
-          for(let i=0;i<26;i++){
-            const a=(i/26)*6.284+_ep*0.6;
-            const rr=_R*(0.66+0.34*Math.sin(i*2.1+_ep*7));
-            const bx=_ex+Math.cos(a)*rr*0.88, by=_ey+Math.sin(a)*rr*0.56;
-            const sz=(1-_ep)*W*0.072*(0.7+0.5*Math.sin(i*3.3));
-            if(sz<=0.5) continue;
-            ctx.globalAlpha=Math.max(0,0.70*Math.pow(1-_ep,1.35));
+          if(f.seed===undefined) f.seed=Math.random()*60;   /* 每次爆炸形态不同 */
+          const hs=(n)=>{ const x=Math.sin((n+(f.seed||3))*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+          const ex=f.x, ey=f.y;
+          const T1=0.26, T2=0.44, T3=0.64, T4=0.76;
+          /* ① 缠身：螺旋火舌绕对手身体盘旋上升 */
+          if(t<T1){
+            const q=t/T1;
             ctx.save();
-            ctx.translate(bx,by);
-            ctx.rotate(a+0.1745);
-            ctx.scale((i%2?-1:1),1);
-            const fw=sz*0.40, fh=sz*2.0;
-            ctx.drawImage(_bim,-fw/2,-fh*0.62,fw,fh);
+            ctx.fillStyle='rgba(18,5,3,'+(0.46*q).toFixed(3)+')';
+            ctx.fillRect(0,0,W,H);
+            ctx.globalCompositeOperation='lighter';
+            const NS=16;
+            for(let i=0;i<NS;i++){
+              const u=i/(NS-1);
+              const a=u*6.284*1.9 + q*5.6;
+              const bodyH=(210+50*hs(i*3.1))*s;
+              const bodyW=(62+22*hs(i*5.3+2))*s;
+              const px=ex+Math.sin(a)*bodyW;
+              const py=ey+bodyH*0.52 - bodyH*u*(0.50+0.50*q);
+              const depth=0.5+0.5*Math.cos(a);           /* 1=在身前，0=绕到身后 */
+              const fw=(150+80*hs(i*2.7+5))*s*(0.60+0.40*depth)*(0.65+0.35*q);
+              const fh=fw*im.height/im.width*0.86;
+              ctx.save();
+              ctx.globalAlpha=(0.55+0.45*depth)*(0.55+0.45*q);
+              ctx.translate(px,py);
+              ctx.rotate(-1.5708+Math.sin(a)*0.34);      /* 火尖朝上 */
+              ctx.scale((i%2?-1:1),1);
+              ctx.drawImage(im,-fw/2,-fh/2,fw,fh);
+              ctx.restore();
+            }
+            /* 缠身火芯 */
+            const cg=ctx.createRadialGradient(ex,ey,0,ex,ey,170*s*(0.55+0.6*q));
+            cg.addColorStop(0,'rgba(255,252,240,'+(0.70*q+0.30).toFixed(3)+')');
+            cg.addColorStop(0.35,'rgba(255,200,96,'+(0.60*q+0.28).toFixed(3)+')');
+            cg.addColorStop(1,'rgba(210,50,0,0)');
+            ctx.fillStyle=cg;
+            ctx.beginPath(); ctx.arc(ex,ey,170*s*(0.55+0.6*q),0,6.284); ctx.fill();
+            /* 红色碎屑（参考图里的暗红飞溅） */
+            const ND=16;
+            for(let i=0;i<ND;i++){
+              const a=hs(i*4.3+1)*6.284, sp=(0.4+0.6*hs(i*6.1+3));
+              const d=(60+190*sp*q)*s;
+              const px=ex+Math.cos(a)*d, py=ey+Math.sin(a)*d*0.75-40*s*q;
+              const sz=(3+6*hs(i*2.9+7))*s;
+              ctx.globalAlpha=0.85*(1-q*0.35);
+              ctx.fillStyle=(i%3===0)?'rgba(150,14,8,.92)':'rgba(205,32,12,.90)';
+              ctx.beginPath();
+              ctx.moveTo(px+sz,py); ctx.lineTo(px,py+sz*0.45);
+              ctx.lineTo(px-sz,py); ctx.lineTo(px,py-sz*0.45);
+              ctx.closePath(); ctx.fill();
+            }
             ctx.restore();
           }
-          for(let si=0;si<44;si++){
-            const sa=(si/44)*6.284+Math.sin(si*1.7)*0.26;
-            const sp=0.44+0.56*((Math.sin(si*9.1)+1)/2);
-            const dist=_R*sp*1.05;
-            const sx=_ex+Math.cos(sa)*dist;
-            const sy=_ey+Math.sin(sa)*dist*0.55 - 180*SC*_ep + 420*SC*_ep*_ep;
-            const ssz=(1-_ep)*W*0.014*(0.55+0.85*((Math.sin(si*4.3)+1)/2));
-            if(ssz<=0.4) continue;
-            ctx.globalAlpha=Math.max(0,Math.pow(1-_ep,1.1)*0.92);
+          /* ② 黑场 */
+          if(t>=T1 && t<T3){
+            const q=(t-T1)/(T3-T1);
+            const dk=(t<T2)?Math.min(1,(t-T1)/0.06):Math.max(0,1-(t-T2)/(T3-T2)*0.55);
             ctx.save();
-            ctx.translate(sx,sy);
-            ctx.rotate(sa*0.6+_ep*3.4);
-            ctx.drawImage(_bim,-ssz*0.21,-ssz*1.3,ssz*0.42,ssz*2.1);
+            ctx.fillStyle='rgba(5,2,8,'+(0.93*dk).toFixed(3)+')';
+            ctx.fillRect(0,0,W,H);
+            ctx.restore();
+            /* 黑场里的零星火星 */
+            ctx.save();
+            ctx.globalCompositeOperation='lighter';
+            const NM=14;
+            for(let i=0;i<NM;i++){
+              const px=W*hs(i*3.7+11), py=H*(0.92-0.55*hs(i*5.9+17)*q);
+              const sz=(1.4+2.2*hs(i*2.3+5))*s;
+              ctx.globalAlpha=(0.35+0.65*hs(i*8.1+9))*Math.min(1,q*3);
+              const pg=ctx.createRadialGradient(px,py,0,px,py,sz*3);
+              pg.addColorStop(0,'rgba(255,236,190,.90)');
+              pg.addColorStop(0.5,'rgba(255,150,40,.50)');
+              pg.addColorStop(1,'rgba(255,70,0,0)');
+              ctx.fillStyle=pg;
+              ctx.beginPath(); ctx.arc(px,py,sz*3,0,6.284); ctx.fill();
+            }
             ctx.restore();
           }
-          ctx.globalAlpha=Math.max(0,0.85*Math.pow(1-_ep,2));
-          const cg=ctx.createRadialGradient(_ex,_ey,0,_ex,_ey,_R*0.72);
-          cg.addColorStop(0,'rgba(255,252,240,.98)');
-          cg.addColorStop(0.26,'rgba(255,196,90,.72)');
-          cg.addColorStop(0.62,'rgba(214,60,8,.30)');
-          cg.addColorStop(1,'rgba(180,20,0,0)');
-          ctx.fillStyle=cg;
-          ctx.beginPath(); ctx.arc(_ex,_ey,_R*0.72,0,6.284); ctx.fill();
-          ctx.restore();
+          /* ③ 火焰自地面爆起铺满全屏（中间留黑色空洞） */
+          if(t>=T2 && t<T4){
+            const q=(t-T2)/(T4-T2);
+            const e=Math.pow(q,0.55);
+            const R=(0.16+1.05*e)*Math.max(W,H)*0.66;
+            ctx.save();
+            /* 先压一层暗场，浅色底上火焰才饱和（否则 lighter 直接过曝） */
+            ctx.fillStyle='rgba(18,5,3,'+(0.62*Math.min(1,e*1.6)).toFixed(3)+')';
+            ctx.fillRect(0,0,W,H);
+            ctx.globalCompositeOperation='lighter';
+            /* 火墙：内圈留黑洞，外圈一路淡出到 0（不留硬边） */
+            const wg=ctx.createRadialGradient(ex,ey,R*0.20,ex,ey,R*1.25);
+            wg.addColorStop(0,'rgba(0,0,0,0)');
+            wg.addColorStop(0.22,'rgba(255,138,20,'+(0.60*e).toFixed(3)+')');
+            wg.addColorStop(0.50,'rgba(255,208,84,'+(0.72*e).toFixed(3)+')');
+            wg.addColorStop(0.72,'rgba(255,240,176,'+(0.55*e).toFixed(3)+')');
+            wg.addColorStop(1,'rgba(255,160,30,0)');
+            ctx.fillStyle=wg;
+            ctx.fillRect(0,0,W,H);
+            /* 火舌团：素材按随机角度铺满，火尖朝外，大小不一 ⇒ 不规则火焰而不是放射条纹 */
+            const NR=30;
+            for(let i=0;i<NR;i++){
+              const a=(i/NR)*6.284 + hs(i*3.3+2)*0.30 + q*0.5;
+              const rr=R*(0.30+0.72*hs(i*5.1+4));
+              const fw=R*(0.46+0.34*hs(i*2.3+8));
+              const fh=fw*im.height/im.width*0.95;
+              ctx.save();
+              ctx.globalAlpha=(0.42+0.50*hs(i*7.7+6))*Math.min(1,e*1.5);
+              ctx.translate(ex+Math.cos(a)*rr, ey+Math.sin(a)*rr*0.82);
+              ctx.rotate(a+ (hs(i*9.1+3)-0.5)*0.9);
+              ctx.scale((i%2?-1:1),1);
+              ctx.drawImage(im,-fw*0.34,-fh/2,fw,fh);
+              ctx.restore();
+            }
+            ctx.restore();
+          }
+          /* ④ 黄白爆闪 */
+          if(t>=T3 && t<T4+0.05){
+            const q=Math.max(0,Math.min(1,(t-T3)/(T4+0.05-T3)));
+            const a=Math.sin(q*Math.PI);
+            ctx.save();
+            ctx.globalCompositeOperation='lighter';
+            const fg=ctx.createRadialGradient(ex,ey,0,ex,ey,Math.max(W,H)*0.85);
+            fg.addColorStop(0,'rgba(255,255,240,'+(0.72*a).toFixed(3)+')');
+            fg.addColorStop(0.30,'rgba(255,238,130,'+(0.58*a).toFixed(3)+')');
+            fg.addColorStop(0.70,'rgba(255,184,40,'+(0.40*a).toFixed(3)+')');
+            fg.addColorStop(1,'rgba(255,120,0,0)');
+            ctx.fillStyle=fg;
+            ctx.fillRect(0,0,W,H);
+            ctx.restore();
+          }
+          /* ⑤ 红色余烬 + 爆炸核 */
+          if(t>=T4){
+            const q=(t-T4)/(1-T4);
+            const fade=1-Math.pow(q,1.5);
+            /* ★ v994e 关键：游戏是浅色漫画底，lighter 叠橙白会直接过曝成白。
+               参考视频这一段是暗红底 ⇒ 先压一层暗红场，再正常混合画余烬。
+               ★ v994f 用户指定：闪电（放射折线）整段删除。 */
+            ctx.save();
+            ctx.fillStyle='rgba(22,5,3,'+(0.82*fade).toFixed(3)+')';
+            ctx.fillRect(0,0,W,H);
+            ctx.globalCompositeOperation='lighter';
+            /* 暗红余烬底 */
+            const bg=ctx.createRadialGradient(ex,ey,0,ex,ey,Math.max(W,H)*0.70);
+            bg.addColorStop(0,'rgba(255,214,110,'+(0.55*fade).toFixed(3)+')');
+            bg.addColorStop(0.24,'rgba(255,130,30,'+(0.45*fade).toFixed(3)+')');
+            bg.addColorStop(0.60,'rgba(170,20,6,'+(0.38*fade).toFixed(3)+')');
+            bg.addColorStop(1,'rgba(90,6,0,0)');
+            ctx.fillStyle=bg;
+            ctx.fillRect(0,0,W,H);
+            /* 爆炸核：白黄亮核 */
+            const cg=ctx.createRadialGradient(ex,ey,0,ex,ey,(60+90*q)*s);
+            cg.addColorStop(0,'rgba(255,255,250,'+(0.98*fade).toFixed(3)+')');
+            cg.addColorStop(0.40,'rgba(255,236,140,'+(0.80*fade).toFixed(3)+')');
+            cg.addColorStop(1,'rgba(255,120,10,0)');
+            ctx.globalAlpha=1;
+            ctx.fillStyle=cg;
+            ctx.beginPath(); ctx.arc(ex,ey,(60+90*q)*s,0,6.284); ctx.fill();
+            /* 红色余烬碎屑：向上飘散 */
+            const NE=34;
+            for(let i=0;i<NE;i++){
+              const a=hs(i*3.9+2)*6.284, sp=(0.35+0.65*hs(i*6.3+5));
+              const d=(50+260*sp*(0.4+0.6*q))*s;
+              const px=ex+Math.cos(a)*d, py=ey+Math.sin(a)*d*0.70-70*s*q;
+              const sz=(2.4+5.5*hs(i*2.1+9))*s*(1-q*0.4);
+              ctx.globalAlpha=(0.40+0.60*hs(i*8.3+4))*fade;
+              ctx.fillStyle=(i%3===0)?'rgba(255,190,70,.92)':'rgba(214,34,10,.90)';
+              ctx.beginPath();
+              ctx.moveTo(px+sz,py); ctx.lineTo(px,py+sz*0.45);
+              ctx.lineTo(px-sz,py); ctx.lineTo(px,py-sz*0.45);
+              ctx.closePath(); ctx.fill();
+            }
+            ctx.restore();
+          }
         }catch(e){}
       }
     }
@@ -26360,8 +26590,8 @@ const _bfUp=-13*SC; try{ ctx.translate(0,_bfUp); }catch(e){}   /* ★ v326 裂�
       /* ★ v439 用户指定：闪电起点上移到「手」。
          旧值 yy=GY-140*s 落在腰胯（H800 实测 y422），而抬起的手心实测在 y270。
          改以立绘实测比例定位：y=GY-kashHeight()*0.707（手心高度）、x=GX()+kashW()*0.27（手心中央），
-         各尺寸自动等比。宿傩「神武解：电击」走 rev 分支，维持原值不动。 */
-      /* ★ v440 用户指定：宿傩「神武解：电击」的闪电同样从手臂／指尖射出（原本落在腰胯）。
+         各尺寸自动等比。宿傩「神武解：雷击」走 rev 分支，维持原值不动。 */
+      /* ★ v440 用户指定：宿傩「神武解：雷击」的闪电同样从手臂／指尖射出（原本落在腰胯）。
          以宿傩立绘实测高度定位：yy=GY-sukHeight()*0.70，x0=宿傩立绘左缘内缩 18% 宽。 */
       const _sukH=(typeof sukHeight==='function')?sukHeight():H*0.62;
       const _sukW=(typeof sukW==='function')?sukW():W*0.30;
@@ -28218,7 +28448,7 @@ function resumeBattle(){
   say('sys','★ 已续战 —— 回到第 '+S.turnN+' 回合，继续！'+(typeof _cross!=='undefined'&&_cross?'（存档来自旧版本，部分状态已按当前版本重置）':''));
 }
 /* ★ v296 用户指定：宿傩已被没收／消除的技能列在右下角（黑框白字） */
-const SUK_LOST_NAMES={melee:'近身斩击',wave:'斩击波',flame:'灶·开',bolt:'神武解：电击',rct:'反转术式',dom:'伏魔御厨子',phys:'身体能力 −15%'};
+const SUK_LOST_NAMES={melee:'近身斩击',wave:'斩击波',flame:'灶·开',bolt:'神武解：雷击',rct:'反转术式',dom:'伏魔御厨子',phys:'身体能力 −15%'};
 function syncSukLost(){
   const box=document.getElementById('sukLost');
   if(!box) return;
@@ -28408,7 +28638,7 @@ function sukuShadowCast(){
   try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#7c3aed',false,false,undefined,undefined,0.78); }catch(e){}
   try{ fxText(SX()-20*SC,GY-200*SC,'遁入影子','#8b5cf6',true,0,{sz:0.85}); }catch(e){}
   say('suku','「十种影法术——影。」');
-  say('narr','旁白：宿傩的身影沉入脚下的影子——十种影法术的潜影。战场上只剩一滩墨黑。');
+  say('narr','旁白：宿傩沉入脚下的影子');
   say('sys','★ 影遁：宿傩沉入影子 —— 下一回合你的攻击会落空');
   syncHud();
 }
@@ -28420,7 +28650,7 @@ function sukuPlanMake(){
   else if(S.stage>=2) type = r<0.65?'melee':'wave';
   /* 执行时先 S.flameCd-- 再判 <=0 ⇒ 这里用 <=1 等價预测 */
   if(S.stage>=2 && (S.flameCd||0)<=1) type='flame';
-  if(!S.sukuNoShinbu && Math.random()<0.22) type='bolt';   /* ★ v995 用户指定：一阶段（附身）也能用神武解：电击 */
+  if(!S.sukuNoShinbu && Math.random()<0.22) type='bolt';   /* ★ v995 用户指定：一阶段（附身）也能用神武解：雷击 */
   if(!S.trueForm && (type==='melee'||type==='wave') && Math.random()<YUGYO_P) type='yugyo';
   /* ★ v652 影遁：一阶段常驻技能，与斩击／斩击波／玉犬同池随机（3 回合冷却、第 2 回合起） */
   if(!S.trueForm && (S.sukuShadowCd||0)<=0 && (S.turnN||1)>=2 && (type==='melee'||type==='wave'||type==='yugyo') && Math.random()<0.22) type='shadow';
@@ -30438,7 +30668,7 @@ function confiscateNext(){
   S.sukLost=S.sukLost||{};
   if(!S.sukuNoShinbu){
     S.sukuNoShinbu=true;
-    say('sys','★ 没收① 咒具「神武解」——宿傩本局再也无法使用「神武解：电击」。');
+    say('sys','★ 没收① 咒具「神武解」——宿傩本局再也无法使用「神武解：雷击」。');
     return;
   }
   if(!S.sukLost.melee && !S.sukLost.wave){
@@ -30535,7 +30765,7 @@ function okkoDomainClash(){
     S.misagoT=2;
     flash('fWhite'); shake();
     say('suku','「……伏魔御厨子——已经用尽了。」');
-    say('sys','★ 宿傩的「伏魔御厨子」本局已展开 '+sukuDomMax()+' 次——无法对拼，「真赝相爱」直接成立（剑林绞杀＋弥须葛笼）。'+((S.maha&&!S.mahaDead)?'（下一回合魔虚罗将从外侧击碎它）':'（魔虚罗已被击破——无人能击碎）'));
+    say('sys','★ 宿傩的「伏魔御厨子」本局已展开 '+sukuDomMax()+' 次——无法对拼，「真赝相爱」直接成立。');
     if(typeof okkoTrapWord==='function') okkoTrapWord();
     if(typeof fxMisago==='function') fxMisago();
     syncHud();
@@ -30559,7 +30789,7 @@ function okkoDomainClash(){
   S.suk.pose='cast'; S.suk.poseT=1.0;
   flash('fWhite'); shake(); SFX.hollow();
   say('suku','「领域展开——伏魔御厨子。」');
-  say('narr','旁白：另一股领域已经先一步咬进来。——两片领域在彼此碾压——谁的构造更精密，谁就能获胜。');
+  say('narr','旁白：领域彼此碾压——谁的构造更精密，谁就能获胜。');
   syncHud();
   setTimeout(()=>{
     if(S.phase!=='fight'||S.hero!=='okkotsu'){ S.domClash=null; return; }
@@ -30605,7 +30835,7 @@ function okkoDomainClash(){
         addFx({type:'sukuDomWord',dur:1.4});
         flash('fWhite'); shake();
         say('sys','★ 伏魔御厨子成立：领域内的必中斩击每回合对乙骨造成 10% 最大生命伤害。');
-        say('sys','★ 术式熔断——乙骨的术式被对拼冲垮：除「反转术式」「一技能」与「立束缚」外无法使用任何技能（束缚不是技能，熔断中仍可立束缚）！用「反转术式」治愈后恢复。');
+        say('sys','★ 术式熔断——乙骨无法使用术式：请用「反转术式」治愈后恢复。');
       }
       syncHud();
     },2050);   /* ★ v466 放慢 */
@@ -30878,7 +31108,7 @@ function makiAtk(){
       S.soulStack=0; S.soulWound=0;
       fxSoulDmg('归零');
       shake(); flash('fWhite');
-      say('sys','★ 灵魂损伤 3/3 引爆 —— 这一击把宿傩灵魂上最后的裂口全部撕开：层数清零。');
+      say('sys','★ 灵魂损伤 3/3 —— 重击：层数清零。');
     }
     if(W.k==='释魂刀'){
       S.soulWound=2;
@@ -30896,7 +31126,7 @@ function makiAtk(){
           say('sys','★ 灵魂交错的余波反噬 —— 真希接下来的技能体力损耗 +1 点（累计 +'+S.makiTax+'）。');
         }
         say('sys','★ 释魂刀切开灵魂 —— 灵魂损伤 '+S.soulStack+'/3：宿傩受到的伤害 +'+(2*S.soulStack)+'%、反转术式回复 −'+Math.round(34*S.soulStack)+'%'
-          +((S.soulStack>=3)?'；★ 已满 3 层 —— 宿傩下一回合灵魂错位、无法行动；再用任意一击打中他，层数就会归零。':'')+'。');
+          +((S.soulStack>=3)?'；★ 已满 3 层 —— 宿傩下一回合灵魂错位、无法行动；再受击则层数会归零。':'')+'。');
       }
     }else if(W.k==='游云'){
       say('sys','游云·三节棍 —— 杀伤 23 点'
@@ -30904,7 +31134,7 @@ function makiAtk(){
     }else{
       S.makiBrace=1;
       S.makiBraceT=S.turnN;   /* ★ v390 回合戳 */
-      say('sys','龙骨·架刀 —— 本回合受伤 −20%，这一击的全额伤害被刀身吸住，下次龙骨挥出时返还一半。');
+      say('sys','龙骨·招架 —— 本回合受伤 −20%，受击伤害被吸收，下次龙骨挥出时返还一半。');
     }
     S.noAdapt=false;
     /* ★ v389 原作向：咒具不再自动轮换 —— 由玩家点 1 技右上角的切换角标自选 */
@@ -30991,11 +31221,11 @@ function makiUlt(){
     /* ★ v540 用户指定：无声突袭命中后**无条件**清零灵魂损伤 ——
        原实现只有 3 层才清零，玩家可长期卡在 2 层反复吃要害加成。 */
     if(_ss>0){ S.soulStack=0; S.soulWound=0; fxSoulDmg('归零');
-      say('sys','★ 无声突袭用掉了灵魂上的裂口 —— 灵魂损伤 '+_ss+'/3 层清零，需要重新用释魂刀叠层。'); }
+      say('sys','★ 突袭重击—— 灵魂损伤 '+_ss+'/3 层清零。'); }
     say('sys', _crit
       ? '★ 灵魂损伤·要害 —— 3 层裂口被一刀贯穿，无声突袭 '+mulTxt(_critMul)+'（'+_d+' 点）！'
       : (_ss>=2
-          ? '★ 无声突袭 —— 灵魂损伤 '+_ss+' 层：裂口还没撕满，只有 +15% 的小加成（'+_d+' 点）。'
+          ? '★ 无声突袭 —— 灵魂损伤 '+_ss+' 层'
           : '★ 无声突袭 —— 首造灵魂级创伤：宿傩受创，且魔虚罗无法适应这一击。'));
     syncHud();
   },620);
@@ -31721,18 +31951,28 @@ function pwUI(){
 }
 /* ★ v993 用户指定：立绘／特效这些图片也在开场一起预热。
    原来图片队列要等「进难度页」才放行，第一次进战斗时容易卡一下。
-   这里在语音预热结束后分片跑（每 60ms 最多占 12ms 主线程），不跟开场影片抢。 */
-function imgPrewarmChunked(){
+   ★ v997 用户指定：改成**开场文字动画期间就开始加载**（与语音预热并行），
+   不再等语音预热收尾。队列改成动态消费（shift），后续新入队的图也会被接着拉。 */
+function imgPrewarmChunked(delay){
   try{
-    const q=window.__imgQ||[]; if(!q.length) return;
-    window.__imgQ=[];
-    let i=0;
+    if(window.__imgPreRun) return;      /* 已在跑 ⇒ 不叠加第二条流水线 */
+    window.__imgPreRun=1;
+    let idle=0;
     const step=function(){
+      const q=window.__imgQ||[];
+      if(!q.length){
+        /* 队列暂时空了：可能主脚本后面还有图要入队，等一小会儿；空转 40 拍（≈4.8s）即收工 */
+        if(window.__imgQDone || ++idle>40){ window.__imgPreRun=0; return; }
+        setTimeout(step,120); return;
+      }
+      idle=0;
       const t0=(typeof performance!=='undefined'?performance.now():Date.now());
-      while(i<q.length && ((typeof performance!=='undefined'?performance.now():Date.now())-t0)<12){ try{ q[i](); }catch(e){} i++; }
-      if(i<q.length) setTimeout(step,60);
+      while(q.length && ((typeof performance!=='undefined'?performance.now():Date.now())-t0)<12){
+        try{ (q.shift())(); }catch(e){}
+      }
+      setTimeout(step,60);
     };
-    setTimeout(step,320);
+    setTimeout(step, delay||60);
   }catch(e){}
 }
 function prewarmAllVoices(){
@@ -31813,6 +32053,8 @@ window.__pwAudit=function(){
 function bgmBoot(){
   /* ★ v985 开场文字动画期间预热全部语音（载入层的「咒」字一出现就开始） */
   try{ prewarmAllVoices(); }catch(e){}
+  /* ★ v997 用户指定：立绘与技能动画素材同步在开场文字动画里加载（不再等语音预热结束） */
+  try{ imgPrewarmChunked(40); }catch(e){}
   /* ★ v523 开场影片期间首页曲就是 gojo，用它的就绪判据；影片结束后才回到常态曲 */
   /* ★ V520b 全流程同一首 main 曲，就绪判定不再分 gojo / main */
   if(bgmReady() && !bgmMuted) startBGM(BGM_FADE);
@@ -36024,6 +36266,30 @@ html:not(.land):not(.rot) #rsNavDown.on,
 html:not(.land):not(.rot) #rsNavUp.on,
 html.land #rsNavDown.on, html.land #rsNavUp.on,
 html.rot #rsNavDown.on, html.rot #rsNavUp.on{ display:flex !important; }
+/* ============================================================
+   ★ v997 用户指定：① 适应／解析条改白色 ② 条内数字再小 1 号
+   连续填充模型（v580）下，i 就是填充层；这里把紫色渐变换成白色，
+   并补一圈墨色内描边 —— 否则白填充压在浅米底上分不出进度。
+   ============================================================ */
+.hud .bar.adapt{background:#cfc9bb !important;border-color:#111 !important;}
+.hud .bar.adapt > i{
+  /* 白色填充 + 极浅的斜向网点（半色调），否则纯白压在浅米底上完全看不出进度 */
+  background:
+    repeating-linear-gradient(135deg,rgba(0,0,0,.17) 0 2px,rgba(0,0,0,0) 2px 6px),
+    linear-gradient(180deg,#ffffff 0%,#fbfbfb 52%,#e8e8e8 100%) !important;
+  box-shadow:inset 0 0 0 calc(1px*var(--k)) rgba(0,0,0,.62);
+}
+/* 条变白之后，条内读数改「深墨小牌＋白字」（与血条读数同一套做法）：任何填充比例下都读得清 */
+#adaptBar b{font-size:calc(8px*var(--k)) !important;color:#fff !important;background:rgba(17,17,17,.88) !important;padding:0 calc(3px*var(--k));text-shadow:none !important;}
+/* ★ v997 用户指定：「适应 ADAPT」名牌改白底黑字（原紫底白字） */
+#adaptTag{background:#ffffff !important;color:#111111 !important;box-shadow:3px 3px 0 rgba(0,0,0,.35),inset 0 0 0 2px #111 !important;}
+#adaptTag small{color:#111111 !important;opacity:.75;}
+/* ★ v997 用户指定：电脑端（鼠标设备）顶部「音乐／暂停／读秒／跳过」被宿傩血条压住
+   —— 整条下移到血条行＋仪式条之下。实测旧位置 top 8、宿傩血条行占 1~19，重叠 11px。
+   只对桌面鼠标设备生效：触屏（APK / 手机）保持原布局。 */
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+  #turnBar{top:calc(62px*var(--k)) !important;}
+}
 </style>
 </body>
 </html>
