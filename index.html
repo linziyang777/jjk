@@ -5141,18 +5141,21 @@ const GOJO_WIN_IMG='assets/83de9f6b9d66.webp';
 IMG.higuSword='assets/9f5895af8237.webp';
 IMG.higuExecArt='assets/4f5e959379c4.webp';
 /* ★ v409 普通场景背景：1600×998 webp（AI 生成、裁切压淡） */
-IMG.bgCity='assets/9dececb2870b.webp';
+IMG.bgCity='assets/fedfff8d640d.webp';
 IMG.domWord='assets/59677451a1d8.webp';
 IMG.rikaAtk='assets/658f732ae8db.webp';   /* v738 里香攻击拳图 */   /* v734 领域展开字图 */
 /* ★ v721 街道破坏度四阶段背景：同一构图线稿，破坏逐级加重（Lv3/Lv4 共用最重那张） */
-IMG.bgCityL1='assets/bf30a3fafbf5.webp';   /* Lv1 轻度：碎窗、细裂缝、零星瓦砾 */
-IMG.bgCityL2='assets/03b3171d2df4.webp';   /* Lv2 中度：立面撕开、瓦砾堆、路面龟裂塌陷 */
-IMG.bgCityL3='assets/a44187ac2274.webp';   /* Lv3+ 重度：建筑成骨架、街道堆满瓦砾、巨坑断裂 */
+IMG.bgCityL1='assets/90012a538c9a.webp';   /* Lv1 轻度：碎窗、细裂缝、零星瓦砾 */
+IMG.bgCityL2='assets/a5497cf5d54b.webp';   /* Lv2 中度：立面撕开、瓦砾堆、路面龟裂塌陷 */
+IMG.bgCityL3='assets/1479826697ad.webp';   /* Lv3+ 重度：建筑成骨架、街道堆满瓦砾、巨坑断裂 */
 IMG.impactInk='assets/c8612fd4d5dd.webp';   /* ★ v451 NANO AI 墨爆（白底转 alpha，已加粗） */   /* ★ v451 NANO AI 墨爆（白底转 alpha，已加粗） */   /* ★ v451 NANO AI 墨爆（白底转 alpha） */
 /* ★ v463 街道破碎 V3：瓦砾带贴图（NANO AI 生成，白底转 alpha） */
 IMG.streetRubble='assets/d16a9959ff36.webp';
 const SND_MAHA_HIT='assets/548b67e196c6.mp3';
-const SND_FUGA_NEW='assets/eb9440d35c50.mp3';   /* v975 用户制作的灶开音效（开.mp3） */
+const SND_FUGA_NEW='assets/7dd52db8461f.mp3';   /* ★ v999 用户指定：改用新的「开音效.mp3」（原 v975kai 停用） */
+/* ★ v999 用户提供的「解」「捌」新音效：宿傩／乙骨／虎杖统一使用 */
+const SND_JIE_NEW='assets/ecdd0e70e7b1.mp3';
+const SND_HATSU_NEW='assets/78f4256ea238.mp3';
 /* v980 用户提供的乙骨四个音频 */
 const SND_YUTA_ATK1='assets/7de1e2e73cdc.mp3';     /* 乙骨进攻1 1.23s → 太刀·咒斩 */
 const SND_YUTA_ATK2='assets/ecece26e47d5.mp3';     /* 乙骨进攻2 1.60s → 模仿术式 */
@@ -7756,7 +7759,7 @@ window.__ziTest=function(){ try{ S.muraStart=performance.now(); S.muraUnlimited=
 /* ★ v884 用户指定：用「解」字贴图替代原来的 fxManga 文字
    atSuku=true  ⇒ 宿傩侧（立绘左上角）
    atSuku=false ⇒ 自己侧（立绘右上角） */
-function fxKaiText(atSuku){
+function fxKaiText(atSuku, dur){
   try{
     if(!IMGS.kaiText) return;
     /* ★ v904 尺寸 0.4x、水平；★ v997 用户指定：改成按「立绘顶部」定位 ——
@@ -7780,7 +7783,7 @@ function fxKaiText(atSuku){
     }
     /* 兜底：任何分辨率都不许跑到画面上沿之外 */
     if(y<6*SC) y=6*SC;
-    addFx({type:'kaiText',dur:0.95,x:x,y:y,w:w,h:hh,rot:0});
+    addFx({type:'kaiText',dur:dur||0.95,x:x,y:y,w:w,h:hh,rot:0});   /* ★ v999 可传入时长，让字留到整段结束 */
   }catch(e){}
 }
 const INKBURST_SCALE=0.74;   /* ★ v525 用户指定：全局墨爆再缩到 74%（132→98 / 210→155 的量级） */
@@ -8173,7 +8176,7 @@ function fxBatsuNet(cx,cy,fromX,fromY){
   const x=(cx===undefined?(GX()+26*SC):cx), y=(cy===undefined?(GY-140*SC):cy);
   const fx0=(fromX===undefined?(SX()-52*SC):fromX), fy0=(fromY===undefined?(GY-176*SC):fromY);
   addFx({type:'batsuDash',dur:0.20,x0:fx0,y0:fy0,x1:x,y1:y,seed:rnd(0,60)});
-  addFx({type:'batsuGrid',dur:1.02,x:x,y:y,fromX:fx0,seed:rnd(0,60)});   /* ★ v996 时长 +0.5s（0.62→1.02），看得清 */
+  addFx({type:'batsuGrid',dur:1.2,x:x,y:y,fromX:fx0,seed:rnd(0,60)});   /* ★ v999 用户指定：斩击动画 1.02s → 1.2s */
   /* 撕裂般的打击感：血屑爆散 + 顿帧 + 震屏 + 红闪，全部压在命中那一瞬 */
   addFx({type:'shards',dur:0.46,x:x,y:y,rgb:'163,38,45',big:true});
   setTimeout(function(){
@@ -8181,20 +8184,19 @@ function fxBatsuNet(cx,cy,fromX,fromY){
     S.hitStop=Math.max(S.hitStop||0,0.075);
     try{ shake(); }catch(e){}
     try{ flash('fHit'); }catch(e){}
-    /* ★ v994c 十字斩音效（参考视频截取），压在命中那一瞬 */
-    try{ playBufSfx(SND_HACHI_GRID, 0.9); }catch(e){}
+    /* ★ v999 用户指定：旧的十字斩音效删掉，改由图案出现时播放新的「捌音效.mp3」 */
+    try{ playBufSfx(SND_HATSU_NEW, 0.72); }catch(e){}   /* 命中拍补一层低频，主音在起手 0ms */
   },230);   /* ★ v996 与拉长后的推进对齐 */
   S.speed=1.4;
 }
 function fxKaiScrape(mir){
   /* ★ v417 改用 kaiCut 的纸面裂口（同一套语言、实机验证可见） */
   if(kaiLiveN()>=1) return;   /* ★ v529 与 fxKaiCut 共用上限：最多一道、最多 3 条白刃 */
-  addFx({type:'kaiCut',dur:0.62,mir:!!mir,seed:rnd(0,60),ang:kaiRandAng(),ay:rnd(-26,26),nl:1+Math.floor(Math.random()*2),
-         ka:0.10+Math.random()*0.70, ka2:0.10+Math.random()*0.70, kl2:Math.random()});   /* ★ v536 双道独立偏角 */
+  addFx({type:'kaiCut',dur:1.00,mir:!!mir,seed:rnd(0,60),ang:kaiRandAng(),ay:rnd(-26,26),nl:1+Math.floor(Math.random()*2),
+         ka:0.10+Math.random()*0.70, ka2:0.10+Math.random()*0.70, kl2:Math.random()});   /* ★ v999 用户指定：斩击动画 0.62s → 1.0s */
   if(false) addFx({type:'kaiScrape',dur:0.46,mir:!!mir});   /* ★ v403 0.55→0.38 */   /* ★ v401 一道贯穿式开放长斩，取代整块墨痕抠图 */
-  /* ★ v994e 修复：解的新斩击音原先只挂在 fxKaiCut，而 fxKaiCut 全项目无人调用 ——
-     解的真实链路是 fireWave / fxYutaKai → fxKaiScrape，新音效在这条链路上从没响过。补到这里。 */
-  try{ playBufSfx(SND_KAI_SLASH, 0.9); }catch(e){}
+  /* ★ v999 用户指定：旧的「解」音效删掉，宿傩／乙骨／虎杖统一改用新提供的「解音效.mp3」 */
+  try{ playBufSfx(SND_JIE_NEW, 0.95); }catch(e){}
   S.speed=1.4;
 }
 /* ★ v134 「解」专属特效（用户指定「直接使用解特效参考图」—— 参考图未落盘，先以程序化漫画字复刻：
@@ -9450,7 +9452,7 @@ function fireFlame(){
      并配合 prepDomAudio 里的静音空跑预热，首帧就能出声（不再等解码）。 */
   /* ★ v975 用户指定：灶开改用「开.mp3」，动画 0 秒同步起播 */
   try{ playCineSfx(SND_FUGA_NEW, 0.95); }catch(e){}
-  try{ setTimeout(function(){ try{ window.playSoloVoice('sukuOpen', 0, 1.1, 0.92); }catch(e){} }, 1500); }catch(e){}   /* 人声延到射出（1.5s） */
+  try{ setTimeout(function(){ try{ window.playSoloVoice('sukuOpen', 0, 1.1, 0.92); }catch(e){} }, 2300); }catch(e){}   /* 人声延到射出（1.5s） */
   $('redAlert').classList.remove('on');
   $('warnMark').classList.remove('on');
   const blocked=((S.muLimit||0)>0)||(S.hero==='itadori'&&(S.itaSimpleDom||0)>0)||(S.hero==='maki'&&(S.makiStance||0)>0&&S.makiStanceT===S.turnN);   /* ★ v646 格挡机制已删：按实际防御技状态判定能否隔火 */
@@ -9458,16 +9460,16 @@ function fireFlame(){
   fxManga('灶·开',SX()+30*SC,GY-238*SC,true,'#e0561c');
   /* ★ v684 用户要求加快动画：火焰横扫 1.15s → 0.86s（约快 25%），推进更利落 */
   S.__fugaOn=performance.now();   /* v963 标记灶开起点，供召唤/进攻阻塞判定 */
-  addFx({type:'fuga',dur:2.0,x:SX()-140*SC,y:GY-104*SC});   /* ★ v945 用户指定：总时长加到 2 秒（含蓄力） */
+  addFx({type:'fuga',dur:2.6,x:SX()-140*SC,y:GY-104*SC});   /* ★ v999 用户指定：蓄力加长、推出加快，总时长 4s（主段 2.6 + 爆发 1.4） */
   /* ★ v994e 命中段重做：缠身 → 黑场 → 火焰爆起铺满 → 黄白爆闪 → 红色余烬（参考视频，v994f 已删闪电），动画结束(2s)时于玩家位置炸开 */
   setTimeout(function(){
     try{
       if(S.phase!=='fight') return;
-      addFx({type:'fugaBoom',dur:1.35,x:GX(),y:GY-130*SC});
+      addFx({type:'fugaBoom',dur:1.40,x:GX(),y:GY-130*SC});
     }catch(e){}
-  }, 2000);
+  }, 2600);
   /* 推出瞬间的震屏（1.05s 处 = 蓄力结束）：力量感 */
-  try{ setTimeout(function(){ try{ if(typeof shake==='function') shake(); }catch(_){} }, 1050); }catch(e){}
+  try{ setTimeout(function(){ try{ if(typeof shake==='function') shake(); }catch(_){} }, 2250); }catch(e){}
   SFX.slash(); SFX.warn(); flash('fWhite');
   say('suku','「灶·开。」');
   setTimeout(()=>{
@@ -9475,7 +9477,7 @@ function fireFlame(){
     /* ★ v684 用户指定：灶·开造成伤害时同步播放尾鞭音效（WebAudio 独立通道，不影响语音/BGM） */
     try{ playTailwhip(0.92); }catch(e){}
     /* ★ v996 用户指定：二阶段「灶·开」场中显现爆焰图案 */
-    try{ if(S.trueForm) fxSukuArt('skFlame2', W*0.52, GY-H*0.34, H*0.70, 1.20); }catch(e){}
+    try{ if(S.trueForm) fxSukuArt('skFlame2', W*0.50, GY-sukHeight()*0.36, sukHeight()*0.70, 1.60); }catch(e){}   /* ★ v999 用户指定：尺寸＝立绘 0.7x、场中显现 */
     if(blocked){
       fxRing(GX(),GY-130*SC,'#22c1d6');
       fxText(GX(),GY-208*SC,'BLOCK!','#2b6cb0',true);
@@ -9504,7 +9506,7 @@ function fireFlame(){
       syncHud(); heroDown(); return;
     }
     if(S.hero==='gojo'&&hp<30 && !S.healUsed) tryHeal();
-  },330);   /* ★ v684 动画提速同步：结算 400ms → 330ms，与 0.86s 的火焰横扫对齐 */
+  },2250);   /* ★ v999 与新的推出瞬间（2.25s）对齐 */
 }
 /* 场地燃烧：每回合结束扣血 */
 function burnTick(){
@@ -13915,27 +13917,29 @@ function fxSukuMelee(){
      （fxJieInk）、横贯裂口（fxKaiCut）与 160ms 那道第二刀全部移除，不再出现黑白斩痕。
      其它调用点（乙骨模仿术式、领域内的解）仍保留原效果，不受影响。 */
   S.hitStop=Math.max(S.hitStop,0.06);
+  /* ★ v999 用户指定：捌的图案先出 0.3s，音效从图案出现就开播 */
+  try{ playBufSfx(SND_HATSU_NEW, 0.95); }catch(e){}
   /* 第一拍（+50ms）：捌 —— 赤红爆闪（大字 + 开放碎片，不再用规则圆环／圆形命中星） */
   /* ★ v524 捌 改为三段式：聚（掌前收束赤丝）→ 射（赤线贯穿）→ 炸（26 道赤斩）→ 余（焦痕回缩） */
   setTimeout(()=>{
     if(S.phase!=='fight') return;
     /* ★ v996 用户指定：一阶段「捌」出「解」的文字图案；二阶段改出场中近身特写图案，不再出字 */
-    if(S.trueForm){ fxSukuArt('skBatsu2', W*0.54, GY-H*0.30, H*0.60, 1.15); }
-    else { fxKaiText(true); }
+    if(S.trueForm){ fxSukuArt('skBatsu2', W*0.50, GY-sukHeight()*0.36, sukHeight()*0.70, 1.60); }   /* ★ v999 用户指定：尺寸＝立绘 0.7x、场中显现、持续到整段结束 */
+    else { fxKaiText(true, 1.6); }   /* ★ v999 一阶段的「解」字也留到斩击结束再渐隐 */
     /* ★ v994e 用户指定：旧的「穿血」音效删掉，捌只保留新加的十字斩音（fxBatsuNet 内 +148ms）。 */
     addFx({type:'batsuCharge',dur:0.28,   /* ★ v996 时长 +0.5s：起手拉长 */x:GX()+26*SC,y:GY-140*SC,seed:rnd(1,40)});
     /* ★ v996 用户指定：释放时整体画面亮度降 30% */
     try{ addFx({type:'dimDark',dur:1.05,a:0.30}); }catch(e){}
-  },60);
+  },0);
   setTimeout(()=>{
     if(S.phase!=='fight') return;
     fxBatsuNet(GX()+26*SC, GY-140*SC);   /* ★ v411 捌：改为从宿傩射向对手，命中才在他身上炸网 */
     shake(true);
-  },270);   /* ★ v996 与拉长后的起手对齐（原 190） */
+  },300);   /* ★ v999 图案 0.3s 前置后再起斩击 */
   setTimeout(()=>{
     if(S.phase!=='fight') return;
     addFx({type:'batsuScar',dur:0.72,   /* ★ v676 略减慢「捌」 */x:GX()+26*SC,y:GY-140*SC,seed:rnd(1,40)});
-  },560);   /* ★ v676 与放慢后的节拍对齐 */
+  },590);   /* ★ v999 与后移的起手保持相同间隔 */
   /* ★ v527：原第三拍第二道「解」（fxJieInk + fxKaiScrape）已移除；
      打击反馈由 190ms 捌爆发自带 shake(true) 承担。 */
 }
@@ -14418,7 +14422,7 @@ const COPY_DEF={
         if(S.phase!=='fight') return;
         hitSukuna(rnd(14,18),true,'hollow',false,false,'rika_copy_kai');   /* ★ v871 统一改点数 */
         say('sys','「解」——没有形体的斩击，沿着空间的缝切开了宿傩。');
-      },940);   /* ★ v605 等漫画立绘与文字图案一起消失后才起球面切割 */}},
+      },1740);   /* ★ v999 前置图案 0.8s + 斩击后 0.38s */}},
   /* 宿傩「捌」：贴身连斩（动画与宿傩版互为镜像） */
   hatsu:{nm:'捌', sub:'17~21 ．贴身连斩', exec:function(){
       fxYutaHatsu();
@@ -14426,7 +14430,7 @@ const COPY_DEF={
         if(S.phase!=='fight') return;
         hitSukuna(rnd(17,21),true,'hollow',false,false,'rika_copy_hatsu');   /* ★ v871 统一改点数 */
         say('sys','「捌」——贴身的一刀，依对方的咒力量调整强度。');
-      },940);   /* ★ v605 等漫画立绘与文字图案一起消失后才起球面切割 */}},
+      },530);   /* ★ v999 图案 0.3s + 网格命中拍 0.23s */}},
   /* 邪去侮天梯：动画同领域里的天降光柱；命中后没收宿傩一个常规技能（只此一次） */
   tenrai:{nm:'邪去侮天梯', sub:'10~15．消除术式', exec:function(){
       tenraiShow();
@@ -14631,11 +14635,15 @@ function fxYutaKai(){
      而不是主立绘换形。主立绘不动，另外叠一张拔刀大图。 */
   try{ const _oc=document.getElementById('okkoCutIn'), _oi=document.getElementById('okkoCutImg');
     if(_oc&&_oi){ if(!_oi.getAttribute('src')) _oi.src=IMG.okkoCut; _oc.classList.remove('on'); void _oc.offsetWidth; _oc.classList.add('on');
-      setTimeout(function(){ try{ _oc.classList.remove('on'); }catch(e){} }, 800); } }catch(e){}
+      setTimeout(function(){ try{ _oc.classList.remove('on'); }catch(e){} }, 2000); } }catch(e){}
   fxJieInk(GX()+gojoW()*0.92,GY-gojoHeight()*0.86,1);   /* ★ v869 用户指定：改到乙骨右上角 */
-  fxKaiScrape(true);
-  S.hitStop=Math.max(S.hitStop,0.06);
-  SFX.slash(); try{ SFX.die(); }catch(e){} flash('fWhite'); shake();   /* ★ v869 音效对齐宿儎的「解」 */
+  /* ★ v999 用户指定：先出图案 0.8s，再起斩击（1.0s），图案留到整段结束 */
+  setTimeout(function(){
+    if(S.phase!=='fight') return;
+    fxKaiScrape(true);
+    S.hitStop=Math.max(S.hitStop,0.06);
+    SFX.slash(); try{ SFX.die(); }catch(e){} flash('fWhite'); shake();
+  }, 800);   /* ★ v869 音效对齐宿儎的「解」 */
 }
 /* ★ v295 乙骨版「捌」：与宿傩版互为镜像（赤红斩线自左掠向右） */
 function fxYutaHatsu(){
@@ -14644,12 +14652,19 @@ function fxYutaHatsu(){
      而不是主立绘换形。主立绘不动，另外叠一张拔刀大图。 */
   try{ const _oc=document.getElementById('okkoCutIn'), _oi=document.getElementById('okkoCutImg');
     if(_oc&&_oi){ if(!_oi.getAttribute('src')) _oi.src=IMG.okkoCut; _oc.classList.remove('on'); void _oc.offsetWidth; _oc.classList.add('on');
-      setTimeout(function(){ try{ _oc.classList.remove('on'); }catch(e){} }, 800); } }catch(e){}
-  /* ★ v296 用户指定：「捌」是从对方身上瞬间生出多道赤红斩击（不是横扫过去） */
-  try{ SFX.slash(); }catch(e){}   /* ★ v994e 旧「穿血」音已删，乙骨版只留合成斩击音 */
-  fxRedSlash(SX(), GY-165*SC, false);
-  fxKaiText(false);   /* ★ v884 乙骨「捌」：原文字图案删掉，改「解」字贴图（自身右上角） */
-  shake();
+      setTimeout(function(){ try{ _oc.classList.remove('on'); }catch(e){} }, 2000); } }catch(e){}   /* ★ v999 图案留到整段结束，末尾由过渡渐隐 */
+  /* ★ v999 用户指定：乙骨「捌」改用宿傩「捌」的镜像 ——
+     图案先出 0.3s，随后十字网格自乙骨射向宿傩、1.2s 斩击；旧的赤线放射（fxRedSlash）不再使用。 */
+  try{ playBufSfx(SND_HATSU_NEW, 0.95); }catch(e){}
+  setTimeout(function(){
+    if(S.phase!=='fight') return;
+    fxBatsuNet(SX(), GY-140*SC, GX()+26*SC, GY-140*SC);   /* 起点＝乙骨，目标＝宿傩 ⇒ 镜像版 */
+    shake(true);
+  },300);
+  setTimeout(function(){
+    if(S.phase!=='fight') return;
+    addFx({type:'batsuScar',dur:0.72,x:SX(),y:GY-140*SC,seed:rnd(1,40)});
+  },590);
 }
 /* ★ v295 邪去侮天梯：同领域中的天降光柱与竖字 */
 function tenraiShow(){
@@ -14815,7 +14830,7 @@ function rikaRelease(){
        ① 动画 0ms 起播（450ms 空窗拿掉）；
        ② 语音与 addFx 在同一个 tick 起播，并 seek 过 0.15s 前导静音（DOM_LEAD.yutaRelease）；
        ③ yutaRelease 已在 prepDomAudio 做静音预热，点下去就能出声。 */
-  S.okkoRelT=3.25;   /* 立绘解放版覆盖 2.55s 纯爱砲动画到命中后复原 */
+  S.okkoRelT=3.60;   /* ★ v999 用户指定：解放立绘保持到动画结束（2.2s）再变回，多留 1.4s 余量 */
   try{
     const _lead=(typeof DOM_LEAD!=='undefined'&&DOM_LEAD.yutaRelease!=null)?DOM_LEAD.yutaRelease:0.15;
     /* ★ v991 用户指定：乙骨「咒力放出」这句必须听得到 —— 原来 0.9（再乘 SFX_TRIM=0.72）
@@ -14838,16 +14853,16 @@ function rikaRelease(){
   setTimeout(function(){ if(!S||S.phase!=='fight') return; S.heroShove=-12; try{ shake(); }catch(e){} }, 1000);
   setTimeout(function(){ if(!S||S.phase!=='fight') return; try{ shake(); }catch(e){} }, 1110);
   /* 立绘解放版 → 球体落在指尖（几何与旧版一致，只是不再延迟 450ms）
-     时序（以 addFx 为 0）：蓄力 0~1.00 / 贯穿 1.00~1.55 / 爆散 1.55~2.28 / 余烬 2.28~2.55 */
+     ★ v994v 时序（以 addFx 为 0）：蓄力 0~1.00 / 喷射 1.00~1.90 / 爆散 1.55~1.90（与喷射同时结束）/ 余烬 1.90~2.20 */
   if(S.phase==='fight'){
     const _rel=(S.okkoRelT>0&&IMGS.okkoRel)?IMGS.okkoRel:IMGS.okko;
-    const _hh=itaHeight(), _ww=_rel?_hh*_rel.width/_rel.height:_hh*0.955;
+    const _hh=itaHeight()*0.70, _ww=_rel?_hh*_rel.width/_rel.height:_hh*0.955;   /* ★ v999 立绘缩小 0.3x，球体几何同步 */
     const _p2=S.gojo.pose;
     const _lg=(_p2==='atk')?26*SC:(_p2==='cast')?14*SC:(_p2==='hurt')?-18*SC:(_p2==='guard')?-6*SC:0;
-    addFx({type:'loveCannon',dur:2.55,
+    addFx({type:'loveCannon',dur:2.20,
       x0:GX()+_lg-_ww/2+0.85*_ww,        /* 手指（素材比例 0.85, 0.43） */
       x1:SX()-12*SC,                     /* 宿傩身前命中点 */
-      y:GY-_hh+0.43*_hh});
+      y:GY-_hh+0.43*_hh-26*SC});         /* ★ v999 用户指定：蓄力球抬到指尖上方，留一点空隙（原 −10px） */
   }
   setTimeout(function(){
     if(S.phase!=='fight') return;
@@ -15075,13 +15090,13 @@ function summonCine(who,onEnd){
     /* ★ v963 用户报「茈放到一半宿傩就插召唤」：茈/鹿紫幻兽这类长演出期间，召唤一律不许插队 */
     || (S.__ziOn && (performance.now()-S.__ziOn) < 6800)
     || (S.__kashArcOn && (performance.now()-S.__kashArcOn) < 4200)
-    || (S.__fugaOn && (performance.now()-S.__fugaOn) < 2200);
+    || (S.__fugaOn && (performance.now()-S.__fugaOn) < 4000);
   /* ★ v675 入队太久（>3.2s）就强播：横幅／引导／小特效再怎么叠，也不能把召唤演出彻底饿死 */
   try{
     S.__cineQAt=S.__cineQAt||{};
     if(!S.__cineQAt[who]) S.__cineQAt[who]=performance.now();
     /* ★ v963 长演出期间不启用强播兜底，否则 3.2s 一到就会硬插进来 */
-    const _longShow=(S.__ziOn && (performance.now()-S.__ziOn)<6800)||(S.__kashArcOn && (performance.now()-S.__kashArcOn)<4200)||(S.__fugaOn && (performance.now()-S.__fugaOn)<2200);
+    const _longShow=(S.__ziOn && (performance.now()-S.__ziOn)<6800)||(S.__kashArcOn && (performance.now()-S.__kashArcOn)<4200)||(S.__fugaOn && (performance.now()-S.__fugaOn)<4000);
     if(_busy && !S.__cineForce && !_longShow && (performance.now()-S.__cineQAt[who])>3200) S.__cineForce=1;
   }catch(e){}
   if(_busy && !S.__cineForce){
@@ -15222,16 +15237,19 @@ function fireWave(){
   /* ★ v459 用户指定：每次「解」只有 30% 机率喊语音，连续出解不再每下都喊 */
   try{ if(window.__kaiVoiceOnce(0.92)){} }catch(e){}
   /* ★ v86 宿傩「解」：无形斩击波 —— 命中瞬间让被斩的空间「错位」再弹回，做出看不见的斩击该有的顿挫 */
-  /* ★ v996 用户指定：一阶段「解」改为场中显现虎杖结印图，不再出「解」的文字图案
-     ★ v997 用户指定：整体尺寸再缩到 0.7 倍、位置右移到 W*0.52（更靠近场中） */
-  if(!S.trueForm) fxSukuArt('skJi1', W*0.52, GY-H*0.30, H*0.62*0.7, 1.15);
-  else { fxJieInk(SX()-104*SC,GY-244*SC); fxSukuArt('skJi2', SX()-40*SC, GY-H*0.30, H*0.50, 1.15); }   /* 二阶段「解」：解字 + 腾空图案 */
+  /* ★ v999 用户指定：先出图案（0.8s），再起斩击（1.0s）；图案持续到整段结束再渐隐。
+     一阶段＝场中虎杖结印图；二阶段＝「解」墨字＋腾空图案。 */
+  const _LEAD=800, _ART=2.0;
+  if(!S.trueForm) fxSukuArt('skJi1', W*0.52, GY-H*0.30, H*0.62*0.7, _ART);
+  else { fxJieInk(SX()-104*SC,GY-244*SC); fxSukuArt('skJi2', SX()-40*SC, GY-H*0.30, H*0.50, _ART); }   /* 二阶段「解」：解字 + 腾空图案 */
   /* ★ v443 用户指定：删掉「自右刮到左」的巨型月牙斩击波（type:'wave'） */
-  fxKaiScrape();   /* ★ v181 解＝墨痕右→左刮（替换白芒排线，用户指定） */
-  /* ★ v994e 用户指定：旧的「穿血」音效删掉，解只保留新加的斩击音（fxKaiScrape 内）。 */
-  SFX.slash(); shake(); flash('fWhite');
-  $('redAlert').classList.remove('on','perfect');
-  $('warnMark').classList.remove('on','perfect');
+  setTimeout(()=>{
+    if(S.phase!=='fight') return;
+    fxKaiScrape();   /* ★ v181 解＝墨痕右→左刮（替换白芒排线，用户指定） */
+    SFX.slash(); shake(); flash('fWhite');
+    $('redAlert').classList.remove('on','perfect');
+    $('warnMark').classList.remove('on','perfect');
+  }, _LEAD);
   setTimeout(()=>{
     if(S.phase!=='fight') return;
     if(S.blockT>0||S.guardUp){
@@ -15260,7 +15278,7 @@ function fireWave(){
       }
     }
     syncHud();
-  },380);
+  },1180);   /* ★ v999 与前置 0.8s 图案对齐：斩击起于 800ms，命中仍在斩击后 380ms */
    
 }
 
@@ -18633,7 +18651,7 @@ function nobaraLastStand(){
 function itaSoulCut(){
   if(S.acted||S.phase!=='fight') return;
   /* ★ v799 用户指定：虎杖「灵魂·解」用 68 虎杖 1 技能同款音效 */
-  try{ playSkillSfx(SFX_JIE_URI, 0.95); }catch(e){}
+  try{ playBufSfx(SND_JIE_NEW, 0.95); }catch(e){}   /* ★ v999 用户指定：虎杖的解统一用新的「解音效.mp3」 */
   /* ★ v626 灵魂·解：立绘右上角显示上传的「解」图案（替代原文字动画） */
   try{
     const _jt=document.getElementById('i68JieTxt');
@@ -19037,34 +19055,19 @@ function bgStatic(){
   /* ★ v721：图按街道破坏度取（bgCityFor），压白／渐隐参数四级完全一致，换图不跳动 */
   const _bc=bgCityFor(_lv);
   if(_bc && _bc.width){
-    const _k=Math.max(W/_bc.width,H/_bc.height);
+    const _k=Math.max(W/_bc.width,H/_bc.height)*1.2;   /* ★ v999 用户指定：以画面中心放大 1.2x（画面里看到的图案变少） */
     const _bw=_bc.width*_k, _bh=_bc.height*_k;
     g.globalAlpha=0.92;
     g.drawImage(_bc,(W-_bw)/2,(H-_bh)/2,_bw,_bh);
     g.globalAlpha=1;
-    /* 左右站位区压白：楼群细节不抢人物 */
-    const _lg=g.createLinearGradient(0,0,W*0.38,0);
-    _lg.addColorStop(0,'rgba(255,255,255,.26)'); _lg.addColorStop(1,'rgba(255,255,255,0)');
-    g.fillStyle=_lg; g.fillRect(0,0,W*0.38,H);
-    const _rg=g.createLinearGradient(W,0,W*0.62,0);
-    _rg.addColorStop(0,'rgba(255,255,255,.26)'); _rg.addColorStop(1,'rgba(255,255,255,0)');
-    g.fillStyle=_rg; g.fillRect(W*0.62,0,W*0.38,H);
-    /* 中央压白：招式大字与特效需要干净底 */
-    const _vg=g.createRadialGradient(W*0.5,H*0.52,H*0.05,W*0.5,H*0.52,H*0.56);
-    _vg.addColorStop(0,'rgba(255,255,255,.30)');
-    _vg.addColorStop(1,'rgba(255,255,255,0)');
-    g.fillStyle=_vg; g.fillRect(0,0,W,H);
+    /* ★ v999 用户指定：背景素材本身已压暗（墨蓝线稿），游戏层不再叠加任何压光/压暗，
+       直接按素材原色显示。 */
+
   }
     /* ★ v659 用户指定：去掉背景里的「呪術」大字水印（含墨点／垂流） —— 背景只留街景线稿 */
   /* ★ v659 用户指定：去掉远景/前景天际线的「柱状」灰色块（那两圈是旧版的水印陪衬），
      只在最底边留一层柔和虚化，让画面往下收得干净。 */
-  g.save();
-  const _bgFade=g.createLinearGradient(0,H*0.90,0,H);
-  _bgFade.addColorStop(0,'rgba(247,244,238,0)');
-  _bgFade.addColorStop(0.62,'rgba(247,244,238,0.52)');
-  _bgFade.addColorStop(1,'rgba(247,244,238,0.9)');
-  g.fillStyle=_bgFade; g.fillRect(0,H*0.90,W,H*0.10);
-  g.restore();
+  /* ★ v999 用户指定：底部米白渐隐一并去掉（背景已是墨蓝，留白会断开） */
   /* ★ v720 用户指定：去掉背景上的程序化破坏叠加，恢复干净街景 */
   _bgStatic=c; _bgStaticKey=key; return c;
 }
@@ -21030,7 +21033,7 @@ function i68Atk(){
   say('ita','「解。」');
   /* ★ v597 用户指定：解不再打出黑闪——黑闪统一走第 2 键「黑闪」 */
   try{ __haptic(45); }catch(e){}   /* ★ v620 球面切割开始震动 */
-  try{ playCineSfx(SFX_JIE_URI,2.8); }catch(e){}   /* ★ v665b 音量 +7dB（软限幅） */   /* ★ v633 球面切割：68解音 */   /* ★ v624 玻璃破碎 */
+  try{ playCineSfx(SND_JIE_NEW,2.8); }catch(e){}   /* ★ v999 用户指定：68 的解统一用新的「解音效.mp3」 */   /* ★ v665b 音量 +7dB（软限幅） */   /* ★ v633 球面切割：68解音 */   /* ★ v624 玻璃破碎 */
   i68JieFx(boost);
   try{ fxText(GX()+150*SC,GY-120*SC,'ザンッ','#14110f',true); }catch(e){}
   /* ★ v748 用户指定：「解」这一刀可以直接把伏魔御厨子的空间斩碎 ——
@@ -24865,26 +24868,155 @@ else if(f.type==='kaiSlash'){
       const x0=f.x0,x1=f.x1,yy=f.y,dir=(x1>=x0)?1:-1,span=Math.abs(x1-x0);
       if(!f.motes){f.motes=[];for(let i=0;i<34;i++)f.motes.push({a:rnd(0,TAUC),sp:rnd(0.5,1.6),r:rnd(1.6,4.4),u:rnd(0,1)});}
       const radC=(bx,by,r,stops)=>{const q=ctx.createRadialGradient(bx,by,0,bx,by,r);for(const s2 of stops)q.addColorStop(s2[0],s2[1]);return q;};
-      /* 命中散开：放射楔形光丝 + 同心细环 + 紫粒（不使用白色区块） */
+      /* ★ v994m 环境层 + 波的强化（参考视频：整屏被染色压暗并向核心聚焦、地面能量纹路、
+         灰尘被吸聚/掀开的气流、爆发后放射条纹交织 + 电弧 + 冲击气浪）。
+         浅色漫画底上亮色会过曝 ⇒ 一律先压暗场，再用 source-over 正常混合画亮色（灶开同款教训）。
+         ★ v994p 用户纠正：乙骨这侧的波是「品红 / 粉紫 / 白」，视频里的青蓝是对手的波 ⇒
+         本招全程去青蓝、去金黄，统一为 暗紫底 + 品红/粉紫/白 波体 + 黑色墨块 + 粉白电弧。 */
+      const lite=(typeof FX_LITE!=='undefined'&&FX_LITE);
+      if(f.seed===undefined) f.seed=Math.random()*60;
+      const hs=(n)=>{ const x=Math.sin((n+(f.seed||3))*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+      if(!f.dust){ f.dust=[]; const ND=lite?14:26; for(let i=0;i<ND;i++) f.dust.push({u:Math.random(),sp:0.5+Math.random()*0.9,r:1.2+Math.random()*2.6,a:Math.random()*6.284}); }
+      /* 环境包络：蓄力渐深（暗紫）→ 发射转暗品红 → 爆散最深 → 末段复原 */
+      const envA=(tt<1.00)?Math.min(1,tt/0.26)*0.68:(tt<1.55)?0.76:(tt<2.28)?0.76+0.08*Math.min(1,(tt-1.55)/0.10):Math.max(0,1-(tt-2.28)/0.27)*0.84;
+      const envHot=(tt<1.00)?0:(tt<1.55)?Math.min(1,(tt-1.00)/0.10):1;      /* 0＝暗紫 1＝暗品红（★ v994p 去掉青蓝） */
+      const fk=Math.max(0,Math.min(1,(tt-1.00)/0.45));                     /* 聚光点：球心 → 命中点 */
+      const fcx=x0+(x1-x0)*fk, fcy=yy;
+      if(envA>0.004){
+        const er=(a,b)=>Math.round(a+(b-a)*envHot);
+        const cR=er(22,34), cG=er(6,4), cB=er(48,52);
+        const ER=Math.max(W,H)*0.86;
+        /* 压暗场：中心不压、向外渐深 ⇒ 视觉上「向核心聚焦」 */
+        const eg=ctx.createRadialGradient(fcx,fcy,0,fcx,fcy,ER);
+        eg.addColorStop(0,'rgba('+cR+','+cG+','+cB+',0)');
+        eg.addColorStop(0.16,'rgba('+cR+','+cG+','+cB+','+(envA*0.34).toFixed(3)+')');
+        eg.addColorStop(0.46,'rgba('+cR+','+cG+','+cB+','+(envA*0.88).toFixed(3)+')');
+        eg.addColorStop(1,'rgba('+cR+','+cG+','+cB+','+Math.min(0.96,envA*1.08).toFixed(3)+')');
+        ctx.save();
+        ctx.fillStyle=eg; ctx.fillRect(0,0,W,H);
+        /* 核心辉光：把聚焦点的环境染亮（蓄力粉紫 / 爆发粉白） */
+        const cg=ctx.createRadialGradient(fcx,fcy,0,fcx,fcy,Math.max(W,H)*0.30);
+        cg.addColorStop(0,'rgba('+er(236,255)+','+er(190,214)+','+er(255,250)+','+(0.34*envA/0.6).toFixed(3)+')');
+        cg.addColorStop(1,'rgba('+er(150,206)+','+er(90,70)+','+er(250,232)+',0)');
+        ctx.fillStyle=cg; ctx.fillRect(0,0,W,H);
+        /* 地面能量纹路：贴地横向流动的光带（参考视频蓄力时地面被咒力染出紫红横纹） */
+        for(let i=0;i<5;i++){
+          const by=GY+(i-1.6)*12*s, ph=((tt*0.55+i*0.23)%1);
+          const bxs=x0-dir*span*0.30, bxe=x0+dir*span*1.10;
+          const cc=(i%2)?'255,90,170':'190,120,255';
+          const g2=ctx.createLinearGradient(bxs,0,bxe,0);
+          g2.addColorStop(0,'rgba('+cc+',0)');
+          g2.addColorStop(Math.max(0.02,ph-0.20),'rgba('+cc+',0)');
+          g2.addColorStop(ph,'rgba('+cc+','+(0.58*envA/0.6).toFixed(3)+')');
+          g2.addColorStop(Math.min(0.98,ph+0.20),'rgba('+cc+',0)');
+          g2.addColorStop(1,'rgba('+cc+',0)');
+          ctx.fillStyle=g2;
+          ctx.fillRect(Math.min(bxs,bxe),by-1.8*s,Math.abs(bxe-bxs),3.6*s);
+        }
+        ctx.restore();
+      }
+      /* 地面灰尘：蓄力时被吸向脚下（带拖尾）→ 发射瞬间被推开成贴地尘浪 → 爆散时自命中点翻起 */
+      if(tt<1.00){
+        const a0=Math.min(1,tt/0.25);
+        ctx.save(); ctx.lineCap='round';
+        for(let i=0;i<f.dust.length;i++){
+          const d=f.dust[i], u=((tt*(0.55+d.sp*0.5)+d.u)%1), k=u*u;      /* 越近越快 */
+          const dist=(1-k)*(span*0.85+130*s)*((d.u>0.5)?1:-1);
+          const px=x0+dist, py=GY+(((d.a*7.3)%1)-0.5)*30*s*(1-k*0.6);
+          ctx.globalAlpha=(0.10+0.58*k)*a0;
+          ctx.fillStyle='rgba(250,214,255,.92)';
+          ctx.beginPath(); ctx.arc(px,py,d.r*s*(0.7+0.6*k),0,TAUC); ctx.fill();
+          ctx.globalAlpha*=0.55; ctx.strokeStyle='rgba(250,214,255,.85)'; ctx.lineWidth=d.r*s*0.9;
+          ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px+Math.sign(dist||1)*(10+28*k)*s,py); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      else if(tt<1.72){
+        const q=(tt-1.00)/0.72, a=Math.max(0,1-q);
+        ctx.save();
+        for(let i=0;i<(lite?6:11);i++){
+          const side=(i%2)?1:-1;
+          const d=(50+(250+120*hs(i*3.1+1))*Math.pow(q,0.6))*s*side;
+          const px=x0+d, py=GY-(6+26*q*(0.4+0.6*hs(i*5.3+2)))*s;
+          const rr=(30+48*q)*(0.7+0.6*hs(i*7.7+3))*s;
+          const dg=ctx.createRadialGradient(px,py,0,px,py,rr);
+          dg.addColorStop(0,'rgba(246,222,250,'+(0.56*a).toFixed(3)+')');
+          dg.addColorStop(0.55,'rgba(226,196,238,'+(0.26*a).toFixed(3)+')');
+          dg.addColorStop(1,'rgba(232,204,244,0)');
+          ctx.fillStyle=dg;
+          ctx.beginPath(); ctx.ellipse(px,py,rr*2.0,rr*0.58,0,0,TAUC); ctx.fill();
+        }
+        ctx.restore();
+      }
+      else if(tt<2.48){
+        const q=(tt-1.72)/0.76, a=Math.max(0,1-q);
+        ctx.save();
+        for(let i=0;i<(lite?7:13);i++){
+          const side=(i%2)?1:-1;
+          const d=(30+(220+150*hs(i*4.3+5))*Math.pow(q,0.55))*s*side;
+          const px=x1+d, py=GY-(12+86*q*(0.3+0.7*hs(i*6.1+2)))*s;
+          const rr=(34+58*q)*(0.7+0.6*hs(i*8.9+4))*s;
+          const dg=ctx.createRadialGradient(px,py,0,px,py,rr);
+          dg.addColorStop(0,'rgba(248,224,252,'+(0.52*a).toFixed(3)+')');
+          dg.addColorStop(0.55,'rgba(228,198,240,'+(0.24*a).toFixed(3)+')');
+          dg.addColorStop(1,'rgba(234,206,246,0)');
+          ctx.fillStyle=dg;
+          ctx.beginPath(); ctx.ellipse(px,py,rr*1.9,rr*0.62,0,0,TAUC); ctx.fill();
+        }
+        ctx.restore();
+      }
+      /* 电弧：逐帧抖动的折线闪电链（参考视频爆发时缠绕核心的电弧）
+         ★ v994r 用户指定：闪电改黑色（墨色）—— 外层淡品红晕 + 墨色主线 + 细亮芯 */
+      const bolt=(bx,by,R0,seed,al)=>{
+        if(al<=0.01) return;
+        ctx.save(); ctx.lineJoin='miter'; ctx.lineCap='round';
+        const NB=3+Math.floor(hs(seed*3.7+1)*3);
+        for(let b=0;b<NB;b++){
+          const thick=(b%3===1);                                  /* 约三分之一是加粗电弧 */
+          const a0=hs(seed*5.3+b*2.9)*TAUC, len=R0*(1.5+1.9*hs(seed*7.1+b*1.3));
+          const pts=[];
+          for(let k=0;k<=6;k++){
+            const u=k/6, aa=a0+(hs(seed*9.7+b*4.1+k*2.3)-0.5)*1.3;
+            pts.push([bx+Math.cos(aa)*len*u, by+Math.sin(aa)*len*u*0.9]);
+          }
+          ctx.globalAlpha=al*(0.55+0.45*hs(seed*2.3+b));
+          ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]);
+          for(let k=1;k<pts.length;k++) ctx.lineTo(pts[k][0],pts[k][1]);
+          if(thick){
+            /* 粗电弧：外垫一圈淡品红晕（让墨线在粉白波体上能读出来），主线墨色 */
+            ctx.strokeStyle='rgba(255,170,236,.55)'; ctx.lineWidth=6.2*s; ctx.stroke();
+            ctx.strokeStyle='rgba(18,6,28,.97)'; ctx.lineWidth=3.2*s; ctx.stroke();
+          }else{
+            ctx.strokeStyle='rgba(18,6,28,.95)'; ctx.lineWidth=3.0*s; ctx.stroke();
+            ctx.strokeStyle='rgba(92,30,110,.85)'; ctx.lineWidth=1.2*s; ctx.stroke();
+          }
+          /* 分叉：从中段分出一条短叉，让电弧有粗细层次 */
+          if(hs(seed*6.1+b*3.3)<0.58){
+            const j=2+Math.floor(hs(seed*4.9+b*1.7)*3), q0=pts[j];
+            const fa=a0+((hs(seed*8.3+b*2.1)>0.5)?1:-1)*(0.6+0.5*hs(seed*2.7+b*5.1));
+            const fl=len*(0.22+0.26*hs(seed*5.5+b*3.9));
+            const mx=q0[0]+Math.cos(fa)*fl*0.55, my=q0[1]+Math.sin(fa)*fl*0.55*0.9;
+            ctx.globalAlpha=al*0.72;
+            ctx.beginPath(); ctx.moveTo(q0[0],q0[1]); ctx.lineTo(mx,my);
+            ctx.lineTo(mx+Math.cos(fa+0.5)*fl*0.45, my+Math.sin(fa+0.5)*fl*0.45*0.9);
+            if(thick){ ctx.strokeStyle='rgba(255,170,236,.48)'; ctx.lineWidth=4.2*s; ctx.stroke(); }
+            ctx.strokeStyle='rgba(18,6,28,.94)'; ctx.lineWidth=1.8*s; ctx.stroke();
+          }
+        }
+        ctx.restore();
+      };
+      /* 命中散开：同心细环 + 粉紫粒（★ v994r 放射直线光丝已移除） */
       const burst=(cx,cy,p,fade)=>{
         ctx.save();
-        for(let i=0;i<22;i++){
-          const a=i/22*TAUC+p*0.4,r0=(26+16*p)*s,r1=(80+190*p)*s*(0.6+0.5*Math.abs(Math.sin(i*2.3)));
-          ctx.globalAlpha=fade*(0.18+0.34*Math.abs(Math.cos(i*1.7)));
-          ctx.strokeStyle=i%3?'rgba(196,150,250,.9)':'rgba(255,255,255,.85)';
-          ctx.lineWidth=(1.0+2.4*Math.abs(Math.sin(i)))*s;
-          ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0*0.78);
-          ctx.lineTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1*0.78);ctx.stroke();
-        }
         for(let i=0;i<3;i++){
           const R=(46+i*40+p*120)*s;
           ctx.globalAlpha=fade*(0.44-i*0.11);
-          ctx.strokeStyle='rgba(139,92,246,.9)';ctx.lineWidth=(3-i*0.6)*s;
+          ctx.strokeStyle='rgba(214,60,176,.9)';ctx.lineWidth=(3-i*0.6)*s;
           ctx.beginPath();ctx.arc(cx,cy,R,0,TAUC);ctx.stroke();
         }
         for(let i=0;i<f.motes.length;i++){
           const m=f.motes[i],d2=(60+p*230)*s*m.sp;
-          ctx.globalAlpha=fade*0.62;ctx.fillStyle=(i%3)?'#c9a6ff':'#7c3aed';
+          ctx.globalAlpha=fade*0.62;ctx.fillStyle=(i%3)?'#f7b8ee':'#d6409c';
           ctx.beginPath();ctx.arc(cx+Math.cos(m.a)*d2,cy+Math.sin(m.a)*d2*0.72,m.r*s,0,TAUC);ctx.fill();
         }
         ctx.restore();
@@ -24904,18 +25036,19 @@ else if(f.type==='kaiSlash'){
         /* 背光晕：紧贴球体、外缘快速衰减（旧版 2.3R 太大，整片淡紫把画面压平） */
         const halo=R*1.80;
         ctx.fillStyle=radC(x0,yy,halo,[[0,'rgba(255,255,255,'+(0.62+0.38*p).toFixed(3)+')'],
-          [0.22,'rgba(226,204,255,'+(0.50+0.36*p).toFixed(3)+')'],
-          [0.52,'rgba(150,90,240,'+(0.26+0.22*p).toFixed(3)+')'],
-          [0.80,'rgba(88,36,180,'+(0.10+0.10*p).toFixed(3)+')'],
-          [1,'rgba(60,20,130,0)']]);
+          [0.22,'rgba(255,206,246,'+(0.50+0.36*p).toFixed(3)+')'],
+          [0.52,'rgba(236,80,192,'+(0.26+0.22*p).toFixed(3)+')'],
+          [0.80,'rgba(150,24,120,'+(0.10+0.10*p).toFixed(3)+')'],
+          [1,'rgba(110,14,90,0)']]);
         ctx.beginPath();ctx.arc(x0,yy,halo,0,TAUC);ctx.fill();
-        /* ① 吸入速度线：14 道短刺向球心收束（静止画面也能读出「往里吸」的动势） */
+        /* ① 吸入速度线：14 道短刺向球心收束（静止画面也能读出「往里吸」的动势）
+           ★ v994q 用户指定：球周边的白色一律改黑（墨色） */
         for(let i=0;i<16;i++){
           const a=(i/16)*TAUC+tt*1.15;
           const u=((tt*1.05+i*0.157)%1);
           const r0=R*(2.30-0.95*u), r1=r0-(13+30*(1-u))*s;
           ctx.globalAlpha=(0.14+0.72*u)*(0.50+0.50*p);
-          ctx.strokeStyle=(i%4===0)?'rgba(255,255,255,.98)':'rgba(146,98,238,.98)';
+          ctx.strokeStyle=(i%4===0)?'rgba(24,8,34,.92)':'rgba(238,84,196,.98)';
           ctx.lineWidth=(1.2+2.0*u)*s; ctx.lineCap='round';
           ctx.beginPath();
           ctx.moveTo(x0+Math.cos(a)*r0,yy+Math.sin(a)*r0*0.86);
@@ -24933,40 +25066,55 @@ else if(f.type==='kaiSlash'){
             if(j===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
           }
           ctx.globalAlpha=(0.10+0.30*p);
-          ctx.strokeStyle=(h?'rgba(255,255,255,.95)':'rgba(150,92,240,.95)');
+          ctx.strokeStyle=(h?'rgba(24,8,34,.90)':'rgba(240,96,200,.95)');
           ctx.lineWidth=(1.6+1.2*p)*s;
           ctx.stroke();
         }
-        /* ① 三层收束环：由外向内塌陷，越近球心越亮（半径收在 2.2R 内，避免变成页面上一个大淡圈） */
-        for(let i=0;i<3;i++){
-          const ph=(tt*1.55+i/3)%1;
-          const rr=R*(2.18-1.30*ph);
-          ctx.globalAlpha=Math.min(1,(0.30+0.90*ph))*(0.55+0.45*p);
-          ctx.strokeStyle=(i===1)?'rgba(255,255,255,.98)':'rgba(186,138,250,.98)';
-          ctx.lineWidth=(3.0-1.9*ph)*s;
-          ctx.beginPath();ctx.arc(x0,yy,Math.max(1,rr),0,TAUC);ctx.stroke();
+        /* ★ v994r 用户指定：蓄力时的「环」全部去掉，改为光带汇聚出球 ——
+           9 条由外向内收束的弧形光带：带宽由外向内收窄、越近球越亮，
+           读出「咒力被吸进指尖、聚成球」。头尾角度带螺旋 ⇒ 有转着被吸进来的动势。 */
+        {
+          const NB=lite?6:10;
+          for(let i=0;i<NB;i++){
+            const u=((tt*0.95+i/NB)%1);                                   /* 0 外 → 1 贴球 */
+            const rH=R*(2.90-1.75*u), rT=rH+R*(1.30+0.70*hs(i*3.9+7));   /* 头（内）尾（外）半径 */
+            const aH=(i/NB)*TAUC+tt*1.25+u*0.9, aT=aH+0.70+0.45*hs(i*5.3+9);
+            const wH=(4.0+5.0*u)*s, wT=(34+44*hs(i*7.1+11))*s*(0.55+0.45*u);  /* 头窄尾宽 */
+            const N2=10, Lp=[], Rp=[];
+            for(let k=0;k<=N2;k++){
+              const v=k/N2, rr=rT+(rH-rT)*v, aa=aT+(aH-aT)*v, ww=wT+(wH-wT)*v;
+              Lp.push([x0+Math.cos(aa)*(rr-ww*0.5), yy+Math.sin(aa)*(rr-ww*0.5)*0.90]);
+              Rp.push([x0+Math.cos(aa)*(rr+ww*0.5), yy+Math.sin(aa)*(rr+ww*0.5)*0.90]);
+            }
+            ctx.globalAlpha=(0.55+0.42*u)*(0.62+0.38*p);
+            /* ★ v994s 用户指定：光带改为「黑粉渐变」与「黑紫渐变」两种交替 */
+            const purple=(i%2===1);                                   /* 偶数黑粉 / 奇数黑紫 */
+            const bg2=ctx.createLinearGradient(Lp[N2][0],Lp[N2][1],Lp[0][0],Lp[0][1]);
+            bg2.addColorStop(0,purple?'rgba(18,6,28,.98)':'rgba(18,6,28,.98)');   /* 头：墨黑 */
+            bg2.addColorStop(0.34,purple?'rgba(60,20,96,.94)':'rgba(120,24,96,.94)');
+            bg2.addColorStop(0.70,purple?'rgba(186,96,246,.92)':'rgba(250,96,196,.92)');  /* 中后段：紫 / 粉 */
+            bg2.addColorStop(1,purple?'rgba(150,60,220,0)':'rgba(232,60,170,0)');         /* 尾：淡出 */
+            ctx.fillStyle=bg2;
+            ctx.beginPath(); ctx.moveTo(Lp[0][0],Lp[0][1]);
+            for(let k=1;k<=N2;k++) ctx.lineTo(Lp[k][0],Lp[k][1]);
+            for(let k=N2;k>=0;k--) ctx.lineTo(Rp[k][0],Rp[k][1]);
+            ctx.closePath(); ctx.fill();
+          }
         }
-        /* ② 贴边旋转的电浆弧（只绕球体外缘，别拉到球面上变成「表情」） */
-        ctx.globalAlpha=0.55+0.35*p;
-        for(let i=0;i<4;i++){
-          const a0=tt*(4.6+i*0.5)+i*1.9, span=0.85+0.30*Math.sin(tt*3+i);
-          ctx.strokeStyle=(i%2)?'rgba(139,92,246,.92)':'rgba(255,255,255,.95)';
-          ctx.lineWidth=(2.4-i*0.3)*s;
-          ctx.beginPath();ctx.arc(x0,yy,R*(1.06+0.09*i),a0,a0+span);ctx.stroke();
-        }
+        /* ★ v994r 三层收束环、贴边电浆弧、发射前收环均已移除（不再画任何同心环） */
         /* ③ 里香咒力流（仅里香在场）：弧线 + 三颗行进光点 */
         if(typeof S!=='undefined'&&S.rika){
           const rx=GX()+gojoW()*0.62, ry=H*0.235;
           const midx=(rx+x0)/2, midy=(ry+yy)/2-52*s;
           ctx.globalAlpha=(0.30+0.34*p);
-          ctx.strokeStyle='rgba(196,150,250,.75)';ctx.lineWidth=1.8*s;
+          ctx.strokeStyle='rgba(246,160,232,.75)';ctx.lineWidth=1.8*s;
           ctx.beginPath();ctx.moveTo(rx,ry);ctx.quadraticCurveTo(midx,midy,x0,yy);ctx.stroke();
           for(let i=0;i<3;i++){
             const q=((tt*1.25+i*0.33)%1), e=q*q*(3-2*q), ii=1-e;
             const px=ii*ii*rx+2*ii*e*midx+e*e*x0;
             const py=ii*ii*ry+2*ii*e*midy+e*e*yy;
             ctx.globalAlpha=(0.35+0.55*Math.sin(q*Math.PI))*(0.4+0.6*p);
-            ctx.fillStyle=(i===1)?'#ffffff':'#c9a6ff';
+            ctx.fillStyle=(i===1)?'rgba(24,8,34,.92)':'#f7b8ee';
             ctx.beginPath();ctx.arc(px,py,(2.2+1.6*Math.sin(q*Math.PI))*s,0,TAUC);ctx.fill();
           }
         }
@@ -24975,40 +25123,75 @@ else if(f.type==='kaiSlash'){
           const m=f.motes[i], u=((tt*(0.9+m.sp*0.7)+m.u)%1);
           const rr=R*(2.9-2.2*u)+10*s;
           ctx.globalAlpha=(0.12+0.70*u)*p;
-          ctx.fillStyle=(i%3)?'#c9a6ff':'#8f5cf0';
+          ctx.fillStyle=(i%3)?'#f7b8ee':'#d6409c';
           ctx.beginPath();ctx.arc(x0+Math.cos(m.a)*rr,yy+Math.sin(m.a)*rr*0.70,m.r*s*(0.45+0.7*u),0,TAUC);ctx.fill();
         }
-        /* ⑤ 球核：白热核（脉动）＋ 紫电浆壳 ＋ 放射裂纹 ＋ 墨线外缘 */
+        /* ⑤ 球核：白热核（脉动）＋ 品红电浆壳（★ v994q 用户指定：球内线条已全部移除） */
         ctx.globalAlpha=1;
-        ctx.fillStyle=radC(x0,yy,R*1.02,[[0,'rgba(255,255,255,1)'],[0.34,'rgba(248,242,255,.99)'],
-          [0.62,'rgba(206,168,252,.93)'],[0.86,'rgba(139,92,246,.68)'],[1,'rgba(88,36,180,.22)']]);
+        ctx.fillStyle=radC(x0,yy,R*1.02,[[0,'rgba(255,255,255,1)'],[0.34,'rgba(255,240,252,.99)'],
+          [0.62,'rgba(246,166,236,.93)'],[0.86,'rgba(226,80,186,.68)'],[1,'rgba(150,24,120,.22)']]);
         ctx.beginPath();ctx.arc(x0,yy,R*1.02,0,TAUC);ctx.fill();
         /* 白热内核：脉动收放，蓄力越满越实 */
         ctx.fillStyle='rgba(255,255,255,'+(0.70+0.30*beat).toFixed(2)+')';
         ctx.beginPath();ctx.arc(x0,yy,R*(0.40+0.10*p)*(0.72+0.10*beat),0,TAUC);ctx.fill();
-        /* 放射裂纹：8 道短折线，只在蓄起来之后出现 */
-        if(p>0.34){
-          ctx.strokeStyle='rgba(109,40,217,'+(0.22+0.46*p).toFixed(2)+')';
-          ctx.lineWidth=1.35*s;ctx.lineCap='round';
-          for(let i=0;i<8;i++){
-            const a=i/8*TAUC+tt*0.9, len=R*(0.88+0.14*Math.sin(tt*7+i*2.1));
-            const r0=R*(0.34+0.10*p);
+        /* ★ v994q 用户指定：球内的放射裂纹（8 道短折线）全部移除，球面保持干净 */
+        /* ★ v681 用户指定：蓄力球体去掉黑边（墨线外缘细墨环 + fxInkRim 已移除，改由紫辉渐变自然收边） */
+        /* ★ v994m 球体外缘的碎片状咒力壳：参考视频里蓄力球外缘是锯齿碎片而不是光滑圆
+           ★ v994q 用户指定：球周边的白色一律改黑（墨色） */
+        {
+          const NP=lite?7:12;
+          for(let i=0;i<NP;i++){
+            const born=0.16+0.62*(i/NP);
+            if(p<born) continue;
+            const a=(i/NP)*TAUC+tt*1.6;
+            const rr=R*(1.10+0.36*hs(i*3.3+1));
+            const sz=R*(0.20+0.24*hs(i*5.1+2))*(0.6+0.4*p);
+            const M=5+Math.floor(hs(i*4.1+5)*3);
+            ctx.save();
+            ctx.translate(x0+Math.cos(a)*rr, yy+Math.sin(a)*rr*0.94);
+            ctx.rotate(a+tt*2.2+hs(i*2.7+3)*3);
+            ctx.globalAlpha=(0.55+0.40*p)*(0.5+0.5*hs(i*7.3+4));
             ctx.beginPath();
-            for(let j=0;j<=3;j++){
-              const u=j/3, aa=a+Math.sin(tt*13+i*3+j)*0.11*u;
-              const rr=r0+(len-r0)*u;
-              const px=x0+Math.cos(aa)*rr, py=yy+Math.sin(aa)*rr;
-              if(j===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+            for(let k=0;k<M;k++){
+              const aa=(k/M)*TAUC, r2=sz*(0.60+0.40*hs(i*9.1+k*1.7));
+              if(k===0) ctx.moveTo(Math.cos(aa)*r2,Math.sin(aa)*r2); else ctx.lineTo(Math.cos(aa)*r2,Math.sin(aa)*r2);
             }
-            ctx.stroke();
+            ctx.closePath();
+            ctx.fillStyle=(i%3===0)?'rgba(24,8,34,.92)':'rgba(246,160,232,.86)'; ctx.fill();
+            ctx.restore();
           }
         }
-        /* ★ v681 用户指定：蓄力球体去掉黑边（墨线外缘细墨环 + fxInkRim 已移除，改由紫辉渐变自然收边） */
-        /* ⑥ 发射前：向内收的白环 + 最末 4% 的白光框闪 */
+        /* ★ v994s 用户指定：蓄力球上的闪电去掉，改为黑色不规则粗细气流环绕包裹 ——
+           6 股贴着球面环绕的墨色气流：做成「变宽带状填充」（不是分段描边，否则会成一串珠子），
+           粗细沿程起伏不规则、首尾尖细、绕球旋转，像黑烟/墨流缠在球上。 */
+        {
+          const NA=lite?4:6;
+          for(let i=0;i<NA;i++){
+            const a0=tt*(2.6+i*0.55)+i*TAUC/NA+hs(i*4.3+61)*1.2;
+            const span=(1.7+1.5*hs(i*6.7+63))*(i%2?1:-1);           /* 绕向交替、长短不一 */
+            const rad=R*(1.03+0.16*hs(i*5.9+65));
+            const N3=20, Lp2=[], Rp2=[];
+            for(let k=0;k<=N3;k++){
+              const v=k/N3, aa=a0+span*v;
+              /* 半径起伏 ⇒ 气流不贴死圆周；粗细起伏（多个正弦叠加）⇒ 不规则粗细 */
+              const wob=Math.sin(v*6.0+i*2.1+tt*4.0)*0.13+Math.sin(v*11.0+i*4.3-tt*6.0)*0.06;
+              const rr=rad*(1+wob);
+              const env=Math.sin(v*Math.PI);                          /* 首尾尖细 */
+              const th=env*(0.42+0.34*Math.sin(v*8.0+i*3.3+tt*5.0)+0.24*Math.sin(v*17.0+i*5.1-tt*8.0));
+              const hw=Math.max(0.6,(2.0+13.0*Math.max(0,th))*(0.55+0.45*p))*s*0.5;   /* ★ v994t 整体变小 50% */
+              Lp2.push([x0+Math.cos(aa)*(rr-hw*0.5), yy+Math.sin(aa)*(rr-hw*0.5)*0.94]);
+              Rp2.push([x0+Math.cos(aa)*(rr+hw*0.5), yy+Math.sin(aa)*(rr+hw*0.5)*0.94]);
+            }
+            ctx.globalAlpha=(0.62+0.34*p)*(0.60+0.40*hs(i*8.3+67));
+            ctx.fillStyle='rgba(18,6,28,.95)';
+            ctx.beginPath(); ctx.moveTo(Lp2[0][0],Lp2[0][1]);
+            for(let k=1;k<=N3;k++) ctx.lineTo(Lp2[k][0],Lp2[k][1]);
+            for(let k=N3;k>=0;k--) ctx.lineTo(Rp2[k][0],Rp2[k][1]);
+            ctx.closePath(); ctx.fill();
+          }
+        }
+        /* ⑥ 发射前：最末 4% 的白光框闪（★ v994r 向内收的环已移除） */
         if(squeeze>0){
-          ctx.globalAlpha=squeeze*0.75;ctx.strokeStyle='rgba(255,255,255,.95)';
-          ctx.lineWidth=(1.5+2.5*squeeze)*s;
-          ctx.beginPath();ctx.arc(x0,yy,R*(1.9-0.75*squeeze),0,TAUC);ctx.stroke();
           if(squeeze>0.72){
             ctx.globalAlpha=(squeeze-0.72)/0.28*0.55;ctx.fillStyle='rgba(255,255,255,1)';
             ctx.beginPath();ctx.arc(x0,yy,R*2.6,0,TAUC);ctx.fill();
@@ -25016,29 +25199,32 @@ else if(f.type==='kaiSlash'){
         }
         ctx.restore();
       }
-      /* ② 锥形巨砲持续喷射（★ v682：起射加速 + 满宽持续 + 渐隐消失；光束几何 x0/x1/y 不变） */
-      else if(tt<2.02){
+      /* ② 锥形巨砲持续喷射（★ v682：起射加速 + 满宽持续 + 渐隐消失；光束几何 x0/x1/y 不变）
+         ★ v994v 用户指定：喷射时间缩短（线条推过去的速度加快），但喷射动效（墨环、波内循环墨块）
+         一直保持到和爆炸一起消失 ⇒ 喷射段 1.00~1.90，与爆炸段 1.55~1.90 同时结束。 */
+      else if(tt<1.90){
         const jet=tt-1.00;
-        const grow=Math.min(1,jet/0.28);                          /* 加速：0.28s 到全长（原 0.32s） */
-        const ga=jet<0.70?1:Math.max(0,1-(jet-0.70)/0.32);        /* 满宽持续到 1.70s，随后 0.32s 渐隐消失 */
+        const grow=Math.min(1,jet/0.14);                          /* ★ v994v 推过去加快：0.14s 到全长（原 0.28s） */
+        const ga=jet<0.78?1:Math.max(0,1-(jet-0.78)/0.12);        /* ★ v994v 满宽维持到最后 0.12s 才收，与爆炸同时消失 */
         const p=Math.min(1,jet/0.55),len=span*grow,ex=x0+dir*len; /* p 供发射特效/散开沿用原节奏 */
         /* ★ v680 发射瞬间宽度爆发：起射后 ~90ms 内从细线「砸」成全宽，给开炮的顿感 */
         const launch=Math.min(1,p/0.16), kick=1+(1-launch)*1.9;
-        const w0=7*s*kick,w1=(34+34*p)*s*kick;   /* 玩家端细、宿傩端粗（几何与 v437 一致，仅宽度包络叠加） */
+        /* ★ v994t 用户指定：整体光波线条的夹角调整，让类锥形不要那么尖 ⇒ 起点端加宽（7 → 22） */
+        const w0=22*s*kick,w1=(34+34*p)*s*kick;  /* 玩家端细、宿傩端粗（几何与 v437 一致，仅宽度包络叠加） */
         ctx.save();
         /* ★ v437 出膛冲击环：手指端炸开的白环，把「蓄力→发射」那一下顶出去 */
         if(p<0.34){
           const q=1-p/0.34;
           ctx.globalAlpha=q*0.75*ga;ctx.strokeStyle='rgba(255,255,255,.92)';ctx.lineWidth=(1+5*q)*s;
           ctx.beginPath();ctx.arc(x0,yy,(36+150*(1-q))*s,0,TAUC);ctx.stroke();
-          ctx.globalAlpha=q*0.35*ga;ctx.strokeStyle='rgba(196,150,250,.9)';ctx.lineWidth=(1+3*q)*s;
+          ctx.globalAlpha=q*0.35*ga;ctx.strokeStyle='rgba(246,160,232,.9)';ctx.lineWidth=(1+3*q)*s;
           ctx.beginPath();ctx.arc(x0,yy,(20+96*(1-q))*s,0,TAUC);ctx.stroke();
         }
         /* ★ v680 出膛星芒爆闪（发射后 ~0.13s）：径向白爆 + 六向星芒，压在冲击环之上 */
         const mf=p<0.24?1-p/0.24:0;
         if(mf>0){
           ctx.globalAlpha=mf*ga;
-          ctx.fillStyle=radC(x0,yy,150*s,[[0,'rgba(255,255,255,'+(0.95*mf).toFixed(3)+')'],[0.35,'rgba(226,204,255,'+(0.5*mf).toFixed(3)+')'],[1,'rgba(124,58,237,0)']]);
+          ctx.fillStyle=radC(x0,yy,150*s,[[0,'rgba(255,255,255,'+(0.95*mf).toFixed(3)+')'],[0.35,'rgba(255,206,246,'+(0.5*mf).toFixed(3)+')'],[1,'rgba(214,40,170,0)']]);
           ctx.beginPath();ctx.arc(x0,yy,150*s,0,TAUC);ctx.fill();
           ctx.strokeStyle='rgba(255,255,255,'+(0.9*mf).toFixed(3)+')';ctx.lineWidth=3*s;ctx.lineCap='round';
           for(let si=0;si<6;si++){
@@ -25048,32 +25234,79 @@ else if(f.type==='kaiSlash'){
           }
           ctx.globalAlpha=ga;
         }
-        /* ★ v680 发射色差重影（前 ~0.15s）：红/青错位锥影，随时间收拢消失 */
+        /* ★ v680 发射色差重影（前 ~0.15s）：品红 / 粉白错位锥影，随时间收拢消失（★ v994p 去青） */
         if(p<0.28){
           const ca=(1-p/0.28)*7*s;
           ctx.save();ctx.globalAlpha=0.45*ga;
-          ctx.fillStyle='rgba(255,70,70,.65)';
+          ctx.fillStyle='rgba(255,60,170,.65)';
           ctx.beginPath();ctx.moveTo(x0+ca,yy-w0*0.42);ctx.lineTo(ex+ca,yy-w1*0.42);ctx.lineTo(ex+ca,yy+w1*0.42);ctx.lineTo(x0+ca,yy+w0*0.42);ctx.closePath();ctx.fill();
-          ctx.fillStyle='rgba(80,220,255,.65)';
+          ctx.fillStyle='rgba(255,236,250,.65)';
           ctx.beginPath();ctx.moveTo(x0-ca,yy-w0*0.42);ctx.lineTo(ex-ca,yy-w1*0.42);ctx.lineTo(ex-ca,yy+w1*0.42);ctx.lineTo(x0-ca,yy+w0*0.42);ctx.closePath();ctx.fill();
           ctx.restore();
         }
         ctx.globalAlpha=ga;
-        /* 外层紫辉光（锥形） */
+        /* ★ v994u 用户指定：光波线条两端加圆弧和虚化效果 ——
+           每条带状体切成竖向薄片：两端各向外延伸一段，半宽按圆弧收成圆头，
+           alpha 同步渐隐 ⇒ 端部既圆又虚，不再是平切的硬边。 */
+        const bandRound=(xa,ya0,ya1,xb,yb0,yb1,capA,capB,al0,NS)=>{
+          const dxs=(xb>=xa)?1:-1, total=Math.abs(xb-xa);
+          const N=NS||26, t0=-capA, t1=total+capB, step=(t1-t0)/N;
+          const fdA=capA*0.55, fdB=capB*1.7;                /* 虚化距离：起点收紧（否则圆弧被虚化吃掉） */
+          const at=(t)=>{
+            const v=Math.max(0,Math.min(1,t/total));
+            const y0=ya0+(yb0-ya0)*v, y1=ya1+(yb1-ya1)*v;
+            let cf=1;
+            if(t<0){ const q=t/capA; cf=Math.sqrt(Math.max(0,1-q*q)); }          /* 起点圆头 */
+            else if(t>total){ const q=(t-total)/capB; cf=Math.sqrt(Math.max(0,1-q*q)); }  /* 终点圆头 */
+            const mid=(y0+y1)/2, hh=(y1-y0)/2*cf;
+            return [mid-hh, mid+hh];
+          };
+          for(let k=0;k<N;k++){
+            const ta=t0+step*k, tb=t0+step*(k+1), tm=(ta+tb)/2;
+            let al=1;
+            if(tm<fdA) al=Math.max(0,(tm+capA)/(fdA+capA));
+            const rem=total+capB-tm;
+            if(rem<fdB) al=Math.min(al,Math.max(0,rem/(fdB+capB)));
+            if(al<=0.01) continue;
+            const A=at(ta), B=at(tb);
+            ctx.globalAlpha=al0*al;
+            ctx.beginPath();
+            ctx.moveTo(xa+dxs*ta, A[0]);
+            ctx.lineTo(xa+dxs*tb, B[0]);
+            ctx.lineTo(xa+dxs*tb, B[1]);
+            ctx.lineTo(xa+dxs*ta, A[1]);
+            ctx.closePath(); ctx.fill();
+          }
+        };
+        /* ★ v994x 用户指定：起点的圆弧不够，要更大 ⇒ 起点圆头半径加大到 2.6 倍半宽 */
+        const capA=w0*2.60, capB=w1*1.05;                  /* 圆头半径：起点大、终点 ≈ 该端半宽 */
+        /* 外层品红辉光（锥形）——★ v994p 参考视频：波体最外是品红，往里粉紫，最里白热 */
         const lg=ctx.createLinearGradient(0,yy-w1*1.8,0,yy+w1*1.8);
-        lg.addColorStop(0,'rgba(124,58,237,0)');lg.addColorStop(0.34,'rgba(139,92,246,.36)');
-        lg.addColorStop(0.5,'rgba(196,150,250,.58)');lg.addColorStop(0.66,'rgba(139,92,246,.36)');
-        lg.addColorStop(1,'rgba(124,58,237,0)');
+        lg.addColorStop(0,'rgba(214,30,150,0)');lg.addColorStop(0.30,'rgba(232,56,170,.40)');
+        lg.addColorStop(0.5,'rgba(246,150,236,.62)');lg.addColorStop(0.70,'rgba(232,56,170,.40)');
+        lg.addColorStop(1,'rgba(214,30,150,0)');
         ctx.fillStyle=lg;
-        ctx.beginPath();ctx.moveTo(x0,yy-w0*1.7);ctx.lineTo(ex,yy-w1*1.7);
-        ctx.lineTo(ex,yy+w1*1.7);ctx.lineTo(x0,yy+w0*1.7);ctx.closePath();ctx.fill();
+        bandRound(x0,yy-w0*1.7,yy+w0*1.7, ex,yy-w1*1.7,yy+w1*1.7, capA*1.7,capB*1.7, ga, 30);
+        /* ★ v994p 硬边品红色带：视频里波的外缘是「色块」而不是柔和渐变，上下各一条 */
+        ctx.fillStyle='rgba(232,48,166,.80)';
+        for(let sd=-1;sd<=1;sd+=2){
+          const a0=Math.min(yy+sd*w0*1.16,yy+sd*w0*0.86), a1=Math.max(yy+sd*w0*1.16,yy+sd*w0*0.86);
+          const b0=Math.min(yy+sd*w1*1.16,yy+sd*w1*0.86), b1=Math.max(yy+sd*w1*1.16,yy+sd*w1*0.86);
+          bandRound(x0,a0,a1, ex,b0,b1, capA,capB, ga, 26);
+        }
+        /* 粉紫中带：夹在品红外带与白芯之间 */
+        ctx.fillStyle='rgba(214,140,250,.86)';
+        for(let sd=-1;sd<=1;sd+=2){
+          const a0=Math.min(yy+sd*w0*0.86,yy+sd*w0*0.56), a1=Math.max(yy+sd*w0*0.86,yy+sd*w0*0.56);
+          const b0=Math.min(yy+sd*w1*0.86,yy+sd*w1*0.56), b1=Math.max(yy+sd*w1*0.86,yy+sd*w1*0.56);
+          bandRound(x0,a0,a1, ex,b0,b1, capA,capB, ga, 26);
+        }
         /* 白热内芯（锥形） */
         const lg2=ctx.createLinearGradient(0,yy-w1*0.5,0,yy+w1*0.5);
-        lg2.addColorStop(0,'rgba(255,255,255,0)');lg2.addColorStop(0.5,'rgba(255,255,255,.92)');
+        lg2.addColorStop(0,'rgba(255,255,255,0)');lg2.addColorStop(0.5,'rgba(255,255,255,.95)');
         lg2.addColorStop(1,'rgba(255,255,255,0)');
         ctx.fillStyle=lg2;
-        ctx.beginPath();ctx.moveTo(x0,yy-w0*0.42);ctx.lineTo(ex,yy-w1*0.42);
-        ctx.lineTo(ex,yy+w1*0.42);ctx.lineTo(x0,yy+w0*0.42);ctx.closePath();ctx.fill();
+        bandRound(x0,yy-w0*0.42,yy+w0*0.42, ex,yy-w1*0.42,yy+w1*0.42, capA,capB, ga, 26);
         /* 涡旋纹 + 上下墨线勾边 */
         /* ★ v680 边缘流光：上下缘高速短划线（弹速感） */
         ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2*s;
@@ -25083,41 +25316,392 @@ else if(f.type==='kaiSlash'){
           ctx.beginPath();ctx.moveTo(slx,sly);ctx.lineTo(slx+dir*90*s,sly);ctx.stroke();
         }
         ctx.globalAlpha=ga;
+        /* ★ v994m 光束两侧的放射楔形光丝：★ v994p 改为 品红 / 粉紫 / 白 三色（去青、去金黄）
+           ★ v994q 用户指定：锥形不要描边、菱角太多要改柔和不规则、尖刺改短改小到类似波的锯齿 */
+        {
+          const NW=lite?12:22;
+          const ain=ga*Math.min(1,p*2.2);
+          ctx.lineCap='round';
+          for(let i=0;i<NW;i++){
+            /* ★ v994s 用户指定：锥形全部集中到光线起点（手指端），做出「从起点喷涌出来」的效果，
+               且统一改短 50%
+               ★ v994t 用户指定：锥形上下不要完全对称 —— 上下两侧的张开角范围、长度、粗细都不同，
+               且不按奇偶交替分配（改成哈希决定），上侧张得更开、下侧更收更短
+               ★ v994w 用户指定：起点的锥形再减短，且改为分散在光波线条外部 ——
+               根部挪到波体外缘之外（不再插在波体里），沿波体前后分散开，向外张开
+               ★ v994x 用户指定：锥形位置移回起点，但保持在波体外缘之外 */
+            const u=hs(i*3.7+9);
+            const up=(hs(i*7.3+141)>0.46);                        /* 上下不对称分配 */
+            const sd=up?-1:1;
+            const bx=x0+dir*(len*(0.00+0.09*hs(i*2.9+143)));       /* ★ v994x 回到起点 ±9% */
+            const hwl=w0+(w1-w0)*Math.max(0,Math.min(1,(bx-x0)/(dir*Math.max(1,len))));
+            const by=yy+sd*hwl*(1.22+0.42*hs(i*4.7+145));          /* ★ v994w 根部在波体外缘之外 */
+            const a=sd*(0.30+0.92*hs(i*5.9+2));                    /* 向外张开 */
+            const L=(56+120*hs(i*7.7+3))*s*(0.5+0.5*p)*0.5*(up?1.0:0.70)*0.6;  /* ★ v994w 再减短 */
+            const wn=(4+8*hs(i*4.3+4))*s*0.5*(up?1.0:0.80)*0.6;    /* ★ v994w 再减短 */
+            const dx=dir*Math.cos(a), dy=Math.sin(a);
+            const ex2=bx+dx*L, ey2=by+dy*L;
+            const nx=-Math.sin(a)*dir, ny=Math.cos(a);
+            /* ★ v994q 两侧改成二次曲线外鼓 ⇒ 边缘柔和不再是笔直三角；鼓度随机 ⇒ 不规则
+               ★ v994r 尖端由针尖改圆头；约三分之一尖端渐变到墨黑 */
+            const bg1=(0.16+0.42*hs(i*3.3+17)), bg2=(0.16+0.42*hs(i*5.1+19));
+            const tw=wn*(0.30+0.14*hs(i*4.9+21)), tl2=L-tw*1.5;
+            const tLx=bx+dx*tl2+nx*tw, tLy=by+dy*tl2+ny*tw;
+            const tRx=bx+dx*tl2-nx*tw, tRy=by+dy*tl2-ny*tw;
+            const toInk=(i%3===0);
+            ctx.globalAlpha=(0.36+0.50*hs(i*2.9+5))*ain;
+            if(toInk){
+              const ig=ctx.createLinearGradient(bx,by,ex2,ey2);
+              const c0=(i%3===0)?'246,70,176':'232,160,255';
+              ig.addColorStop(0,'rgba('+c0+',.90)');
+              ig.addColorStop(0.45,'rgba('+c0+',.86)');
+              ig.addColorStop(0.76,'rgba(96,20,92,.88)');
+              ig.addColorStop(1,'rgba(16,6,26,.95)');
+              ctx.fillStyle=ig;
+            }else{
+              ctx.fillStyle=(i%3===1)?'rgba(232,160,255,.88)':'rgba(255,255,255,.90)';
+            }
+            ctx.beginPath();
+            ctx.moveTo(bx+nx*wn,by+ny*wn);
+            ctx.quadraticCurveTo((bx+nx*wn+tLx)/2+nx*wn*bg1, (by+ny*wn+tLy)/2+ny*wn*bg1, tLx,tLy);
+            ctx.quadraticCurveTo(ex2,ey2, tRx,tRy);              /* 圆头收口 */
+            ctx.quadraticCurveTo((bx-nx*wn+tRx)/2-nx*wn*bg2, (by-ny*wn+tRy)/2-ny*wn*bg2, bx-nx*wn, by-ny*wn);
+            ctx.quadraticCurveTo(bx-dx*wn*0.5, by-dy*wn*0.5, bx+nx*wn, by+ny*wn);
+            ctx.closePath(); ctx.fill();
+            /* ★ v994r 内部中轴亮线（直线）已移除 */
+          }
+          /* ★ v994x 用户指定：按参考图蓝色线条示意，在波体外缘之外加紫粉色渐变短线，并不断前推 ——
+             短线贴着波体上下外缘（略微倾斜跟随锥形），头亮尾淡的紫→粉渐变，
+             沿光束方向持续向前推进（循环），读出「能量沿波体往前窜」。 */
+          {
+            const NSH=lite?6:11;
+            ctx.lineCap='round';
+            for(let i=0;i<NSH;i++){
+              const sd=(hs(i*4.1+171)>0.5)?-1:1;                    /* 上 / 下外缘 */
+              /* 沿波体向前推进：位置循环，速度较快 */
+              const u=((tt*0.78+i/NSH+hs(i*5.3+173)*0.18)%1);
+              const cx=x0+dir*len*u;
+              const hwl=w0+(w1-w0)*u;
+              const cy=yy+sd*hwl*(1.30+0.16*hs(i*6.7+175));        /* 波体外缘之外 */
+              const Ls=(34+46*hs(i*7.9+177))*s;                     /* 短线长度 34~80px */
+              /* 跟随锥形略微倾斜（与波体上下缘同斜率） */
+              const slope=sd*(w1-w0)/Math.max(1,len);
+              const x1s=cx-dir*Ls*0.5, y1s=cy-slope*Ls*0.5;
+              const x2s=cx+dir*Ls*0.5, y2s=cy+slope*Ls*0.5;
+              const sg=ctx.createLinearGradient(x1s,y1s,x2s,y2s);
+              sg.addColorStop(0,'rgba(150,70,236,0)');              /* 尾：淡出 */
+              sg.addColorStop(0.45,'rgba(186,96,246,.88)');          /* 紫 */
+              sg.addColorStop(0.82,'rgba(250,110,206,.96)');         /* 粉 */
+              sg.addColorStop(1,'rgba(255,236,250,.98)');            /* 头：亮 */
+              ctx.globalAlpha=(0.55+0.40*hs(i*8.3+179))*ain*Math.sin(u*Math.PI);
+              ctx.strokeStyle=sg;
+              ctx.lineWidth=(2.2+3.0*hs(i*9.1+181))*s;
+              ctx.beginPath(); ctx.moveTo(x1s,y1s); ctx.lineTo(x2s,y2s); ctx.stroke();
+            }
+          }
+          /* ★ v994r 细长条纹层（22 条直线）：已全部移除 */
+          /* ★ v994t 用户指定：光束闪电全部删掉（v994s 的小碎电丝已移除） */
+          /* ★ v994t 用户指定：在光波线条中段加 3 道环状、倾斜（与水平线夹角 70°）的不规则墨色线条，
+             做成「框住光波线条」的效果，从左到右逐渐变大以表现圈住。
+             每道是一个压扁的椭圆环：近端半圈画在波体之上（压在波上），远端半圈被波体遮住
+             ⇒ 读出「环把波束圈住」。粗细沿程起伏不规则。 */
+          {
+            const NRG=3;
+            const tilt=70*Math.PI/180;                             /* 与水平线夹角 70° */
+            for(let r=0;r<NRG;r++){
+              const u=0.34+0.18*r;                                 /* 中段：34% / 52% / 70% */
+              const cxp=x0+dir*len*u, cyp=yy;
+              const hwb=(w0+(w1-w0)*u);                            /* 该处波体半宽 */
+              const maj=hwb*1.16+(4+6*r)*s;                        /* 长轴半径：略大于波体半宽 ⇒ 贴着圈住；从左到右逐渐变大 */
+              const mnr=maj*0.26;                                  /* 短轴半径（压扁 ⇒ 环状） */
+              const ang=(dir>0)?tilt:(Math.PI-tilt);               /* 倾斜方向跟随光束朝向 */
+              const ca=Math.cos(ang), sa=Math.sin(ang);
+              const N4=44, pts4=[];
+              for(let k=0;k<=N4;k++){
+                const th=k/N4*TAUC;
+                /* 半径起伏（低频）⇒ 环不规则但不成乱线 */
+                const wob=1+0.07*Math.sin(th*2+r*1.7+tt*2.2)+0.04*Math.sin(th*5+r*2.9-tt*3.4);
+                const lx=Math.cos(th)*maj*wob, ly=Math.sin(th)*mnr*wob;
+                pts4.push([cxp+lx*ca-ly*sa, cyp+lx*sa+ly*ca, Math.sin(th)]);
+              }
+              for(let k=0;k<N4;k++){
+                const A=pts4[k], B=pts4[k+1];
+                const front=((A[2]+B[2])/2)>=0;                    /* 前半圈（近端）压在波上 */
+                const outA=Math.abs(A[1]-yy)>hwb*1.02, outB=Math.abs(B[1]-yy)>hwb*1.02;
+                if(!(front||(outA&&outB))) continue;               /* 后半圈被波体遮住的部分不画 */
+                const v=(k+0.5)/N4;
+                const thk=(0.46+0.34*Math.sin(v*7.0+r*2.3+tt*2.6)+0.20*Math.sin(v*13.0+r*4.1-tt*4.0));
+                const hw4=Math.max(1.2,(2.6+7.4*Math.max(0,thk))*(0.80+0.20*r))*s*(front?1.0:0.72);
+                const ddx=B[0]-A[0], ddy=B[1]-A[1], dl=Math.hypot(ddx,ddy)||1;
+                const nx4=-ddy/dl, ny4=ddx/dl;
+                ctx.globalAlpha=(front?0.92:0.70)*ga*Math.min(1,p*1.5);
+                ctx.fillStyle='rgba(18,6,28,.96)';
+                ctx.beginPath();
+                ctx.moveTo(A[0]+nx4*hw4*0.5, A[1]+ny4*hw4*0.5);
+                ctx.lineTo(B[0]+nx4*hw4*0.5, B[1]+ny4*hw4*0.5);
+                ctx.lineTo(B[0]-nx4*hw4*0.5, B[1]-ny4*hw4*0.5);
+                ctx.lineTo(A[0]-nx4*hw4*0.5, A[1]-ny4*hw4*0.5);
+                ctx.closePath(); ctx.fill();
+              }
+            }
+          }
+          /* ★ v994p 波体上的黑色墨块：视频里品红波上贴着被撕开的深色碎块 */
+          const NKI=lite?5:9;
+          for(let i=0;i<NKI;i++){
+            const u=(0.20+0.74*hs(i*4.3+91));
+            const bx2=x0+dir*len*u, hw=(w0+(w1-w0)*u);
+            const by2=yy+((hs(i*6.7+93)>0.5)?1:-1)*hw*(0.30+0.80*hs(i*8.9+95));
+            const sz=(8+18*hs(i*3.1+97))*s*(0.6+0.4*p);
+            const asp=0.30+0.36*hs(i*6.1+107);                   /* 细长碎屑 */
+            const M=5+Math.floor(hs(i*5.7+99)*4);
+            ctx.save(); ctx.translate(bx2+dir*((tt*160+hs(i*2.9+101)*200)%180)*s*0.5,by2);
+            ctx.rotate(hs(i*7.3+103)*TAUC+tt*2.4*((i%2)?1:-1));
+            ctx.globalAlpha=0.94*ain;
+            ctx.beginPath();
+            for(let k=0;k<M;k++){
+              const aa=(k/M)*TAUC, r2=sz*(0.30+0.70*hs(i*9.7+k*2.1+105));
+              if(k===0) ctx.moveTo(Math.cos(aa)*r2,Math.sin(aa)*r2*asp); else ctx.lineTo(Math.cos(aa)*r2,Math.sin(aa)*r2*asp);
+            }
+            ctx.closePath(); ctx.fillStyle='rgba(20,6,30,.96)'; ctx.fill();
+            ctx.restore();
+          }
+          /* ★ v994t 用户指定：光波线条内部加 5 个黑色小不规则色块，分散在波体里向前飞快推 */
+          {
+            const NBK=5;
+            for(let i=0;i<NBK;i++){
+              /* 沿波体从起点到终点循环推进；速度很快（约 1.1s 跑完整个 span） */
+              const u=((tt*0.92+i/NBK+hs(i*3.3+151)*0.2)%1);
+              const bx3=x0+dir*len*u, hw3=(w0+(w1-w0)*u);
+              const lane=hs(i*5.1+153);                            /* 每块固定一条纵道（分散） */
+              const by3=yy+(lane-0.5)*2*hw3*0.62;
+              const sz3=(5+7*hs(i*6.7+155))*s*(0.8+0.2*u);        /* 小：5~12px */
+              const asp3=0.42+0.34*hs(i*7.9+157);                  /* 略扁的不规则块 */
+              const M3=5+Math.floor(hs(i*8.3+159)*3);
+              ctx.save(); ctx.translate(bx3,by3);
+              ctx.rotate(hs(i*9.1+161)*TAUC+tt*5.0*((i%2)?1:-1));
+              ctx.globalAlpha=0.95*ain;
+              ctx.beginPath();
+              for(let k=0;k<M3;k++){
+                const aa=(k/M3)*TAUC, r3=sz3*(0.38+0.62*hs(i*9.7+k*2.3+163));
+                if(k===0) ctx.moveTo(Math.cos(aa)*r3,Math.sin(aa)*r3*asp3); else ctx.lineTo(Math.cos(aa)*r3,Math.sin(aa)*r3*asp3);
+              }
+              ctx.closePath(); ctx.fillStyle='rgba(20,6,30,.97)'; ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
+        ctx.globalAlpha=ga;
         /* ★ v681 用户指定：光束内去掉黑色涡旋环与上下墨线勾边（涡旋纹 4 椭圆 + 墨线已移除，光束改为纯亮锥体） */
-        /* 命中端大圆紫球 */
+        /* 命中端大圆粉紫球 */
         const R=w1*1.35;
-        ctx.fillStyle=radC(ex,yy,R,[[0,'rgba(255,255,255,.98)'],[0.24,'rgba(226,204,255,.88)'],
-          [0.6,'rgba(139,92,246,.42)'],[1,'rgba(88,36,180,0)']]);
+        ctx.fillStyle=radC(ex,yy,R,[[0,'rgba(255,255,255,.98)'],[0.24,'rgba(255,206,246,.88)'],
+          [0.6,'rgba(236,90,196,.44)'],[1,'rgba(180,30,140,0)']]);
         ctx.beginPath();ctx.arc(ex,yy,R,0,TAUC);ctx.fill();
         /* ★ v681：命中端紫球不再加墨线外缘（fxInkRim 已移除） */
         /* 命中散开 */
         if(p>0.55)burst(ex,yy,(p-0.55)/0.45,Math.min(1,(p-0.55)*3)*ga);
         ctx.restore();
       }
-      /* ③ 命中环 + 散开（1.15~1.60） */
-      if(tt>=1.55&&tt<2.28){   /* ★ v682 爆散段与持续喷射尾段重叠绘制（1.55~2.28） */
-        const p=(tt-1.55)/0.73,fade=1-p;
+      /* ③ 命中环 + 散开（★ v994v 爆炸时间缩短：1.55~1.90，与喷射段同时结束） */
+      if(tt>=1.55&&tt<1.90){
+        const p=(tt-1.55)/0.35,fade=1-p;
         ctx.save();
+        /* ★ v994m 冲击气浪：宽而模糊的环带（参考视频爆发后向外扩散的环形雾浪，不是细线）
+           ★ v994p 粉白雾浪（去青蓝） */
+        {
+          const R0=(110+600*Math.pow(p,0.70))*s, RW=(64+110*p)*s;
+          const sg=ctx.createRadialGradient(x1,yy,Math.max(1,R0-RW),x1,yy,R0+RW);
+          sg.addColorStop(0,'rgba(255,214,246,0)');
+          sg.addColorStop(0.42,'rgba(255,206,244,'+(0.50*fade).toFixed(3)+')');
+          sg.addColorStop(0.60,'rgba(255,255,255,'+(0.70*fade).toFixed(3)+')');
+          sg.addColorStop(1,'rgba(255,214,246,0)');
+          ctx.globalAlpha=1; ctx.fillStyle=sg;
+          ctx.beginPath(); ctx.ellipse(x1,yy,R0+RW,(R0+RW)*0.80,0,0,TAUC); ctx.fill();
+        }
+        /* ★ v994m 放射楔形条纹：★ v994p 品红与粉紫交织（视频里乙骨侧只有紫粉，没有青蓝）
+           ★ v994n 细节复杂化：楔形不再是纯色块 —— 内部中轴亮线 + 侧向短条纹 + 末端锯齿，
+             再叠一层长短不一的密集细条纹（参考视频里那种细密的速度条纹带）。 */
+        {
+          const NR2=lite?16:28;
+          const farR=Math.sqrt(Math.max(x1*x1,(W-x1)*(W-x1))+Math.max(yy*yy,(H-yy)*(H-yy)));
+          const fin=1-Math.pow(p,1.6);
+          ctx.lineCap='round';
+          /* ★ v994p 品红色块团：视频里乙骨侧的波是「一大片糊开的品红/粉紫色块」，不是分明的细楔形。
+             先铺几块大而不规则的硬边色块（外品红、中粉紫、里白热），楔形与条纹压在它上面。 */
+          {
+            const NBL=lite?5:9;
+            for(let i=0;i<NBL;i++){
+              const a=hs(i*6.3+71)*TAUC, d=(60+250*hs(i*4.9+73))*s*Math.min(1,p*2.2);
+              const px=x1+Math.cos(a)*d, py=yy+Math.sin(a)*d*0.80;
+              const rx=(150+230*hs(i*3.7+75))*s*(0.55+0.45*Math.min(1,p*2.6));
+              const ry=rx*(0.42+0.36*hs(i*8.1+77));
+              const rot=hs(i*5.1+79)*Math.PI+((hs(i*2.3+81)>0.5)?0.5:-0.5);
+              const layer=i%3;                                    /* 0 品红 1 粉紫 2 白 */
+              ctx.save(); ctx.translate(px,py); ctx.rotate(rot);
+              ctx.globalAlpha=fin*(layer===2?0.55:0.78);
+              ctx.fillStyle=layer===0?'rgba(238,44,160,.86)':layer===1?'rgba(214,120,248,.84)':'rgba(255,240,252,.90)';
+              /* ★ v994q 色块团改柔和：顶点连成二次曲线（不再折线硬角），半径起伏收小 ⇒ 不规则但不扎眼 */
+              const M=8+Math.floor(hs(i*7.7+83)*4);
+              const pts=[];
+              for(let k=0;k<M;k++){
+                const aa=(k/M)*TAUC, rk=0.70+0.30*hs(i*9.9+k*2.3+85);
+                pts.push([Math.cos(aa)*rx*rk, Math.sin(aa)*ry*rk]);
+              }
+              ctx.beginPath();
+              const mid=(p1,p2)=>[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2];
+              let m0=mid(pts[M-1],pts[0]);
+              ctx.moveTo(m0[0],m0[1]);
+              for(let k=0;k<M;k++){
+                const nk=pts[(k+1)%M], m1=mid(pts[k],nk);
+                ctx.quadraticCurveTo(pts[k][0],pts[k][1],m1[0],m1[1]);
+              }
+              ctx.closePath(); ctx.fill();
+              ctx.restore();
+            }
+          }
+          for(let i=0;i<NR2;i++){
+            const a=(i/NR2)*TAUC+hs(i*3.1+7)*0.16;
+            const L=(0.50+0.50*hs(i*5.7+1))*farR*(0.30+0.70*Math.min(1,p*2.8));
+            const wn=(8+18*hs(i*6.3+2))*s, r0=(40+60*hs(i*2.3+3))*s;
+            const sx2=x1+Math.cos(a)*r0, sy2=yy+Math.sin(a)*r0*0.82;
+            const dx=Math.cos(a), dy=Math.sin(a)*0.82;
+            const ex2=sx2+dx*L,  ey2=sy2+dy*L;
+            const nx=-Math.sin(a), ny=Math.cos(a);
+            /* 主体楔形：★ v994r 用户指定 —— 尖刺再改柔和（尖端由针尖改成圆头）、
+               一部分粉色尖端渐变为黑色、图案里的直线全部去掉 */
+            const tw=wn*(0.26+0.14*hs(i*4.7+31));                 /* 尖端半宽：不再是针尖 */
+            const tl2=L-tw*1.5;                                   /* 尖端收窄处 */
+            const tLx=sx2+dx*tl2+nx*tw, tLy=sy2+dy*tl2+ny*tw;
+            const tRx=sx2+dx*tl2-nx*tw, tRy=sy2+dy*tl2-ny*tw;
+            const bg1=(0.14+0.40*hs(i*3.7+27)), bg2=(0.14+0.40*hs(i*5.9+29));
+            const toInk=(i%3===0);                                /* 约三分之一：尖端渐变到墨黑 */
+            ctx.globalAlpha=fin*(0.40+0.50*hs(i*8.1+4));
+            if(toInk){
+              const ig=ctx.createLinearGradient(sx2,sy2,ex2,ey2);
+              const c0=(i%2)?'240,60,172':'206,130,255';
+              ig.addColorStop(0,'rgba('+c0+',.92)');
+              ig.addColorStop(0.42,'rgba('+c0+',.88)');
+              ig.addColorStop(0.74,'rgba(96,20,92,.90)');
+              ig.addColorStop(1,'rgba(16,6,26,.96)');
+              ctx.fillStyle=ig;
+            }else{
+              ctx.fillStyle=(i%2)?'rgba(240,60,172,.90)':'rgba(206,130,255,.90)';
+            }
+            ctx.beginPath();
+            ctx.moveTo(sx2+nx*wn,sy2+ny*wn);
+            ctx.quadraticCurveTo((sx2+nx*wn+tLx)/2+nx*wn*bg1, (sy2+ny*wn+tLy)/2+ny*wn*bg1, tLx,tLy);
+            ctx.quadraticCurveTo(ex2,ey2, tRx,tRy);              /* 圆头收口 */
+            ctx.quadraticCurveTo((sx2-nx*wn+tRx)/2-nx*wn*bg2, (sy2-ny*wn+tRy)/2-ny*wn*bg2, sx2-nx*wn, sy2-ny*wn);
+            ctx.quadraticCurveTo(sx2-dx*wn*0.5, sy2-dy*wn*0.5, sx2+nx*wn, sy2+ny*wn);
+            ctx.closePath(); ctx.fill();
+            /* ★ v994q 侧边锯齿：改短改小到「类似波的锯齿」，弧边小凸起、不描边 */
+            for(let j=0;j<2;j++){
+              const sg3=(j?1:-1), u3=0.26+0.38*hs(i*6.7+j*3.1+23);
+              const bx3=sx2+dx*tl2*u3, by3=sy2+dy*tl2*u3;
+              const hw3=wn*(1-u3), tl=(4+6*hs(i*2.3+j*4.7+25))*s;
+              ctx.globalAlpha=fin*(0.40+0.50*hs(i*8.1+4));
+              ctx.beginPath();
+              ctx.moveTo(bx3+nx*hw3*sg3, by3+ny*hw3*sg3);
+              ctx.quadraticCurveTo(bx3+nx*(hw3+tl*0.9)*sg3+dx*tl*0.5, by3+ny*(hw3+tl*0.9)*sg3+dy*tl*0.5,
+                                   bx3+nx*(hw3+tl)*sg3+dx*tl*1.2, by3+ny*(hw3+tl)*sg3+dy*tl*1.2);
+              ctx.quadraticCurveTo(bx3+nx*(hw3+tl*0.4)*sg3+dx*tl*1.5, by3+ny*(hw3+tl*0.4)*sg3+dy*tl*1.5,
+                                   bx3+nx*hw3*0.55*sg3+dx*tl*1.8, by3+ny*hw3*0.55*sg3+dy*tl*1.8);
+              ctx.closePath(); ctx.fill();
+            }
+            /* ★ v994r 内部中轴亮线、侧向短条纹：直线已全部移除 */
+          }
+          /* ★ v994r 密集细条纹层（44 条直线）：已全部移除 */
+          /* 宽条带：少数几条带渐变的粗光带（近亮远暗），压在最上 */
+          const NB2=lite?3:6;
+          for(let i=0;i<NB2;i++){
+            const a=(i/NB2)*TAUC+hs(i*7.3+41)*0.6+0.3;
+            const L=(0.55+0.45*hs(i*3.9+43))*farR*(0.30+0.70*Math.min(1,p*2.8));
+            const wn=(16+22*hs(i*5.1+45))*s, r0=50*s;
+            const sx2=x1+Math.cos(a)*r0, sy2=yy+Math.sin(a)*r0*0.82;
+            const ex2=x1+Math.cos(a)*L,  ey2=yy+Math.sin(a)*L*0.82;
+            const nx=-Math.sin(a), ny=Math.cos(a);
+            const dx=Math.cos(a), dy=Math.sin(a)*0.82;
+            const wg=ctx.createLinearGradient(sx2,sy2,ex2,ey2);
+            const c2=(i%2)?'246,80,180':'214,140,255';
+            wg.addColorStop(0,'rgba(255,255,255,'+(0.85*fin).toFixed(3)+')');
+            wg.addColorStop(0.30,'rgba('+c2+','+(0.70*fin).toFixed(3)+')');
+            wg.addColorStop(1,'rgba('+c2+',0)');
+            ctx.globalAlpha=1; ctx.fillStyle=wg;
+            ctx.beginPath();
+            /* ★ v994q 宽条带同样改柔和弧边、去掉描边；★ v994r 尖端改圆头 */
+            const bw1=(0.14+0.34*hs(i*4.3+47)), bw2=(0.14+0.34*hs(i*6.1+49));
+            const tw2=wn*0.30, tl3=L-tw2*1.5;
+            const tLx=sx2+dx*tl3+nx*tw2, tLy=sy2+dy*tl3+ny*tw2;
+            const tRx=sx2+dx*tl3-nx*tw2, tRy=sy2+dy*tl3-ny*tw2;
+            ctx.moveTo(sx2+nx*wn,sy2+ny*wn);
+            ctx.quadraticCurveTo((sx2+nx*wn+tLx)/2+nx*wn*bw1, (sy2+ny*wn+tLy)/2+ny*wn*bw1, tLx,tLy);
+            ctx.quadraticCurveTo(ex2,ey2, tRx,tRy);
+            ctx.quadraticCurveTo((sx2-nx*wn+tRx)/2-nx*wn*bw2, (sy2-ny*wn+tRy)/2-ny*wn*bw2, sx2-nx*wn,sy2-ny*wn);
+            ctx.quadraticCurveTo(sx2-dx*wn*0.5, sy2-dy*wn*0.5, sx2+nx*wn, sy2+ny*wn);
+            ctx.closePath(); ctx.fill();
+            /* ★ v994q 描边已移除 */
+          }
+        }
+        /* ★ v994m 不规则多边形碎片 → ★ v994p 参考视频：乙骨侧飞散的是「黑色墨块」为主，
+           少量品红与白。墨块要又大又尖、棱角分明（视频里那些深色瓦砾/墨迹） */
+        {
+          const NF=lite?10:18;
+          for(let i=0;i<NF;i++){
+            const a=hs(i*4.7+2)*TAUC, sp=(0.4+0.6*hs(i*6.1+5));
+            const d=(70+430*sp*Math.min(1,p*1.6))*s;
+            const px=x1+Math.cos(a)*d, py=yy+Math.sin(a)*d*0.80+50*s*p*p;
+            const ink=(i%3!==1);                                /* 三分之二为黑色墨块 */
+            /* 墨块整体缩小、改为细长（长短轴比大）⇒ 像被撕开的碎屑而不是黑方块 */
+            const sz=(ink?(16+30):(9+16))*hs(i*2.1+9)*s*(1-p*0.25)+(ink?7:0)*s;
+            const asp=ink?(0.26+0.30*hs(i*6.3+11)):0.85;        /* 短轴/长轴 */
+            const rot=hs(i*5.5+3)*TAUC+p*(2.0+3.0*hs(i*7.3+6))*((i%2)?-1:1);
+            const M=5+Math.floor(hs(i*3.9+8)*4);
+            ctx.save(); ctx.translate(px,py); ctx.rotate(rot);
+            ctx.globalAlpha=(1-Math.min(1,Math.pow(p,1.7)))*0.96;
+            ctx.beginPath();
+            for(let k=0;k<M;k++){
+              /* 半径起伏大 ⇒ 出现尖刺与凹陷；短轴压扁 ⇒ 细长碎屑 */
+              const aa=(k/M)*TAUC, rk=(ink?(0.30+0.70*hs(i*9.3+k*1.9)):(0.55+0.45*hs(i*9.3+k*1.9)));
+              const r2=sz*rk;
+              if(k===0) ctx.moveTo(Math.cos(aa)*r2,Math.sin(aa)*r2*asp); else ctx.lineTo(Math.cos(aa)*r2,Math.sin(aa)*r2*asp);
+            }
+            ctx.closePath();
+            ctx.fillStyle=ink?'rgba(20,6,30,.97)':((i%2)?'rgba(255,110,206,.95)':'rgba(255,255,255,.95)');
+            ctx.fill();
+            ctx.restore();
+          }
+          /* ★ v994p 星屑：视频里黑色背景上散着的白/粉小光点 */
+          const NSP=lite?22:46;
+          for(let i=0;i<NSP;i++){
+            const a=hs(i*3.3+51)*TAUC, rr=(120+620*hs(i*5.9+53))*s*(0.35+0.65*Math.min(1,p*1.8));
+            const px=x1+Math.cos(a)*rr, py=yy+Math.sin(a)*rr*0.82-30*s*p;
+            ctx.globalAlpha=(1-Math.pow(p,1.4))*(0.40+0.55*hs(i*7.7+55));
+            ctx.fillStyle=(i%3===0)?'rgba(255,255,255,.95)':(i%3===1)?'rgba(255,170,226,.92)':'rgba(214,150,255,.92)';
+            ctx.beginPath(); ctx.arc(px,py,(1.2+2.6*hs(i*4.1+57))*s,0,TAUC); ctx.fill();
+          }
+        }
+        /* ★ v994s 用户指定：炸开时不要有闪电（爆散核电弧已移除） */
+        ctx.globalAlpha=1;
         burst(x1,yy,p,fade);
         for(let i=0;i<3;i++){
           const R=(70+i*54+p*150)*s;
           ctx.globalAlpha=fade*(0.55-i*0.13);
-          ctx.strokeStyle=i%2?'rgba(196,150,250,.9)':'rgba(124,58,237,.9)';
+          ctx.strokeStyle=i%2?'rgba(246,160,232,.9)':'rgba(214,40,170,.9)';
           ctx.lineWidth=(4-i*0.9)*s;
           ctx.beginPath();ctx.arc(x1,yy,R,0,TAUC);ctx.stroke();
           /* ★ v681：爆散环不再加墨线外缘（fxInkRim 已移除） */
         }
         ctx.globalAlpha=fade*0.42;
-        ctx.fillStyle=radC(x1,yy,130*s,[[0,'rgba(255,255,255,.8)'],[0.4,'rgba(196,150,250,.32)'],[1,'rgba(124,58,237,0)']]);
+        ctx.fillStyle=radC(x1,yy,130*s,[[0,'rgba(255,255,255,.8)'],[0.4,'rgba(246,160,232,.32)'],[1,'rgba(214,40,170,0)']]);
         ctx.beginPath();ctx.arc(x1,yy,130*s,0,TAUC);ctx.fill();
         ctx.restore();
       }
-      /* ④ 紫焰余烬（2.28~2.55，终幕） */
-      else if(tt>=2.28){
-        const p=Math.min(1,(tt-2.28)/0.27),fade=1-p;
+      /* ④ 品红余烬（★ v994v 1.90~2.20，终幕） */
+      else if(tt>=1.90){
+        const p=Math.min(1,(tt-1.90)/0.30),fade=1-p;
         ctx.save();
         burst(x1,yy,1,fade*0.5);
-        ctx.globalAlpha=fade*0.30;ctx.strokeStyle='rgba(124,58,237,.7)';ctx.lineWidth=2*s;
+        ctx.globalAlpha=fade*0.30;ctx.strokeStyle='rgba(214,40,170,.7)';ctx.lineWidth=2*s;
         ctx.beginPath();ctx.arc(x1,yy,(220+50*p)*s,0,TAUC);ctx.stroke();
         ctx.restore();
       }
@@ -25446,13 +26030,13 @@ else if(f.type==='fuga'){
          缠身/爆起/爆闪/余烬在 fugaBoom 分支。
          结算时点（+330ms）、人声（1.5s）、震屏（1.05s）、阻塞窗口（2.2s）全部不动。 */
       const s=SC, t=f.t/f.dur, im=IMGS.fugaFlame;
-      const CH=0.75;                                   /* 蓄力占比：1.5s / 2.0s */
+      const CH=0.865;                                  /* ★ v999 蓄力加长（2.25s / 2.6s），推出段压到 0.35s */
       const dir=(f.x>W*0.5)?-1:1;                      /* 宿傩在右 ⇒ 火往左喷 */
       if(im){
         const hs=(n)=>{ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); };
         const charge=Math.min(1,t/CH);
         const push=Math.max(0,(t-CH)/(1-CH));
-        const pe=Math.pow(push,1.7);                   /* 越喷越快 */
+        const pe=Math.pow(push,2.2);                   /* ★ v999 推出更快，收在 0.35s 内 ⇒ 流线感 */
         /* ① 暗场：凝火时压暗，喷出瞬间最深，随后亮回 */
         let dim=0;
         if(t<CH){ dim=0.72*Math.min(1,t/0.22); }
@@ -28156,7 +28740,7 @@ function drawOkkotsu(){
   /* ★ v744 用户指定：咒力放出（解放）的立绘优先于召唤姿 —— 否则放完炮还停在召唤图上 */
   const _k=_castDom?'okkoDomArt':(((S.okkoRelT>0)&&IMGS.okkoRel)?'okkoRel':(_summon?'okkoSummon':((curHp()<70&&IMGS.okkoLow)?'okkoLow':'okko')));
   return drawCutHero(_k,
-  {glow:'rgba(124,58,237,.9)', ring:'#a78bfa', bob:2.0, rot:(_k==='okko'?Math.PI/18:0), h:((_k==='okkoLow')?function(){return H*0.462;}   /* ★ v741 用户指定：残血立绘加大 0.1 倍 */:((_k==='okkoDomArt')?function(){return H*0.51;}:((_k==='okkoRel')?function(){return H*0.50;}:((_k==='okkoSummon')?function(){return H*0.50*_fz;}:null))))})||drawFighter(); }   /* ★ v243 只旋转普通立绘；领域/解放立绘不转 */
+  {glow:'rgba(124,58,237,.9)', ring:'#a78bfa', bob:2.0, rot:(_k==='okko'?Math.PI/18:0), h:((_k==='okkoLow')?function(){return H*0.462;}   /* ★ v741 用户指定：残血立绘加大 0.1 倍 */:((_k==='okkoDomArt')?function(){return H*0.51;}:((_k==='okkoRel')?function(){return H*0.50*0.70;}   /* ★ v999 用户指定：解放立绘再小 0.3x */:((_k==='okkoSummon')?function(){return H*0.50*_fz;}:null))))})||drawFighter(); }   /* ★ v243 只旋转普通立绘；领域/解放立绘不转 */
 /* ★ v298 用户指定：虎杖立绘下缘恰好卡在数值条上沿（读底部 HUD 位置，600ms 缓存） */
 let _itaBarTop=0,_itaBarT=0;
 function itaLift(){
