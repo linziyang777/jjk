@@ -2640,11 +2640,11 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
   /* ★ v519 水滴：尖端朝上、圆底朝下；数字压在下腹中央，上沿只探入按钮 11px */
   clip-path:polygon(50% 0%,68% 22%,84% 45%,92% 64%,88% 80%,74% 94%,50% 100%,26% 94%,12% 80%,8% 64%,16% 45%,32% 22%);
 }
-#riteRow{display:none;align-items:center;gap:calc(6px*var(--k));margin-top:calc(1px*var(--k));margin-bottom:calc(5px*var(--k));}
+#riteRow{display:none;align-items:center;gap:calc(6px*var(--k));margin-top:calc(4px*var(--k));margin-bottom:calc(5px*var(--k));}   /* ★ v999 整体下移 */
 #riteRow .nametag{white-space:nowrap;flex:0 0 auto;}   /* ★ v536 日文长名不折行、不被压缩 */
 .riteTrack{display:flex;flex:1;gap:3px;}
 .riteSeg{flex:1;text-align:center;border:2px solid var(--ink);background:#fff;
-  font-size:8.4px;font-weight:900;letter-spacing:0;padding:1px 0 2px;color:#9a9a9a;white-space:nowrap;   /* ★ v994 用户指定：仪式条字样字号减小 */
+  font-size:6.6px;font-weight:900;letter-spacing:0;padding:2px 0 3px;color:#9a9a9a;white-space:nowrap;   /* ★ v999 用户指定：字号再减（8.4→6.6，贴近「遁入影子」）并下移 */
   box-shadow:1px 1px 0 rgba(0,0,0,.28);}
 .riteSeg.on{background:#e63946;border-color:#111;color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.35);
   box-shadow:0 0 9px rgba(230,57,70,.75),inset 0 0 0 1px rgba(255,255,255,.28),1px 1px 0 rgba(0,0,0,.28);}   /* ★ v222 已读段再提亮（暗红 → 正红 + 内白边） */
@@ -3539,7 +3539,7 @@ html.rot #resultScreen .cta,html.land #resultScreen .cta{ box-shadow:4px 4px 0 r
 #resultScreen::before{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
   background:
-    url(assets/9fc63cbe78ef.png) no-repeat -40px calc(100% + 46px)/470px 520px,
+    url(assets/f0ad294d5a40.webp) no-repeat -40px calc(100% + 46px)/470px 520px,
     radial-gradient(130% 58% at 50% -10%,rgba(255,255,255,.5),rgba(255,255,255,0) 72%);
 }
 #resultScreen > *{ position:relative; z-index:1; }
@@ -4844,7 +4844,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <!-- ★ v444 结算页新头部：黑斜带「战果报告」＋右侧朱印（与选人页「术师名簿」同一套语言） -->
     <div id="rsHead"><div class="rsBig">战果报告<em>SHINJUKU BATTLE REPORT</em></div><i class="rsSeal" id="rsSeal">终</i></div>
     <div id="rsDiff"><em>难易度 / DIFFICULTY</em><b id="rsDiffV">原作</b></div>
-    <div aria-hidden="true" id="rLogo"><img alt src="assets/7c6157605905.png"></div>
+    <div aria-hidden="true" id="rLogo"><img alt src="assets/0a151d05a86a.webp"></div>
     <div id="rCoreWrap"><div id="rGrade">C</div><div id="rRing"></div><div id="rCore">你已掌握咒力的核心</div></div>
     <!-- ★ v240 左右排布容器：showResult 会把各区块搬到左右两栏（见 buildResultCols） -->
     <div id="rCols"><div class="resCol" id="rColL"></div><div class="resCol" id="rColR"></div></div>
@@ -5005,7 +5005,7 @@ const IMG={
   /* ★ v474 十种影法术·新式神（绿幕抠图·透明底 WebP） */
   yugyoBack:'assets/3335e672bc82.webp',
   yugyoHit:'assets/ac035288b06f.webp',
-  kanju:'assets/217dc794ad3c.webp',
+  kanju:'assets/46fbd7c655ba.webp',
   /* ★ v467 召唤定格演出字样：八握剑／异戒神将／魔虚罗／嵌合兽／颚吐（绿幕抠图后反白） */
   eightTxt:'assets/1e342f1d37e4.webp',
   ikaiSho:'assets/67b1502b17a9.webp',
@@ -5013,74 +5013,74 @@ const IMG={
   kaiGou:'assets/c74a868e8290.webp',
   agyoTxt:'assets/c9c977539da2.webp',
   /* ★ v466 NANO AI：世界斩「空间撕裂」／灵魂解「交叉灵魂斩」，黑底已转 alpha */
-  worldSlashInk:'assets/79c1d56f9940.webp',
-  soulCutInk:'assets/1ec7423fbaec.webp',
-  soulResidue:'assets/f7051c47dd0f.webp',
-  soulBurst:'assets/0e7e841da6c3.webp',
+  worldSlashInk:'assets/b4252ec0503b.webp',
+  soulCutInk:'assets/93583c13be4d.webp',
+  soulResidue:'assets/b69c6b84bd70.webp',
+  soulBurst:'assets/6c9124f328d0.webp',
   itaEntryArt:'assets/bc4913dda7ea.webp',
   itaSel:'assets/5c5515d2cfe1.webp',
   clashAir:'assets/f1934b11d081.webp',
-  makiLow:'assets/7239d61228db.webp',
-  yujiFin:'assets/12db99ed213e.webp',
-  itaLow:'assets/0c109a06f197.webp',
-  okkoCut:'assets/9c09f3a8e4fe.webp',
-  okkoLow:'assets/b749b9de046f.webp',
-  bsCut:'assets/bfa71d1872c8.webp',
-  itaMid:'assets/19122cf679da.webp',
-  sukuDom1:'assets/5279d329102e.webp',   /* ★ v305 宿傩一阶段领域姿 */
-  sukuDom2:'assets/408fae2ad477.webp',   /* ★ v305 宿傩二阶段（原身）领域姿 */
+  makiLow:'assets/b6a80ea9176e.webp',
+  yujiFin:'assets/692a1a8ef888.webp',
+  itaLow:'assets/a4ec78451966.webp',
+  okkoCut:'assets/e36971d66511.webp',
+  okkoLow:'assets/46316a58feed.webp',
+  bsCut:'assets/70145aadf9a3.webp',
+  itaMid:'assets/f8b73b3e6d2b.webp',
+  sukuDom1:'assets/a12a5e1e1218.webp',   /* ★ v305 宿傩一阶段领域姿 */
+  sukuDom2:'assets/55599eb38a4e.webp',   /* ★ v305 宿傩二阶段（原身）领域姿 */
   /* ★ v231 五条悟「苍·拳」瞬身出拳：漫画线稿（已抠图去水印、边缘羽化、逆时针旋转 30°、La+alpha 203KB） */
-  gojoFist:'assets/7ad21cfe717b.png',
+  gojoFist:'assets/c607e9f8ad92.webp',
   /* ★ v140 径庭拳：参考图（径庭拳参考1/2）抠出的青蓝焰实拍图，边缘已羽化 */
   fistFlame1:'assets/39f97def03fb.webp',
   fistFlame2:'assets/e2538c6f9011.webp',
-  jieInk:'assets/eb7952c07c40.webp',   /* ★ v136 「解」特效参考图：黑墨勾边十字斩（去水印、白底透明化、裁外框） */
+  jieInk:'assets/029821d7abf7.webp',   /* ★ v136 「解」特效参考图：黑墨勾边十字斩（去水印、白底透明化、裁外框） */
   okkoDomBg:'assets/8c93981cf10a.jpg',
   okkoDomWord:'assets/e0b6822eafa9.png',
-  itaSeal:'assets/a25d4f95d373.webp',   /* ★ v66 虎杖结印图（去水印/抠图/边缘模糊后内嵌，由注入脚本填 base64） */
+  itaSeal:'assets/9b9024d78069.webp',   /* ★ v66 虎杖结印图（去水印/抠图/边缘模糊后内嵌，由注入脚本填 base64） */
   rikaArt:'assets/e339b58c7bb2.webp',
-fugaFlame:'assets/5018beb8dcce.webp',   /* ★ v75 宿傩「开」火焰图（去水印+白底抠图） */
-  okkoRel:'assets/604c6a4607e3.webp', misago:'assets/dcb58f839c68.webp', blackCrack:'assets/f209c2634544.webp', itaDomBg:'assets/f8a40ef8e03b.webp',itaDomArt:'assets/c1ff779e0bbf.webp',
-  okkoDom1:'assets/bb8b77b3aaa6.webp',
-  okkoDom2:'assets/2ce369159fd3.webp',
+fugaFlame:'assets/f44b9d037b67.webp',   /* ★ v75 宿傩「开」火焰图（去水印+白底抠图） */
+  okkoRel:'assets/43149a33013b.webp', misago:'assets/24513242fd09.webp', blackCrack:'assets/f209c2634544.webp', itaDomBg:'assets/01da83899931.webp',itaDomArt:'assets/00a8b478ebb3.webp',
+  okkoDom1:'assets/df2e4a6d0366.webp',
+  okkoDom2:'assets/4c6bea24a9cc.webp',
   okkoDom3:'assets/33dbf165b23a.webp',
   nobara1:'assets/03d0ccf63447.webp',
   nobara2:'assets/af54110387b3.webp',
   agyo:'assets/e096361f46a8.webp',
   title:'assets/550c4c423081.jpg',
-  hollow:'assets/eb00c3b7e0f6.webp',
-  gojo:'assets/760c0f1de089.webp',
-  suku:'assets/ad26f389745f.webp',
-  gojoGuard:'assets/7286f0fc521d.webp',
-  sukuSummon:'assets/a65a356c37ee.webp',
-  yujiEnd:'assets/b2fc66307e10.webp',
-  kotodama:'assets/ddd8718f7814.webp',
+  hollow:'assets/8e6d27e98dbc.webp',
+  gojo:'assets/747c4c053f0a.webp',
+  suku:'assets/6dee42ad9191.webp',
+  gojoGuard:'assets/abd76b1ba6a5.webp',
+  sukuSummon:'assets/f996be68b9bc.webp',
+  yujiEnd:'assets/790edb9c4422.webp',
+  kotodama:'assets/a67405a22d79.webp',
   death:'assets/2a2160c7364f.jpg',
   wheel:'assets/553fc9e4df55.webp',
-  maho:'assets/888cfb4c5ed5.webp',
+  maho:'assets/396607497887.webp',
   eight:'assets/93b6a72726bd.webp',
-  kashimo:'assets/0ba52cb455d8.webp',
+  kashimo:'assets/1709c4ebbdee.webp',
   kashAmber:'assets/87957513db75.webp',
-  k699suku2:'assets/bff93ffc3c4a.png',   /* ★ v714 二阶段聚焦图（去绿底） */
-  kashBeast:'assets/adc227491bcc.webp',   /* ★v39 幻兽琥珀形态：亮度抠图+反解混色+白逆光晕，水印已抹 */
-  k699amw:'assets/e7a26d5306a5.png',       /* ★ v713 幻兽琥珀字样（左下角，白字紫边） */
-  k699jutsu:'assets/e57a234ffbcd.png',   /* ★ v713 術式解放字样（右上角，白字紫边） */
+  k699suku2:'assets/81c7e00098d5.webp',   /* ★ v714 二阶段聚焦图（去绿底） */
+  kashBeast:'data:image/webp;base64,',   /* ★v39 幻兽琥珀形态：亮度抠图+反解混色+白逆光晕，水印已抹 */
+  k699amw:'assets/81b498eb9578.webp',       /* ★ v713 幻兽琥珀字样（左下角，白字紫边） */
+  k699jutsu:'assets/2f0292e997ee.webp',   /* ★ v713 術式解放字样（右上角，白字紫边） */
   okkoSummon:'assets/62034b1f7451.webp',   /* ★ v713 里香召唤姿（去绿底·四边虚化） */
   kashIn:'assets/a797fb9fe322.webp',
   okko:'assets/cf7370dddf17.webp',
-  itadori:'assets/f4d4e191cdb4.png',
+  itadori:'assets/11fab02c8613.webp',
   maki:'assets/d896390c0313.webp',
   higuruma:'assets/23722c7502ea.webp',
-  sukuTrue:'assets/8d6e837ed99a.webp'
+  sukuTrue:'assets/41ba0ba775da.webp'   /* ★ v1000 用户指定：换成新原身立绘 */
 ,
   gojoVoidSign:'assets/6893ed0bdbe7.webp'
   ,gojoCang:'assets/374dc84bb7a1.webp'
-  ,skJi1:'assets/b0c882b428ab.webp',skRai:'assets/69b97ba1b6ab.webp',skBatsu2:'assets/a8ac6959ff28.webp',skJi2:'assets/391d2186a37e.webp',skFlame2:'assets/14c483d335d0.webp'   /* ★ v296 五条悟「仓」形态立绘（绿幕摸图，900x1275） */
+  ,skJi1:'assets/b0c882b428ab.webp',skRai:'assets/69b97ba1b6ab.webp',skBatsu2:'assets/a8ac6959ff28.webp',skJi2:'assets/95d7619c214c.webp',skFlame2:'assets/14c483d335d0.webp'   /* ★ v296 五条悟「仓」形态立绘（绿幕摸图，900x1275） */
   ,gojoFistPose:'assets/3e882e94caa2.webp'   /* ★ v296 五条悟「仓·拳」受伤态立绘（蓝色咒力，1100x1101） */
   ,gojoFistHit:'assets/fe5126331f3e.webp'    /* ★ v882 苍拳命中态（出现在宿傩身前），与 FistPose 随机二选一 */
   ,gojoMura1:'assets/a330a6b6c229.webp'     /* ★ v882 茈：红蓝汇聚成紫球阶段的立绘 */
   ,gojoMura2:'assets/988ba32a2cb8.webp'     /* ★ v882 茈：紫球放闪电阶段的立绘 */
-  ,muraText:'assets/c32180652ce5.webp'       /* ★ v882 茈：场中「茈」字图案（非无限制·茈时出现） */
+  ,muraText:'assets/d587575bec8c.webp'       /* ★ v882 茈：场中「茈」字图案（非无限制·茈时出现） */
   ,kaiText:'assets/d5b89bd17ade.webp'         /* ★ v884 「解」字图案（替换原先的 fxManga 文字） */
   ,hollowPatW:'assets/c59dcdfc8b89.webp'      /* ★ v903 无限制·茈图案：白底 + 椭圆虚化 */
   ,bfTextNew:'assets/e30840770ce5.webp'        /* ★ v884 「黑閃!!」图案（除 68 虎杖外所有角色黑闪用） */
@@ -5089,7 +5089,7 @@ fugaFlame:'assets/5018beb8dcce.webp',   /* ★ v75 宿傩「开」火焰图（�
   ,gojoVoidBg:'assets/2d773a2606b1.webp'
 ,
   sukuDomBg:'assets/2d98dbad0acc.webp'
-  ,sukuDomWord:'assets/f4c69a955b44.png'
+  ,sukuDomWord:'assets/6566129123dc.webp'
 };
 
 /* ★ v156 登场动画专用：乙骨立绘已用连通域 floodfill 抠净白底（74.9% 透明） */
@@ -5105,9 +5105,9 @@ const INTRO_PANEL={
   okkotsu:'assets/c85c59512b16.webp',
   maki:'assets/728186cc0f2a.webp'
 };
-IMG.okkoDomArt='assets/bef1a5a155dd.png';   /* v161 乙骨领域期间角色立绘（图一），python 注入 base64 */
+IMG.okkoDomArt='assets/a6676933c104.webp';   /* v161 乙骨领域期间角色立绘（图一），python 注入 base64 */
 /* ★ v396 日车宽见领域「诛伏赐死」场景图（法庭木栅·黑白漫画，已裁掉原图右下角水印） */
-IMG.higuDomBg='assets/1d9b59eec7a1.webp';
+IMG.higuDomBg='assets/29a44f035a91.webp';
 /* ★ v440 五条悟登场立绘（用户上传图，绿幕＋「豆包AI生成」水印已去除，1549×1692） */
   IMG.gojoIntroArt='assets/c9a79c6089ea.webp',
 /* ★ v399 宿傩领域展开·结印特写（去绿幕·去水印） */
@@ -5141,23 +5141,23 @@ const GOJO_WIN_IMG='assets/83de9f6b9d66.webp';
 IMG.higuSword='assets/9f5895af8237.webp';
 IMG.higuExecArt='assets/4f5e959379c4.webp';
 /* ★ v409 普通场景背景：1600×998 webp（AI 生成、裁切压淡） */
-IMG.bgCity='assets/fedfff8d640d.webp';
+IMG.bgCity='assets/0f4946cfa2b6.webp';
 IMG.domWord='assets/59677451a1d8.webp';
 IMG.rikaAtk='assets/658f732ae8db.webp';   /* v738 里香攻击拳图 */   /* v734 领域展开字图 */
 /* ★ v721 街道破坏度四阶段背景：同一构图线稿，破坏逐级加重（Lv3/Lv4 共用最重那张） */
-IMG.bgCityL1='assets/90012a538c9a.webp';   /* Lv1 轻度：碎窗、细裂缝、零星瓦砾 */
-IMG.bgCityL2='assets/a5497cf5d54b.webp';   /* Lv2 中度：立面撕开、瓦砾堆、路面龟裂塌陷 */
-IMG.bgCityL3='assets/1479826697ad.webp';   /* Lv3+ 重度：建筑成骨架、街道堆满瓦砾、巨坑断裂 */
+IMG.bgCityL1='assets/4b4fbd2349b5.webp';   /* Lv1 轻度：碎窗、细裂缝、零星瓦砾 */
+IMG.bgCityL2='assets/1777a806eb0e.webp';   /* Lv2 中度：立面撕开、瓦砾堆、路面龟裂塌陷 */
+IMG.bgCityL3='assets/b1b215f26141.webp';   /* Lv3+ 重度：建筑成骨架、街道堆满瓦砾、巨坑断裂 */
 IMG.impactInk='assets/c8612fd4d5dd.webp';   /* ★ v451 NANO AI 墨爆（白底转 alpha，已加粗） */   /* ★ v451 NANO AI 墨爆（白底转 alpha，已加粗） */   /* ★ v451 NANO AI 墨爆（白底转 alpha） */
 /* ★ v463 街道破碎 V3：瓦砾带贴图（NANO AI 生成，白底转 alpha） */
-IMG.streetRubble='assets/d16a9959ff36.webp';
+IMG.streetRubble='assets/167708dc8e09.webp';
 const SND_MAHA_HIT='assets/548b67e196c6.mp3';
 const SND_FUGA_NEW='assets/7dd52db8461f.mp3';   /* ★ v999 用户指定：改用新的「开音效.mp3」（原 v975kai 停用） */
 /* ★ v999 用户提供的「解」「捌」新音效：宿傩／乙骨／虎杖统一使用 */
 const SND_JIE_NEW='assets/ecdd0e70e7b1.mp3';
-const SND_HATSU_NEW='assets/78f4256ea238.mp3';
+const SND_HATSU_NEW='assets/7e2555ebe766.mp3';   /* ★ v1000 用户指定：换成新做的「捌.mp3」 */
 /* v980 用户提供的乙骨四个音频 */
-const SND_YUTA_ATK1='assets/7de1e2e73cdc.mp3';     /* 乙骨进攻1 1.23s → 太刀·咒斩 */
+const SND_YUTA_ATK1='assets/7de1e2e73cdc.mp3';   /* ★ v1000 恢复：这是乙骨的「进攻语音」，不是音效 */
 const SND_YUTA_ATK2='assets/ecece26e47d5.mp3';     /* 乙骨进攻2 1.60s → 模仿术式 */
 const SND_RIKA_ENTRY='assets/f316561505d3.mp3';   /* 里香登场 3.02s → 召唤后（等语音念完） */
 const SND_RIKA_ATK='assets/7a7a849634b7.mp3';       /* 里香进攻 2.07s → 咒力放出 */   /* ★ v942 魔虚罗／颚吐命中·蓄力厚重 */
@@ -5893,7 +5893,7 @@ const S={
   sukLost:{},                          /* ★ v238 处刑人之剑没收的宿傩技能表 {melee:1,wave:1,flame:1,bolt:1,rct:1,dom:1} */
   downDone:false, pendingTrueForm:false, /* ★ 退场演出是否已排；原身是否已预约（琥珀打出但被中途打断时补做） */
   usedHeroes:[],                     /* ★ v32 已登场过的角色（含阵亡者）：开局为空 —— 第一位由玩家自选 */
-  itadori:{hp:100}, blood:0, itaUltCd:0, itaHeal:false, itaDom:0,   /* ★ v47 itaDom＝领域是否成立（★ v89 起不再倒数，持续到虎杖退场） */
+  itadori:{hp:100}, blood:0, itaUltCd:0, itaGuardCd:0, itaHeal:false, itaDom:0,   /* ★ v47 itaDom＝领域是否成立（★ v89 起不再倒数，持续到虎杖退场） */
   turn:TURN_SEC, turnN:1, turnWarn:false, guardUp:false,
   acted:false, lastAct:'',
   actsLeft:1, bonus:0,               /* ★ v28 剩余行动次数 / 犹豫攒下的额外行动 */
@@ -6112,7 +6112,7 @@ function resetBattle(){
   S.hero='gojo'; S.kashimo.hp=HP0(); S.amber=0;  S.amberUsed=false; S.amberOn=0; S.amberLethal=0; S.amberCastTurn=0; S.trueForm=false;   /* ★ v46 amber＝剩余回合 */
   setHeroHint('gojo');   /* ★ v135 提示条跟随角色 */
   S.downDone=false; try{ S.__downKick=0; S.__downForce=0; S.__downTok=(S.__downTok||0)+1; }catch(_e){} S.pendingTrueForm=false; S.kashimoDead=0; S.usedHeroes=[]; window.__hardPick=null;   /* v378 新局重抽 */   /* ★ v32 开局空名单：不预置五条悟 */
-  S.itadori.hp=HP0(); S.blood=0; S.itaPoison=0; S.itaUltCd=0; S.itaHeal=false; S.itaDom=0; S.itaSimpleDom=0;
+  S.itadori.hp=HP0(); S.blood=0; S.itaPoison=0; S.itaUltCd=0; S.itaGuardCd=0; S.itaHeal=false; S.itaDom=0; S.itaSimpleDom=0;
   S.turn=turnSec(); S.turnN=1; S.sukPlan=null; window.__intentN=0; S.turnWarn=false; S.guardUp=false; S.mahaSummoning=false;
   S.actsLeft=1; S.bonus=0; S.turnCtl=true; S.turnWait=0; if(S.turnHold){ clearTimeout(S.turnHold); S.turnHold=null; }
   S.acted=false; S.lastAct='';
@@ -6128,7 +6128,7 @@ function resetBattle(){
   S.kanjuSummoning=false; S.ceCtlTurn=-1; S.ceCtlBy={}; S.ceCtlTotal=0; S.muVoiceP=null; S.__cinePendAt=null; try{ ceCtlAbort(); }catch(e){}
   S.rite=0; S.riteBreak=false;  S.riteJust=null; 
    S.wsWarn=false; S.wsCast=false;
-  S.vowPub=0; S.vowPubCd=0; S.vowNoGuard=0; S.maxHp=HP0(); S.vowTurn=0; S.vowOpen=false;
+  S.vowPub=0; S.vowPubCd=0; S.vowNoGuard=0; S.vowNoLimit=0; S.vowRikaAtkMul=1; S.vowRelMul=1; S.vowOutT=0; S.gojo2Rev=false; S.gojo2Lock=0; S.maxHp=HP0(); S.vowTurn=0; S.vowOpen=false;
   S.vowAtkMul=1; S.vowAtkT=0; S.vowDefMul=1; S.vowDefT=0; S.vowNextMul=1;
   S.vowPierce=false; S.vowBF=false; S.vowCounter=0; S.vowCounterT=0; S.vowSelf=0; S.vowSelfT=0; S.noAdaptT=0; S.vowFragT=0; S.vowFragMul=1.3; S.vowWeakT=0; S.vowHeroDone=false; S.vowActiveId=''; S.vowRevoked=false; S.vowOutMul=1; S.vowLowHp=false;
   S.worldUsed=false;  S.sukuNoShinbu=false; S.sukLost={}; S.sukuPhysDry=false; S.higuVerdictN=0; S.higuDomVerdict=0; S.shikWait=0; S.higuExecUsed=false; S.evidence=0; S.heavyEv=0; S.heavyLocked=0; S.higuRct=false;
@@ -7759,13 +7759,13 @@ window.__ziTest=function(){ try{ S.muraStart=performance.now(); S.muraUnlimited=
 /* ★ v884 用户指定：用「解」字贴图替代原来的 fxManga 文字
    atSuku=true  ⇒ 宿傩侧（立绘左上角）
    atSuku=false ⇒ 自己侧（立绘右上角） */
-function fxKaiText(atSuku, dur){
+function fxKaiText(atSuku, dur, scale){
   try{
     if(!IMGS.kaiText) return;
     /* ★ v904 尺寸 0.4x、水平；★ v997 用户指定：改成按「立绘顶部」定位 ——
        宿傩侧贴立绘左上角正上方，自己侧贴立绘右上角正上方（不再用写死的 −200*SC，
        那一笔在 SC=1.5 时会把字顶出画面上沿，实测 y=−107）。 */
-    const w=(atSuku?176:150)*SC*0.20;   /* v915 再减 0.5 倍 */
+    const w=(atSuku?176:150)*SC*0.20*(scale||1);   /* v915 再减 0.5 倍；★ v1000 支持缩放 */
     const hh=w*(IMGS.kaiText.height/IMGS.kaiText.width);
     let x,y;
     if(atSuku){
@@ -7785,6 +7785,39 @@ function fxKaiText(atSuku, dur){
     if(y<6*SC) y=6*SC;
     addFx({type:'kaiText',dur:dur||0.95,x:x,y:y,w:w,h:hh,rot:0});   /* ★ v999 可传入时长，让字留到整段结束 */
   }catch(e){}
+}
+/* ★ v1000 用户指定：穿血文字图案 —— 尺寸与位置完全对标「解」的文字图案 */
+let _chuanTxtImg=null;
+function fxChuanText(dur){
+  try{
+    if(!_chuanTxtImg){
+      _chuanTxtImg=new Image();
+      _chuanTxtImg.onload=function(){ IMGS.chuanTxt=_chuanTxtImg; };
+      _chuanTxtImg.src=CHUAN_TXT_URI;
+      try{ IMGS.chuanTxt=_chuanTxtImg; }catch(e){}
+    }
+    const im=IMGS.chuanTxt;
+    if(!im||!im.width) return;
+    const w=150*SC*0.20;                       /* 与 fxKaiText 同宽 */
+    const hh=w*(im.height/im.width);
+    const gw=(typeof gojoW==='function')?gojoW():(W*0.28);
+    const gh=(typeof gojoHeight==='function')?gojoHeight():(H*0.54);
+    let x=GX()+gw*0.50-w*0.30, y=GY-gh-hh*1.10;
+    if(y<6*SC) y=6*SC;
+    addFx({type:'chuanText',dur:dur||0.95,x:x,y:y,w:w,h:hh});
+  }catch(e){}
+}
+/* ★ v1000 采样区域平均亮度，判断是否需要把文字图案反白 */
+function __bgIsDark(g,x,y,w,h){
+  try{
+    const sx=Math.max(0,Math.round(x)), sy=Math.max(0,Math.round(y));
+    const sw=Math.max(8,Math.min(72,Math.round(w||48))), sh=Math.max(8,Math.min(72,Math.round(h||48)));
+    if(sx>=W||sy>=H) return false;
+    const d=g.getImageData(sx,sy,Math.min(sw,W-sx),Math.min(sh,H-sy)).data;
+    let sum=0,n=0;
+    for(let i=0;i<d.length;i+=16){ sum+=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114; n++; }
+    return n>0 && (sum/n)<118;
+  }catch(e){ return false; }
 }
 const INKBURST_SCALE=0.74;   /* ★ v525 用户指定：全局墨爆再缩到 74%（132→98 / 210→155 的量级） */
 function fxImpact(x,y,big,soft){ addFx({type:'impact',dur:big?0.5:0.32,x:x,y:y,big:!!big,soft:!!soft,rot:rnd(0,Math.PI*2)}); }
@@ -7823,7 +7856,7 @@ function fxManga(txt,x,y,big,col,inv,noblob,dur,hd,sz){   /* ★ v407 第 9 参�
   let _mxx=x, _mww=0;
   try{
     ctx.save();
-    ctx.font='900 '+(big?40:28)*SC+'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    ctx.font=((txt&&txt.indexOf('十种影法术')>=0)?'500 ':'900 ')+(big?40:28)*SC+'px "Noto Sans SC","Microsoft YaHei",sans-serif';   /* ★ v1000 影法术文字改细 */
     _mww=ctx.measureText(String(txt||'')).width;
     ctx.restore();
   }catch(e){ _mww=(txt?String(txt).length:2)*28*SC; }
@@ -7842,7 +7875,7 @@ function fxManga(txt,x,y,big,col,inv,noblob,dur,hd,sz){   /* ★ v407 第 9 参�
 function fxSoulDmg(n){
   const _t='灵魂损伤 '+n, _sz=31*SC;
   let _tw=_sz*4.9;
-  try{ ctx.save(); ctx.font='900 '+_sz+'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+  try{ ctx.save(); ctx.font=((txt&&txt.indexOf('十种影法术')>=0)?'500 ':'900 ')+_sz+'px "Noto Sans SC","Microsoft YaHei",sans-serif';   /* ★ v1000 影法术文字改细 */
        _tw=ctx.measureText(_t).width; ctx.restore(); }catch(e){}
   fxManga(_t, Math.min(SX()+34*SC, W-22*SC-_tw*0.5), Math.max(54*SC, GY-272*SC), false, '#7c3aed', false, true, undefined, undefined, 0.9);   /* ★ v644 0.9× */
 }
@@ -7931,7 +7964,7 @@ function playBlackFlashSfx(force,special){
     if(!window[_key]) prewarmBlackFlashSfx(special);
     const el=window[_key] || window.__bfEl; if(!el) return;
     /* ★ v774 用户指定：黑闪音效再降 0.1x（只在首次抓到时乘一次，避免反复叠加） */
-    try{ if(el.__bTrim!==0.9){ el.__bTrim=0.9; el.volume=(el.volume||1)*0.9; } }catch(e){}
+    try{ if(el.__bTrim!==0.7){ el.__bTrim=0.7; el.volume=(el.volume||1)*0.7; } }catch(e){}   /* ★ v1000 用户指定：黑闪音效再降 0.2x（0.9→0.7） */
     window.__bfSfxAt=_bn;
     /* ★ v492 用户报「虎杖终结宿傩时的黑闪音效没正常播放」：
        终结专属音轨第一次用时才 new Audio() 建链，readyState 还是 0，
@@ -8175,18 +8208,15 @@ function soulScissors(s,open){
 function fxBatsuNet(cx,cy,fromX,fromY){
   const x=(cx===undefined?(GX()+26*SC):cx), y=(cy===undefined?(GY-140*SC):cy);
   const fx0=(fromX===undefined?(SX()-52*SC):fromX), fy0=(fromY===undefined?(GY-176*SC):fromY);
-  addFx({type:'batsuDash',dur:0.20,x0:fx0,y0:fy0,x1:x,y1:y,seed:rnd(0,60)});
-  addFx({type:'batsuGrid',dur:1.2,x:x,y:y,fromX:fx0,seed:rnd(0,60)});   /* ★ v999 用户指定：斩击动画 1.02s → 1.2s */
-  /* 撕裂般的打击感：血屑爆散 + 顿帧 + 震屏 + 红闪，全部压在命中那一瞬 */
-  addFx({type:'shards',dur:0.46,x:x,y:y,rgb:'163,38,45',big:true});
+  /* ★ v1000 用户指定：删掉 batsuDash 冲刺线；十字网格延后到 0.5s 才进入（墨字/特写停留更久） */
   setTimeout(function(){
     if(S.phase!=='fight') return;
+    addFx({type:'batsuGrid',dur:1.2,x:x,y:y,fromX:fx0,seed:rnd(0,60)});
+    addFx({type:'shards',dur:0.46,x:x,y:y,rgb:'163,38,45',big:true});
     S.hitStop=Math.max(S.hitStop||0,0.075);
     try{ shake(); }catch(e){}
     try{ flash('fHit'); }catch(e){}
-    /* ★ v999 用户指定：旧的十字斩音效删掉，改由图案出现时播放新的「捌音效.mp3」 */
-    try{ playBufSfx(SND_HATSU_NEW, 0.72); }catch(e){}   /* 命中拍补一层低频，主音在起手 0ms */
-  },230);   /* ★ v996 与拉长后的推进对齐 */
+  },500);
   S.speed=1.4;
 }
 function fxKaiScrape(mir){
@@ -8498,6 +8528,8 @@ function gojoVoid(){
   }
   S.gojo.ce=100;   /* ★ v512 六眼：咒力消耗归零（还原原作「无消耗」） */   /* ★ v80 六眼：极低消耗 */
   try{__haptic(70);}catch(e){}   /* ★ v586 震动：领域展开 */
+  /* ★ v1000 用户指定：领域展开成功 ⇒ 本回合多一次行动 */
+  try{ S.actsLeft=(S.actsLeft||1)+1; S.acted=false; S.lastAct=''; setTimeout(function(){ try{ say('sys','★ 领域展开成功 —— 本回合可以再出一招。'); if(typeof fxText==='function') fxText(GX()+120*SC,GY-300*SC,'+1 行动','#8a1f1f',true); }catch(e){} }, 900); }catch(e){}
   try{ domainAudioBegin(); }catch(e){}   /* ★ v502 本次领域展开的音频批次 */
   try{ suspendMainBgm(); window.__ujakuAt=Date.now(); }catch(e){}
   /* ★ v494 用户报「五条领域展开语音没播完全／后续几次对拼直接没语音」：
@@ -9149,6 +9181,8 @@ function itaDomain(){
   if(!S.itaDomOk){ say('sys','领域尚未解锁 —— 先打出一记「黑闪」，这份力量才会回应你。'); return; }
   S.resUsed=true; S.res=0;
   try{__haptic(70);}catch(e){}   /* ★ v586 震动：领域展开 */
+  /* ★ v1000 用户指定：领域展开成功 ⇒ 本回合多一次行动 */
+  try{ S.actsLeft=(S.actsLeft||1)+1; S.acted=false; S.lastAct=''; setTimeout(function(){ try{ say('sys','★ 领域展开成功 —— 本回合可以再出一招。'); if(typeof fxText==='function') fxText(GX()+120*SC,GY-300*SC,'+1 行动','#8a1f1f',true); }catch(e){} }, 900); }catch(e){}
   /* ★ v803 用户指定：先播领域展开语音（2.93s），
      播完再衔接领域音乐（循环至虎杖下场才回背景乐） */
   try{ playCineSfx(SND_ITA_RAGE, 0.95); }catch(e){}
@@ -9480,7 +9514,7 @@ function fireFlame(){
     try{ if(S.trueForm) fxSukuArt('skFlame2', W*0.50, GY-sukHeight()*0.36, sukHeight()*0.70, 1.60); }catch(e){}   /* ★ v999 用户指定：尺寸＝立绘 0.7x、场中显现 */
     if(blocked){
       fxRing(GX(),GY-130*SC,'#22c1d6');
-      fxText(GX(),GY-208*SC,'BLOCK!','#2b6cb0',true);
+      fxText(GX(),GY-214*SC,'抵消','#22d3ee',true,0,{sz:1.0,inkOnly:true});   /* ★ v1000 用户指定：BLOCK 统一改为「抵消」，配色同「咒力操控」 */
       SFX.block();
       if(S.hero==='gojo') showGuardFace();
     }else{
@@ -9680,6 +9714,18 @@ function actGuard(){
      · 血量 ≤ 40%：反转术式（治疗，不可触发完美格挡）
      · 魔虚罗现身起：不可侵永久失效，2 技只剩反转术式。 */
   if(S.vowNoGuard>0){ say('sys','「不设防之束缚」生效中——还有 '+S.vowNoGuard+' 回合无法使用 2 技！'); return; }
+  /* ★ v1000 用户指定：二技能「无下限 ⇄ 反转术式」切换 —— 双击二技能切换形态（不消耗行动）。
+     两形态都可用（血量 >40%、反转不在 CD）时才有意义；vowNoLimit 生效时只剩反转。 */
+  try{
+    const _bothAvail=!(S.vowNoLimit>0) && !S.muBroken && !S.gojoBurn && S.gojo.hp>S.maxHp*0.40 && (S.revCd||0)<=0;
+    if(_bothAvail && S.gojo2Lock && (Date.now()-S.gojo2Lock)<420){
+      S.gojo2Lock=0; S.gojo2Rev=!S.gojo2Rev;
+      say('sys','二技能已切换为「'+(S.gojo2Rev?'反转术式':'无下限·不可侵')+'」——再次双击可切回。');
+      try{ if(typeof syncHud==='function') syncHud(); }catch(e){}
+      return;
+    }
+    S.gojo2Lock=Date.now();
+  }catch(e){}
   if(S.acted) return;                                       /* 本回合已出招 */
   if((S.muLimit||0)>0){ say('sys','「不可侵」展开中 —— 还剩 '+S.muLimit+' 回合。'); return; }
   /* ★ v240 用户指定：无下限被破解后，反转术式**不再受血量 ≤40% 的限制**，随时可用（仍受 CD 2 回合限制）。 */
@@ -9687,6 +9733,12 @@ function actGuard(){
     if(S.revCd>0){ say('sys','「反转术式」冷却中——还需 '+S.revCd+' 回合'); return; }
     return gojoRevive();
   }
+  /* ★ v1000 用户指定：「无下限·解除」束缚 ⇒ 本局永久无法使用「无下限」，二技能只剩反转术式 */
+  if(S.vowNoLimit>0){
+    if(S.revCd>0){ say('sys','「无下限」已被束缚封印；「反转术式」冷却中——还需 '+S.revCd+' 回合'); return; }
+    return gojoRevive();
+  }
+  if(S.gojo2Rev && S.revCd<=0) return gojoRevive();   /* ★ v1000 双击切换后的形态 */
   if(S.gojo.hp<=S.maxHp*0.40 && S.revCd<=0) return gojoRevive();
   return gojoMuLimit();
 }
@@ -10178,9 +10230,11 @@ const SND_HACHI_GRID="assets/b8b122404a47.mp3";
 const SND_USHIRO_VOICE="assets/f93dcebf8d5f.mp3";
 const SND_USHIRO_SFX="assets/e66ed43ed8dc.mp3";
 /* ★ v994k 出伤时的突进立绘 + 招式字 + 拟声字（绿幕已抠） */
-const IMG_USHIRO_ART='assets/7b9d94045e9b.png';
+const IMG_USHIRO_ART='assets/09aef70ee26c.webp';
 const IMG_USHIRO_TXT1='assets/bae50dcdffd2.png';
-const IMG_USHIRO_TXT2='assets/d242a59d3e1c.png';
+const IMG_USHIRO_TXT2='assets/6ab5a4359d04.webp';
+const IMG_USHIRO_WORD='assets/a4cce977eb57.png';   /* ★ v1000 用户指定：宇守罗弹文字图案（绿底已抠） */
+const IMG_USHIRO_T2A='assets/71218ecd990c.webp';   /* ★ v1000 宿傩右下角的第二图案 */
 /* ★ v684 用户反馈「茈的 8bit 爆炸音会与人声互掐」：
    根因是旧版走 playCineSfx 的 HTMLAudio 常驻元素 —— 元素首次 readyState<2 时 el.load()，
    那一下在手机 WebView 上会抢音频焦点，把同时正在播的语音掐掉。
@@ -10518,6 +10572,8 @@ function gojoFinisherShow(){
   /* ★ v145 用户指定：五条悟击败宿傩终幕演出播「你是这里的挑战者」 */
   /* ★ v428 用户报「五条胜利动画没语音」：改走独立通道，不被 stopDomSfx 掐掉 */
   try{ window.playSoloVoice('challenge',0,5.9,0.92); }catch(err){}
+  /* ★ v1000 用户指定：胜利语音与结算曲互不干涉 —— 语音走 solo 通道，主 BGM 不等它念完就起 */
+  try{ setTimeout(function(){ if(typeof mainBgmRestart==='function') mainBgmRestart(0.62); }, 120); }catch(e){}
 }
 /* ★ v646 影遁（十种影法术）：宿傩藏在影子里免伤的那一回合，黑闪也抓不到他 ⇒ 不产生硬直 */
 function sukuInShadow(){ if(S.trueForm) return false; return !!((S.shadowTurnN||0)>0 && S.shadowTurnN===S.turnN); }   /* ★ v653 原身不吃影遁免伤 */
@@ -11080,7 +11136,7 @@ function yugyoBonusNow(){ return Math.min(YUGYO_CAP,(S.yugyoBonus||0)); }
 function bumpYugyo(){ S.yugyoBonus=Math.min(YUGYO_CAP,(S.yugyoBonus||0)+YUGYO_STEP); }
 function yugyoAttack(){
   /* ★ v992 用户指定：宿傩用玉犬时也播一次「十种影法术」字样动画 */
-  try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#ffffff',false,false,undefined,undefined,0.70); }catch(e){}
+  try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#ffffff',false,false,undefined,undefined,0.60); }catch(e){}
   try{ window.playSoloVoice('sukuYugyo', 0, 2.25, 0.95); }catch(e){}   /* ★ v993 玉犬语音 */
   const bonus=yugyoBonusNow();
   bumpYugyo();
@@ -11114,7 +11170,7 @@ function summonKanju(withLog){
   /* ★ v666 用户指定：贯牛登场必须是「单独的一拍」—— 走定格演出（时间暂停 → 竖排「贯牛」→ 由下至上显现）。
      演出没播完之前，宿傩本回合的招式（含领域展开）与其它式神都不会开演。 */
   /* ★ v992 用户指定：宿傩用贯牛时也播一次「十种影法术」字样动画 */
-  try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#ffffff',false,false,undefined,undefined,0.70); }catch(e){}
+  try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#ffffff',false,false,undefined,undefined,0.60); }catch(e){}
   try{ window.playSoloVoice('sukuKanju', 0, 2.44, 0.95); }catch(e){}   /* ★ v993 贯牛召唤语音 */
   S.kanjuSummoning=true;
   S.kanjuUsed=true;
@@ -11148,7 +11204,7 @@ function kanjuCharge(){
   const d=Math.round(KANJU_LO+Math.random()*(KANJU_HI-KANJU_LO));   /* ★ v995 固定 18~22 点 */
   S.kanju=false; S.kanjuHp=0; S.kanjuPhase=''; S.kanjuUsed=true;
   S.suk.pose='atk'; S.suk.poseT=0.5; S.sukLast='';
-  addFx({type:'kanjuCharge',dur:1.1,x:SX(),y:GY,px:GX(),py:GY});
+  addFx({type:'kanjuCharge',dur:0.55,x:SX(),y:GY,px:GX(),py:GY});   /* ★ v999 用户指定：冲锋速度加快一倍（1.1→0.55） */
   /* ★ v990 用户指定：把出伤推到「真的撞到玩家身上」那一帧。
      冲锋曲线 e=1-(1-k)^2.6，dur=1.1s：旧值 360ms 时只跑到全程 64%，
      等于人还在半路就掉血、音效也提前响。改到 750ms（e≈0.96，已贴到玩家身前）才出伤＋出声。 */
@@ -12925,6 +12981,8 @@ function playMahaImpact(){
   try{ playCineSfx(SND_MAHA_HIT, 0.70, true, 0.045, true); }catch(e){}
   try{ if(typeof sfxOn==='function') sfxOn('mahaThud', 0.70); }catch(e){}
 }
+const IMG_I68_BODY='assets/c29628193a23.webp';
+const IMG_I68_BALL='assets/19e0dd2f212c.webp';
 const IMG_I68={bfIn:'assets/539c07115947.webp',entry:'assets/ddcc76f9acf3.webp',jieTxt:'assets/ecf0a4e3c6bb.webp',feather:'assets/bf1ef10c1c9f.webp',chuanSfx:'assets/69d1cab56441.webp',bf:'assets/89314ebda21f.webp',linli:'assets/28764d488bc9.webp',jie:'assets/ddada3a3a82b.webp',chuanxue:'assets/40aa3d21a8bc.webp'   /* ★ v595b 左右镜像＋去气泡：人物面朝右，推向敌人 */};
 /* ★ v577 彩蛋角色：虎杖悠仁【68年后】—— v595 起从「未完待续」升级为可玩角色 */
 const IMG_ITA68='assets/30f966e61c97.webp';
@@ -13024,7 +13082,7 @@ function showSelect(isFirst){
    卡片角标显示「第 N 棒」= 这次选择后的登场序数；小字标注原作顺位。 */
 const CANON_POS={gojo:1,kashimo:2,higuruma:3,itadori:4,okkotsu:4,maki:5,ita68:6};   /* ★ v180 虎杖 3→4（用户指定） */
   /* ★ v101 名字框线素材（构建期自用户截图抠出：抹字保框，同「总则」框样式） */
-  const NM_PLATE_B64='assets/f5a841066ab3.png';
+  const NM_PLATE_B64='assets/03f07656797e.webp';
   $('selTitle').textContent = isFirst
     ? '12 月 24 日 · 新宿 —— 请选择第一位登场的术师'
     : ('请选择下一位登场的术师 —— 顺序由你决定' + recTxt);
@@ -13918,14 +13976,14 @@ function fxSukuMelee(){
      其它调用点（乙骨模仿术式、领域内的解）仍保留原效果，不受影响。 */
   S.hitStop=Math.max(S.hitStop,0.06);
   /* ★ v999 用户指定：捌的图案先出 0.3s，音效从图案出现就开播 */
-  try{ playBufSfx(SND_HATSU_NEW, 0.95); }catch(e){}
+  try{ playBufSfx(SND_HATSU_NEW, 1.25); }catch(e){}
   /* 第一拍（+50ms）：捌 —— 赤红爆闪（大字 + 开放碎片，不再用规则圆环／圆形命中星） */
   /* ★ v524 捌 改为三段式：聚（掌前收束赤丝）→ 射（赤线贯穿）→ 炸（26 道赤斩）→ 余（焦痕回缩） */
   setTimeout(()=>{
     if(S.phase!=='fight') return;
     /* ★ v996 用户指定：一阶段「捌」出「解」的文字图案；二阶段改出场中近身特写图案，不再出字 */
     if(S.trueForm){ fxSukuArt('skBatsu2', W*0.50, GY-sukHeight()*0.36, sukHeight()*0.70, 1.60); }   /* ★ v999 用户指定：尺寸＝立绘 0.7x、场中显现、持续到整段结束 */
-    else { fxKaiText(true, 1.6); }   /* ★ v999 一阶段的「解」字也留到斩击结束再渐隐 */
+    else { fxKaiText(true, 1.6, 1.3); }   /* ★ v1000 捌的墨字图案 +0.3x */
     /* ★ v994e 用户指定：旧的「穿血」音效删掉，捌只保留新加的十字斩音（fxBatsuNet 内 +148ms）。 */
     addFx({type:'batsuCharge',dur:0.28,   /* ★ v996 时长 +0.5s：起手拉长 */x:GX()+26*SC,y:GY-140*SC,seed:rnd(1,40)});
     /* ★ v996 用户指定：释放时整体画面亮度降 30% */
@@ -13956,7 +14014,7 @@ window.__kaiVoiceOnce = function(vol){
 };
 function sukunaAttack(){
   /* ★ v455 近身斩击同样是「解／捌」 */
-  /* ★ v459 用户指定：每次「解」只有 30% 机率喊语音，连续出解不再每下都喊 */
+  /* ★ v1000：注释更正 —— 概率限制早已移除，「解」语音每次都喊，仅 1.2s 内去重 */
   /* ★ v968 用户指定：一次出招最多一个「解」音效。窗口拉到 1.2s，连斩时只第一刀出声 */
   try{ if(window.__kaiVoiceOnce(0.92)){} }catch(e){}
   $('redAlert').classList.remove('on','perfect');
@@ -13988,12 +14046,15 @@ function sukunaAttack(){
       if(fushi){
         S.fushiN++;
         try{ bumpYugyo(); }catch(e){}   /* ★ v474 使用十种影法术 ⇒ 玉犬 +2% */
-        fxManga('十种影法术',SX()+34*SC,GY-268*SC,false,'#ffffff',false,false,undefined,undefined,0.70);
+        fxManga('十种影法术',SX()+34*SC,GY-268*SC,false,'#ffffff',false,false,undefined,undefined,0.60);
         say('suku','「……伏黑惠的身体，真是好用。」');
         say('comm','冥冥：「那不是宿傩的术式——是伏黑惠的。」');
         say('ita','「不许你，用他的术式——！」');
       }
-      hurtHero(d,'kai');          /* ★ v191 近身斩击＝宿傩「解」/「捌」（真希架势下伤害减半） */
+      /* ★ v1000 用户指定：捌 出伤改 3 次（十字网格出来后 500/620/740ms），总伤害不变 */
+      hurtHero(d/3,'kai');
+      setTimeout(function(){ if(S.phase==='fight') hurtHero(d/3,'kai'); }, 120);
+      setTimeout(function(){ if(S.phase==='fight') hurtHero(d/3,'kai'); }, 240);
       S.gojo.pose='hurt'; S.gojo.poseT=0.4; S.gojo.hurtFx=0.5;
       fxText(GX()+rnd(-12,12),GY-170*SC,'-'+heroLoss(d),'#111',false,0,{dmg:true});
       fxShards(GX()+20*SC,GY-130*SC,'163,38,45',false);
@@ -14430,7 +14491,7 @@ const COPY_DEF={
         if(S.phase!=='fight') return;
         hitSukuna(rnd(17,21),true,'hollow',false,false,'rika_copy_hatsu');   /* ★ v871 统一改点数 */
         say('sys','「捌」——贴身的一刀，依对方的咒力量调整强度。');
-      },530);   /* ★ v999 图案 0.3s + 网格命中拍 0.23s */}},
+      },1030);   /* ★ v1000 图案 0.3s + 网格延后 0.5s + 命中拍 0.23s */}},
   /* 邪去侮天梯：动画同领域里的天降光柱；命中后没收宿傩一个常规技能（只此一次） */
   tenrai:{nm:'邪去侮天梯', sub:'10~15．消除术式', exec:function(){
       tenraiShow();
@@ -14601,7 +14662,7 @@ function rikaCopyUse(){
      但特效照旧走被模仿技能的原特效（k.exec()）。 */
   if(id==='kai' || id==='hatsu'){ S.gojo.pose='atk'; S.gojo.poseT=0.55; }
   else { S.gojo.pose='cast'; S.gojo.poseT=0.8; }
-  if(id!=='kotodama' && id!=='kai' && id!=='hatsu') fxManga(k.nm,GX()+124*SC,GY-246*SC,true,'#7c3aed');   /* 解／捌自带专属演出，不叠大字 */   /* ★ v295 言灵：图里已有「不许动」，不再叠大字 */
+  if(id!=='kotodama' && id!=='kai' && id!=='hatsu' && id!=='ushiro') fxManga(k.nm,GX()+124*SC,GY-246*SC,true,'#7c3aed');   /* ★ v1000 用户指定：宇守罗弹不再出紫色大字 */   /* 解／捌自带专属演出，不叠大字 */   /* ★ v295 言灵：图里已有「不许动」，不再叠大字 */
   SFX.hollow(); shake(); flash('fPurple');
   setTimeout(function(){
     if(S.phase!=='fight') return;
@@ -14655,7 +14716,7 @@ function fxYutaHatsu(){
       setTimeout(function(){ try{ _oc.classList.remove('on'); }catch(e){} }, 2000); } }catch(e){}   /* ★ v999 图案留到整段结束，末尾由过渡渐隐 */
   /* ★ v999 用户指定：乙骨「捌」改用宿傩「捌」的镜像 ——
      图案先出 0.3s，随后十字网格自乙骨射向宿傩、1.2s 斩击；旧的赤线放射（fxRedSlash）不再使用。 */
-  try{ playBufSfx(SND_HATSU_NEW, 0.95); }catch(e){}
+  try{ playBufSfx(SND_HATSU_NEW, 1.25); }catch(e){}
   setTimeout(function(){
     if(S.phase!=='fight') return;
     fxBatsuNet(SX(), GY-140*SC, GX()+26*SC, GY-140*SC);   /* 起点＝乙骨，目标＝宿傩 ⇒ 镜像版 */
@@ -14664,7 +14725,7 @@ function fxYutaHatsu(){
   setTimeout(function(){
     if(S.phase!=='fight') return;
     addFx({type:'batsuScar',dur:0.72,x:SX(),y:GY-140*SC,seed:rnd(1,40)});
-  },590);
+  },1090);   /* ★ v1000 随网格延后 0.5s */
 }
 /* ★ v295 邪去侮天梯：同领域中的天降光柱与竖字 */
 function tenraiShow(){
@@ -14737,7 +14798,7 @@ function rikaPunch(){
   const t=list[Math.floor(Math.random()*list.length)];
   const low=Math.floor(Math.max(0,(S.maxHp-S.gojo.hp))/10);   /* 每满 10% 记一档 */
   const mul=1+low*0.10;
-  const d=15*mul;   /* ★ v739 用户指定：基础 15 点（乙骨残血倍率照旧） */
+  const d=15*mul*(S.vowRikaAtkMul||1);   /* ★ v1000 里香·全力：里香的咒力拳伤害 +50% */
   /* ★ v738 用户指定：里香原地瞬身消失，拳图从宿傩左上角压下来，落定那一刻才结算伤害 */
   /* ★ v777 用户指定：出拳期间立绘瞬身消失，场上只留拳图 */
   try{ S.rikaHideUntil=(typeof performance!=='undefined'?performance.now():Date.now())+1900; }catch(e){}
@@ -14866,7 +14927,7 @@ function rikaRelease(){
   }
   setTimeout(function(){
     if(S.phase!=='fight') return;
-    const d=50;   /* ★ v743 用户指定：固定 50 点（原 40% 最大生命＝60 点） */
+    const d=Math.round(50*(S.vowRelMul||1));   /* ★ v1000 里香·全力：咒力放出 +10% */
     S.__groupAtk=true;   /* ★ v760 群伤判定 */
     flash('fWhite'); shake(); shake();
     say('sys','★ 无限制咒力解放：里香释放全部咒力，对全体敌人造成 '+Math.round(d)+' 点伤害！');
@@ -15234,14 +15295,14 @@ function fireWave(){
      旧版这里额外挂了五条『苍』的音效（v799），和下面的 sukuKai 人声叠在一起就是两声。
      现在只保留人声，斩击质感交给 SFX.slash()。 */
   /* ★ v455 用户提供原声：「解」同 tick 起播（0.5s 去重防同回合重复） */
-  /* ★ v459 用户指定：每次「解」只有 30% 机率喊语音，连续出解不再每下都喊 */
+  /* ★ v1000：注释更正 —— 概率限制早已移除，「解」语音每次都喊，仅 1.2s 内去重 */
   try{ if(window.__kaiVoiceOnce(0.92)){} }catch(e){}
   /* ★ v86 宿傩「解」：无形斩击波 —— 命中瞬间让被斩的空间「错位」再弹回，做出看不见的斩击该有的顿挫 */
   /* ★ v999 用户指定：先出图案（0.8s），再起斩击（1.0s）；图案持续到整段结束再渐隐。
      一阶段＝场中虎杖结印图；二阶段＝「解」墨字＋腾空图案。 */
   const _LEAD=800, _ART=2.0;
   if(!S.trueForm) fxSukuArt('skJi1', W*0.52, GY-H*0.30, H*0.62*0.7, _ART);
-  else { fxJieInk(SX()-104*SC,GY-244*SC); fxSukuArt('skJi2', SX()-40*SC, GY-H*0.30, H*0.50, _ART); }   /* 二阶段「解」：解字 + 腾空图案 */
+  else { fxJieInk(SX()-104*SC,GY-244*SC); fxSukuArt('skJi2', W*0.50, GY-H*0.32, H*0.56, _ART)   /* ★ v999 用户指定：二阶段解的图案落在场中 */; }   /* 二阶段「解」：解字 + 腾空图案 */
   /* ★ v443 用户指定：删掉「自右刮到左」的巨型月牙斩击波（type:'wave'） */
   setTimeout(()=>{
     if(S.phase!=='fight') return;
@@ -15958,6 +16019,7 @@ function sukunaTurn(){
   if(S.rikaRevCd>0) S.rikaRevCd--;        /* ★ v99 里香反转术式 CD 递减 */
   if(S.okkoRevCd>0) S.okkoRevCd--;        /* ★ v99 乙骨反转术式 CD 递减 */
   if(S.itaUltCd>0) S.itaUltCd--;
+  if(S.itaGuardCd>0) S.itaGuardCd--;   /* ★ v1000 简易领域 CD */
   /* ★ v595 68虎杖 */
   if(S.i68BloodCd>0) S.i68BloodCd--;
   if(S.i68BfCd>0) S.i68BfCd--;    /* ★ v638 68 黑闪 CD 1 回合 */
@@ -16399,114 +16461,98 @@ RITE_FULL.forEach(n=>RITE_TXT[n]=n); RITE_SELF.forEach(n=>RITE_TXT[n]=n);
    ★ v33：立束缚对「龙鳞」的推进加成已全部移除 —— 一条束缚只换一项强化、只付条款里写明的
      自身代价，不再和世界斩倒计时挂钩。 */
 const VOWS_BY_HERO={
-  /* ★ v448 全新束缚机制（用户指定）：
-     ① 一位术师一局只能「自缚」一次 —— 每一棒限立 1 条（换棒重置），六棒＝六次不同取舍；
-     ② 立下的束缚在**永久生效**（时长 999＝不在内到期），代价同样永久；
-     ③ 「解缚」已于 v592 移除：束缚立下即不可撤销（用户指定）。
-     数值思路：永久 3~6 回合的 ×1.45 ≈ 旧版「3 回合 ×1.5 可立三次」，但只能选一条 ⇒ 从「按钮」变成「build」。 */
+  /* ★ v1000 用户指定：整表重写（名称 / 数值 / 机制）。
+     · 「永久」＝全局（持续到结算，重开才清）
+     · 回复与上限一律按实际点数（玩家基准 100 点）
+     · 处刑人之剑为固定伤害、不吃减伤（见 higuExec） */
   gojo:[
     {id:'pub',     name:'术式公开·茈', ico:'kai',   who:'gojo',
-     gain:'每一发「茈」伤害 +30%，首发冷却 −1',    cost:'受伤 +30%（术式构造已全盘托出）',
+     gain:'每发「茈」伤害 +30%，受伤 +20%',    cost:'术式构造全盘托出（受伤 +20%）',
      line:'「术式公开——我把「茈」的构造，说给你听。」',
-     sys:'术式公开：每一发「茈」+30%、首发冷却 −1 —— 代价：受伤 +30%（直到这一棒退场）。'},
-    {id:'noguard', name:'不设防之束缚', ico:'guard', who:'gojo',
-     gain:'所有伤害 +50%',                    cost:'永久无法使用「反转术式」',
-     line:'「不设防——这一局，我只进攻。」',
-     sys:'不设防之束缚：伤害 +50% —— 代价：无法使用「反转术式」（不能回血、不能完璧）。'},
-    {id:'pay',     name:'魂之代偿',   ico:'blood', who:'gojo',
-     gain:'回复 45% 血量（满血则改为受伤 −25%），茈冷却清零', cost:'生命上限 −25%（永久）',
-     line:'「以身体为代价——把咒力，全给我。」',
-     sys:S=>'魂之代偿：回复 45% 血量、茈冷却清零——代价：生命上限 −25%（现 '+S.maxHp+'%）。'}
+     sys:'术式公开·茈：每发「茈」+30% —— 代价：受伤 +20%。'},
+    {id:'noguard', name:'无下限·解除', ico:'guard', who:'gojo',
+     gain:'所有伤害 +50%',                    cost:'永久无法使用「反转术式」与「无下限」',
+     line:'「无下限解除——这一局，我只进攻。」',
+     sys:'无下限·解除：伤害 +50% —— 代价：永久无法使用「反转术式」与「无下限」。'},
+    {id:'pay',     name:'重构脑部',   ico:'blood', who:'gojo',
+     gain:'回复 40 生命（满血则受伤 −25%），茈冷却 −2', cost:'生命上限 −25',
+     line:'「以脑为代价——把咒力，全给我。」',
+     sys:S=>'重构脑部：回复 40 生命、茈冷却 −2 —— 代价：生命上限 −25（现 '+S.maxHp+'）。'}
   ],
-  /* 鹿紫云一：400 年前的武痴——术式解放「幻兽琥珀」一生一次；魔眼可看穿肉体 */
   kashimo:[
     {id:'volt', name:'雷神之躯',   ico:'bolt', who:'kash',
-     gain:'伤害 +45%',                      cost:'永久受伤 +30%（武人只攻不守）',
+     gain:'所有伤害 +30%',                      cost:'受伤 +30%（武人只攻不守）',
      line:'「提高音量——！！」',
-     sys:'雷神之躯：伤害 +45% —— 代价：受伤 +30%。'},
+     sys:'雷神之躯：伤害 +30% —— 代价：受伤 +30%。'},
     {id:'scan', name:'魔眼·透视', ico:'eye',  who:'kash',
-     gain:'魔虚罗适应清零，永久无法再适应',      cost:'生命上限 −12%（把肉体的一部分借给眼睛）',
-     /* ★ v785 用户指定：删掉这句束缚台词 */
-     sys:S=>'魔眼·透视：适应永久封印、当前适应清零——代价：生命上限 −12%（现 '+S.maxHp+'%）。'},
+     gain:'宿傩适应清零，永久失去适应能力',      cost:'生命上限 −20',
+     sys:S=>'魔眼·透视：宿傩适应清零且永久失去适应 —— 代价：生命上限 −20（现 '+S.maxHp+'）。'},
     {id:'spark',name:'限界放电',   ico:'bolt', who:'kash',
-     gain:'电荷 +2 层，下一击伤害 +120%',             cost:'立刻自损 10 点生命',
+     gain:'电荷 +2 层，下一击伤害 +50%',             cost:'立刻自损 20 生命',
      line:'「生前葬——还没开场呢。」',
-     sys:S=>'限界放电：电荷 +2 层（现 '+(S.charge||0)+'/5）、下一击 +120%——代价：立刻自损 10 点生命。'}
+     sys:S=>'限界放电：电荷 +2 层（现 '+(S.charge||0)+'/5）、下一击 +50% —— 代价：立刻自损 20 生命。'}
   ],
-  /* 日车宽见：领域「诛伏赐死」——审判 → 没收 → 处刑人之剑 */
   higuruma:[
     {id:'confiscate',name:'没收·神武解', ico:'kai',   who:'higu',
-     gain:'宿傩本局永久失去「神武解：雷击」；适应清零且无法再适应', cost:'输出 −15%（收刀入鞘）',
+     gain:'宿傩永久失去「神武解：雷击」与「适应」能力', cost:'输出 −20%',
      line:'「本庭宣判——没收被告的咒具。」',
-     sys:'没收：宿傩本局失去「神武解：雷击」、无法再适应——代价：输出 −15%。'},
+     sys:'没收·神武解：宿傩永久失去「神武解：雷击」与「适应」 —— 代价：输出 −20%。'},
     {id:'guilty',   name:'有罪判决',      ico:'melt', who:'higu',
-     gain:'罪状 +3（立刻可开庭）',            cost:'永久受伤 +30%（激怒宿傩）',
+     gain:'罪状 +3（立刻可审判）',            cost:'受伤 +30%（激怒宿傩）',
      line:'「——有罪。罪状，即刻累加。」',
-     sys:S=>'有罪判决：罪状 +3（现 '+Math.min(3,S.guilt)+'/3）——代价：受伤 +30%。'},
-    {id:'defense',  name:'辩护人之束缚',    ico:'guard',who:'higu',
-     gain:'回复 25% 生命，受伤 −15%（满血则受伤改 −25%）', cost:'输出 −15%（分心护身）',
+     sys:S=>'有罪判决：罪状 +3（现 '+Math.min(3,S.guilt)+'/3）—— 代价：受伤 +30%。'},
+    {id:'defense',  name:'辩护人',    ico:'guard',who:'higu',
+     gain:'回复 30 生命，受伤永久 −20%（满血则 −30%）', cost:'输出 −20%（分心护身）',
      line:'「我是律师——也懂得保护当事人。」',
-     sys:S=>'辩护人之束缚：回复 25% 生命、受伤 −15% —— 代价：输出 −15%。'}
+     sys:S=>'辩护人：回复 30 生命、受伤 −20% —— 代价：输出 −20%。'}
   ],
-  /* 乙骨忧太：无限咒力＋术式复制＋里香；领域「真赝相爱」每局一次 */
   okkotsu:[
-    {id:'copy', name:'复制术式',   ico:'kai',   who:'okko',
-     gain:'伤害 +35%',                    cost:'永久受伤 +20%（全力复制无暇防御）',
+    {id:'copy', name:'术式·复制',   ico:'kai',   who:'okko',
+     gain:'伤害 +35%',                    cost:'受伤 +20%（全力复制无暇防御）',
      line:'「里香——把它，抄下来。」',
-     sys:'复制术式：伤害 +35% —— 代价：受伤 +20%。'},
+     sys:'术式·复制：伤害 +35% —— 代价：受伤 +20%。'},
     {id:'rika', name:'里香·全力', ico:'guard', who:'okko',
-     gain:'受伤 −22%，每回合反伤宿傩 3%',     cost:'每回合自损 3%（永久）',
+     gain:'里香的攻击伤害 +50%，咒力放出伤害 +10',     cost:'受伤 +20%',
      line:'「里香，一直陪着我——那就一起上。」',
-     sys:'里香·全力：受伤 −22%、每回合反伤 3% —— 代价：每回合自损 3%。'},
-    {id:'bond', name:'魂之绊',     ico:'blood', who:'okko',
-     gain:'回复 40% 体力（满血则改为受伤 −20%）', cost:'生命上限 −15%（永久）',
+     sys:'里香·全力：里香的攻击 +50%、咒力放出 +10 —— 代价：受伤 +20%。'},
+    {id:'bond', name:'高功率·反转',     ico:'blood', who:'okko',
+     gain:'回复 40 生命（满血则受伤 −20%）', cost:'生命上限 −20',
      line:'「就算被两断——我也会回去。」',
-     sys:S=>'魂之绊：回复 40% 体力——代价：生命上限 −15%（现 '+S.maxHp+'%）。'}
+     sys:S=>'高功率·反转：回复 40 生命 —— 代价：生命上限 −20（现 '+S.maxHp+'）。'}
   ],
-  /* 虎杖悠仁：体内刻印宿傩术式、黑闪、共鸣、领域展开 */
   itadori:[
-    {id:'black',  name:'黑闪之束缚', ico:'black', who:'ita',
+    {id:'black',  name:'黑闪·束缚', ico:'black', who:'ita',
      gain:'下一击必出黑闪，伤害 +50%',              cost:'接下来 2 回合受伤 +30%（门户大开）',
      line:'「下一拳——一定打中黑闪。」',
-     sys:'黑闪之束缚：下一击必出黑闪、+50% —— 代价：接下来 2 回合受伤 +30%。'},
+     sys:'黑闪·束缚：下一击必出黑闪、+50% —— 代价：接下来 2 回合受伤 +30%。'},
     {id:'unyield',name:'不屈之魂', ico:'fist',  who:'ita',
-     gain:'血量 ≤35% 时输出 +50%',              cost:'非残血时输出 −5%（常态收着打）',
+     gain:'血量 ≤35% 时输出 +50%',              cost:'其余时候输出 −20%（常态收着打）',
      line:'「还没——还没结束呢。」',
-     sys:'不屈之魂：血量 ≤35% 时输出 +50% —— 代价：其余时候输出 −5%。'},
-    {id:'soul',   name:'魂之境界', ico:'domain',who:'ita',
-     gain:'回复 35% 生命，伤害 +15%（满血则伤害改 +35%）', cost:'生命上限 −20%（永久）',
+     sys:'不屈之魂：血量 ≤35% 时输出 +50% —— 代价：其余时候输出 −20%。'},
+    {id:'soul',   name:'意志力', ico:'domain',who:'ita',
+     gain:'回复 40 生命，伤害 +20%（满血则 +30%）', cost:'生命上限 −20',
      line:'「你的灵魂，和惠的——我来分开。」',
-     sys:S=>'魂之境界：回复 35% 生命、伤害 +15% —— 代价：生命上限 −20%（现 '+S.maxHp+'%）。'}
+     sys:S=>'意志力：回复 40 生命、伤害 +20% —— 代价：生命上限 −20（现 '+S.maxHp+'）。'}
   ],
-  /* 禅院真希：天与咒缚（零咒力超人肉体）＋释魂刀（斩灵魂） */
   maki:[
-    {id:'vowbody',name:'天与咒缚·极致',ico:'black',who:'maki',
-     gain:'伤害 +55%',                    cost:'永久无法使用「天与咒缚·架势」（2 技能）',
+    {id:'vowbody',name:'极致肉体',ico:'black',who:'maki',
+     gain:'伤害 +40%',                    cost:'永久无法使用「天与咒缚·架势」（2 技能）',
      line:'「没有咒力——所以只能，全押在刀上。」',
-     sys:'天与咒缚·极致：伤害 +55% —— 代价：无法使用 2 技能（架势）。'},
-    {id:'soulcut',name:'魂斩·一闪',   ico:'blood',who:'maki',
-     gain:'下一刀 +120% 且无视适应（斩的是灵魂）',    cost:'接下来 2 回合受伤 +20%（守势全押刀锋）',
+     sys:'极致肉体：伤害 +40% —— 代价：无法使用 2 技能（架势）。'},
+    {id:'soulcut',name:'释魂·一闪',   ico:'blood',who:'maki',
+     gain:'下一刀 +50% 且无视适应（斩的是灵魂）',    cost:'接下来 2 回合受伤 +20%（守势全押刀锋）',
      line:'「这一刀——斩的是灵魂。」',
-     sys:'魂斩·一闪：下一刀 +120%、无视适应 —— 代价：接下来 2 回合受伤 +20%。'},
+     sys:'释魂·一闪：下一刀 +50%、无视适应 —— 代价：接下来 2 回合受伤 +20%。'},
     {id:'silence',name:'静寂',        ico:'guard',who:'maki',
-     gain:'受伤 −28%',                  cost:'输出 −15%（潜行不能全力挥刀）',
+     gain:'受伤 −20%',                  cost:'输出 −20%（潜行不能全力挥刀）',
      line:'「……没有咒力，也就没有声音。」',
-     sys:'静寂：受伤 −28% —— 代价：输出 −15%。'}
+     sys:'静寂：受伤 −20% —— 代价：输出 −20%。'}
   ]
 };
 const VOWS=VOWS_BY_HERO.gojo;            /* 兼容旧引用（五条悟的条款） */
 function vowList(){
   const base=VOWS_BY_HERO[S.hero]||VOWS_BY_HERO.gojo;
-  /* ★ v55 里香在场时第二选项改为「无限制咒力解放」 */
-  if(S.hero==='okkotsu' && S.rika) return base.map(function(v){
-    if(v.id!=='rika') return v;
-    const o={}; for(const k in v) o[k]=v[k];
-    o.name='无限制咒力解放'; o.ico='hollow';
-    o.gain='里香释放全部咒力：全体敌人 40% 最大生命'; o.cost='使用后里香立即退场';
-    o.line='「忧太——全部给你。」';
-    o.sys='无限制咒力解放：对全体敌人 40% 最大生命伤害，之后里香立即退场。';
-    return o;
-  });
+  /* ★ v1000 用户指定：里香在场时第二项不再替换成「无限制咒力解放」，保持「里香·全力」 */
   return base;
 }
 function riteNames(){ return RITE_BASE; }
@@ -16826,24 +16872,24 @@ function vowChoose(id){
   };
   /* ---- 五条悟 ---- */
   if(id==='pub'){
-    S.vowPub=1; S.vowFragT=VP;
+    S.vowPub=1; S.vowFragT=VP; S.vowFragMul=1.2;   /* ★ v1000 受伤 +20% */
   }else if(id==='noguard'){
-    S.vowNoGuard=VP;
+    S.vowNoGuard=VP; S.vowNoLimit=VP;   /* ★ v1000 同时禁用「无下限」 */
   }else if(id==='pay'){
     /* ★ v573：满血立誓时回复会被上限吃掉 ⇒ 改为「本棒受伤 ×0.75」，任何时候都能立 */
     const _fullPay=(curHp()>=S.maxHp*0.98);
     S.maxHp=Math.max(40,S.maxHp-25); _clamp();
-    if(_fullPay){ S.vowDefMul=0.75; S.vowDefT=VP; say('sys','魂之代偿：已满血，回复转为「受伤 −25%」。'); }
-    else healHero(Math.round(S.maxHp*0.45));
-    S.hollowCd=0;
+    if(_fullPay){ S.vowDefMul=0.75; S.vowDefT=VP; say('sys','重构脑部：已满血，回复转为「受伤 −25%」。'); }
+    else healHero(40);
+    S.hollowCd=Math.max(0,(S.hollowCd||0)-2);   /* ★ v1000 茈冷却 −2 */
   }
   /* ---- 鹿紫云一 ---- */
-  else if(id==='volt'){ S.vowAtkMul=1.45; S.vowAtkT=VP; S.vowFragT=VP; }
-  else if(id==='scan'){ S.suk.adaptMap={}; S.noAdaptT=VP; S.maxHp=Math.max(40,S.maxHp-12); _clamp(); }
-  else if(id==='spark'){ S.charge=Math.min(5,(S.charge||0)+2); S.vowNextMul=2.2; heroSelfDmg(10); }
+  else if(id==='volt'){ S.vowAtkMul=1.30; S.vowAtkT=VP; S.vowFragT=VP; }
+  else if(id==='scan'){ S.suk.adaptMap={}; S.noAdaptT=VP; S.maxHp=Math.max(40,S.maxHp-20); _clamp(); }   /* ★ v1000 上限 −20 */
+  else if(id==='spark'){ S.charge=Math.min(5,(S.charge||0)+2); S.vowNextMul=1.5; heroSelfDmg(20); }   /* ★ v1000 +50% / 自损 20 */
   /* ---- 日车宽见 ---- */
   else if(id==='confiscate'){
-    S.suk.adaptMap={}; S.noAdaptT=VP; S.sukuNoShinbu=true; S.vowOutMul=0.85;
+    S.suk.adaptMap={}; S.noAdaptT=VP; S.sukuNoShinbu=true; S.vowOutMul=0.80;   /* ★ v1000 输出 −20% */
     say('sys','★ 没收·神武解 —— 宿傩的「神武解：雷击」本局再也无法使用（附身／原身皆然）。');
   }else if(id==='guilty'){
     S.guilt=Math.min(3,S.guilt+3); S.vowFragT=VP;
@@ -16851,35 +16897,35 @@ function vowChoose(id){
   }else if(id==='defense'){
     /* ★ v574 用户指定（D 案）：辩护人改带回复；满血时把回复折成更硬的减伤 */
     const _fullDef=(curHp()>=S.maxHp*0.98);
-    S.vowOutMul=0.85;
-    if(_fullDef){ S.vowDefMul=0.75; S.vowDefT=VP; say('sys','辩护人之束缚：已满血，回复转为「受伤 −25%」。'); }
-    else { healHero(Math.round(S.maxHp*0.25)); S.vowDefMul=0.85; S.vowDefT=VP; }
+    S.vowOutMul=0.80;
+    if(_fullDef){ S.vowDefMul=0.70; S.vowDefT=VP; say('sys','辩护人：已满血，受伤 −30%。'); }
+    else { healHero(30); S.vowDefMul=0.80; S.vowDefT=VP; }   /* ★ v1000 回复 30、受伤 −20% */
   }
   /* ---- 乙骨忧太 ---- */
   else if(id==='copy'){ S.vowAtkMul=1.35; S.vowAtkT=VP; S.vowFragT=VP; S.vowFragMul=1.2; }
   else if(id==='rika'){
-    if(S.rika){ rikaRelease(); return; }   /* 里香在场 ⇒ 卡片已被 vowList 换成「无限制咒力解放」 */
-    S.vowDefMul=0.78; S.vowDefT=VP; S.vowCounter=SUK_MAXHP*0.03; S.vowCounterT=VP; S.vowSelf=3; S.vowSelfT=VP;
+    /* ★ v1000 用户指定：里香在场不再误触发咒力放出，束缚 2 就是正常立束缚 */
+    S.vowRikaAtkMul=1.5; S.vowRelMul=1.1; S.vowFragT=VP; S.vowFragMul=1.2;   /* ★ v1000 里香攻击 +50%、咒力放出 +10%、受伤 +20% */
   }else if(id==='bond'){
     const _fullBond=(curHp()>=S.maxHp*0.98);
-    S.maxHp=Math.max(40,S.maxHp-15); _clamp();
-    if(_fullBond){ S.vowDefMul=0.80; S.vowDefT=VP; say('sys','魂之绊：已满血，回复转为「受伤 −20%」。'); }
-    else healHero(Math.round(S.maxHp*0.40));
+    S.maxHp=Math.max(40,S.maxHp-20); _clamp();
+    if(_fullBond){ S.vowDefMul=0.80; S.vowDefT=VP; say('sys','高功率·反转：已满血，受伤 −20%。'); }
+    else healHero(40);   /* ★ v1000 回复 40 固定、上限 −20 */
   }
   /* ---- 虎杖悠仁 ---- */
   else if(id==='black'){ S.vowBF=true; S.vowNextMul=1.5; S.vowFragT=2; S.vowFragMul=1.3; }   /* ★ v992 用户指定：必黑闪加成 120% → 50% */
-  else if(id==='unyield'){ S.vowLowHp=true; S.vowOutMul=0.95; }
+  else if(id==='unyield'){ S.vowLowHp=true; S.vowOutMul=0.80; }   /* ★ v1000 其余输出 −20% */
   else if(id==='soul'){
     /* ★ v574 用户指定（A 案）：以魂换命 —— 满血时回复无意义，转为更高的伤害加成 */
     const _fullSoul=(curHp()>=S.maxHp*0.98);
     S.maxHp=Math.max(40,S.maxHp-20); _clamp();
-    if(_fullSoul){ S.vowAtkMul=1.35; S.vowAtkT=VP; say('sys','魂之境界：已满血，回复转为「伤害 +35%」。'); }
-    else { healHero(Math.round(S.maxHp*0.35)); S.vowAtkMul=1.15; S.vowAtkT=VP; }
+    if(_fullSoul){ S.vowAtkMul=1.30; S.vowAtkT=VP; say('sys','意志力：已满血，伤害 +30%。'); }
+    else { healHero(40); S.vowAtkMul=1.20; S.vowAtkT=VP; }   /* ★ v1000 回复 40、伤害 +20% */
   }
   /* ---- 禅院真希 ---- */
-  else if(id==='vowbody'){ S.vowAtkMul=1.55; S.vowAtkT=VP; S.vowNoGuard=VP; }
-  else if(id==='soulcut'){ S.vowNextMul=2.2; S.vowPierce=true; S.vowFragT=2; S.vowFragMul=1.2; }
-  else if(id==='silence'){ S.vowDefMul=0.72; S.vowDefT=VP; S.vowOutMul=0.85; }
+  else if(id==='vowbody'){ S.vowAtkMul=1.40; S.vowAtkT=VP; S.vowNoGuard=VP; }
+  else if(id==='soulcut'){ S.vowNextMul=1.5; S.vowPierce=true; S.vowFragT=2; S.vowFragMul=1.2; }
+  else if(id==='silence'){ S.vowDefMul=0.80; S.vowDefT=VP; S.vowOutMul=0.80; }   /* ★ v1000 全局：受伤 −20%、输出 −20% */
   closeVowUI();   /* ★ v600 修「立完束缚卡死」：面板不复位时 S.vowOpen 一直为 true，回合读秒被永久冻结（画面不动、声音照放） */
   if(v.line) say(v.who,v.line);
   say('sys',(typeof v.sys==='function')?v.sys(S):v.sys);
@@ -18477,6 +18523,8 @@ function loadRGBA(key,uri){
     IMGS[key+'Red']=tintRed(c);
     IMGS[key+'Pink']=tintPink(c);   /* ★ v122 粉紫霓虹版（鹿紫解放后常驻发光用） */
   };
+  /* ★ v1000 用户指定：立绘也进开场预热队列（原先直接 src，绕过流水线，不计入进度也不节流） */
+  try{ if(window.__imgQ){ window.__imgQ.push(function(){ try{ im.src=uri; }catch(e){} }); return; } }catch(e){}
   im.src=uri;
 }
 function loadCutout(key,uri){
@@ -19058,7 +19106,9 @@ function bgStatic(){
     const _k=Math.max(W/_bc.width,H/_bc.height)*1.2;   /* ★ v999 用户指定：以画面中心放大 1.2x（画面里看到的图案变少） */
     const _bw=_bc.width*_k, _bh=_bc.height*_k;
     g.globalAlpha=0.92;
-    g.drawImage(_bc,(W-_bw)/2,(H-_bh)/2,_bw,_bh);
+    /* ★ v1000 用户指定（临时）：背景先改纯白；把 __BG_WHITE 置 false 即可恢复街景图 */
+    if(window.__BG_WHITE===true){ g.fillStyle='#ffffff'; g.fillRect(0,0,W,H); }   /* ★ v1000 用户指定：街景已换新，纯白改为需显式开启 */
+    else { g.drawImage(_bc,(W-_bw)/2,H-_bh,_bw,_bh); }
     g.globalAlpha=1;
     /* ★ v999 用户指定：背景素材本身已压暗（墨蓝线稿），游戏层不再叠加任何压光/压暗，
        直接按素材原色显示。 */
@@ -19766,7 +19816,7 @@ var PUP={
   /* 68虎杖（兜帽遮头，无头发可动 ⇒ 只做双手；左右幅度 lr 0.4 收敛） */
   /* ★ v713 用户指定：只保留兜帽的飘动 —— 去掉双手摆动（hands 清空），
      整体轻摆由「左右」改成「上下」（lr:0 关横向、bobY 给纵向），幅度比 4px 再收一档。 */
-  ita68feather:{sl:[136,84,136], amp:2.3, handAmp:0, hairSpd:0.55, lr:0.7, bobY:1.4,   /* ★ v745 用户指定：兜帽木偶幅度加大、加纵向起伏 */
+  ita68feather:{sl:[136,84,136], amp:1.3, handAmp:0, hairSpd:0.34, lr:0.7, bobY:0.7,   /* ★ v1000 用户指定：幅度与频率再减（amp 2.3→1.3、bobY 1.4→0.7、hairSpd 0.55→0.34） */   /* ★ v745 用户指定：兜帽木偶幅度加大、加纵向起伏 */
                 hair:{x0:0.28,x1:0.70,tipsY:0.02,pivotY:0.22},
                 hands:[]},
   /* 日车宽见：常姿持槌双手 / 处刑人形态（右侧竖排字在保护区外） */
@@ -20142,6 +20192,29 @@ function fitImg(im,maxSide){
     _FITCACHE[key]=c; return c;
   }catch(e){ return im; }
 }
+/* ★ v1000 用户指定：原身立绘只虚化底边（上/左/右保持清晰），木偶动画不受影响 */
+const _botFade=new Map();
+function bottomFeather(im){
+  if(!im) return im;
+  const w=im.width||im.naturalWidth||0, h=im.height||im.naturalHeight||0;
+  if(w<64||h<64) return im;
+  if(_botFade.has(im)) return _botFade.get(im);
+  try{
+    const c=document.createElement('canvas'); c.width=w; c.height=h;
+    const g=c.getContext('2d');
+    if(!g) return im;
+    g.drawImage(im,0,0);
+    g.globalCompositeOperation='destination-out';
+    const fh=Math.max(24,h*0.20);
+    const gr=g.createLinearGradient(0,h-fh,0,h);
+    gr.addColorStop(0,'rgba(0,0,0,0)');
+    gr.addColorStop(0.55,'rgba(0,0,0,0.55)');
+    gr.addColorStop(1,'rgba(0,0,0,1)');
+    g.fillStyle=gr; g.fillRect(0,h-fh,w,fh);
+    _botFade.set(im,c);
+    return c;
+  }catch(e){ return im; }
+}
 function smartFeather(im){
   if(!im) return im;
   const w=im.width||im.naturalWidth||0, h=im.height||im.naturalHeight||0;
@@ -20258,7 +20331,7 @@ function drawSukuna(){
   const tfNow=!!S.trueForm;
   /* ★ v291 附身形态召唤式神 ⇒ 换成「召唤立绘」，式神全灭才恢复（原身形态不受影响） */
   if(S.sukuSummonForm && (S.mahaDead||!S.maha) && !S.agyo) S.sukuSummonForm=false;
-  let cut=(tfNow&&IMGS.sukuTrue)?smartFeather(IMGS.sukuTrue)   /* ★ v723 二阶段立绘四边缘虚化 */
+  let cut=(tfNow&&IMGS.sukuTrue)?bottomFeather(IMGS.sukuTrue)   /* ★ v1000 用户指定：原身只做底边虚化（木偶动画保留） */
     :((S.sukuSummonForm&&IMGS.sukuSummon)?IMGS.sukuSummon:IMGS.suku);
   let pupKey=(tfNow&&IMGS.sukuTrue)?'sukuTrue':((S.sukuSummonForm&&IMGS.sukuSummon)?'sukuSummon':'suku');   /* ★ v688 木偶动画接入点 */
   /* ★ v305 用户指定：伏魔御厨子展开期间换成「领域姿」（一阶段／二阶段各一张，绿幕已抠、边缘已羽化） */
@@ -20625,6 +20698,7 @@ function itaAtk(){
    （首次展开仍消耗 1 点咒力；常驻后再按此键只是普通格挡，不再重复收费）。 */
 function itaGuard(){
   if(S.acted) return;
+  if((S.itaGuardCd||0)>0){ say('sys','「简易领域」冷却中 —— 还需 '+S.itaGuardCd+' 回合。'); return; }   /* ★ v1000 用户指定：CD 1 回合 */
   const first=!(S.itaSimpleDom>0);
   if(first && S.gojo.ce<ceCost('itadori','guard')){ say('sys','咒力不足 '+cePipFor('itadori','guard')+' 点，无法展开简易领域！'); return; }
   if(first) S.gojo.ce-=ceCost('itadori','guard');
@@ -20636,6 +20710,7 @@ function itaGuard(){
   S.gojo.pose='guard'; S.gojo.poseT=0.5;
   markActed('guard');
   addFx({type:'itaSimpleDom',dur:1.30});   /* ★ v420 简易领域动画重做 */
+  S.itaGuardCd=1;   /* ★ v1000 用后 CD 1 回合 */
   SFX.block();
   flash('fWhite');
   addRes(14);
@@ -20652,8 +20727,8 @@ function itaUlt(){
   S.gojo.ce-=ceCost('itadori','hollow'); S.itaUltCd=2;   /* ★ v47 12 秒 → 2 回合 */
   markActed('hollow');
   S.gojo.pose='cast'; S.gojo.poseT=0.9;
-  fxManga('赤血操术·穿血',GX()+124*SC,GY-252*SC,true,'#c0392b',false,false,0,1);   /* ★ v407 左右消散 */
-  skillBeat({charge:560,cast:0.9,stop:0.13,flash:'flashRed',slow:0.50,word:'穿血'});   /* ★ v86 赤血：红色爆闪 */
+  /* ★ v1000 用户指定：删掉「赤血操术·穿血」大字，只留写着穿血的文字图案 */
+  skillBeat({charge:560,cast:0.9,stop:0.13,flash:'flashRed',slow:0.50});   /* ★ v1000 用户指定：不再出「穿血」横幅大字，只留文字图案 */
   say('ita','「这就是大哥的术式！」');
   setTimeout(()=>{
     if(S.phase!=='fight') return;
@@ -20663,12 +20738,7 @@ function itaUlt(){
         setTimeout(function(){ try{ _bc.classList.remove('on'); }catch(e){} }, 950); } }catch(e){}
     /* ★ v607 穿血文字图案：同样贴在技能立绘右上角，随漫画立绘一起退场 */
     try{
-      const _jt=document.getElementById('i68JieTxt');
-      if(_jt){ if(!_jt.__ch){ _jt.__ch=1; }
-        _jt.style.backgroundImage='url('+CHUAN_TXT_URI+')';
-        _jt.classList.remove('soulLeft');   /* ★ v643 穿血字仍走右上，清掉灵魂解的左位类 */
-        _jt.classList.add('on');
-        setTimeout(function(){ try{ _jt.classList.remove('on'); }catch(e){} }, 950); }
+      fxChuanText(0.95);   /* ★ v1000 与「解」同款尺寸/位置 */
     }catch(e){}   /* ★ v113 穿血：加长演出（聚血→贯穿→炸裂→血契残留） */   /* ★ v76 穿血射流 */
     shake(); flash('fWhite');
     /* ★ v869 用户反馈「乙骨穿血出伤太早」：血柱要 0.58×880≈510ms 才贯穿到尾，
@@ -21068,7 +21138,25 @@ function i68Atk(){
   syncHud();
 }
 function i68Blood(){
-  if(S.acted){ say('sys','本回合已经出招了。'); return; }
+  /* ★ v1000 用户指定：先放「人 + 球」聚焦演出，再走原穿血动画 */
+  try{
+    if(S.phase==='fight' && !S.__i68IntroLock){   /* ★ v1000 修正：用独立锁代替 acted 判定 */
+      S.__i68IntroLock=1;
+      /* ★ v1000 兜底：预热未跑完时现场解码两张图 */
+      try{
+        if(!IMGS.i68Body){ const _b=new Image(); _b.onload=function(){ IMGS.i68Body=_b; }; _b.src=IMG_I68_BODY; }
+        if(!IMGS.i68Ball){ const _c=new Image(); _c.onload=function(){ IMGS.i68Ball=_c; }; _c.src=IMG_I68_BALL; }
+      }catch(e){}
+      addFx({type:'i68ChuanIntro',dur:0.95});
+      setTimeout(function(){ try{ if(S.phase==='fight') _i68BloodCore(); }catch(e){} }, 880);
+      return;
+    }
+  }catch(e){}
+  _i68BloodCore();
+}
+function _i68BloodCore(){
+  const _fromIntro=!!S.__i68IntroLock; S.__i68IntroLock=0;
+  if(S.acted && !_fromIntro){ say('sys','本回合已经出招了。'); return; }
   if((S.i68BloodCd||0)>0){ say('sys','穿血·裂变冷却中（剩余 '+S.i68BloodCd+' 回合）。'); return; }
   S.i68BloodCd=3;
   const boost=!!S.i68Boost.blood;
@@ -21090,7 +21178,7 @@ function i68Blood(){
       try{ groupShikiHit(d,true); }catch(e){}
       try{ fxText(SX()-70*SC,GY-160*SC,'ザシュッ','#8b1a1a',true); }catch(e){}
       try{ __haptic(45); }catch(e){}   /* ★ v620 穿血打到右侧震动 */
-      sfxOn('block',1.25);   /* ★ v624 闷击声；★ v661 改为强制发声并加大（旧版 0.5 且总开关关闭 ⇒ 完全没声） */
+      /* ★ v999 用户指定：旧的闷击声一并去掉，68 穿血只留新音效 */
       /* 中毒：强度取强化后的版本；重复施加则刷新回合数并取较强档 */
       S.i68Poison=boost?3:2;
       S.i68PoisonPow=boost?1:0;
@@ -21239,7 +21327,7 @@ function startItadori(){
   hideDomainAnnounce();   /* ★ v86 虎杖登场先收大字（修「虎杖一登场就有领域展开字样」） */
   setHeroHint('itadori');   /* ★ v135 提示条跟随角色 */
   S.hero='itadori';
-  S.itadori.hp=HP0(); S.blood=0; S.itaUltCd=0; S.itaHeal=false; S.itaDom=0; S.itaSimpleDom=0;   /* ★ v77 重新登场：领域状态清零 */
+  S.itadori.hp=HP0(); S.blood=0; S.itaUltCd=0; S.itaGuardCd=0; S.itaHeal=false; S.itaDom=0; S.itaSimpleDom=0;   /* ★ v77 重新登场：领域状态清零 */
   S.downDone=false; try{ S.__downKick=0; S.__downForce=0; S.__downTok=(S.__downTok||0)+1; }catch(_e){}                    /* 同上：虎杖登场也清掉 */
   S.res=0; S.resUsed=false; S.dmgTaken=0; S.burn=0; S.flameCd=6;
   S.itaVowPick=null;   /* ★ v593 重新登场：第 4 键回到自动（黑闪已解锁则默认就是领域） */
@@ -21271,8 +21359,7 @@ function startItadori(){
   firstOpen().concat([
     ['ita','「我是咒术师。」'],
     ['ita','「……该我了。宿傩——这次一定结束。」'],
-    ['sys','虎杖悠仁登场！径庭拳带二段冲击、简易领域可减伤并中和必中、穿血会留下持续侵蚀的血契。'],
-    ['sys','打出一次「黑闪」即解锁「领域展开」—— 第 4 个按钮右上角会出现黑红角标，用来在「领域展开 ／ 立束缚」之间切换。'],
+    ['sys','虎杖悠仁——简易领域中和必中，打出「黑闪」激发潜能：「领域展开」——'],
     ['suku',pick(['「容器，终于自己走上来了。」','「你也想被我切开吗，小鬼。」'])]
   ]).forEach((l,i)=>{ setTimeout(()=>say(l[0],l[1]), INTRO_MS+240+i*430); });
   syncHud();
@@ -21353,7 +21440,7 @@ function drawGojoBody(){
   ctx.restore();
 }
 function drawSukunaBody(){
-  const s=SC, gy=GY, p=S.suk.pose;
+  const s=SC, gy=GY-(tfNow?15*SC:0), p=S.suk.pose;   /* ★ v1000 原身立绘上移 15px */
   const bob=Math.sin(S.t*2.2+1.1)*9*s;
   let lunge=0;
   if(p==='atk') lunge=-24*s;
@@ -21920,12 +22007,13 @@ function drawFxItaSimpleDom(f) {
   const TAU = Math.PI * 2;
   const k = Math.max(0, Math.min(1, f.t / (f.dur || 1.30)));
   const s = SC, hx = GX(), gy = GY - 2 * s, hgt = itaHeight();
-  const ink = '#17181c', wht = '#ffffff';
+  const ink = '#2f6bff', wht = '#ffffff';   /* ★ v1000 用户指定：墨线改浅蓝（同咒力格） */
   const grow = Math.min(1, k / 0.20);
   /* ★ v426 用户指定：原本半径只有 136*s，罩子紧贴虎杖 ⇒ 外扩到 205*s、并加高到 0.90 身高 */
+  /* ★ v1000 用户指定：半球不再缩小，出现后直接淡出 */
   const R = (60 + 145 * grow) * s;
   const Hd = (hgt * 0.90) * Math.min(1, Math.max(0, (k - 0.03) / 0.26));
-  const fade = Math.min(1, Math.max(0, 1 - (k - 0.94) / 0.06));
+  const fade = Math.min(1, Math.max(0, 1 - (k - 0.62) / 0.14));
   /* ① 地面咒纹（极扁、快速淡出，只当「起阵」提示） */
   const gAl = Math.max(0, 1 - k / 0.34) * fade;
   if (gAl > 0.02) {
@@ -21956,14 +22044,14 @@ function drawFxItaSimpleDom(f) {
     _fxRing(hx, gy, R - 11 * s, Hd - 9 * s, 1.8 * s, ink, 0.42 * fade, Math.PI, TAU);
     _fxRing(hx, gy, R - 3.0 * s, Hd - 3.0 * s, 1.6 * s, wht, 0.60 * fade, Math.PI * 1.06, Math.PI * 1.94);
     /* 壁上斜纹（短斜线带，做出玻璃厚度） */
-    for (let i = 0; i < 9; i++) {
-      const a = Math.PI * 1.05 + i * (Math.PI * 0.90 / 8);
+    for (let i = 0; i < 5; i++) {
+      const a = Math.PI * 1.05 + i * (Math.PI * 0.90 / 4);   /* ★ v1000 用户指定：壁上斜纹 9→5 道 */
       const px3 = hx + Math.cos(a) * (R - 4 * s), py3 = gy + Math.sin(a) * (Hd - 4 * s);
       _fxBar(px3, py3, px3 + Math.cos(a) * 13 * s, py3 + Math.sin(a) * 13 * s, 2.0 * s, wht, 0.45 * fade);
     }
     /* 经线 5 道（细）+ 一道中纬环 */
-    for (let i = 0; i < 5; i++) {
-      const a = Math.PI * 0.10 + i * (Math.PI * 0.20);
+    for (let i = 0; i < 3; i++) {
+      const a = Math.PI * 0.10 + i * (Math.PI * 0.30);   /* ★ v1000 经线 5→3 道 */
       _fxBar(hx + Math.cos(a) * R * 0.985, gy,
              hx + Math.cos(a) * R * 0.34, gy - Hd * 0.94, 1.5 * s, ink, 0.26 * fade);
     }
@@ -21973,19 +22061,27 @@ function drawFxItaSimpleDom(f) {
     _fxRing(hx, gy, R * 1.0, Hd * 1.0, 7.0 * s, wht, 0.30 * fade, Math.PI * 1.10, Math.PI * 1.36);
     _fxRing(hx, gy, R * 1.0, Hd * 1.0, 7.0 * s, wht, 0.22 * fade, Math.PI * 1.62, Math.PI * 1.86);
   }
-  /* ③ 斩击撞壁被弹开 */
-  for (let i = 0; i < 3; i++) {
-    const p = Math.max(0, Math.min(1, (k - 0.20 - i * 0.13) / 0.30));
-    if (p <= 0 || p >= 1) continue;
-    const al = Math.sin(Math.PI * p);
-    const ang = -0.58 + i * 0.30;
-    const bxx = hx + Math.cos(ang) * R * 0.955;
-    const byy = gy - Hd * 0.50 + Math.sin(ang) * Hd * 0.26;
-    const sx0 = bxx + 84 * s, sy0 = byy - 66 * s;
-    _fxBarW(sx0, sy0, bxx, byy, 6.6 * s, ink, al * 0.88, 3.2);
-    _fxImpact(bxx, byy, (15 + 19 * p) * s, al);
-    _fxBar(bxx, byy, bxx + Math.cos(ang + 1.0) * 30 * s * p, byy + Math.sin(ang + 1.0) * 30 * s * p, 2.6 * s, wht, al);
-    _fxRing(bxx, byy, (8 + 26 * p) * s, (8 + 26 * p) * s, 2.2 * s, ink, al * 0.50);
+  /* ③ 斩击撞壁被弹开 —— ★ v1000 用户指定：整段删除（8 角白星 + 平行粗斜线的斩击轨迹不再出现） */
+  /* ★ v1000 用户指定：暗场 + 浅蓝聚光特写（修 DPR：重置变换后按画布物理尺寸还原缩放） */
+  if(k>0.42){
+    const _dp=Math.min(1,(k-0.42)/0.16)*Math.min(1,Math.max(0,1-(k-0.72)/0.10));
+    if(_dp>0.01){
+      const _fx0=GX(), _fy0=GY-hgt*0.50;
+      ctx.save();
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.scale(ctx.canvas.width/W, ctx.canvas.height/H);
+      const vg=ctx.createRadialGradient(_fx0,_fy0,hgt*0.10,_fx0,_fy0,hgt*0.95);
+      vg.addColorStop(0,'rgba(0,0,0,0)');
+      vg.addColorStop(0.50,'rgba(0,0,0,'+(0.42*_dp).toFixed(3)+')');
+      vg.addColorStop(1,'rgba(0,0,0,'+(0.80*_dp).toFixed(3)+')');
+      ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+      const lg=ctx.createRadialGradient(_fx0,_fy0,hgt*0.02,_fx0,_fy0,hgt*0.62);
+      lg.addColorStop(0,'rgba(70,130,255,'+(0.34*_dp).toFixed(3)+')');
+      lg.addColorStop(0.55,'rgba(47,107,255,'+(0.15*_dp).toFixed(3)+')');
+      lg.addColorStop(1,'rgba(47,107,255,0)');
+      ctx.fillStyle=lg; ctx.fillRect(0,0,W,H);
+      ctx.restore();
+    }
   }
   /* ④ 裂纹 → 自愈 */
   if (k > 0.32 && k < 0.99) {
@@ -22141,8 +22237,18 @@ function i68SphereCells(cx,cy,R,latN,lonN){
       const ja=r2*TAU;
       /* ★ v649 性能：多边形只在这里建一次 Path2D，绘制时用 ctx.transform 摆放，
          省掉每帧 180×2 次「12 点 moveTo/lineTo」的路径拼装 */
+      /* ★ v1000 用户指定：碎片之间留更大缝隙、边缘更不规则 ——
+         顶点向中心收缩 12%（缝更宽），再各自加 4~9px 的随机位移（边缘不再规整） */
+      const _SHRINK=0.88;
       const _p2=new Path2D();
-      for(let _k=0;_k<pts.length;_k++){ const _pp=pts[_k]; if(_k) _p2.lineTo(_pp.x,_pp.y); else _p2.moveTo(_pp.x,_pp.y); }
+      for(let _k=0;_k<pts.length;_k++){
+        const _pp=pts[_k];
+        const _dx=_pp.x-mx, _dy=_pp.y-my;
+        const _jx=Math.sin(_k*2.37+r1*9.1)*3.4+Math.cos(_k*1.13+r2*7.7)*2.6;
+        const _jy=Math.cos(_k*1.91+r2*8.3)*3.4+Math.sin(_k*2.71+r3*6.1)*2.6;
+        const _x=mx+_dx*_SHRINK+_jx, _y=my+_dy*_SHRINK+_jy;
+        if(_k) _p2.lineTo(_x,_y); else _p2.moveTo(_x,_y);
+      }
       _p2.closePath();
       cells.push({pts:pts,p2:_p2,bb:[x0,y0,x1,y1],mx:mx,my:my,nx:nx,ny:ny,rad:rad,lit:lit,
         rho:(i+0.5)/latN,
@@ -22414,6 +22520,43 @@ function drawFx(){
     const k=f.t/f.dur;
     ctx.save();
     if(f.mir){ ctx.translate(W,0); ctx.scale(-1,1); }   /* ★ v295 镜像描述（乙骨复制「解」「捌」用） */
+    if(f.type==='i68ChuanIntro'){   /* ★ v1000 修正：原写成 else if 挂到了 f.mir 上，导致永远不命中 */
+      /* ★ v1000 用户指定：人先显现（底边虚化）→ 球自手心浮现上浮 → 两者淡出，随后原穿血动画开始 */
+      try{
+        const k=f.t/f.dur;
+        const body=IMGS.i68Body, ball=IMGS.i68Ball;
+        const ain=Math.min(1,k/0.12)*Math.min(1,Math.max(0,(1-(k-0.70)/0.20)));
+        if(body&&body.width&&ain>0.01){
+          const _b=(typeof bottomFeather==='function')?bottomFeather(body):body;
+          const h=H*0.66, w=h*body.width/body.height;
+          ctx.save(); ctx.globalAlpha=ain;
+          ctx.drawImage(_b, W*0.5-w*0.5, GY-h, w, h);
+          ctx.restore();
+        }
+        const bk=Math.max(0,Math.min(1,(k-0.16)/0.34));
+        const ba=Math.min(1,bk/0.18)*Math.min(1,Math.max(0,(1-(k-0.60)/0.16)));
+        const bh=H*0.105, bw=bh*(ball&&ball.width?ball.width/ball.height:1);
+        const bx=W*0.5+bw*0.18, by=GY-H*0.24-bk*H*0.13;
+        if(ball&&ball.width&&ba>0.01){
+          ctx.save(); ctx.globalAlpha=ba;
+          ctx.drawImage(ball, bx-bw*0.5, by-bh*0.5, bw, bh);
+          ctx.restore();
+        }
+        /* ★ v1000 用户指定：人显现时聚焦人、球显现时聚焦球 —— 暗角中心随焦点移动 */
+        try{
+          const _fy0=GY-H*0.66*0.80;                 /* 人脸 */
+          const _fp=Math.max(0,Math.min(1,(k-0.30)/0.22));
+          const _fx=W*0.5+(bx-W*0.5)*_fp;
+          const _fy=_fy0+(by-_fy0)*_fp;
+          const _vr=H*(0.34+0.10*_fp);
+          const vg=ctx.createRadialGradient(_fx,_fy,H*0.05,_fx,_fy,_vr*1.9);
+          vg.addColorStop(0,'rgba(0,0,0,0)');
+          vg.addColorStop(0.55,'rgba(0,0,0,0.20)');
+          vg.addColorStop(1,'rgba(0,0,0,0.62)');
+          ctx.save(); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H); ctx.restore();
+        }catch(e){}
+      }catch(e){}
+    }
     if(f.type==='i68Sphere'){ drawI68Sphere(f, Math.pow(Math.min(1,k),1.75)); ctx.restore(); continue; }   /* ★ v604 变速：先慢聚焦、后段加速裂开 */
     if(f.type==='i68Chuan'){ drawI68Chuan(f,k); ctx.restore(); continue; }
     if(f.type==='blackcrack'){ ctx.restore(); continue; }   /* ★ v468 黑闪留到最后一轮画 */
@@ -22522,7 +22665,7 @@ function drawFx(){
               try{
                 const _k=f.t/f.dur;
                 const _a=(f.a||0.30)*(Math.min(1,_k/0.16)*Math.min(1,Math.max(0,(1-_k)/0.30)));
-                if(_a>0.003){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=_a; ctx.fillStyle='#05060a'; ctx.fillRect(0,0,W,H); ctx.restore(); }
+                if(_a>0.003){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=_a; ctx.fillStyle='#05060a'; ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height); ctx.restore(); }   /* ★ v1000 用物理尺寸铺满，修黑色矩形块 */
               }catch(e){}
             }
             else if(f.type==='sukuArt'){
@@ -22543,6 +22686,36 @@ function drawFx(){
                 }
               }catch(e){}
             }
+            else if(f.type==='chuanText'){
+              /* ★ v1000 穿血文字图案：与 kaiText 同款淡入/淡出 */
+              try{
+                if(IMGS.chuanTxt&&IMGS.chuanTxt.width){
+                  const _k=f.t/f.dur;
+                  const _a=Math.min(1,_k/0.18)*Math.min(1,(1-_k)/0.35);
+                  if(_a>0.004){
+                    ctx.save();
+                    ctx.globalAlpha=_a;
+                    /* ★ v1000 用户指定：按背景亮度自动反色 —— 暗底画白字（invert），亮底黑字+白晕 */
+                    if(f.dark===undefined) f.dark=__bgIsDark(ctx,f.x,f.y,f.w,f.h);
+                    if(f.dark){
+                      ctx.filter='brightness(0) invert(1)';
+                      ctx.drawImage(IMGS.chuanTxt, f.x, f.y, f.w, f.h);
+                      ctx.filter='none';
+                      ctx.shadowColor='rgba(0,0,0,0.55)'; ctx.shadowBlur=7*SC;
+                      ctx.drawImage(IMGS.chuanTxt, f.x, f.y, f.w, f.h);
+                      ctx.shadowBlur=0; ctx.shadowColor='transparent';
+                    }else{
+                      ctx.shadowColor='rgba(255,255,255,0.95)';
+                      ctx.shadowBlur=11*SC;
+                      ctx.drawImage(IMGS.chuanTxt, f.x, f.y, f.w, f.h);
+                      ctx.shadowBlur=0; ctx.shadowColor='transparent';
+                      ctx.drawImage(IMGS.chuanTxt, f.x, f.y, f.w, f.h);
+                    }
+                    ctx.restore();
+                  }
+                }
+              }catch(e){}
+            }
             else if(f.type==='kaiText'){
               /* ★ v884 「解」字贴图：淡入 + 轻微上浮 + 淡出 */
               try{
@@ -22555,7 +22728,22 @@ function drawFx(){
                     ctx.translate(f.x+f.w*0.5, f.y+f.h*0.5);
                     ctx.rotate(f.rot||0);
                     ctx.translate(-f.w*0.5, -f.h*0.5);
-                    ctx.drawImage(IMGS.kaiText, 0, 0, f.w, f.h);
+                    /* ★ v1000 用户指定：按背景亮度自动反色 */
+                    if(f.dark===undefined) f.dark=__bgIsDark(ctx,f.x,f.y,f.w,f.h);
+                    if(f.dark){
+                      ctx.filter='brightness(0) invert(1)';
+                      ctx.drawImage(IMGS.kaiText, 0, 0, f.w, f.h);
+                      ctx.filter='none';
+                      ctx.shadowColor='rgba(0,0,0,0.55)'; ctx.shadowBlur=7*SC;
+                      ctx.drawImage(IMGS.kaiText, 0, 0, f.w, f.h);
+                      ctx.shadowBlur=0; ctx.shadowColor='transparent';
+                    }else{
+                      ctx.shadowColor='rgba(255,255,255,0.95)';
+                      ctx.shadowBlur=11*SC;
+                      ctx.drawImage(IMGS.kaiText, 0, 0, f.w, f.h);
+                      ctx.shadowBlur=0; ctx.shadowColor='transparent';
+                      ctx.drawImage(IMGS.kaiText, 0, 0, f.w, f.h);
+                    }
                     ctx.restore();
                   }
                 }
@@ -22610,7 +22798,7 @@ function drawFx(){
       const oE=1-Math.pow(1-open,3);
       const close=Math.max(0,Math.min(1,(t-0.48)/0.52));
       const fade=Math.max(0,1-close);
-      const sepP=Math.max(0,Math.min(1,(t-0.16)/0.44));
+      const sepP=Math.max(0,Math.min(1,(t-0.16)/0.22));   /* ★ v999 拉伸/错位段减半 */
       const sep=Math.sin(sepP*Math.PI);                       /* 错位量 0→1→0 */
       const inv=Math.min(1,t/0.10)*Math.max(0,Math.min(1,(0.62-t)/0.20));   /* 负片强度 */
       const lite=(typeof FX_LITE!=='undefined'&&FX_LITE);
@@ -25031,7 +25219,7 @@ else if(f.type==='kaiSlash'){
         const p=tt/1.00, s=SC, TAUC=Math.PI*2;
         const beat=0.5+0.5*Math.sin(tt*16.5);                 /* 脉动 ≈4.1 次/秒 */
         const squeeze=p>0.86?(p-0.86)/0.14:0;                 /* 0→1：发射前压缩 */
-        const R=(12+56*Math.pow(p,0.72))*(1+0.055*beat)*(1-0.16*squeeze)*s;
+        const R=(12+56*Math.pow(p,0.72))*(1+0.055*beat)*(1-0.16*squeeze)*s*0.56;   /* ★ v999 用户指定：蓄力球再小 0.2x（整体 0.7 × 0.8 = 0.56） */
         ctx.save();
         /* 背光晕：紧贴球体、外缘快速衰减（旧版 2.3R 太大，整片淡紫把画面压平） */
         const halo=R*1.80;
@@ -25210,7 +25398,7 @@ else if(f.type==='kaiSlash'){
         /* ★ v680 发射瞬间宽度爆发：起射后 ~90ms 内从细线「砸」成全宽，给开炮的顿感 */
         const launch=Math.min(1,p/0.16), kick=1+(1-launch)*1.9;
         /* ★ v994t 用户指定：整体光波线条的夹角调整，让类锥形不要那么尖 ⇒ 起点端加宽（7 → 22） */
-        const w0=22*s*kick,w1=(34+34*p)*s*kick;  /* 玩家端细、宿傩端粗（几何与 v437 一致，仅宽度包络叠加） */
+        const w0=22*s*kick*0.70,w1=(34+34*p)*s*kick*0.70;  /* ★ v1000 用户指定：整体 0.3x 含光束（宽度 ×0.7） */
         ctx.save();
         /* ★ v437 出膛冲击环：手指端炸开的白环，把「蓄力→发射」那一下顶出去 */
         if(p<0.34){
@@ -25251,14 +25439,19 @@ else if(f.type==='kaiSlash'){
         const bandRound=(xa,ya0,ya1,xb,yb0,yb1,capA,capB,al0,NS)=>{
           const dxs=(xb>=xa)?1:-1, total=Math.abs(xb-xa);
           const N=NS||26, t0=-capA, t1=total+capB, step=(t1-t0)/N;
-          const fdA=capA*0.55, fdB=capB*1.7;                /* 虚化距离：起点收紧（否则圆弧被虚化吃掉） */
+          const fdA=capA*1.15, fdB=capB*1.7;                /* ★ v1000 用户指定：光柱根部柔化（起点虚化距离 0.55→1.15） */
+          /* ★ v1000 用户指定：光束边缘加低频轻微曲折（参考手绘波浪线），频率低、幅度小 */
+          const _wobSeed=(f.seed||0)*0.7;
+          const _wobAmp=w0*0.16, _wobLen=Math.max(140, w0*9);   /* 起伏波长约 140px 以上，避免高频锯齿 */
           const at=(t)=>{
             const v=Math.max(0,Math.min(1,t/total));
             const y0=ya0+(yb0-ya0)*v, y1=ya1+(yb1-ya1)*v;
             let cf=1;
             if(t<0){ const q=t/capA; cf=Math.sqrt(Math.max(0,1-q*q)); }          /* 起点圆头 */
             else if(t>total){ const q=(t-total)/capB; cf=Math.sqrt(Math.max(0,1-q*q)); }  /* 终点圆头 */
-            const mid=(y0+y1)/2, hh=(y1-y0)/2*cf;
+            const _w=Math.sin(t/_wobLen*6.283+_wobSeed)*_wobAmp
+                   + Math.sin(t/(_wobLen*0.47)*6.283+_wobSeed*1.7)*(_wobAmp*0.42);
+            const mid=(y0+y1)/2+_w, hh=(y1-y0)/2*cf*(1+0.10*Math.sin(t/(_wobLen*0.8)*6.283+_wobSeed));
             return [mid-hh, mid+hh];
           };
           for(let k=0;k<N;k++){
@@ -26664,6 +26857,15 @@ const _bfUp=-13*SC; try{ ctx.translate(0,_bfUp); }catch(e){}   /* ★ v326 裂�
          分拍：① 0.00~0.32 空间拧转：乙骨身前一点旋出涡臂 + 不规则墨核
                ② 0.14~0.60 裂纹生长：放射裂纹（近粗远尖）+ 中心椭圆虚化 + 竖向间断嵌套环
                ③ 0.60~1.00 空间碎裂：画面切片错位 → 玻璃碎片飞散 → 空间复原（不留残影） */
+
+      /* ★ v1000 用户指定：第一阶段曲线改为极细白灰渐变 */
+      const _wgray=function(g,ax,ay,bx,by){
+        const lg=g.createLinearGradient(ax,ay,bx,by);
+        lg.addColorStop(0,'rgba(255,255,255,0.92)');
+        lg.addColorStop(0.5,'rgba(226,230,236,0.78)');
+        lg.addColorStop(1,'rgba(150,158,168,0.55)');
+        return lg;
+      };
       const s=SC, t=f.t/f.dur;
       const lite=(typeof FX_LITE!=='undefined'&&FX_LITE);
       if(f.seed===undefined) f.seed=Math.random()*60;   /* 每次释放形态不同 */
@@ -26885,7 +27087,7 @@ const _bfUp=-13*SC; try{ ctx.translate(0,_bfUp); }catch(e){}   /* ★ v326 裂�
           const y0=hs(i*6.1+4)*H*0.55;
           const len=(120+420*hs(i*8.3+2))*s;
           ctx.globalAlpha=(1-Math.min(1,q*1.25))*0.34;
-          ctx.strokeStyle=INK; ctx.lineWidth=(0.7+1.1*hs(i*2.3+9))*s;
+          ctx.strokeStyle=_wgray(ctx,x,y0,x,y0+len); ctx.lineWidth=(0.7+1.1*hs(i*2.3+9))*s*0.45;
           ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y0+len); ctx.stroke();
         }
         /* 放射速度线（黑） */
@@ -26895,7 +27097,7 @@ const _bfUp=-13*SC; try{ ctx.translate(0,_bfUp); }catch(e){}   /* ★ v326 裂�
           const r0=(70+150*hs(i*6.1+5))*s*(0.4+1.0*q);
           const r1=r0+(90+280*hs(i*8.3+1))*s;
           ctx.globalAlpha=(1-Math.min(1,q*1.3))*0.50;
-          ctx.strokeStyle=INK; ctx.lineWidth=(0.8+1.4*hs(i*2.1+9))*s;
+          ctx.strokeStyle=_wgray(ctx,x,y0,x,y0+len); ctx.lineWidth=(0.8+1.4*hs(i*2.1+9))*s*0.45;
           ctx.beginPath();
           ctx.moveTo(ex+Math.cos(a)*r0, ey+Math.sin(a)*r0*HY);
           ctx.lineTo(ex+Math.cos(a)*r1, ey+Math.sin(a)*r1*HY);
@@ -26969,34 +27171,30 @@ const _bfUp=-13*SC; try{ ctx.translate(0,_bfUp); }catch(e){}   /* ★ v326 裂�
           const TX=741, TY=21;                            /* 刀尖在原图中的像素坐标（实测：最右实心像素） */
           const x0=ex-TX*kw, y0=ey-TY*kw;                 /* ⇒ 刀尖正好落在环形中心 */
           const ROT=15*Math.PI/180, cs=Math.cos(ROT), sn=Math.sin(ROT);   /* ★ v994l 顺时针 15° */
-          const t1=IMGS.ushiroTxt1, t2=IMGS.ushiroTxt2;
+          /* ★ v1000 用户指定：把攻击立绘与图案加回来，只删左侧的招式大字 */
           ctx.save();
           ctx.globalAlpha=ain;
-          /* 立绘：绕刀尖顺时针转 15°（刀尖仍钉在环形中心） */
-          ctx.translate(ex,ey); ctx.rotate(ROT); ctx.translate(-ex,-ey);
-          ctx.drawImage(im,x0,y0,w,h);
+          ctx.translate(ex,ey); ctx.rotate(ROT);
+          ctx.drawImage(im, -TX*kw, -TY*kw, w, h);
           ctx.restore();
-          /* 立绘左上角绕刀尖转 15° 后的屏幕坐标 —— 招式字按它同步移动，但字本身保持竖直不歪 */
-          const lx=x0-ex, ly=y0-ey;
-          const tlx=ex+lx*cs-ly*sn, tly=ey+lx*sn+ly*cs;
-          if(t1 && t1.width>0){                          /* 竖排招式字：立绘左上角（摆正，不随立绘倾斜） */
-            const k1=h*0.74/t1.height, w1=t1.width*k1, h1=t1.height*k1;
-            ctx.save();
-            ctx.globalAlpha=ain;
-            ctx.drawImage(t1, tlx-w1*0.62, tly-h1*0.34, w1, h1);
+          /* ★ v1000 用户指定：文字图案出现在场中，不跟随立绘旋转 */
+          const tw=(typeof IMGS!=='undefined')?IMGS.ushiroWord:null;
+          if(tw && tw.width>0){
+            const kh=H*0.52/tw.height, ww=tw.width*kh, wh=tw.height*kh;
+            ctx.save(); ctx.globalAlpha=ain*0.96;
+            ctx.drawImage(tw, W*0.5-ww*0.5, H*0.40-wh*0.5, ww, wh);
             ctx.restore();
           }
-          if(t2 && t2.width>0){                          /* 拟声字：跟着旋转后的立绘右下角走，并右移到画面右边缘 */
-            const k2=h*0.56/t2.height, w2=t2.width*k2, h2=t2.height*k2;
-            /* 立绘右下角绕刀尖顺时针转 15° 后的屏幕坐标 */
-            const bx=x0+w-ex, by=y0+h-ey;
-            const rcx=ex+bx*cs-by*sn, rcy=ey+bx*sn+by*cs;
-            const xx=W-w2-16*s;                           /* ★ v994l 右移靠边：右缘贴画面右边 */
-            const yy=Math.min(rcy-h2*0.40, H*0.765-h2);   /* 底边不压进底部 HUD */
-            ctx.save();
-            ctx.globalAlpha=ain;
-            ctx.drawImage(t2, Math.max(0,xx), Math.max(0,yy), w2, h2);
-            ctx.restore();
+          /* ★ v1000 用户指定：第二图案落在宿傩右下角，第 2 阶段出现、末段消失 */
+          const t2a=(typeof IMGS!=='undefined')?IMGS.ushiroT2A:null;
+          if(t2a && t2a.width>0){
+            const _t2f=(t<0.72)?1:Math.max(0,1-(t-0.72)/0.12);
+            if(_t2f>0.01){
+              const kh2=H*0.40/t2a.height, ww2=t2a.width*kh2, wh2=t2a.height*kh2;
+              ctx.save(); ctx.globalAlpha=ain*_t2f*0.92;
+              ctx.drawImage(t2a, SX()+sukW()*0.16, GY-sukHeight()*0.64, ww2, wh2);
+              ctx.restore();
+            }
           }
         }
       }
@@ -28772,7 +28970,7 @@ function drawYujiImg(){ const dom=(S.itaDom>0&&IMGS.itaDomArt);
   else if(((typeof curHp==="function"?curHp():S.gojo.hp)/100)<0.50&&IMGS.itaLow) o.h=()=>gojoHeight()*0.70;   /* 低血图维持原尺寸 */
   else o.h=()=>itaHeight()*0.46;           /* ★ v278 常态再缩小 */
   const _yHp=(typeof curHp==="function"?curHp():S.gojo.hp)/100;
-  o.lift=itaLift()-((dom?24:(_yHp>=0.80?0:(_yHp<0.50?30:34))))*SC;   /* ★ v688 满血立绘下移（10→0，原先太靠上） */   /* ★ v443 用户指定：低血立绘下移 8→30 */   /* ★ v406 用户指定：第二张普通形象（满血 itaMid）与领域姿立绘上移；低血图／常态维持原位 */
+  o.lift=itaLift()-((dom?24:(_yHp>=0.80?30:(_yHp<0.50?30:34))))*SC;   /* ★ v999 用户指定：满血立绘下移 30px（0→30） */   /* ★ v688 满血立绘下移（10→0，原先太靠上） */   /* ★ v443 用户指定：低血立绘下移 8→30 */   /* ★ v406 用户指定：第二张普通形象（满血 itaMid）与领域姿立绘上移；低血图／常态维持原位 */
   if(dom && typeof domCutFeather4==='function') o.cut=domCutFeather4(IMGS.itaDomArt);   /* ★ v452 领域姿四边虚化 */
   return drawCutHero(dom?'itaDomArt':(((typeof curHp==="function"?curHp():S.gojo.hp)/100)>=0.80&&IMGS.itaMid?'itaMid':(((typeof curHp==="function"?curHp():S.gojo.hp)/100)<0.50&&IMGS.itaLow?'itaLow':'itadori')),o); }
 function drawMaki(){
@@ -29673,7 +29871,7 @@ function sukuShadowCast(){
   S.suk.pose='cast'; S.suk.poseT=1.0;
   S.sukLast='';                   /* 不是攻击：乙骨术式复制无从参考 */
   /* ★ v992 用户指定：「十种影法术」字号减小 3 号；「影遁」改叫「遁入影子」、同样减小 3 号 */
-  try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#ffffff',false,false,undefined,undefined,0.70); }catch(e){}
+  try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#ffffff',false,false,undefined,undefined,0.60); }catch(e){}
   try{ fxText(SX()-20*SC,GY-200*SC,'遁入影子','#111111',true,0,{sz:0.76}); }catch(e){}
   say('suku','「十种影法术——影。」');
   say('narr','旁白：宿傩沉入脚下的影子');
@@ -30488,6 +30686,8 @@ function start(){
   tryLandscapeLock();
   $('titleScreen').classList.add('hide');
   $('resultScreen').classList.add('hide');
+  /* ★ v999 用户指定：修「结算页两个按钮跳转后仍浮在屏幕上」——外层 ctaRow 一并收起 */
+  try{ const _cr=document.querySelector('#app > .ctaRow'); if(_cr) _cr.style.display='none'; }catch(e){}
   $('selectUI').classList.add('hide');
   $('diffScreen').classList.add('hide');   /* ★ v153 难度页 */
   if(typeof syncStageChrome==='function') syncStageChrome();   /* ★ v114 进战斗即恢复回合列 */
@@ -31099,7 +31299,7 @@ const HERO_BTN={
   ita68:{atk:['black','解·御厨子',S=>S.i68Boost.jie?'40 · 网格斩击':'30 伤害'], guard:['black','黑闪',S=>(S.i68BfCd>0?('CD '+S.i68BfCd):(Math.min(40,10+5*(S.i68BlackN||0))*2+' · 必中'+(S.i68Boost.jie&&S.i68Boost.blood?' · 已臻完美':'' )))], ult:['blood','穿血·裂变',S=>S.i68BloodCd>0?('CD '+S.i68BloodCd):(S.i68Boost.blood?'25 · 剧毒3回合':'20 · 剧毒2回合')], vow:['spark','反转术式',S=>S.i68RevCd>0?('CD '+S.i68RevCd):'回20＋下回合20']},
   gojo:{atk:['kai','术式顺转·苍',S=>{ let fist=false; try{ fist=(typeof gojoFistMode==='function')&&gojoFistMode(); }catch(e){}
           return fist?'15~21 · 苍·拳':'7.5~10.5 · 留引力标记'; }],
-        guard:['spark','反转术式',S=>S.revCd>0?('CD '+S.revCd+' 回合'):'回 37.5']},   /* ★ v80 还原原着 */
+        guard:['spark',S=>S.gojo2Rev?'反转术式':'无下限术式',S=>(S.vowNoLimit>0?'已封印 · 仅反转':(S.revCd>0?('CD '+S.revCd+' 回合'):(S.gojo2Rev?'双击切回无下限':'双击切换 · 回 37.5'))) ]},   /* ★ v1000 二技能双形态可切换 */
   kashimo:{atk:['bolt','咒力电击·雷',S=>'电荷 '+(S.charge||0)+'/5 · 每层 +5%'],   /* ★ v718 校正：+10% → +5% */
         guard:['spark','电荷放出',S=>{ const c=Math.min(3,S.charge||0); return c>0?(c+' 层 · '+Math.round(12*c*10)/10+' · 减伤 '+Math.round((0.15+0.15*c)*100)+'%'):'无电荷 · 使用雷蓄电'; }],   /* ★ v718 校正：12 点×层，去掉「放光全部」 */
         ult:['bolt','幻兽琥珀·解放',S=>S.amberOn?('续命 '+Math.max(0,S.amber)+' 回合'):(S.amberUsed?'已使用':((S.kashimo.hp>S.maxHp*0.40)?'需生命 ≤40':'续命 3 回合'))]},   /* ★ v718 校正续命 3 回合、去星号 */
@@ -31181,25 +31381,25 @@ const OPENING=[
 let FIRST_OPEN=false;
 function firstOpen(){ if(!FIRST_OPEN) return []; FIRST_OPEN=false; return OPENING; }
 const HERO_LINES={
-  ita68:[['narr','旁白：时间把他磨成了一把刀。黑闪，已经不必再等运气。'],['ita','「……抱歉，这次我不会再送走谁了。」']],
+  ita68:[['narr','这个男人貌似游刃有余，脸上的疤痕有些熟悉……'],['ita','「……抱歉，这次我不会再送走谁了。」']],
   /* ★ v32 五条悟：由玩家自选登场时才有这段（原本写在 start() 的开场里） */
   gojo:[['gojo','「会赢的。」'],
         ['gojo','「你才是挑战者。」'],
         ['gojo','「没关系，因为我是最强的。」'],
         ['suku','「这是个好机会——就让我教教你，什么才是真正的咒术。」'],
-        ['sys','五条悟登场！苍 ／ 无下限术式 ／ 虚式·茈 三招交替，别让魔虚罗摸清你的出招习惯。']],
+        ['sys','五条悟——会赢的。']],
   /* ★ v31 日车登场改为原作 244 话审判开场：与虎杖一同赶到后落地即展开诛伏赐死，
      审判者当庭起诉涩谷一案；宿傩出于兴趣主动认罪，要求见识处刑人之剑（萌娘百科考据）。 */
   higuruma:[['higu','「日车宽见。……律师，也是术师。」'],
             ['judge','「起诉——被告 两面宿傩。涩谷事变，大量杀人罪。」'],
             ['suku','「哦？审判，是吗。……有趣。」'],
             ['suku','「我感兴趣的——只有那把剑。」'],
-            ['sys','日车宽见登场！三技能「审判·下达」需要「罪状 ≥3」才能发动（法槌举证 → 领域展延质询锁罪状）。前两次只判没收；第 3 次起化为「处刑人之剑」—— 一阶段（受肉之躯）直接处刑（100% 最大生命），二阶段（原身）承受 60%；每局仅能出鞘一次。']],
+            ['sys','日车宽见——三技能「审判·下达」需要「罪状 ≥3」发动（法槌举证 → 质询罪状）。第三次触发死刑']],
   okkotsu:[['okko','「一直以来都是五条老师在当那个怪物——现在他不在了，换我来。」'],
-            ['sys','乙骨忧太登场！二技能「里香·召唤」：耗 3 点咒力，换里香登场 5 回合（里香在场 ⇒ 技能不耗咒力、二技能变「模仿术式」）。第 4 技「反转术式」：回复 25 生命，CD 2 回合。'],
+            ['sys','乙骨忧太——里香在场时咒力无限、二技能为「模仿术式」'],
             ['comm','里香：「忧太，我会一直陪着你。」']],
   maki:[['maki','「没有咒力——所以你的适应、你的领域，对我都是废纸。」'],
-            ['sys','禅院真希登场！释魂刀无视适应（魔虚罗无法适应非术式攻击）；「无声突袭」冷却 3 回合，首造灵魂级创伤。'],
+            ['sys','禅院真希——释魂刀无视适应；天与咒缚承伤。'],
             ['suku','「天与咒缚……伏黑甚尔之后，又来一个。」']]
 };
 function beginNext(h){
@@ -31221,7 +31421,8 @@ function beginNext(h){
   S.phase='fight';
   try{ if(h==='maki') warmMakiSfx(); }catch(e){}
   try{ if(h==='gojo' && typeof warmHeFx==='function') setTimeout(warmHeFx, 120); }catch(e){}   /* ★ v804 赫特效预热 */
-  try{ if(h==='kashimo') say('kash',pick(['「四百年了——总算有个像样的对手。」','「别让我失望。」'])); }catch(e){}   /* 语音已移到 playHeroIntro */   /* ★ v801 登场音效 */   /* ★ v730 鹿紫云一登场台词 */   /* ★ v728 真希上场即预热挥刀音 */
+  try{ if(h==='kashimo'){ say('kash',pick(['「四百年了——总算有个像样的对手。」','「别让我失望。」']));
+    setTimeout(function(){ try{ say('sys','鹿紫云一——幻兽琥珀延长攻势，电荷蓄能攻守兼备'); }catch(e){} }, 1600); } }catch(e){}   /* ★ v1000 放到「战斗开始」之后再播，避免被覆盖 */   /* 语音已移到 playHeroIntro */   /* ★ v801 登场音效 */   /* ★ v730 鹿紫云一登场台词 */   /* ★ v728 真希上场即预热挥刀音 */
   switchBGM(h==='okkotsu'?'okko':(h==='gojo'?'gojo':'main'));   /* ★ v457 乙骨专属／五条原主曲／其余常态 BGM */
   /* 与鹿紫云一/虎杖一致的通用重置（★ v62：旧适应条残留已删） */
   S.timeScale=1; S.slowT=0; S.slowDur=0;   /* ★ v63 慢动作清零 */
@@ -31600,9 +31801,10 @@ function higuAtk(){
 
 function higuGuard(){
   if(S.acted) return;
+  /* ★ v1000 用户指定：资源不足时不出任何演出（音效也后置） */
+  if(S.gojo.ce<ceCost('higuruma','guard')){ say('sys','咒力不足 1 点，无法展开领域展延！'); return; }
   /* ★ v799 用户指定：日车二技能用真希二技能同款音效 */
   try{ playSkillSfx(SND_MAKI_CHARGE, 0.95); }catch(e){}
-  if(S.gojo.ce<ceCost('higuruma','guard')){ say('sys','咒力不足 1 点，无法展开领域展延！'); return; }
   S.gojo.ce-=ceCost('higuruma','guard');
   /* ★ v487 修「领域展延 = 不死」：旧版这里给 blockT/guardUp ⇒ 接下来 0.9s 的攻击直接归零，
      每回合花 1 点咒力按一次就等于永久免伤。改为纯百分比减伤（下一击 −30%，见 hurtHero）。 */
@@ -31682,7 +31884,7 @@ function higuUlt(){
          sid 用独立的 'higuExec'：处刑之剑不吃魔虚罗的「适应减伤」。 */
       const _wasTrue=S.trueForm;
       S.higuExecUsed=true;   /* ★ v448 每局一次 */
-      hitSukuna(SUK_MAXHP*(_wasTrue?0.60:1.00),true,'hollow',false,true,'higuExec');
+      hitSukuna(SUK_MAXHP*(_wasTrue?0.40:1.00),true,'hollow',false,true,'higuExec');   /* ★ v1000 二阶段 60%→40%，固定伤害不吃减伤 */
       if(S.phase!=='over'){
         say('suku',_wasTrue?'「……这一下，躲不掉了。」':'「——手，来不及了。」');
         say('sys','★ 处刑人之剑触及' + (_wasTrue?'原身':'受肉之躯') + ' —— '
@@ -31733,6 +31935,8 @@ function okkoDomShow(){
   /* ★ v101 旧版全屏 webp 演出（okkoDomCut／_okko_q82.webp）已移除；
      竖排谶字「邪去侮的梯子!!」改由 okkoTrapWord() 在领域真正成立后播出。 */
   say('sys','★ 领域「真赝相爱」—— 无尽剑林铺满战场；乙骨伤害 +25%。');
+  /* ★ v1000 用户指定：领域展开成功 ⇒ 本回合多一次行动 */
+  try{ S.actsLeft=(S.actsLeft||1)+1; S.acted=false; S.lastAct=''; say('sys','★ 领域展开成功 —— 本回合可以再出一招。'); if(typeof fxText==='function') fxText(GX()+120*SC,GY-300*SC,'+1 行动','#8a1f1f',true); }catch(e){}
 }
 /* ★ v101 领域陷阱谶字「邪去侮的梯子!!」（竖排）—— 只在「真赝相爱」真正成立后播出；
    展开演出行程中、对拼落败/术式熔断（okkoDom=0 或 okkBurn）时一律不显示。 */
@@ -31891,7 +32095,7 @@ function okkoAtk(){
   }
   markActed('atk');
   /* v980 乙骨进攻1：太刀·咒斩释放时（★ v990 走统一语音入口，附音效兜底） */
-  try{ playYutaVoice('yutaAtk1', 1.30, 1.0, (typeof SND_YUTA_ATK1!=='undefined')?SND_YUTA_ATK1:''); }catch(e){}
+  try{ playYutaVoice('yutaAtk1', 1.30, 1.0, (typeof SND_YUTA_ATK1!=='undefined')?SND_YUTA_ATK1:''); }catch(e){}   /* ★ v1000 语音恢复为乙骨进攻语音 */
   /* ★ v393 乙骨一技能「太刀·咒斩」可自发黑闪（标准 8% 起，连闪 +5%/次、3 层封顶 +15%）。
      黑闪判定（QTE 金条）通过后才进入结算 —— 与五条「苍」/虎杖「径庭拳」同一套 v140 机制。 */
   const blackP=0.20+Math.min(0.15,S.blackChain*0.05);   /* ★ v728 基础 8% → 20% */   /* ★ v600 倍率在掷骰处乘 */
@@ -31903,7 +32107,7 @@ function okkoAtk(){
     let d=rnd(10,14);   /* ★ v978 用户指定：数值提升一倍（原 5~7） */
     if(doBlack){ d*=2; flash('fWhite'); shake(); S.blackN++; S.blackChain=Math.min(3,(S.blackChain||0)+1); }   /* ★ v204 音效已提到 QTE 点中瞬间 */
     S.gojo.pose='atk'; S.gojo.poseT=0.3;
-    SFX.atk();
+    try{ playBufSfx(SND_JIE_NEW, 0.95); }catch(e){}   /* ★ v1000 音效替换为宿傩「解」 */
     fxManga('太刀·呪斩',GX()+96*SC,GY-236*SC,false,'#7c3aed',false,true,0,-1);   /* ★ v407 左右消散 */   /* ★ v400 乙骨一技能：纯线条刀痕文字 */ flash('fPurple'); shake();
     addFx({type:'okkoWave',dur:0.44,x:GX()+120*SC,y:GY-200*SC});   /* ★ v99 咒力斩击波加大；★ v205 飞行速度略微加快（0.6→0.5s）；★ v207 再略微加快（0.5→0.44s） */
     if(doBlack){
@@ -31919,8 +32123,7 @@ function okkoAtk(){
          另外 AC 若被悬挂（切屏⼀暂停）会不响，这里先 resume 一次。 */
       /* ★ v874 SFX.hit 是合成音，依赖 AudioContext；AC 被挂起时静音。改走 DOM 音频，不受 AC 状态影响。 */
       try{ if(typeof AC!=='undefined' && AC && AC.state==='suspended') AC.resume(); }catch(e){}
-      try{ if(typeof playCineSfx==='function') playCineSfx(SFX_JIE_URI, 0.62); }catch(e){}
-      try{ SFX.hit(); }catch(e){}
+      /* ★ v1000 用户指定：乙骨 1 技能只留语音 + 起手「解」音效，命中音效全删 */
       hitSukuna(d,doBlack,'atk',false,false,doBlack?'okko_black':'okko_atk');
       syncHud();
     },360);
@@ -31934,12 +32137,6 @@ function okkoGuard(){
      演出本身不变，只是立绘提前就位。 */
   /* ★ v826 用户指定：点下先保持原立绘 → 出聚焦演出 → 演出结束后里香立绘才出现。
      （旧版是选中就切，聚焦演出期间已经是召唤姿，层次感没了。） */
-  if(!S.rika){ try{
-    S.okkoSummonArt=0;
-    if(typeof fxOkkoSummonFocus==='function') fxOkkoSummonFocus();
-    /* ★ v866 用户指定：立绘要在聚焦动画之前就切好。旧版拖了 860ms，动画都开始了才换。*/
-    try{ if(S.hero==='okkotsu' && S.phase==='fight'){ S.okkoSummonArt=1; S.okkoSummonTurn=S.turnN; } }catch(e){}
-  }catch(e){} }
   /* ★ v113 用户要求：里香是「咒灵（式神）」，召唤不是术式 ⇒ 术式熔断期间依然可以召唤里香；
      但里香在场时二技能会变成「模仿术式」（复制他人术式）——那确属术式，熔断期间仍被封锁。 */
   if(S.rika){
@@ -31956,6 +32153,12 @@ function okkoGuard(){
   try{ if(!window.__rikaT||performance.now()-window.__rikaT>800){ window.__rikaT=performance.now(); _rikaSummonVoiceP=window.playSoloVoice('yutaRika', DOM_LEAD.yutaRika||0, 4.15, 0.9); } }catch(e){}
   /* ★ v542 咒力：里香·召唤 3 点（此时里香尚未在场，照常收费） */
   if(S.gojo.ce<ceCost('okkotsu','guard')){ say('sys','咒力不足 '+cePipFor('okkotsu','guard')+' 点——里香无法显形。'); return; }
+  if(!S.rika){ try{
+    S.okkoSummonArt=0;
+    if(typeof fxOkkoSummonFocus==='function') fxOkkoSummonFocus();
+    /* ★ v866 用户指定：立绘要在聚焦动画之前就切好。旧版拖了 860ms，动画都开始了才换。*/
+    try{ if(S.hero==='okkotsu' && S.phase==='fight'){ S.okkoSummonArt=1; S.okkoSummonTurn=S.turnN; } }catch(e){}
+  }catch(e){} }
   S.gojo.ce-=ceCost('okkotsu','guard');
   markActed('guard');
   setTimeout(function(){
@@ -32970,20 +33173,55 @@ function prewarmList(){
     add(typeof SND_SUKU_MAHA!=='undefined'&&SND_SUKU_MAHA,'sukuMaha');
     add(typeof SND_SUKU_LAUGH!=='undefined'&&SND_SUKU_LAUGH,'sukuLaugh');
   }catch(e){}
+  /* ★ v1000 用户指定：其余音效全部纳入开场预热 */
+    add(typeof SND_BLACKFLASH!=='undefined'&&SND_BLACKFLASH,'blackflash');
+    add(typeof SND_BLACKFLASH_SP!=='undefined'&&SND_BLACKFLASH_SP,'blackflash_sp');
+    add(typeof SND_BOMB8BIT!=='undefined'&&SND_BOMB8BIT,'bomb8bit');
+    add(typeof SND_FUGA_NEW!=='undefined'&&SND_FUGA_NEW,'fuga_new');
+    add(typeof SND_GOJO_CHALLENGE!=='undefined'&&SND_GOJO_CHALLENGE,'gojo_challenge');
+    add(typeof SND_GOJO_DOMAIN!=='undefined'&&SND_GOJO_DOMAIN,'gojo_domain');
+    add(typeof SND_GOJO_VOICE2!=='undefined'&&SND_GOJO_VOICE2,'gojo_voice2');
+    add(typeof SND_HACHI_GRID!=='undefined'&&SND_HACHI_GRID,'hachi_grid');
+    add(typeof SND_HATSU_NEW!=='undefined'&&SND_HATSU_NEW,'hatsu_new');
+    add(typeof SND_HIGU_DOMAIN!=='undefined'&&SND_HIGU_DOMAIN,'higu_domain');
+    add(typeof SND_ITA_BF2!=='undefined'&&SND_ITA_BF2,'ita_bf2');
+    add(typeof SND_ITA_RAGE!=='undefined'&&SND_ITA_RAGE,'ita_rage');
+    add(typeof SND_JIE_NEW!=='undefined'&&SND_JIE_NEW,'jie_new');
+    add(typeof SND_KAI_SLASH!=='undefined'&&SND_KAI_SLASH,'kai_slash');
+    add(typeof SND_KASH_ZAP1!=='undefined'&&SND_KASH_ZAP1,'kash_zap1');
+    add(typeof SND_KASH_ZAP2!=='undefined'&&SND_KASH_ZAP2,'kash_zap2');
+    add(typeof SND_MAHA_HIT!=='undefined'&&SND_MAHA_HIT,'maha_hit');
+    add(typeof SND_MAKI_CHARGE!=='undefined'&&SND_MAKI_CHARGE,'maki_charge');
+    add(typeof SND_MAKI_SNEAK!=='undefined'&&SND_MAKI_SNEAK,'maki_sneak');
+    add(typeof SND_OKKO_DOMAIN_BGM!=='undefined'&&SND_OKKO_DOMAIN_BGM,'okko_domain_bgm');
+    add(typeof SND_SUKU_BGM!=='undefined'&&SND_SUKU_BGM,'suku_bgm');
+    add(typeof SND_SUKU_DEATH_A!=='undefined'&&SND_SUKU_DEATH_A,'suku_death_a');
+    add(typeof SND_SUKU_DEATH_B!=='undefined'&&SND_SUKU_DEATH_B,'suku_death_b');
+    add(typeof SND_SUKU_DEATH_C!=='undefined'&&SND_SUKU_DEATH_C,'suku_death_c');
+    add(typeof SND_SUKU_DOMAIN!=='undefined'&&SND_SUKU_DOMAIN,'suku_domain');
+    add(typeof SND_SUKU_KAI!=='undefined'&&SND_SUKU_KAI,'suku_kai');
+    add(typeof SND_SUKU_OPEN!=='undefined'&&SND_SUKU_OPEN,'suku_open');
+    add(typeof SND_SUKU_ZAP!=='undefined'&&SND_SUKU_ZAP,'suku_zap');
+    add(typeof SND_TAILWHIP!=='undefined'&&SND_TAILWHIP,'tailwhip');
+    add(typeof SND_USHIRO_SFX!=='undefined'&&SND_USHIRO_SFX,'ushiro_sfx');
+    add(typeof SND_USHIRO_VOICE!=='undefined'&&SND_USHIRO_VOICE,'ushiro_voice');
+    add(typeof SND_YUTA_DOMAIN!=='undefined'&&SND_YUTA_DOMAIN,'yuta_domain');
   return list;
 }
 function pwUI(){
   try{
     var e=document.getElementById('lsWarm'); if(!e) return;
     var st=window.__pwState; if(!st) return;
+    var is=window.__imgState||{ok:0,total:0,done:false};
+    var _imgTxt=(is.total>0?('　·　立绘预热 <b>'+is.ok+'/'+is.total+'</b>'+(is.done?' 就绪':'')):'');
     if(st.finished){
       e.className = st.fail ? '' : 'ok';
       e.innerHTML = (st.fail
         ? '音源预热 <b>'+st.ok+'/'+st.total+'</b>（'+st.fail+' 条解码失败·已放行）'
-        : '音源预热 <b>'+st.ok+'/'+st.total+'</b> 就绪');
+        : '音源预热 <b>'+st.ok+'/'+st.total+'</b> 就绪') + _imgTxt;
     }else{
       e.className='';
-      e.innerHTML='音源预热 <b>'+st.ok+'/'+st.total+'</b>';
+      e.innerHTML='音源预热 <b>'+st.ok+'/'+st.total+'</b>' + _imgTxt;
     }
   }catch(e){}
 }
@@ -33000,14 +33238,18 @@ function imgPrewarmChunked(delay){
       const q=window.__imgQ||[];
       if(!q.length){
         /* 队列暂时空了：可能主脚本后面还有图要入队，等一小会儿；空转 40 拍（≈4.8s）即收工 */
-        if(window.__imgQDone || ++idle>40){ window.__imgPreRun=0; return; }
+        if(window.__imgQDone || ++idle>40){ window.__imgPreRun=0; try{ window.__imgState.done=true; pwUI(); }catch(e){} return; }
         setTimeout(step,120); return;
       }
       idle=0;
+      const _is=window.__imgState||(window.__imgState={ok:0,total:0,done:false});
+      _is.total=Math.max(_is.total, _is.ok+q.length);
       const t0=(typeof performance!=='undefined'?performance.now():Date.now());
       while(q.length && ((typeof performance!=='undefined'?performance.now():Date.now())-t0)<12){
         try{ (q.shift())(); }catch(e){}
+        _is.ok++;
       }
+      try{ pwUI(); }catch(e){}
       setTimeout(step,60);
     };
     setTimeout(step, delay||60);
@@ -33531,7 +33773,7 @@ function playSoloVoice(key, lead, fallbackSec, vol){
   if(bgmMuted) return new Promise(function(r){ setTimeout(r,(fallbackSec||0)*1000); });
   /* ★ v506 领域展开会冻结战斗逻辑（freezeCine / domainShift），但音频按真实时间轴走；
      这三句领域语音不因 S.paused 早退，否则手机事件循环一抖整句就没了。 */
-  const _domV=(key==='gojoDom'||key==='sukuDom'||key==='yutaDomain');
+  const _domV=(key==='gojoDom'||key==='sukuDom'||key==='yutaDomain'||key==='sukuKai'||key==='sukuStage2'||key==='sukuOpen');   /* ★ v999 解／二阶段登场语音在冻结演出中也要出声 */
   /* ★ v568 宿傩技能语音（开/解/捌）登记一个短窗口：领域曲核对器在这期间不抢播，
      否则会被重新 startSukuBgm 把曲子拉回 0 秒 ⇒ 听感就是「被技能语音截断然后消失」。 */
   const _sukuSkill=(key==='sukuOpen'||key==='sukuKai'||key==='sukuSaku');
@@ -34501,9 +34743,9 @@ function startSukuBgm(_try,_vol,_force){
     if((sukuBgmEl.__resume||0)>0.4){ try{ sukuBgmEl.currentTime=sukuBgmEl.__resume; }catch(e){} }   /* ★ v479 续播 */
     else { sukuBgmEl.currentTime=0; }                                                                  /* 首次从头 */
     sukuBgmEl.__resume=0; sukuBgmEl.volume=0;
-    /* ★ v306 衔接：0.6s 淡入到 0.35 */
+    /* ★ v1000 用户指定：淡入 0.5s */
     const _sv=sukuBgmEl, _sv0=Date.now(), _startSeq=_sukuFadeSeq;
-    (function _sukuUp(){ if(_startSeq!==_sukuFadeSeq) return; const _k=Math.min(1,(Date.now()-_sv0)/600); try{ _sv.volume=_VOL*_k; }catch(e){} if(_k<1) setTimeout(_sukuUp,40); })();
+    (function _sukuUp(){ if(_startSeq!==_sukuFadeSeq) return; const _k=Math.min(1,(Date.now()-_sv0)/500); try{ _sv.volume=_VOL*_k; }catch(e){} if(_k<1) setTimeout(_sukuUp,40); })();
     const p=sukuBgmEl.play();
     if(p&&p.catch) p.catch(()=>{
       /* 自动播放被拦：不要就此没声音，挂一次手势后重试 */
@@ -34971,7 +35213,10 @@ $('btnPauseJump').addEventListener('click',function(){
 if($('pauseBtn')) $('pauseBtn').addEventListener('click',e=>{ e.stopPropagation(); togglePause(); });
 
 /* 开场图与角色图注入 */
-IMG.kaiScrape='assets/d26bb1cd29fe.png';   /* ★ v181 「解」墨痕（抠图·去水印·840 宽） */
+/* ★ v1000 68 穿血聚焦演出：人与球两张图 */
+(function(){ try{ const b=new Image(); b.onload=function(){ IMGS.i68Body=b; }; window.__imgQ.push(function(){ b.src=IMG_I68_BODY; }); }catch(e){} })();
+(function(){ try{ const c=new Image(); c.onload=function(){ IMGS.i68Ball=c; }; window.__imgQ.push(function(){ c.src=IMG_I68_BALL; }); }catch(e){} })();
+IMG.kaiScrape='assets/447700883154.webp';   /* ★ v181 「解」墨痕（抠图·去水印·840 宽） */
 $('bgL').style.backgroundImage='url('+IMG.title+')';
 $('bgR').style.backgroundImage='url('+IMG.title+')';
 $('hollowCut').style.backgroundImage='url('+IMG.hollow+')';
@@ -34985,6 +35230,7 @@ $('kashAmber').style.backgroundImage='url('+IMG.kashAmber+')';
    原本 20+ 张图在解析时就全部排进下载队列，把标题页那几张关键图挤到后面（同域 6 并发）。
    现在先只解析不派 src，等标题页 open（或 30s 兜底）再一次性放出去；
    绘制逻辑完全没动，用到时图早就到位（标题→开战本来就有 5~10 秒）。 */
+
 window.__imgQ=[]; window.__flushImgQ=function(){ var q=window.__imgQ; window.__imgQ=[]; for(var _i=0;_i<q.length;_i++){ try{ q[_i](); }catch(e){} } };
 (function(){ var _n=0,_t=setInterval(function(){ _n++; var _tt=document.getElementById('titleScreen');
   if((_tt&&_tt.classList.contains('open'))||_n>16){ clearInterval(_t); setTimeout(function(){ try{ window.__flushImgQ(); }catch(e){} },300); } },250); })();   /* ★ v678 兜底 30s→4s：TOY 里标题页 open 常迟到，开战后素材全缺 */
@@ -34992,7 +35238,7 @@ window.__imgQ=[]; window.__flushImgQ=function(){ var q=window.__imgQ; window.__i
 /* ★ v431 特效贴图（nanoAI 生成 → 亮度抠底）：洋红电弧 1400×427、赤斩芒 720×720 */
 IMG.kashArc='assets/c37bddb8172e.webp';
 IMG.batsuStar='assets/03636f728353.webp';
-IMG.itaDash='assets/2b1bd417b140.png';   /* ★ v200 虎杖径庭拳虚影：冲刺姿势漫画抠图 684x720 */
+IMG.itaDash='assets/598804ba86c8.webp';   /* ★ v200 虎杖径庭拳虚影：冲刺姿势漫画抠图 684x720 */
 loadRGBA('gojo',IMG.gojo);
 /* ★ v231 苍·拳出拳图：直接用 Image（带 alpha 的 La PNG，无需抠图/染色处理） */
 (function(){ try{ const im=new Image(); im.onload=function(){ IMGS.gojoFist=im; }; window.__imgQ.push(()=>{ im.src=IMG.gojoFist; }); }catch(e){} })();   /* 新立绘：彩色线稿 + 蓝色咒力，保留原色 */
@@ -35028,6 +35274,8 @@ loadRGBA('gojo',IMG.gojo);
 (function(){ try{ const a=new Image(); a.onload=function(){ IMGS.ushiroArt=a; }; a.src=IMG_USHIRO_ART; }catch(e){} })();
 (function(){ try{ const b=new Image(); b.onload=function(){ IMGS.ushiroTxt1=b; }; b.src=IMG_USHIRO_TXT1; }catch(e){} })();
 (function(){ try{ const c=new Image(); c.onload=function(){ IMGS.ushiroTxt2=c; }; c.src=IMG_USHIRO_TXT2; }catch(e){} })();
+(function(){ try{ const d=new Image(); d.onload=function(){ IMGS.ushiroWord=d; }; window.__imgQ.push(function(){ d.src=IMG_USHIRO_WORD; }); }catch(e){} })();
+(function(){ try{ const e2=new Image(); e2.onload=function(){ IMGS.ushiroT2A=e2; }; window.__imgQ.push(function(){ e2.src=IMG_USHIRO_T2A; }); }catch(e){} })();
 loadRGBA('suku',IMG.suku);
 loadRGBA('clashAir',IMG.clashAir);
 /* ★ v466 NANO AI 两张特效贴图：直接挂 Image（不生成变体，省记忆体） */
@@ -35909,7 +36157,7 @@ const SND_BLACKFLASH='assets/d72b07661681.mp3';
 /* ★ v459 用户指定：特别黑闪原声只给「虎杖一技能黑闪」与「终结宿傩动画」，其余一律用上面的普通黑闪。 */
 const SND_BLACKFLASH_SP='assets/7b816af91dbf.mp3';   /* ★ v453 用户提供：黑闪音效替换（2.59s，响度对齐旧档） */
 const SND_GOJO_CHALLENGE='assets/ed55fd63c45e.mp3'; /* 「你是这里的挑战者」 5.50s */
-const SND_SUKU_BGM='assets/ecee6d093cb2.mp3';
+const SND_SUKU_BGM='assets/f4e0362279a2.m4a';   /* ★ v1000 用户指定：宿傩领域曲换成「伏魔御厨子bgm纯享」 */
 /* ★ v793 鹿紫云 / 宿傎 雷电音效（用户提供原声） */
 const SND_KASH_ZAP1='assets/0af2ab9e987e.mp3';   /* 1.50s 一技能·无二段雷 */
 const SND_KASH_ZAP2='assets/69fe6deafe7b.mp3';   /* 2.37s 一技能·有二段雷 */
@@ -36550,7 +36798,7 @@ html,body,#app,#stage,#bootVideo{-webkit-user-select:none;-moz-user-select:none;
       rgba(244,241,234,.26) 0%, rgba(244,241,234,.60) 8%, rgba(244,241,234,.87) 17%,
       rgba(244,241,234,.99) 27%, #f4f1ea 38%, #f4f1ea 72%,
       rgba(244,241,234,.99) 82%, rgba(244,241,234,.78) 92%, rgba(244,241,234,.52) 100%),
-    url("assets/00dda14c61c7.webp");
+    url("assets/c06c76824b6c.webp");
   background-size:100% 100%, cover;
   background-position:center center, center top;
   background-repeat:no-repeat, no-repeat;}
@@ -36638,7 +36886,7 @@ html,body,#app,#stage,#bootVideo{-webkit-user-select:none;-moz-user-select:none;
       rgba(244,241,234,.24) 0%, rgba(244,241,234,.58) 6%, rgba(244,241,234,.86) 14%,
       rgba(244,241,234,.99) 22%, #f4f1ea 31%, #f4f1ea 79%,
       rgba(244,241,234,.99) 86%, rgba(244,241,234,.80) 93%, rgba(244,241,234,.54) 100%),
-    url("assets/3c41e1618063.webp");
+    url("assets/99083c45332b.webp");
   background-size:100% 100%, cover;
   background-position:center center, center top;
   background-repeat:no-repeat, no-repeat;
