@@ -1060,7 +1060,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{height:100%;overflow:hidden;}
-*{cursor:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cfilter id='g' x='-60%25' y='-60%25' width='220%25' height='220%25'%3E%3CfeDropShadow dx='0' dy='0' stdDeviation='1.7' flood-color='%23ff2222' flood-opacity='1'/%3E%3C/filter%3E%3Cpath d='M3 2 L3 20 L8.2 15.8 L11.4 23 L14.8 21.4 L11.6 14.6 L17.5 13.8 Z' fill='black' stroke='%23ff2222' stroke-width='1.5' stroke-linejoin='round' filter='url(%23g)'/%3E%3C/svg%3E") 3 2, auto !important;}
+*{cursor:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M3 2 L3 20 L8.2 15.8 L11.4 23 L14.8 21.4 L11.6 14.6 L17.5 13.8 Z' fill='black' stroke='%23ff2222' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto !important;}
 body{
   background:#000;
   display:flex;align-items:center;justify-content:center;
@@ -6150,6 +6150,7 @@ function resize(){
       _bf.style.width=W+'px'; _bf.style.height=H+'px';
       const _bq=_bf.getContext('2d'); _bq.setTransform(DPR*PERF,0,0,DPR*PERF,0,0); window.__bsFxCtx=_bq; } }
   GY=H*0.79; SC=clamp(H/360,0.72,1.5);   /* ★ v270 用户指定：地面线上移，角色脚下的影子不再压到数值条 */
+  try{ placeTurnBar(); }catch(e){}   /* ★ v1060：尺寸/旋转变化后重算倒计时位置 */
 }
 window.addEventListener('resize',resize);
 window.addEventListener('orientationchange',layoutOrientation);
@@ -6177,6 +6178,8 @@ function layoutOrientation(){
     if(t){ t.style.animation='none'; void t.offsetWidth; t.style.animation=''; }
   }
   setTimeout(()=>{ resize(); layoutTitleCrack(); },60);
+  /* ★ v1061：rot/land 切换后立刻重算 safeArea 映射（尤其是发布页预览的兜底边距） */
+  try{ if(window.__toySafe) window.__toySafe(); }catch(e){}
 }
 window.addEventListener('resize',layoutOrientation);
 window.addEventListener('orientationchange',()=>setTimeout(layoutOrientation,180));
@@ -6199,42 +6202,80 @@ function tryLandscapeLock(){
 /* =========================================================
    2.9 ★ v650 B站 Toy 接入（SDK 缺失时全部自动降级）
    ========================================================= */
-const TOY={ok:false, state:null, sunk:false};
+const TOY={ok:false, state:null, sunk:false, app:false};
+/* ★ v1062 发布页「详情页/动态页」手机预览：它只渲染 B站 浮层模拟壳，不会给 iframe 注入
+   真实的容器 safeArea（Web 端 getContainerState 不支持）。顶部 .detail-top 浮在 iframe 上，
+   高度 55 + 32 = 87px，需要补；底部 .detail-bottom（44+34=78px）是 iframe 外的 flex 子项，
+   iframe 的下边界已经就是底部栏上沿，这里不能再补底部，否则会在画面和底栏之间多出一条黑缝。
+   只在发布页预览 iframe（同时带 preview=1 与 mobile=1）生效；App 内仍以 SDK safeArea 为准。 */
+const TOY_PREVIEW=(function(){
+  try{
+    if(window.self===window.top) return false;
+    const q=String(location.search||'');
+    return /[?&]preview=1(?:&|$)/.test(q) && /[?&]mobile=1(?:&|$)/.test(q);
+  }catch(e){ return false; }
+})();
+const TOY_PREVIEW_TOP=87;
 function toyApi(){ try{ return (window.toy&&typeof window.toy==='object')?window.toy:null; }catch(e){ return null; } }
 function toyHas(name){ const t=toyApi(); return !!(t&&typeof t[name]==='function'); }
 async function toySupport(name){
   const t=toyApi(); if(!t||typeof t.isSupport!=='function') return false;
   try{ return !!(await t.isSupport(name)); }catch(e){ return false; }
 }
-/* 写入安全区变量。竖屏自动旋转（html.rot）时，屏幕物理方向与 #app 的局部方向差 90°：
-   旋转后 app 的「上」贴着屏幕右缘、「下」贴左缘、「左」贴上缘 ⇒ 四个方向要换位。 */
+/* ★ v1059 B站 Toy 安全区适配（严格按 SDK 手册 safeArea 章节）：
+   - safeArea = {top,right,bottom,left} 四边内边距，单位 CSS px，不除 DPR；
+   - top 已含顶部状态栏和右上角胶囊；bottom 是底部互动条/系统导航占用的高度；
+   - 四边都直接使用，不再做 bottom−top 之类的换算，也不拿屏高比例去估；
+   - 竖屏自动旋转（html.rot）时屏幕坐标和 #app 局部坐标相差 90°：
+     屏幕 top/bottom → 游戏 left/right；屏幕 left/right → 游戏 top/bottom；
+   - Web / 旧容器拿不到 state 时，容器本身已经让开，四边保持 0。 */
 function toyApplySafe(st){
   try{
-    /* ★ v672 方案A（合规版）：B站 safeArea 是「安全区矩形坐标」——竖屏下 right=安全区宽度、
-       bottom=屏幕高度；横屏下 right=屏幕宽度、bottom=安全区高度。它不是「四边往里缩多少」。
-       旧版直接当 inset 写进 --sa-*，在 500×1080 容器里会得到 --sa-t≈500 / --sa-r≈1080，
-       于是血条、技能栏、回合条被 margin/padding 推出画面（真机截图可见）。
-       这里做语义判别：只有四个值都明显小于视口一半（真正的 inset 形态）才采用；
-       坐标式一律归零 —— 版面由 B站 容器自身的圆角/控件遮罩 + 游戏既有内边距保障，
-       平台返回键、关闭按钮都不会被游戏内容压住，符合 Toy 的展示规范。 */
     const vw=Math.max(1,window.innerWidth||0);
-    const vv=window.visualViewport;
-    const vh=Math.max(1,Math.round((vv&&vv.height)||window.innerHeight||0));
+    const vh=Math.max(1,window.innerHeight||0);
     const sa=(st&&st.safeArea)||{};
-    const T=+sa.top||0, R=+sa.right||0, Bm=+sa.bottom||0, L=+sa.left||0;
-    const lim=Math.min(vw,vh)*0.5;
-    const isInset = T>=0 && R>=0 && Bm>=0 && L>=0 && T<lim && R<lim && Bm<lim && L<lim;
-    let a = isInset ? {t:T, r:R, b:Bm, l:L} : {t:0, r:0, b:0, l:0};
-    if(document.documentElement.classList.contains('rot')) a={t:a.r, r:a.b, b:a.l, l:a.t};
+    const safe=v=>{ const n=+v; return (isFinite(n)&&n>0)?n:0; };
+    let T=Math.min(safe(sa.top),vh*0.5);
+    let B=Math.min(safe(sa.bottom),vh*0.5);
+    const L=Math.min(safe(sa.left),vw*0.5);
+    const R=Math.min(safe(sa.right),vw*0.5);
+    /* 发布页手机预览没有真实容器 safeArea：至少按预览浮层高度缩窄画面 */
+    if(TOY_PREVIEW){
+      T=Math.min(Math.max(T,TOY_PREVIEW_TOP),vh*0.5);
+    }
+    const rot=document.documentElement.classList.contains('rot');
+    const ml=rot?T:L, mr=rot?B:R;
+    const mt=rot?L:T, mb=rot?R:B;
     const el=document.documentElement.style;
-    el.setProperty('--sa-t', a.t+'px');
-    el.setProperty('--sa-r', a.r+'px');
-    el.setProperty('--sa-b', a.b+'px');
-    el.setProperty('--sa-l', a.l+'px');
+    el.setProperty('--toy-ml', ml+'px');
+    el.setProperty('--toy-mr', mr+'px');
+    el.setProperty('--toy-mt', mt+'px');
+    el.setProperty('--toy-mb', mb+'px');
+    el.setProperty('--sa-t','0px'); el.setProperty('--sa-r','0px');
+    el.setProperty('--sa-b','0px'); el.setProperty('--sa-l','0px');
     TOY.state=st||null;
   }catch(e){}
 }
-window.__toySafe=function(){ if(TOY.ok) toyApplySafe(TOY.state); };
+let __toySafeAt=0;
+window.__toySafe=function(){
+  if(TOY.ok){
+    try{ toyApplySafe(TOY.state); }catch(e){}
+    /* ★ v1059 文档要求：方向/尺寸会变，除了 onContainerChange，resize/旋转后也重新 getContainerState()（250ms 节流） */
+    try{
+      const _now=Date.now();
+      if(_now-__toySafeAt>250){
+        __toySafeAt=_now;
+        const t=toyApi();
+        if(t && typeof t.getContainerState==='function'){
+          t.getContainerState().then(function(s){ if(s){ TOY.state=s; toyApplySafe(s); } }).catch(function(){});
+        }
+      }
+    }catch(e){}
+    return;
+  }
+  /* SDK 未就绪/Web/旧容器：公共 Web 仍为 0；发布页预览则走 87/78 的兜底 */
+  try{ toyApplySafe(TOY.state); }catch(e){}
+};
 /* ★ v651 视口自适应：visualViewport 才是「真正看得见的高度」。
    容器带工具栏 / 被滚动时，100vh 会虚高 ⇒ 顶部与底部各被切掉一截（B站 Toy 内实测）。 */
 (function appViewportSync(){
@@ -6259,6 +6300,8 @@ window.__toySafe=function(){ if(TOY.ok) toyApplySafe(TOY.state); };
   /* ★ v670 用户指定：留白只属于 B站 TOY 包。TOY 打包时会在 app.js 头部注入 __JJK_TOY_PACK；
      网页版 / APK 没有这个标记（即使 B站 SDK 在普通浏览器里加载成功），一律全屏显示。 */
   if(!window.__JJK_TOY_PACK) return;
+  /* ★ v1059：先把边距初始化为 0；SDK 返回 safeArea 后由 toyApplySafe 直接写入四边内边距 */
+  try{ window.__toySafe(); }catch(e){}
   let tries=0;
   (function waitSdk(){
     const t=toyApi();
@@ -6269,9 +6312,11 @@ window.__toySafe=function(){ if(TOY.ok) toyApplySafe(TOY.state); };
     (async function(){
       /* 1) 安全区：先同步取一次，之后靠 onContainerChange 跟进旋转 / 尺寸变化 */
       if(await toySupport('getContainerState')){
+        TOY.app=true;   /* ★ v1058：确认在 App 容器内（Web 端为 false） */
         try{ toyApplySafe(await t.getContainerState()); }catch(e){}
       }
       if(await toySupport('onContainerChange')){
+        TOY.app=true;
         try{ t.onContainerChange(function(st){ toyApplySafe(st); }); }catch(e){}
       }
       /* 2) 关闭页面前尽力落盘（端侧不保证送达，所以只当兜底，不作为唯一存档时机） */
@@ -10811,6 +10856,26 @@ function stageOffsetTop(el, root){
   while(n && n!==root){ y+=n.offsetTop; n=n.offsetParent; }
   return (n===root) ? y : null;
 }
+/* ★ v1060 用户指定：APK 里的回合倒计时不能再盖在宿傩的顶部数值区上。
+   旧版靠写死的 top（12+16k / 62k）猜顶部 HUD 高度，手机 k 变小时就会压到意图条。
+   这里按顶部 HUD 的实际底边（含血条 / 仪式条 / 意图条）和状态徽标行的下缘计算，
+   用 offsetTop/offsetHeight 取局部坐标，竖屏旋转时也不会被 CSS 旋转误导。 */
+function placeTurnBar(){
+  try{
+    const st=$('stage'), tb=$('turnBar'); if(!st||!tb) return;
+    const hud=st.querySelector('.hud'); if(!hud) return;
+    const hy=stageOffsetTop(hud, st);
+    let bottom=(hy==null?0:hy)+(hud.offsetHeight||0);
+    const sr=$('statusRow');
+    if(sr && sr.offsetHeight>0){
+      const sy=stageOffsetTop(sr, st);
+      if(sy!=null) bottom=Math.max(bottom, sy+sr.offsetHeight);
+    }
+    if(!(bottom>0)) return;
+    const top=Math.round(bottom+3);   /* 与顶部簇留 3px，避免贴边 */
+    if(tb.__topY!==top){ tb.__topY=top; tb.style.top=top+'px'; }
+  }catch(e){}
+}
 function placeTgtRow(){
   const row=$('tgtRow'), sr=$('statusRow'), stage=$('stage');
   if(!row||!sr||!stage) return;
@@ -11187,6 +11252,34 @@ function applyPubVow(d){
    听感与手感都对不上。这里抽成唯一入口，两条路径只有「场中漫画图案」不同。
    时间基准＝引擎 window.__ZI.T：push 3.80 → blast 4.15（爆炸）→ after 4.55。 */
 function hollowPresent(unlimited){
+  /* ★ v1060 用户指定：无限制·茈发动瞬间，把场上的引力锚点与赫残留点一起引爆。
+     必须在紫色动画第一帧之前清掉，否则它们会留在画面上、还会被下一回合再次解锁无限制茈。 */
+  if(unlimited){
+    try{
+      let any=false;
+      if((S.anchor||0)>0){
+        const _ap=anchorPos();
+        S.anchor=0; S.anchorCd=1;
+        any=true;
+        try{ addFx({type:'ring',dur:0.50,x:_ap.x,y:_ap.y,col:'#7c3aed'}); }catch(e){}
+        try{ fxShards(_ap.x,_ap.y,'124,58,237',true); }catch(e){}
+        try{ fxText(_ap.x,_ap.y-34*SC,'引力锚点·引爆','#4c1d95',false,0,{sz:0.70}); }catch(e){}
+      }
+      if((S.heTrap||0)>0){
+        const _td=S.heTrap;
+        const _tx=(S.heTrapX!=null?S.heTrapX:(SX()-44*SC));
+        const _ty=(S.heTrapY!=null?S.heTrapY:(GY-150*SC));
+        S.heTrap=0; S.heTrapAt=null; S.heTrapX=null; S.heTrapY=null;
+        any=true;
+        try{ addFx({type:'heBurst',dur:0.85,x:_tx,y:_ty,r:23*0.5*SC}); }catch(e){}
+        try{ fxText(_tx,_ty-22*SC,'赫·引爆','#000000',true); }catch(e){}
+        shake();
+        /* noKill：先结算红点的伤害，但不能让它抢先结束战斗、吞掉无限制茈的主演出 */
+        hitSukuna(_td,true,'hollow',true,false,'gojo_he');
+      }
+      if(any) say('sys','无限制·茈 —— 场上的引力锚点与赫残留点一并引爆。');
+    }catch(e){}
+  }
   /* ★ v992 用户指定：茈的语音加淡入（0.40s），起句不再硬切 */
   try{
     window.playSoloVoice('gojoZi', 0, 3.2, 0.85);   /* ★ v994 用户指定：茈语音音量降低（原 2.2 实际被浏览器夹到满值） */
@@ -18027,6 +18120,7 @@ function renderRite(){
     const t='WORLD CUT · '+Math.min(S.rite,names.length)+'/'+names.length;
     if(sm.__t!==t){ sm.__t=t; sm.textContent=t; }
   }
+  placeTurnBar();   /* ★ v1060：仪式条出现/收起后重算倒计时位置 */
 }
 /* 推进入口：任何「以时间为代价」的行为都走这里 */
 function advanceRite(n){
@@ -32775,6 +32869,7 @@ function renderStatus(){
   row.classList.toggle('texp',!!row.__exp);
   row.classList.toggle('on',chips.length>0);
   clampTopCluster(row);   /* ★ v520d 同上：改完内容立刻夹宽，避免顶到时间框底下 */
+  placeTurnBar();   /* ★ v1060：状态徽标行显隐/换行后重算倒计时位置 */
 }
 
 const PADBTN={};   /* 技能栏按钮引用缓存（syncHud 每帧调用） */
@@ -33106,6 +33201,7 @@ function renderSukIntent(k){
       if(is) is.textContent=M.d;
       box.classList.toggle('danger', k==='cut'||k==='deal'||k==='flame'||k==='dom');
     }
+    placeTurnBar();   /* ★ v1060：意图条显隐/高度变化后立刻把倒计时放到它下面 */
   }catch(e){}
 }
 /* ★ v774 用户反馈：五格还是同一个蓝。
@@ -33210,8 +33306,8 @@ function syncHud(){
   try{ syncActsChip(); }catch(e){}
   /* ★ v323 用户反馈「宿傩仪式条挡住倒计时」：仪式条一出现就把回合条整体下移 */
   try{
-    const _rr=document.getElementById('riteRow'), _tb=document.getElementById('turnBar');
-    if(_rr&&_tb){
+    const _rr=document.getElementById('riteRow');
+    if(_rr){
       const _on=((_rr.className||'')+' ').indexOf(' on ')>=0 || _rr.offsetHeight>0;
       /* ★ v539 用户指定：仪式条一出现，左侧标记 / 右侧音乐按钮 / 倒计时一起让位。
          高度直接量出来（行高 + 下边距），不再写死 30px —— 换文案或字号都不会再压住。 */
@@ -33225,7 +33321,6 @@ function syncHud(){
         window.__riteShift=_sh;
         try{ document.documentElement.style.setProperty('--riteShift',_sh+'px'); }catch(e){}
       }
-      if(_tb.classList.contains('tbshift')!==_on) _tb.classList.toggle('tbshift',_on);
     }
   }catch(e){}
   try{ syncSukLost(); }catch(e){}
@@ -33303,6 +33398,7 @@ function syncHud(){
   }
   renderRite();
   renderStatus();
+  placeTurnBar();
 
   /* ★ v514 六眼：术式反转·赫 / 无量空处 这两个按钮不在下面的主循环里
      （它们的置灰各有专门逻辑，塞进循环会被 dim=!!S.acted 强行覆盖），
@@ -40585,8 +40681,7 @@ html.land #turnBar,html.rot #turnBar{top:calc(12px + 16px*var(--k));}   /* ★ v
 #vowUI .vwRow{width:min(74%,500px) !important;gap:clamp(5px,1.2vw,11px) !important;}
 #vowUI:after{left:14% !important;right:14% !important;top:16% !important;bottom:18% !important;}
 
-/* ═══ ★ v323 仪式条出现 ⇒ 回合倒计时下移，避免被遮 ═══ */
-#turnBar.tbshift{margin-top:var(--riteShift,30px) !important;}
+/* ═══ 回合倒计时的位置改由 placeTurnBar() 按顶部 HUD 实际高度动态计算（APK / 手机 / 网页统一）═══ */
 
 /* ═══ ★ v328 结算评级字母：特别放大 + 最高图层 ═══ */
 #rCoreWrap{overflow:visible !important;}
@@ -41291,6 +41386,35 @@ body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;}
    （width:100dvh / height:100dvw），HUD 与容器同宽，不会再出现两侧被裁。
    B站 的返回/关闭按钮浮在容器层，不占用游戏布局。 */
 html.toy.rot body{background:#000;}
+/* ★ v1059 B站 Toy 安全区：四边内边距直接取 SDK safeArea（CSS px），由 toyApplySafe() 写入
+   --toy-ml/--toy-mr/--toy-mt/--toy-mb，默认 0px；Web / 旧容器拿不到 state 时容器已经让开，不自行估算。
+   竖屏自动旋转（.rot）时：屏幕 top/bottom → 游戏 left/right，屏幕 left/right → 游戏 top/bottom；
+   横屏（.land）与未旋转时按同名方向内缩。网页版 / APK 不含 html.toy-pack 类，不受影响。
+   ★ 关键：B站 App 的 WebView 可能是旧内核（X5），不支持 dvh/dvw —— 所以每条都先写 vh/vw 回退再写 dvh/dvw，
+   否则 calc(100dvh - …) 在旧内核解析失败会让整条规则失效、又变回全屏铺满。 */
+html.toy-pack{--toy-ml:0px;--toy-mr:0px;--toy-mt:0px;--toy-mb:0px;}
+html.toy-pack body{background:#000;}
+html.toy-pack.rot #app{
+  width:calc(100vh - var(--toy-ml) - var(--toy-mr));
+  width:calc(100dvh - var(--toy-ml) - var(--toy-mr));
+  height:calc(100vw - var(--toy-mt) - var(--toy-mb));
+  height:calc(100dvw - var(--toy-mt) - var(--toy-mb));
+  transform:translate(var(--toy-mt),var(--toy-ml)) rotate(90deg) translateY(-100%);
+}
+html.toy-pack.land #app{
+  top:var(--toy-mt); left:var(--toy-ml);
+  width:calc(100vw - var(--toy-ml) - var(--toy-mr));
+  width:calc(100dvw - var(--toy-ml) - var(--toy-mr));
+  height:calc(100vh - var(--toy-mt) - var(--toy-mb));
+  height:calc(100dvh - var(--toy-mt) - var(--toy-mb));
+}
+html.toy-pack:not(.rot):not(.land) #app{
+  width:calc(100vw - var(--toy-ml) - var(--toy-mr));
+  width:calc(100dvw - var(--toy-ml) - var(--toy-mr));
+  height:calc(100vh - var(--toy-mt) - var(--toy-mb));
+  height:calc(100dvh - var(--toy-mt) - var(--toy-mb));
+  margin:var(--toy-mt) var(--toy-mr) var(--toy-mb) var(--toy-ml);
+}
 </style>
 </body>
 <style id="rsPhoneFix674">
@@ -41572,12 +41696,8 @@ html.rot #rsNavDown.on, html.rot #rsNavUp.on{ display:flex !important; }
 /* ★ v997 用户指定：「适应 ADAPT」名牌改白底黑字（原紫底白字） */
 #adaptTag{background:#ffffff !important;color:#111111 !important;box-shadow:3px 3px 0 rgba(0,0,0,.35),inset 0 0 0 2px #111 !important;}
 #adaptTag small{color:#111111 !important;opacity:.75;}
-/* ★ v997 用户指定：电脑端（鼠标设备）顶部「音乐／暂停／读秒／跳过」被宿傩血条压住
-   —— 整条下移到血条行＋仪式条之下。实测旧位置 top 8、宿傩血条行占 1~19，重叠 11px。
-   只对桌面鼠标设备生效：触屏（APK / 手机）保持原布局。 */
-@media (min-width:900px) and (hover:hover) and (pointer:fine){
-  #turnBar{top:calc(62px*var(--k)) !important;}
-}
+/* 回合倒计时的 top 由 placeTurnBar() 按顶部 HUD（血条 / 仪式 / 意图 / 状态）实际底边动态设置，
+   不再区分桌面与触屏；APK 也不再使用旧的写死 top。 */
 
 /* ---------- ★ v2 用户指定：按钮配色互换 + 动效加强 ---------- */
 /* ① 进入「帐」：白底黑字 */
