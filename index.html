@@ -1103,6 +1103,14 @@ html.land #app{
 }
 html.land #pad{padding-bottom:0;   /* ★ v757 同上 */}
 html.land #stage>.hud:not(.bottom){padding-top:calc(2px + 2px*var(--k) + env(safe-area-inset-top));}   /* ★ v665 同 rot */
+/* ★ v1064 APK 专属（APK 的 page 是 file://，app.js 会给 html 加 jjk-app）：
+   Android 安装包已经隐藏系统栏、全屏铺满；这里把顶部 HUD 直接绝对定位到 #stage 顶边，
+   去掉所有 margin/padding（含 env(safe-area-inset-top)），宿傩血条贴住画面上边缘。
+   网页版 / B站 Toy 不加 jjk-app 类，保持原样。 */
+html.jjk-app #stage>.hud:not(.bottom){
+  position:absolute !important;top:0 !important;left:0 !important;right:0 !important;
+  margin-top:0 !important;padding-top:0 !important;
+}
 #rotTip{position:fixed;left:0;right:0;bottom:6px;z-index:99;display:none;
   align-items:center;justify-content:center;pointer-events:none;
   font-size:12px;font-weight:800;letter-spacing:2px;color:#fff;
@@ -1735,6 +1743,9 @@ body.kashimo-noGuard #pad .btn[data-act="guard"]{}
 .btn.b-unlimited .ico{color:#fff;filter:drop-shadow(0 0 6px rgba(255,255,255,.9));}
 .btn.b-unlimited small{opacity:.95;color:#f8f5ff;}
 .btn.b-unlimited:active{box-shadow:1px 1px 0 var(--ink);}
+/* ★ v1066 用户指定：无限制·茈在冷却/不可用时也要和其他技能一样压暗。
+   原来的 unlFlash 动画会把 .btn.dim 的 filter 顶掉，导致紫框仍在闪；dim 时直接停掉闪紫动画。 */
+.btn.b-unlimited.dim{animation:none !important;filter:brightness(.42) saturate(.55) !important;}
 /* ★ 脆弱时间：「苍」转为金色可追击 */
 .btn.b-stagger{background:linear-gradient(180deg,#ffd76a 0%,#e0a020 100%);color:#3a2a00;
   border-color:#7a5200;animation:stgFlash .7s ease-in-out infinite;}
@@ -4569,18 +4580,19 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <p><b>魔虚罗</b>　生命 <b>30%</b>（伤到只吃 65%）。<b>斩击</b>（CD 1 回合）：固定 <b>10 点</b>物理伤害。另有<b>小型空间斩</b>（对五条悟）与<b>同型返斩</b>（对其他人）两招额外技能。</p>
     <p><b>影遁</b>　宿傩<b>一阶段的常驻技能</b>（与斩击／斩击波／玉犬同池随机，3 回合冷却、第 2 回合起可用）：他花一个回合沉入影子，<b>下一回合你的攻击全部落空</b> —— <b>黑闪也一样，伤不到他，也打不出僵直</b>。看到他把身体沉进地面那一滩墨黑，这一回合就留给防御或补状态。</p>
     <p><b>世界斩</b>　宿傩生命跌破门槛（一阶段 25%／原身 40%）时<b>首发</b>结印：该回合他不出手，下一回合直接秒杀当前术师（<b>这一发不可打断</b>，只能靠留人／换棒硬吃）。之后靠血条下方的仪式条：他每次行动<b>二选一</b>——随机放一个技能，或读 1 段仪式（读条回合不出手），读满 5 段就放世界斩。<b>打断条件：一个回合内对宿傩打满 30 点伤害，仪式条回退 1 段</b>（每回合最多 1 次，仅原身／接力阶段生效；仪式条右侧会实时显示「打断 X/30」）。</p>
-    <p><b>领域与对拼</b>　五条悟展开无量空处后，宿傩立刻以伏魔御厨子对拼：画面自中央裂开，点推挤槽把指针推过去（推挤槽上的百分比就是<b>结算时的胜率</b>：五条起点 62%、乙骨起点 70%、困难模式均 50%、虎杖 100%；连点会把指针往右推，每到一个节奏点会自动回退，2.5 秒结束时的指针数值直接当胜率掷骰）。<b>胜</b> ⇒ 无量空处成立：宿傩无法出手、每回合 −7.5 点；<b>败</b> ⇒ 伏魔御厨子成立：每回合必中 21 点（＝我方最大生命的 21%；68 的 150 血 ⇒ 31.5 点）。宿傩本局最多展开 3 次（原身 +1）；宿傩中过一次无量空处后，乙骨的真赝相爱对其必胜。只要魔虚罗还在场，无量空处与真赝相爱都撑不过 2 回合 —— 想保住领域，先破魔虚罗。对拼输掉会<b>术式熔断</b>：除反转术式外无法使用任何术式。</p>
+    <p><b>领域与对拼</b>　五条悟展开无量空处后，宿傩立刻以伏魔御厨子对拼：画面自中央裂开，点推挤槽把指针推过去（推挤槽上的百分比就是<b>结算时的胜率</b>：五条起点 62%、乙骨起点 70%、困难模式均 50%、虎杖 100%；连点会把指针往右推，每到一个节奏点会自动回退，2.5 秒结束时的指针数值直接当胜率掷骰）。<b>胜</b> ⇒ 无量空处成立：宿傩无法出手、每回合 −7.5 点；<b>败</b> ⇒ 伏魔御厨子成立：每回合必中 <b>10 点</b>。宿傩本局最多展开 3 次（原身 +1）；宿傩中过一次无量空处后，乙骨的真赝相爱对其必胜。只要魔虚罗还在场，无量空处与真赝相爱都撑不过 2 回合 —— 想保住领域，先破魔虚罗。对拼输掉会<b>术式熔断</b>：除反转术式外无法使用任何术式。</p>
     <p><b>接力·遗志</b>　术师倒下后，下一位登场即继承遗志：<b>1 次受击免伤</b>（只挡 ≥5% 最大生命的实质打击）＋<b>首次攻击 +10%</b>。</p>
     <p><b>结局与重玩</b>　出战顺序由你决定，不同接力顺序会走到不同结局（真结局「宿傩讨伐」、单骑的「孤高之一击」、不含五条悟的「没有最强的一战」、复刻漫画顺位的「原作再现」……）。结算页有结局图鉴，以及「最少出战人数」「最少回合数」两项挑战纪录。</p>
     <h3 style="--hc:#7a0a12">两面宿傩<small>SUKUNA · 对手</small></h3>
     <p><b>近身斩击／斩击波</b>　两型普攻（三阶段后斩击波概率提高）。<b>出手前没有任何预警</b>，靠他的起手动作与读秒判断。</p>
     <p><b>影遁（十种影法术）</b>　一阶段常驻技能，随机发动、3 回合冷却：宿傩放弃本回合的攻击沉入影子，<b>下一回合你的攻击全部落空</b>；此时黑闪也打不出僵直。看到「攻击落进影子里」就是这一招被躲掉了。</p>
-    <p><b>「解」／「捌」</b>　宿傩主动打出「捌」＝<b>17~21 点</b>（原身形态 ×1.2、街道崩坏 +5%/级 照常叠加）。伏魔御厨子成立后的领域必中改为<b>固定 20~30 点</b>（不再按最大生命百分比）：「解」把领域内无咒力之物斩成粉碎，「捌」把有咒力的一切持续切割；「落花之情」可抵消后续连击。</p>
-    <p><b>灶·开</b>　二阶段起放出火焰，直击 <b>25 点</b>（<b>领域内 35 点</b>），并点燃场地（3 回合 × 每回合 5 点灼烧）；虎杖的简易领域可灭火。</p>
+    <p><b>「解」／「捌」</b>　宿傩主动打出「捌」＝<b>17~21 点</b>（原身形态 ×1.2、街道崩坏 +5%/级 照常叠加）。伏魔御厨子成立后的领域必中改为<b>固定 10 点</b>（不再按最大生命百分比）：「解」把领域内无咒力之物斩成粉碎，「捌」把有咒力的一切持续切割；「落花之情」可抵消后续连击。</p>
+    <p><b>灶·开</b>　二阶段起放出火焰，直击 <b>15 点</b>（<b>领域内 25 点</b>），并点燃场地（3 回合 × 每回合 5 点灼烧）；虎杖的简易领域可灭火。</p>
     <p><b>神武解：雷击</b>　★ 原身形态新增技能（动画与鹿紫云一的「雷」相同，<b>同样自手臂／指尖射出</b>，只是打向玩家角色）：造成 <b>10 点</b>伤害，并使我方<b>麻痹 1 回合</b>（纯粹无法行动，不因受伤提前解除）。<b>鹿紫云一免疫此伤害</b>（电荷吸收 +1 层），但麻痹照常生效。被日车宽见的束缚「没收·神武解」或「处刑人之剑」首次命中后，宿傩本局永久失去此技能（附身／原身皆然）。</p>
     <p><b>世界斩</b>　原身形态限定的秒杀技（见共通机制）。</p>
-    <p><b>式神召唤</b>　魔虚罗（宿傩生命 &lt;100 后）／颚吐（生命 &lt;130 后）。</p>
-    <p><b>反转术式</b>　回复 30 点并修复术式熔断 —— 熔断后的下一回合必定发动；其余回合血量 &lt;75% 时也有概率自行发动；另有每换一棒的自愈 15 点（最后一棒不触发）。</p>
+    <p><b>式神召唤</b>　魔虚罗（宿傩生命 &lt;100 后）／颚吐（生命 &lt;130 后）。<b>触发召唤的那个回合，宿傩本体不能发动攻击</b>。贯牛被打死过之后，本局不能再使用贯牛技能。</p>
+    <p><b>他人领域限制</b>　在无量空处／真赝相爱／诛伏赐死／虎杖的领域内，宿傩不能使用<b>灶·开</b>与<b>十种影法术</b>（玉犬／贯牛／影遁，以及颚吐、魔虚罗的新召唤）；已经在场的式神仍会继续行动。</p>
+    <p><b>反转术式</b>　回复 30 点并修复术式熔断 —— 熔断后的每个回合有 <b>50%</b> 概率发动（另 50% 维持熔断、无从出手）；其余回合血量 &lt;75% 时也有概率自行发动；另有每换一棒的自愈 15 点（最后一棒不触发）。</p>
     <p><b>弥须葛笼</b>　被「真赝相爱／无量空处」压制时每 2 回合发动一次，球体结界护身（发动回合不攻击）。</p>
     <p><b>原身／附身形态</b>　受肉之躯被打空 ⇒ 躯体崩解、原身满血登场。原身可使用全部术式 —— 无量空处内原身的「非笼罩回合」也能照常攻击，随机使用常规技能（仍受脑部损伤）；★ 每个「能正常活动的回合」有 <b>25%</b> 机率直接展开「伏魔御厨子」粉碎无量空处（每局至多一次）；附身（伏黑惠肉体）在无量空处内完全无法行动。</p>
     <p><b>领域展延</b>　在五条悟领域内以自身领域包裹己身，强行挣脱无限情报的束缚、恢复行动。</p>
@@ -4589,12 +4601,12 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <p><b>引力锚点</b>　蓝黑小光球悬在身前，<b>耐久 2</b>：宿傩普通攻击命中时<b>减伤 50%</b>并消耗 1 点；式神（颚吐／魔虚罗／玉犬／嵌合兽）攻击<b>伤害归零</b>并消耗 2 点。<b>「解」「捌」与伏魔御厨子的领域必中属斩击，不受锚点影响</b>。耐久耗尽即碎裂，<b>1 回合后</b>才能再生成（同时只有 1 枚）。</p>
     <p><b>咒力操控（小游戏）</b>　使用<b>防御类技能（2 技）</b>时，有 <b>30%</b> 概率进入：<b>6.0 秒</b>内按顺序点出「人外魔境」或「新宿决战」任意一组四字（点错扣 0.5 秒）。成功<b>+1 行动力</b>，这一回合可以多出一招；每回合最多触发一次。反转术式是治疗，<b>不触发</b>。</p>
 <p><b>防御技与「完美格挡」</b>　格挡<b>没有删除</b>，但不再是「按一下减伤」：部分防御技（五条的无下限、乙骨的里香庇护等）会弹出一条<b>金色计量条</b>——点中即算<b>完美格挡</b>，该击伤害归零并<b>架开</b>、下回合<b>行动力 +1</b>、世界斩仪式<b>回退 1 段</b>。旧版的「反伤 5%／1.2 秒硬直／必出黑闪」已经取消。反转术式是治疗，<b>不触发</b>完美格挡。</p>
-<p><b>无下限·不可侵（2 技）</b>　3 回合内一切攻击在身前停止、伤害归零。<b>魔虚罗与五条同时在场满 2 回合</b>后，「适应」完成，将其<b>破解</b>——破解后永久失效，1 技自此默认「苍·拳」。魔虚罗先登场、五条后上场的，从五条上场那一刻重新起算 2 回合。这两回合内不可侵仍然有效（展开中的会被当场打断）。</p>
+    <p><b>无下限·不可侵（2 技）</b>　3 回合内一切攻击在身前停止、伤害归零。<b>2 技右上角角标从开局起可在「无下限」与「反转术式」之间手动切换</b>（不消耗行动；生命 ≤40% 时自动优先反转，反转 CD 中则回落无下限；不可侵展开中不显示角标；无下限被破解、术式熔断或被「无下限·解除」束缚时固定为反转术式）。<b>魔虚罗与五条同时在场满 2 回合</b>后，「适应」完成，将其<b>破解</b>——破解后永久失效，1 技自此默认「苍·拳」。魔虚罗先登场、五条后上场的，从五条上场那一刻重新起算 2 回合。这两回合内不可侵仍然有效（展开中的会被当场打断）。</p>
     <p><b>反转术式（2 技·形态二）</b>　生命 ≤40%、<b>不可侵被破解后</b>、或<b>术式熔断时</b>随时可用（不再看血线）：回复 <b>37.5 点</b>，CD 2 回合；可治愈熔断的术式，并使「无量空处」可再多展开 1 次（每用一次 +1，本局上限 3 次）。</p>
-    <p><b>虚式·茈</b>　CD 3 回合／不消耗咒力（六眼），<b>30~37.5 点</b>；连续 3 回合不动用茈 ⇒ 解锁「无限制·茈」。</p>
-    <p><b>无限制·茈</b>　解锁后无视冷却直接放：<b>45~52.5 点</b>，并抹除魔虚罗与颚吐。代价是解除上限的茈会波及自身 —— 失去<b>当前生命的 20%</b>（不会致死）。</p>
-    <p><b>术式反转·赫</b>　红色按钮，CD 1 回合：<b>两段式</b> —— 第一段 <b>7.5~10.5 点</b> 立即结算，并在宿傩身后留下一枚红点；<b>下一回合开始时炸开</b>，再造成第一段 70% 的伤害（约 5.3~7.4 点，合计 <b>13~18 点</b>）。若场上存在引力锚点，赫会与锚点<b>一同射出（紫）</b>：<b>15~21 点</b>、立即命中、<b>耗尽整枚锚点</b>、不再留红点，并连带扫掉颚吐。</p>
-    <p><b>无量空处</b>　蓝色「领域展开」按钮：不消耗咒力（六眼）·<b>本局最多 3 次</b> —— 初始 1 次，每使用一次「反转术式」解锁 +1 次（封顶 3 次）。展开后计时暂停并跳过宿傩回合，额外获得 1 次行动力；五条悟退场时双方领域一并消散、场景复原。★ 领域内的原身宿傩在「能正常活动的回合」有 <b>25%</b> 机率展开「伏魔御厨子」，当场粉碎无量空处（每局至多一次，不再受领域使用次数限制）。</p>
+    <p><b>虚式·茈</b>　CD 3 回合／不消耗咒力（六眼），<b>35~40 点</b>；场上有引力锚点或<b>尚未爆炸的赫残留点</b>时，茈会维持为「无限制·茈」。无限制·茈与普通茈<b>共用冷却</b>，冷却中同样置灰。</p>
+    <p><b>无限制·茈</b>　场上有引力锚点或未爆炸的赫残留点时，茈自动变为无限制·茈：<b>50~60 点</b>，并抹除魔虚罗与颚吐。代价是解除上限的茈会波及自身 —— 失去<b>15 点生命</b>（不会致死）。</p>
+    <p><b>术式反转·赫</b>　红色按钮，CD 1 回合：<b>两段式</b> —— 第一段 <b>7.5~10.5 点</b> 立即结算，并在宿傩身后留下一枚红点；<b>两回合后炸开</b>，再造成第一段 70% 的伤害（约 5.3~7.4 点，合计 <b>13~18 点</b>）。若场上存在引力锚点，赫会与锚点<b>一同射出（紫）</b>：<b>15~21 点</b>、立即命中、<b>耗尽整枚锚点</b>、不再留红点，并连带扫掉颚吐。</p>
+    <p><b>无量空处</b>　蓝色「领域展开」按钮：不消耗咒力（六眼）·<b>本局最多 3 次</b> —— 初始 1 次，每使用一次「反转术式」解锁 +1 次（封顶 3 次）。展开后计时暂停并跳过宿傩回合，额外获得 1 次行动力；五条悟退场时双方领域一并消散、场景复原。<b>一阶段宿傩在领域内无法发动任何攻击（世界斩也会被封住）</b>；★ 领域内的原身宿傩在「能正常活动的回合」有 <b>25%</b> 机率展开「伏魔御厨子」，当场粉碎无量空处（每局至多一次，不再受领域使用次数限制）。</p>
     <p><b>束缚</b>　省略咒词 —— 以「此后每发『茈』伤害 −25%、冷却 +1」的代价，换取「立即使用一次『茈』（冷却清零），且此次『茈』咒力输出伤害 +60%」；无下限·解除 —— 以「永久无法使用『反转术式』与『无下限』」的代价，换取「所有伤害 +50%」；重构脑部 —— 以「生命上限 −25」的代价，换取「回复 40 点生命＋茈冷却 −2（若已满血则改为受伤 −25%）」。</p>
     <h3 style="--hc:#b8860b">鹿紫云一<small>KASHIMO · 咒力电击·幻兽琥珀</small></h3>
     <p><b>咒力电击·雷（1 技·3 点咒力）</b>　<b>10 点</b> ×（1 + 5%×电荷层数）；命中 <b>+1 层电荷</b>（宿傩上回合用过术式 ⇒ +2），<b>上限 5 层</b>。每层电荷让输出 +5%（满 5 层 ×1.25）—— 电荷<b>不再减伤</b>，它只是电压。</p>
@@ -5098,6 +5110,16 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
 
 <script>
 window.__JJK_TOY_PACK=1;
+/* ★ v1063 APK（UA 含 JJKApp）：给根节点打 APK 专属类，只用于全屏 APK 的顶部 HUD 贴顶；
+   网页版 / B站 Toy 的 UA 不含 JJKApp，不受影响。 */
+try{
+  /* APK 的 WebView UA 带 JJKApp；另外 Android asset 路径 file:///android_asset/game.html 也作为兜底。
+     只判断 file: 协议会把桌面本地预览也当成 APK，这里限定 android_asset 路径。 */
+  if(/JJKApp/i.test(navigator.userAgent||'') ||
+     (location.protocol==='file:' && /\/android_asset\//i.test(location.pathname||''))){
+    document.documentElement.classList.add('jjk-app');
+  }
+}catch(e){}
 /* ★ v1029 用户报「部分动画图案消失不显示」的根因：
    预热队列 window.__imgQ 直到第 33819 行才被创建，而第 4831 行（68 胜利图）、
    33802/33803 行（68 强化穿血的「人」「球」两张图）在那之前就在 push ——
@@ -5641,6 +5663,12 @@ function hollowCdLen(){ try{ return HOLLOW_CD + (((typeof S!=='undefined' && S &
 function gojoMuOn(){ try{ return (typeof S!=='undefined') && S && S.hero==='gojo' && (S.muLimit||0)>0 && !S.muBroken; }catch(e){ return false; } }
 const HOLLOW_UNLOCK=4;        /* ★ v992 用户指定：无限制茈的解锁条件（连续 4 回合未动用茈） */
 const MAHA_FADE=1.2;          /* 魔虚罗被抹除后的渐隐时长（秒） */
+/* ★ v1066 用户指定：赫残留点未爆炸前，五条悟的茈必须维持「无限制·茈」。
+   引力锚点/赫残留点是当前唯一的解锁来源（旧的连续 3 回合计数器已作废），
+   这里直接由场上的实际残留状态判定，避免被回合初缓存或立束缚流程覆盖。 */
+function gojoHollowUnlimitedReady(){
+  try{ return ((S.anchor||0)>0) || ((S.heTrap||0)>0); }catch(e){ return false; }
+}
 const KASH_CD=2;              /* 幻兽琥珀·解放：冷却 2 回合（原 15 秒 ≈ 2 回合） */
 const TURN_SEC=10;    /* ★ v112 每回合时长（秒，原 7.5）；实际以 DIFFS 为准 */
 /* ============================================================
@@ -5813,6 +5841,28 @@ function streetLv(){ return Math.min(4,Math.max(0,S.streetLv||0)); }
 function inAnyDomain(){
   try{ return !!(S.sukuDom>0||S.gojoDom>0||S.gojoVoidT>0||S.okkoDom>0||S.higuDom>0||
     S.higuJudge>0||S.itaDom>0||S.itaSimpleDom>0||S.domClash||S.phase==='domain'); }catch(e){ return false; }
+}
+/* ★ v1066 用户指定：宿傩在「他人领域」内不能使用灶·开与十种影法术类的技能。
+   这里只列玩家侧的领域（不把宿傩自己的伏魔御厨子、简易领域、领域展延算进去）；
+   领域对拼进行中（domClash）两侧领域都还在，同样算「在他人领域内」。 */
+function sukuInOtherDomain(){
+  try{ return !!((S.gojoDom||0)>0 || (S.gojoVoidT||0)>0 || (S.okkoDom||0)>0 ||
+    (S.higuDom||0)>0 || (S.itaDom||0)>0 || S.domClash); }catch(e){ return false; }
+}
+/* ★ v1068 用户指定：一阶段（伏黑惠肉体）宿傩被无量空处／真赝相爱压制时，
+   连世界斩等特殊攻击也必须完全封死，不能在这个状态下打出任何攻击。 */
+function sukuStage1Suppressed(){
+  try{ return !!(!S.trueForm && ((S.gojoDom||0)>0 || (S.gojoVoidT||0)>0 || (S.okkoDom||0)>0)); }catch(e){ return false; }
+}
+/* ★ v1067 用户指定：宿傩触发召唤的那个回合，自身不能再发动攻击。 */
+function sukuSummonTurn(){
+  try{ const n=(S.turnN||0); return n>0 && S.__sukuSummonTurnN===n; }catch(e){ return false; }
+}
+function sukuMarkSummonTurn(){
+  try{
+    S.__sukuSummonTurnN=(S.turnN||0);
+    if(typeof renderSukIntent==='function') renderSukIntent('summon');
+  }catch(e){}
 }
 function streetAdd(d){ try{ if(!inAnyDomain()) S.streetDmg=(S.streetDmg||0)+(d||0); }catch(e){} }
 function streetCheck(){
@@ -6393,7 +6443,7 @@ const S={
   /* ★ v40 式神与新状态 */
   target:'sukuna',                    /* 我方攻击目标：sukuna | maha | agyo */
   agyo:false, agyoHp:0, agyoMax:0, agyoCd:0, agyoPend:0, agyoUsed:false,
-  yugyoBonus:0, kanju:false, kanjuHp:0, kanjuMax:0, kanjuPhase:'', kanjuUsed:false,   /* ★ v474 玉犬堆叠 / 贯牛 */
+  yugyoBonus:0, kanju:false, kanjuHp:0, kanjuMax:0, kanjuPhase:'', kanjuUsed:false, kanjuDead:false,   /* ★ v474 玉犬堆叠 / 贯牛；★ v1068 贯牛被打死过则本局禁用 */
   okkoDom:0, misagoT:0, gojoDom:0, gojoVoidT:0, gojoVoidCnt:0, voidMax:1,   /* ★ v306 voidMax：初始 1，每次反转 +1，封顶 3 */ sukuDom:0, domClash:null, voidMahaT:0, sukuOpenT:0, makiBlinkT:0, higuVerdictN:0, higuExecUsed:false, higuDomVerdict:0, shikWait:0,   /* ★ v465 领域内是否已下达过一次判决 */   /* ★ v448 处刑人之剑本局是否已出鞘 */   /* ★ v406 日车三技能判决次数 */   /* ★ v53 乙骨领域是否成立（★ v89 起不再倒数，持续到乙骨退场；场地＝剑林）／★ v77 弥须葛笼倒数／★ v78 五条「无量空处」／★ v244 voidMax＝本局可展开次数上限（初始 1，每次反转 +1，封顶 3） */
   sukuBurn:false, gojoBurn:false, okkBurn:false, higuBanFirst:false, higuBanT0:1, higuBanOver:false, sukuShadowCd:0, higuDom:0, higuJudge:0, higuExtend:0, evidence:0, heavyEv:0, heavyLocked:0, higuRct:false, sukuPhysDry:false, makiRead:0, makiParry:0, makiW:0, makiBrace:0, makiCharge:0, soulWound:0, makiAwaken:0, makiFull:0, makiUsed:0, makiGSel:null, makiStanceT:0, makiBraceT:0, makiInoshiro:0, makiCounterDmg:0, makiInoGcd:0, makiInoUsed:0,   /* ★ v2 不知火型：架势中／本回合累计受击伤害／冷却 */   /* ★ v387 日车领域／真希新机制 */    /* ★ v92 领域对拼输掉方的术式熔断（除「反转术式」外无法使用任何术式） */
   rika:false, rikaT:0, rikaCopy:'', ceCap:100, rikaCd:0, rikaCopyCd:0, rikaRevCd:0, okkoRevCd:0, rikaCopyKeep:false,   /* ★ v55 式神·里香 */   /* ★ v212 rikaCopyKeep：里香「时限到」退场 ⇒ 模仿术式仍可用；「血量耗尽」被击破 ⇒ 不可用 */   /* ★ v46 agyoUsed：一场只召唤一次式神 */
@@ -6608,8 +6658,9 @@ function resetBattle(){
   S.guilt=0; S.okoUsed=false; S.okkoDomCast=false; S.makiCd=0; S.sukLast='';
   S.stage=1; S.maha=false; S.mahaFade=0; S.mahaDead=false; S.shikKilled=0; S.sukuSummonForm=false; S.yujiEndAt=0;   /* ★ v291 换装／结局背景重置 */
   S.sukUsedWave=false; S.sukUsedMelee=false;   /* ★ v1029 灶·开解锁标记（本局是否已用过解／捌） */
+  S.__sukuSummonTurnN=0;
   S.anaPct=0; S.anaHero='';               /* ★ v484 魔虚罗死后的解析进度 */
-  S.sukArtHide=0; S.target='sukuna'; S.agyo=false; S.agyoHp=0; S.agyoMax=0; S.agyoCd=0; S.agyoPend=0; S.agyoUsed=false; S.mahaBornTurn=-1; S.agyoBornTurn=-1; S.yugyoBonus=0; S.kanju=false; S.kanjuHp=0; S.kanjuMax=0; S.kanjuPhase=''; S.kanjuUsed=false; S.okkoDom=0; S.okkoSummonArt=0; S.okkoSummonTurn=-1;  S.misagoT=0;   /* v713 召唤姿立绘复位 */ S.rikaDomNote=0; S.gojoDom=0; S.gojoVoidT=0; S.gojoVoidCnt=0; S.gojoVoiceN=0; S.gojoHeUntil=0; S.voidDomBroken=false; S.okkoVoiceUntil=0; S.deathVoiceUntil=0; S.voidMax=1; S.sukuDom=0; S.domClash=null; S.voidMahaT=0; S.sukuOpenT=0; S.sukuDomIn=0; S.makiBlinkT=0; S.higuVerdictN=0; S.higuDomVerdict=0; S.shikWait=0; S.higuExecUsed=false; S.sukuBurn=false; S.gojoBurn=false; S.sukuVoided=false;   /* ★ v81 对拼状态一并清空／★ v92 熔断状态重置 */ S.okkoRelT=0; S.amberTagHide=0; S.rika=false;   S.rikaT=0; S.rikaCopy=''; S.ceCap=100;  S.rikaCd=0; S.rikaCopyCd=0; S.rikaRevCd=0; S.okkoRevCd=0; S.rikaCopyKeep=false; S.rikaCopyPend=''; S.rikaCopyNext=''; S.rikaPool=null; S.copyStun=0; S.copySpent={};   /* ★ v303 一次性招式全局只能用一次 */ S.domLife=0; S.higuDom=0; S.higuJudge=0; S.higuExtend=0; S.makiRead=0; S.makiParry=0; S.makiW=0; S.makiBrace=0; S.makiCharge=0; S.soulWound=0; S.makiAwaken=0; S.makiFull=0; S.makiUsed=0; S.makiGSel=null; S.yunN=0; S.makiGcd=0; S.makiStanceT=0; S.makiBraceT=0; S.makiInoshiro=0; S.makiCounterDmg=0; S.makiInoGcd=0; S.makiInoUsed=0;   /* ★ v2 不知火型 */ stopOkkoDomainBgm();   /* ★ v387 重开一局清掉新机制残留 */
+  S.sukArtHide=0; S.target='sukuna'; S.agyo=false; S.agyoHp=0; S.agyoMax=0; S.agyoCd=0; S.agyoPend=0; S.agyoUsed=false; S.mahaBornTurn=-1; S.agyoBornTurn=-1; S.yugyoBonus=0; S.kanju=false; S.kanjuHp=0; S.kanjuMax=0; S.kanjuPhase=''; S.kanjuUsed=false; S.kanjuDead=false; S.okkoDom=0; S.okkoSummonArt=0; S.okkoSummonTurn=-1;  S.misagoT=0;   /* v713 召唤姿立绘复位 */ S.rikaDomNote=0; S.gojoDom=0; S.gojoVoidT=0; S.gojoVoidCnt=0; S.gojoVoiceN=0; S.gojoHeUntil=0; S.voidDomBroken=false; S.okkoVoiceUntil=0; S.deathVoiceUntil=0; S.voidMax=1; S.sukuDom=0; S.domClash=null; S.voidMahaT=0; S.sukuOpenT=0; S.sukuDomIn=0; S.makiBlinkT=0; S.higuVerdictN=0; S.higuDomVerdict=0; S.shikWait=0; S.higuExecUsed=false; S.sukuBurn=false; S.gojoBurn=false; S.sukuVoided=false;   /* ★ v81 对拼状态一并清空／★ v92 熔断状态重置 */ S.okkoRelT=0; S.amberTagHide=0; S.rika=false;   S.rikaT=0; S.rikaCopy=''; S.ceCap=100;  S.rikaCd=0; S.rikaCopyCd=0; S.rikaRevCd=0; S.okkoRevCd=0; S.rikaCopyKeep=false; S.rikaCopyPend=''; S.rikaCopyNext=''; S.rikaPool=null; S.copyStun=0; S.copySpent={};   /* ★ v303 一次性招式全局只能用一次 */ S.domLife=0; S.higuDom=0; S.higuJudge=0; S.higuExtend=0; S.makiRead=0; S.makiParry=0; S.makiW=0; S.makiBrace=0; S.makiCharge=0; S.soulWound=0; S.makiAwaken=0; S.makiFull=0; S.makiUsed=0; S.makiGSel=null; S.yunN=0; S.makiGcd=0; S.makiStanceT=0; S.makiBraceT=0; S.makiInoshiro=0; S.makiCounterDmg=0; S.makiInoGcd=0; S.makiInoUsed=0;   /* ★ v2 不知火型 */ stopOkkoDomainBgm();   /* ★ v387 重开一局清掉新机制残留 */
   S.mahaHp=0; S.mahaMax=0; S.mahaSlashCd=0; S.para=0; S.heroVulnT=0; S.cangMark=0; S.heCd=0; S.revCd=0; S.anchor=0; S.anchorCd=0; S.heTrap=0; S.muLimit=0; S.muBroken=false;  S.muBreakAt=0; S.gojoVanish=0; S.fistPick=null; S.muSaid=0;   /* ★ v80 反转术式 CD */
   S.hollowSkip=0; S.hollowUsedTurn=-1; S.hollowFree=false; S.usedUnlimited=false;
    
@@ -9205,7 +9256,7 @@ function gojoVoid(){
     setTimeout(function(){
       if(S.phase!=='fight') return;
       gojoVoid();
-      if(!_mahaOn) S.voidMahaT=1;      /* 魔虚罗未召唤 ⇒ 下一回合从外侧击碎（沿用原逻辑） */
+      if(!_mahaOn && !sukuInOtherDomain()) S.voidMahaT=1;      /* ★ v1066 他人领域内不再新召唤魔虚罗 */
     },1500);
     return;
   }
@@ -9350,9 +9401,13 @@ function gojoVoid(){
         say('sys','★ 魔虚罗将从外侧击碎结界——「无量空处」还能撑两回合。');
             }else if(!S.mahaDead){
         /* ★ v90-2 魔虚罗未召唤 ⇒ 一回合后直接召唤并击碎（宿傩回合的 voidMahaT 分支处理） */
-        S.voidMahaT=1;
-        say('narr','旁白：法轮开始转动 —— 魔虚罗正在解析你的术式：同一招用得越多，越会被它看穿。');
-        say('sys','★ 下一回合魔虚罗将从外侧攻击领域');
+        if(sukuInOtherDomain()){
+          say('sys','★ 无量空处内——十种影法术被压制，魔虚罗无法从外侧现身。');
+        }else{
+          if(!sukuInOtherDomain()) S.voidMahaT=1;   /* ★ v1066 他人领域内不再新召唤魔虚罗 */
+          say('narr','旁白：法轮开始转动 —— 魔虚罗正在解析你的术式：同一招用得越多，越会被它看穿。');
+          say('sys','★ 下一回合魔虚罗将从外侧攻击领域');
+        }
       }
       syncHud();
       return;
@@ -9362,7 +9417,7 @@ function gojoVoid(){
     if(!sukuCanOpenDomain(isHard())){   /* ★ v242 困难模式：即便用尽额度，宿傩仍每次对拼（其余封印门仍生效） */
       S.sukuDom=0; S.gojoDom=3; S.gojoDomTurns=0; try{ setTimeout(function(){ try{ if(typeof playExtraBgm==="function" && (S.sukuDom||0)===0) playExtraBgm("ujaku",0.8); }catch(e){} }, 420); }catch(e){}   /* ★ v774 领域成立就拉无量空处曲 */ S.domClash=null; S.domLife=0;
       S.sukuVoided=true;                 /* ★ v246 无量空处成立（宿傩无领域可对拼亦算）⇒ 之后乙骨「真赝相爱」必胜 */
-      S.voidMahaT=1;                     /* 魔虚罗仍会从外侧击碎（已被击破则该分支自行跳过） */
+      if(!sukuInOtherDomain()) S.voidMahaT=1;   /* ★ v1066 他人领域内不再新召唤魔虚罗 */
       flash('fWhite'); shake(); SFX.hollow();
       say('suku','「……伏魔御厨子——已经用尽了。」');
       say('sys','★ 宿傩脑部受损，已无法展开「伏魔御厨子」');
@@ -9426,7 +9481,7 @@ function gojoVoid(){
         S.domClash=null;
         if(winner==='gojo'){
           /* ★ v475 用户指定：对拼结束后，角色立绘与场景才一起切到领域形态 */
-          S.gojoDom=3; S.gojoDomTurns=0; try{ setTimeout(function(){ try{ if(typeof playExtraBgm==="function" && (S.sukuDom||0)===0) playExtraBgm("ujaku",0.8); }catch(e){} }, 420); }catch(e){}   /* ★ v774 领域成立就拉无量空处曲 */ S.domLife=0; S.gojoVoidT=0;
+          S.sukuDom=0; S.gojoDom=3; S.gojoDomTurns=0; try{ setTimeout(function(){ try{ if(typeof playExtraBgm==="function" && (S.sukuDom||0)===0) playExtraBgm("ujaku",0.8); }catch(e){} }, 420); }catch(e){}   /* ★ v774 领域成立就拉无量空处曲 */ S.domLife=0; S.gojoVoidT=0;
           S.actsLeft=(S.actsLeft||1)+1;   /* ★ v726 用户指定：对拼获胜、领域成功展开 ⇒ 本回合多一次出手 */
           addFx({type:'voidWord',dur:1.5});
           flash('fPurple'); shake();
@@ -9434,7 +9489,7 @@ function gojoVoid(){
           /* ★ v86 对拼胜利 ⇒ 无量空处一律先成立（本回合宿傩受限），
              魔虚罗的击碎一律推到「下一回合开始」（魔虚罗已在场就不再重复召唤，直接斩）。 */
           const mahaOn=!!(S.maha && !S.mahaDead);
-          S.voidMahaT=1;
+          if(!sukuInOtherDomain()) S.voidMahaT=1;   /* ★ v1066 他人领域内不再新召唤魔虚罗 */
           S.sukuBurn=true;
           fxBurnTag('suku');   /* ★ v657 统一样式 */
           S.sukuVoided=true;       /* ★ v99 无量空处成立 ⇒ 标记宿傩已被击溃（乙骨领域对拼将跳过） */          /* ★ v92 对拼输掉 ⇒ 宿傩·术式熔断 */
@@ -9443,8 +9498,11 @@ function gojoVoid(){
             say('comm','日下部：「无量空处成立了——可是结界外侧那圈法阵…」');
             say('sys','★ 无量空处成立：宿傩无法发动攻击、每回合受到脑部损伤');
           }else if(!S.mahaDead){
+            if(sukuInOtherDomain()) say('sys','★ 无量空处成立：宿傩无法发动攻击、每回合受到脑部损伤（十种影法术被压制，魔虚罗无法从外侧现身）。');
+            else{
             say('narr','旁白：法轮开始转动 —— 魔虚罗正在解析你的术式：同一招用得越多，越会被它看穿。');
             say('sys','★ 无量空处成立：宿傩无法发动攻击、每回合受到脑部损伤');
+            }
           }
           say('sys','★ 术式熔断——下回合宿傩将直接以反转术式修复。');
           /* ★ v141 等无量空处 + 宿傩领域音效都播完，计时才继续 */
@@ -10236,6 +10294,7 @@ function fugaEnsureVideo(){
 }
 function drawFugaVideoLayer(){ /* 黑幕层由 DOM 接管，不再画进画布 */ }
 function fireFlame(){
+  if(sukuInOtherDomain()) return;   /* ★ v1066 他人领域内禁灶·开 */
   /* ★ v1033 用户报「灶开没放完玩家就死了，后续角色卡在这段动画里」：
      整段演出（视频 → 爆燃 → 出伤）现在挂一个令牌，任何一步都要先确认「还是同一场、还是同一个角色」；
      角色退场时 heroDown 会调 __fugaAbort 作废令牌并收干净遮罩/视频/隐藏标记。 */
@@ -10290,7 +10349,7 @@ function fireFlame(){
         SFX.block();
         if(S.hero==='gojo') showGuardFace();
       }else{
-        var _flameDmg = (typeof S!=='undefined' && S && (S.sukuDom||0)>0) ? 30 : 20;
+        var _flameDmg = (typeof S!=='undefined' && S && (S.sukuDom||0)>0) ? 25 : 15;   /* ★ v1067 用户指定：灶开直击伤害 −5 */
         hurtHero(_flameDmg);
         S.gojo.pose='hurt'; S.gojo.poseT=0.45; S.gojo.hurtFx=0.55;
         fxText(GX()+rnd(-12,12),GY-170*SC,'-'+heroLoss(_flameDmg),'#111',false,0,{dmg:true});
@@ -10303,7 +10362,7 @@ function fireFlame(){
       }else{
         S.burn=2;
         say('sys','场地被「灶·开」点燃：接下来 2 回合，每回合结束时受到 '+heroPct(5)+' 的灼烧。');
-        if(_flameDmg>10) say('sys','★ 领域内「灶·开」威力提升。');
+        if((S.sukuDom||0)>0) say('sys','★ 领域内「灶·开」威力提升。');
       }
       syncHud();
       const hp=curHp();
@@ -10501,18 +10560,8 @@ function actGuard(){
      · 血量 ≤ 40%：反转术式（治疗，不可触发完美格挡）
      · 魔虚罗现身起：不可侵永久失效，2 技只剩反转术式。 */
   if(S.vowNoGuard>0){ say('sys','「不设防之束缚」生效中——还有 '+S.vowNoGuard+' 回合无法使用 2 技！'); return; }
-  /* ★ v1000 用户指定：二技能「无下限 ⇄ 反转术式」切换 —— 双击二技能切换形态（不消耗行动）。
-     两形态都可用（血量 >40%、反转不在 CD）时才有意义；vowNoLimit 生效时只剩反转。 */
-  try{
-    const _bothAvail=!(S.vowNoLimit>0) && !S.muBroken && !S.gojoBurn && S.gojo.hp>S.maxHp*0.40 && (S.revCd||0)<=0;
-    if(_bothAvail && S.gojo2Lock && (Date.now()-S.gojo2Lock)<420){
-      S.gojo2Lock=0; S.gojo2Rev=!S.gojo2Rev;
-      say('sys','二技能已切换为「'+(S.gojo2Rev?'反转术式':'无下限·不可侵')+'」——再次双击可切回。');
-      try{ if(typeof syncHud==='function') syncHud(); }catch(e){}
-      return;
-    }
-    S.gojo2Lock=Date.now();
-  }catch(e){}
+  /* ★ v1068 用户指定：二技能「无下限 ⇄ 反转术式」由右上角角标自选切换（不消耗行动）；
+     从开局起即可选择，不再依赖双击或等到低血自动解锁。 */
   if(S.acted) return;                                       /* 本回合已出招 */
   if((S.muLimit||0)>0){ say('sys','「不可侵」展开中 —— 还剩 '+S.muLimit+' 回合。'); return; }
   /* ★ v240 用户指定：无下限被破解后，反转术式**不再受血量 ≤40% 的限制**，随时可用（仍受 CD 2 回合限制）。 */
@@ -10525,8 +10574,12 @@ function actGuard(){
     if(S.revCd>0){ say('sys','「无下限」已被束缚封印；「反转术式」冷却中——还需 '+S.revCd+' 回合'); return; }
     return gojoRevive();
   }
-  if(S.gojo2Rev && S.revCd<=0) return gojoRevive();   /* ★ v1000 双击切换后的形态 */
-  if(S.gojo.hp<=S.maxHp*0.40 && S.revCd<=0) return gojoRevive();
+  const _lowHp=S.gojo.hp<=S.maxHp*0.40;
+  if(S.gojo2Rev && !_lowHp){   /* 高血手动选中的反转形态：CD 中就明确告知，不偷偷切成无下限 */
+    if(S.revCd>0){ say('sys','「反转术式」冷却中——还需 '+S.revCd+' 回合'); return; }
+    return gojoRevive();
+  }
+  if(_lowHp && S.revCd<=0) return gojoRevive();
   return gojoMuLimit();
 }
 /* ★ v230 反转术式：从原 actGuard 抽出（血量 ≤40% 时由 2 技自动切换到此形态） */
@@ -10677,6 +10730,35 @@ function syncMakiGrdBtn(){
   if(b.classList.contains('swapOn')!==_sw) b.classList.toggle('swapOn',_sw);
 }
 
+/* ★ v1068 用户指定：五条悟 2 技从开局起就能通过右上角角标自选
+   「无下限」⇄「反转术式」。低压/被动强制状态（低血、术式熔断、无下限被破解、
+   束缚封印）下仍沿用原有自动锁定为反转术式的规则。 */
+function gojo2CanSwap(){
+  try{
+    if(S.hero!=='gojo' || S.phase!=='fight') return false;
+    if((S.vowNoLimit||0)>0 || S.muBroken || S.gojoBurn) return false;
+    if((S.muLimit||0)>0) return false;             /* 不可侵展开中，等结束后再选 */
+    if(S.gojo.hp <= S.maxHp*0.40) return false;    /* 低血自动反转 */
+    if(S.gojo2Rev) return true;                    /* 已选反转：即使反转在 CD 也允许切回无下限 */
+    return (S.revCd||0)<=0;                        /* 选反转前先确认它不在 CD */
+  }catch(e){ return false; }
+}
+function gojo2SwapSpanHtml(){
+  return '<span id="grdSwap" title="切换「无下限」／「反转术式」"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-13.6-5.6L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 13.6 5.6L20 16"/><path d="M20 20v-4h-4"/></svg></span>';
+}
+/* 当前 2 技按下去会不会走反转术式（治疗）——用于「反转术式不触发咒力操控小游戏」。
+   注意低血且反转在 CD 时，actGuard 会回落到无下限，所以那时不算反转。 */
+function gojo2ModeIsRevive(){
+  try{
+    if(S.hero!=='gojo' || S.phase!=='fight') return false;
+    if((S.muLimit||0)>0) return false;
+    if(S.muBroken || S.gojoBurn || (S.vowNoLimit||0)>0) return true;
+    const lowHp=(S.gojo.hp<=S.maxHp*0.40);
+    if(S.gojo2Rev && !lowHp) return true;
+    if(lowHp) return (S.revCd||0)<=0;
+    return false;
+  }catch(e){ return false; }
+}
 /* ★ v230 五条悟 2 技按钮：无下限·不可侵 ⇄ 反转术式 双形态 */
 function syncGuardBtn(){
   const b=$('btnGuard'); if(!b) return;
@@ -10686,18 +10768,24 @@ function syncGuardBtn(){
     return;
   }   /* 其他角色由各自逻辑接管 */
   const lowHp=(S.gojo.hp<=S.maxHp*0.40);
+  const forcedRev=!!(S.muBroken || S.gojoBurn || (S.vowNoLimit||0)>0);
+  const manualRev=!!(S.gojo2Rev && !lowHp && !forcedRev);
   let k,html,dim=!!S.acted||(typeof playerCanAct==="function"&&!playerCanAct());   /* ★ v676 与全局灰暗对齐（开局/演出期同样灰） */
   if((S.muLimit||0)>0){
     k='mu'+S.muLimit;
     html=ICO('guard')+'不可侵<small>剩 '+S.muLimit+' 回合</small>';
     dim=true;
-  }else if(S.muBroken || S.gojoBurn){
+  }else if(forcedRev){
     k='muX'+S.revCd;
     html=ICO('spark')+'反转术式<small>'+(S.revCd>0?('CD '+S.revCd+' 回合'):'回复 25% 生命')+'</small>';
     if(S.revCd>0) dim=true;
   }else if(lowHp && S.revCd<=0){
     k='rev';
     html=ICO('spark')+'反转术式<small>回复 25% 生命</small>';
+  }else if(manualRev){
+    k='revM'+S.revCd;
+    html=ICO('spark')+'反转术式<small>'+(S.revCd>0?('CD '+S.revCd+' 回合'):'回复 25% 生命')+'</small>';
+    if(S.revCd>0) dim=true;
   }else{
     k='mu';
     /* ★ v232 标题改短：五条有 5 个技能框并排，「无下限·不可侵」7 字在手机上会换行撑破框 */
@@ -10715,6 +10803,7 @@ function syncGuardBtn(){
   }catch(e){}
   const selNow=!!(S.acted&&S.lastAct==='guard');
   if(b.__sgs!==selNow){ b.__sgs=selNow; b.classList.toggle('sel',selNow); }
+  try{ syncGrdBtn(); }catch(e){}   /* ★ v1068 innerHTML 重刷后补回「无下限 ⇄ 反转」角标 */
 }
 /* ★ v232 五条悟 1 技两种形态的判定（按钮文案与 actAtk 共用同一判断，避免两处各写一套而走偏）
    无下限展开中 ⇒ 强制「苍」（不可侵期间不能近身）；未展开或已被魔虚罗破解 ⇒ 默认「苍·拳」，
@@ -10761,12 +10850,13 @@ function grdSwapSpanHtml(){
 /* 每帧只做「该不该有角标」与补回（innerHTML 重建会冲掉节点） */
 function syncGrdBtn(){
   const b=$('btnGuard'); if(!b) return;
-  /* ★ v2：真希的切换角标已移到「天与咒缚」按钮（btnHe），btnGuard 现在是「不知火型」，不再挂角标 */
-  const on=(grdCanSwap() && S.hero!=='maki');
+  /* ★ v1068：二技能角标现在供五条悟自选「无下限 ⇄ 反转术式」；
+     真希的角标仍由 syncMakiGrdBtn 独立挂在 btnMakigrd 上。 */
+  const on=(S.hero==='gojo') && gojo2CanSwap();
   if(b.__gss!==on){ b.__gss=on; b.classList.toggle('swapOn',on); }
   if(!on){ const sp=b.querySelector('#grdSwap'); if(sp) sp.remove(); return; }
   const last=b.lastElementChild;
-  if(!(last && last.id==='grdSwap')) b.insertAdjacentHTML('beforeend',grdSwapSpanHtml());
+  if(!(last && last.id==='grdSwap')) b.insertAdjacentHTML('beforeend',gojo2SwapSpanHtml());
 }
 /* 角标点击：捕获阶段拦下，避免冒泡到技能栏触发出招 */
 document.addEventListener('click',function(e){
@@ -10808,12 +10898,24 @@ document.addEventListener('click',function(e){
     ? '第 4 键切换为「领域展开」。'
     : '第 4 键切换为「立束缚」—— 按第 4 键正常打开束缚面板；点右上角角标随时切回「领域展开」。');
 }, true);
-/* ★ v421 真希二技能切换角标（架势 ⇄ 全开）：切换不消耗行动，按下主按钮才出招 */
+/* ★ v421 真希二技能切换角标（架势 ⇄ 全开）；★ v1068 五条悟二技能角标（无下限 ⇄ 反转术式）。
+   切换不消耗行动，按下主按钮才出招。 */
 document.addEventListener('click',function(e){
   let t=null;
   try{ t=e.target&&e.target.closest?e.target.closest('#grdSwap'):null; }catch(err){}
   if(!t) return;
   e.preventDefault(); e.stopPropagation();
+  if(S.hero==='gojo'){
+    if(!gojo2CanSwap()) return;
+    S.gojo2Rev=!S.gojo2Rev;
+    try{ syncHud(); syncGrdBtn(); }catch(err){}
+    const _gm=$('grdSwap');
+    if(_gm){ _gm.classList.remove('spin'); void _gm.offsetWidth; _gm.classList.add('spin'); }
+    say('sys', S.gojo2Rev
+      ? '二技能已切换为「反转术式」——点击右上角角标可随时切回「无下限」。'
+      : '二技能已切换为「无下限·不可侵」——点击右上角角标可随时切到「反转术式」。');
+    return;
+  }
   if(S.hero!=='maki'||S.acted||!grdCanSwap()) return;
   const cur=(S.makiGSel==null)?1:(S.makiGSel?1:0);
   S.makiGSel=cur?0:1;
@@ -11193,7 +11295,8 @@ function actHollow(){
   if(S.acted) return;                                       /* 本回合已出招 */
   /* ★ v1044 用户指定：无限制·茈与普通茈共用同一个冷却 —— 冷却中即使场上有引力锚点／赫残留，
      也不能跳过冷却直接放无限制茈。 */
-  if(S.hollowFree){
+  /* ★ v1066 用户指定：赫残留未爆炸期间始终维持无限制·茈（以场上实际残留为准） */
+  if(gojoHollowUnlimitedReady()){
     if((S.hollowCd||0)>0){ say('sys','虚式·茈 冷却中 —— 还需 '+S.hollowCd+' 回合（无限制·茈 与普通茈共用冷却）。'); return; }
     if(gojoKillSoon()){ gojoFinisherLead(function(){ hollowUnlimited(); }); return; } return hollowUnlimited();
   }
@@ -11318,12 +11421,12 @@ function hollowUnlimited(){
     /* ★ v2：群伤结算完成之后，再抹除魔虚罗与颚吐 */
     try{ if(S.maha) killMaha(); }catch(e){}     /* ★ 抹除魔虚罗（渐隐退场） */
     try{ if(S.agyo) agyoDown(); }catch(e){}     /* ★ 无限制茈连颚吐一起抹除 */
-    /* ★ 代价：解除上限的茈会波及自身 —— ★ v222 用户要求降低反噬：40% → **20%**（现有生命的） */
-    const back=Math.round(S.gojo.hp*0.2);
+    /* ★ v1067 用户指定：无限制·茈对自身的打击伤害改为固定 15 点 */
+    const back=15;
     S.gojo.hp=Math.max(1,S.gojo.hp-back);
     S.gojo.hurtFx=0.5;
-    fxText(GX()+26*SC,GY-206*SC,'-'+back+'%','#111',false,0,{dmg:true});
-    say('sys','无限制的代价——五条悟被自己的术式波及，失去当前生命值的 20%（-'+back+'% 最大生命）。');
+    fxText(GX()+26*SC,GY-206*SC,'-'+back,'#111',false,0,{dmg:true});
+    say('sys','无限制的代价——五条悟被自己的术式波及，失去 '+back+' 点生命。');
     syncHud();
     say('narr','旁白：没有上限的虚构质量，把式神连同它的适应一起碾成了粉末。');
   },4150);   /* ★ v987 用户指定：出伤与普通茈同一时刻（引擎 T.blast 4.15s）；原来 900ms 太早 */
@@ -11539,12 +11642,13 @@ function hitSukuna(raw,big,kind,noKill,noScale,sid,argPierce,finisher,allowHostB
   /* ★ v27：宿傩仍寄宿在伏黑惠的肉体里（未现原身）时被击倒 —— 死的是「受肉之躯」，
      诅咒之王不会就此倒下：直接舍弃肉体现出原身，并恢复满血。 */
   /* ★ v62 颚吐预约：伏黑惠形态生命首次跌破 130 的「那一瞬」就记下（v594 由 85% 调整） —— 不再依赖回合开头才检查 */
-  if(!S.trueForm && !S.agyo && !S.agyoUsed && !S.agyoPend && !noKill && kind &&
+  if(!S.trueForm && !S.agyo && !S.agyoUsed && !S.agyoPend && !noKill && kind && !sukuInOtherDomain() &&
      S.suk.hp>0 && (S.suk.hp-d)<130){
     S.agyoPend=1;
     say('suku','「……召唤。嵌合兽——颚吐。」');
     /* ★ v52 兜底：若下一回合的结算被打断（世界斩 / 角色阵亡等），这里保证它一定登场 */
     setTimeout(function(){
+      if(sukuInOtherDomain()) return;   /* ★ v1066 他人领域内：保留预约，等领域结束后再召唤 */
       if(!S.agyo && (S.agyoPend||0)>0 && S.phase==='fight'){
         S.agyoPend=0;
         if(typeof summonAgyo==='function') summonAgyo(true,true);
@@ -11862,9 +11966,11 @@ function shikHalveFor(who){
 }
 /* ---------- 颚吐：召唤 ---------- */
 function summonAgyo(withLog,booked){
+  if(sukuInOtherDomain()) return;   /* ★ v1066 他人领域内禁十种影法术 */
   /* ★ v50 booked：这一发是「伏黑惠形态期间就已预约」的召唤 —— 即使宿傩已现原身也要补完，
      否则 pend 被消耗而召唤被门控丢弃，颚吐就永远不会登场（此前「有时候不会召唤」的根因）。 */
   if(S.agyo||(S.trueForm&&!booked)) return;
+  sukuMarkSummonTurn();   /* ★ v1067 召唤回合：本体不攻击 */
   S.agyoUsed=true;   /* ★ v46 记录「已召唤过」，避免击破后无限重生 */
   S.agyoBornTurn=(typeof S.turnN==='number')?S.turnN:-1;   /* ★ v493 登场回合不出手（同魔虚罗） */
   try{ bumpYugyo(); }catch(e){}   /* ★ v474 使用十种影法术 ⇒ 玉犬 +2% */
@@ -12087,6 +12193,7 @@ function lungeAfter(ms,fn){
 function yugyoBonusNow(){ return Math.min(YUGYO_CAP,(S.yugyoBonus||0)); }
 function bumpYugyo(){ S.yugyoBonus=Math.min(YUGYO_CAP,(S.yugyoBonus||0)+YUGYO_STEP); }
 function yugyoAttack(){
+  if(sukuInOtherDomain()) return;   /* ★ v1066 他人领域内禁十种影法术 */
   /* ★ v992 用户指定：宿傩用玉犬时也播一次「十种影法术」字样动画 */
   try{ fxManga('十种影法术',SX()+34*SC,GY-266*SC,true,'#000000',false,false,undefined,undefined,0.60); }catch(e){}
   try{ window.playSoloVoice('sukuYugyo', 0, 2.25, 0.95); }catch(e){}   /* ★ v993 玉犬语音 */
@@ -12118,7 +12225,9 @@ function yugyoAttack(){
 }
 /* ---------- ★ v474 贯牛（一次性·前摇一回合·可打断） ---------- */
 function summonKanju(withLog){
-  if(S.kanju||S.kanjuUsed||S.trueForm||S.kanjuSummoning) return;
+  if(sukuInOtherDomain()) return;   /* ★ v1066 他人领域内禁十种影法术 */
+  if(S.kanju||S.kanjuUsed||S.kanjuDead||S.trueForm||S.kanjuSummoning) return;
+  sukuMarkSummonTurn();   /* ★ v1067 召唤回合：本体不攻击 */
   /* ★ v666 用户指定：贯牛登场必须是「单独的一拍」—— 走定格演出（时间暂停 → 竖排「贯牛」→ 由下至上显现）。
      演出没播完之前，宿傩本回合的招式（含领域展开）与其它式神都不会开演。 */
   /* ★ v992 用户指定：宿傩用贯牛时也播一次「十种影法术」字样动画 */
@@ -12145,10 +12254,10 @@ function summonKanju(withLog){
 function kanjuDown(){
   if(!S.kanju) return;
   S.shikKilled=(S.shikKilled||0)+1;   /* ★ v664 调伏仪式判定 */
-  S.kanju=false; S.kanjuHp=0; S.kanjuPhase=''; S.kanjuUsed=true;
+  S.kanju=false; S.kanjuHp=0; S.kanjuPhase=''; S.kanjuUsed=true; S.kanjuDead=true;   /* ★ v1068 被打死过则本局禁用贯牛 */
   if(S.target==='kanju') S.target='sukuna';
   { const _a=shikFadeAnchor('kanju',GY-252*SC,SX()-96*SC); fxShikFade('贯牛·溃散',_a.x,_a.y,22); }
-  say('sys','★ 贯牛被打断——黑影溃散。');
+  say('sys','★ 贯牛被打死——黑影溃散，本局不能再使用贯牛技能。');
   syncHud();
 }
 function kanjuCharge(){
@@ -13968,6 +14077,19 @@ try{
     actHollow: function(){ return actHollow(); },
     itaDomain: function(){ return itaDomain(); },
     itaSoulCut: function(){ return itaSoulCut(); },
+    /* ★ v1066 调试：供自动化验证领域限制 / 无限制·茈状态 */
+    sukuPlanMake: function(){ try{ return sukuPlanMake(); }catch(e){ return {error:String(e)}; } },
+    sukuInOtherDomain: function(){ try{ return sukuInOtherDomain(); }catch(e){ return 'ERR:'+e.message; } },
+    hollowReady: function(){ try{ return gojoHollowUnlimitedReady(); }catch(e){ return 'ERR:'+e.message; } },
+    syncHudNow: function(){ try{ syncHud(); return 'ok'; }catch(e){ return 'ERR:'+e.message; } },
+    sukuBurnRecoverRoll: function(){ try{ return sukuBurnRecoverRoll(); }catch(e){ return 'ERR:'+e.message; } },
+    sukuSummonTurn: function(){ try{ return sukuSummonTurn(); }catch(e){ return 'ERR:'+e.message; } },
+    sukuMarkSummonTurn: function(){ try{ sukuMarkSummonTurn(); return 'ok'; }catch(e){ return 'ERR:'+e.message; } },
+    sukuIntentOf: function(p){ try{ return sukuIntentOf(p); }catch(e){ return 'ERR:'+e.message; } },
+    sukuStage1Suppressed: function(){ try{ return sukuStage1Suppressed(); }catch(e){ return 'ERR:'+e.message; } },
+    gojo2CanSwap: function(){ try{ return gojo2CanSwap(); }catch(e){ return 'ERR:'+e.message; } },
+    trySummonKanju: function(){ try{ summonKanju(true); return 'ok'; }catch(e){ return 'ERR:'+e.message; } },
+    kanjuDownTest: function(){ try{ kanjuDown(); return 'ok'; }catch(e){ return 'ERR:'+e.message; } },
     pick: function(h){ try{ return startNext(h); }catch(e){ return "ERR:"+e.message; } },
     snap: function(){
       var out = [];
@@ -15388,7 +15510,7 @@ function sukunaAttack(){
       /* ★ v646 格挡机制已删除（完美格挡窗口与 blockT 全部移除），此分支不再可达 */
     }else{
       /* ★ 伏黑惠干扰：虎杖阶段，宿傩会借用伏黑的「十种影法术」 */
-      const fushi=(S.hero==='itadori' && Math.random()<0.32);
+      const fushi=(S.hero==='itadori' && !sukuInOtherDomain() && Math.random()<0.32);   /* ★ v1066 他人领域内禁十种影法术 */
       const d=ri(17,21)+(fushi?4:0);   /* ★ v2 用户指定：宿傩主动「捌」伤害 13~18 → 17~21（原身 ×1.2、街道破坏度 +5%/级 仍照常叠加） */
       S.hitStop=Math.max(S.hitStop,0.09);      /* ★ 挨打也定格：负反馈（参考空洞骑士） */
       if(fushi){
@@ -15558,6 +15680,8 @@ function shouldCeCtl(){
       && !(S.hero==='okkotsu' && S.rika)
       /* ★ v2 用户指定：禅院真希不触发咒力操控（天与咒缚本就无咒力） */
       && S.hero!=='maki'
+      /* ★ v1068 用户指定：反转术式是治疗，不触发咒力操控；手动切到反转时同样跳过 */
+      && !(S.hero==='gojo' && gojo2ModeIsRevive())
       && ((S.ceCtlBy||{})[S.hero]||0)<1
       && Math.random()<CE_CTL_P;
   }catch(e){ return false; }
@@ -16315,11 +16439,12 @@ function rikaRelease(){
 }
 
 function agyoCheck(){
+  if(sukuInOtherDomain()) return;   /* ★ v1066 他人领域内禁十种影法术 */
   if(S.trueForm||S.agyo||S.agyoUsed||S.agyoPend) return;
   if(S.suk.hp>0 && S.suk.hp<130){
     S.agyoPend=1;
     say('suku','「……召唤。嵌合兽——颚吐」');
-    setTimeout(function(){ if(!S.agyo && (S.agyoPend||0)>0 && S.phase==='fight'){ S.agyoPend=0; if(typeof summonAgyo==='function') summonAgyo(true,true); } }, 2600);
+    setTimeout(function(){ if(sukuInOtherDomain()) return; if(!S.agyo && (S.agyoPend||0)>0 && S.phase==='fight'){ S.agyoPend=0; if(typeof summonAgyo==='function') summonAgyo(true,true); } }, 2600);
   }
 }
 function checkStage(){
@@ -16354,12 +16479,16 @@ function checkStage(){
   }else if(st===3){
     flashStage('rgba(139,92,246,.82)');
     if(!S.maha && !S.mahaDead){
-      summonMaha(false);
-      say('suku','「布瑠部由良由良——八握剑·异戒神将·魔虚罗。」');
-      say('comm', S.hero==='gojo'
-        ? '三轮：「领域内的战斗，是五条先生更强……可那个式神，是另一回事。」'
-        : '三轮：「式神出来了——那东西，会适应一切。」');
-      say('sys','宿傩进入了新阶段！魔虚罗在场，宿傩本体开始回血。');
+      if(sukuInOtherDomain()){
+        say('sys','宿傩进入了新阶段，但受他人领域压制——十种影法术无法发动，魔虚罗未能登场。');
+      }else{
+        summonMaha(false);
+        say('suku','「布瑠部由良由良——八握剑·异戒神将·魔虚罗。」');
+        say('comm', S.hero==='gojo'
+          ? '三轮：「领域内的战斗，是五条先生更强……可那个式神，是另一回事。」'
+          : '三轮：「式神出来了——那东西，会适应一切。」');
+        say('sys','宿傩进入了新阶段！魔虚罗在场，宿傩本体开始回血。');
+      }
     }else if(S.mahaDead){
       say('suku','「……式神。已经没了。」');
       say('sys','宿傩进入了新阶段！但魔虚罗已被「无限制·茈」抹除，不会再登场。');
@@ -16600,7 +16729,9 @@ function wldBuf(){
 }
 /* 召唤魔虚罗（★ v43：只在宿傩第 2 回合自动召唤；三阶段分支仅作兜底） */
 function summonMaha(withLog){
+  if(sukuInOtherDomain()) return;   /* ★ v1066 他人领域内禁十种影法术（含魔虚罗从外侧击碎无量空处） */
   if(S.maha||S.mahaSummoning||S.mahaDead||S.trueForm) return;   /* 已被抹除 / 原身形态 → 不再登场 */
+  sukuMarkSummonTurn();   /* ★ v1067 召唤回合：本体不攻击 */
   S.mahaSummoning=true;
   try{ window.playSoloVoice('sukuMaha', 0, 2.53, 0.95); }catch(e){}   /* ★ v993 魔虚罗召唤语音 */
   /* ★ v493 用户指定：登场的那个回合不出手 —— 记下召唤发生时的回合戳（此刻 S.turnN 尚未 ++），
@@ -16734,6 +16865,20 @@ function sukunaRCT(){
   say('sys','★ 反转术式——宿傩回复 '+sukPct(gain)+' 点生命'+(wasBurn?'，并修复了术式熔断——所有术式恢复可用！':'。')
     +(_ss>=3?'（灵魂损伤 3/3：灵魂被切开，反转术式完全无效）':(_ss>0?('（灵魂损伤 '+_ss+'/3：回复量 −'+Math.round(34*_ss)+'%）'):'')));
   syncHud();
+}
+/* ★ v1067 用户指定：术式熔断状态下，每回合 50% 概率发动反转术式回复并解除熔断；
+   另 50% 仍处于术式熔断 —— 本回合无从出手。 */
+function sukuBurnRecoverRoll(){
+  try{
+    if(!S.sukuBurn) return false;
+    if(Math.random()<0.5){ sukunaRCT(); return true; }
+    S.suk.pose='cast'; S.suk.poseT=0.8;
+    S.sukLast='';
+    try{ fxText(SX()-20*SC,GY-206*SC,'术式熔断','#c20001',true,0,{sz:0.82}); }catch(e){}
+    say('sys','★ 术式熔断——本回合未能发动反转术式，宿傩无从出手。');
+    try{ syncHud(); }catch(e){}
+    return false;
+  }catch(e){ return false; }
 }
 
 /* ★ v192 宿傩能否展开伏魔御厨子：未用满 3 次、不在场、未熔断 */
@@ -17049,10 +17194,11 @@ function sukunaTurn(){
       /* ★ v675 用户指定：顺序固定 颚吐 → 魔虚罗 → 贯牛。
          旧版颚吐只认 agyoPend，血量一记黑闪从高处砸到 20% 以下时 pend 还没排上，颚吐会被漏掉；
          这里补「血量瞬降到 20% 以下」也视为该召唤（并清掉 pend，避免下回合重复）。 */
-      const _agyoDue=(!S.agyo && !S.agyoUsed) && (((S.agyoPend||0)>0) || S.suk.hp<SUK_MAXHP*0.2);
+      const _inOtherDom=sukuInOtherDomain();   /* ★ v1066 他人领域内：不新增十种影法术召唤 */
+      const _agyoDue=!_inOtherDom && (!S.agyo && !S.agyoUsed) && (((S.agyoPend||0)>0) || S.suk.hp<SUK_MAXHP*0.2);
       if(_agyoDue) _need.push('agyo');
-      if(!S.trueForm && !S.maha && !S.mahaDead && !S.mahaSummoning && (S.suk.hp<100 || S.mahaPend)) _need.push('maha');
-      if(!S.trueForm && !S.kanju && !S.kanjuUsed && !S.kanjuSummoning && S.suk.hp<SUK_MAXHP*0.60) _need.push('kanju');
+      if(!_inOtherDom && !S.trueForm && !S.maha && !S.mahaDead && !S.mahaSummoning && (S.suk.hp<100 || S.mahaPend)) _need.push('maha');
+      if(!_inOtherDom && !S.trueForm && !S.kanju && !S.kanjuUsed && !S.kanjuDead && !S.kanjuSummoning && S.suk.hp<SUK_MAXHP*0.60) _need.push('kanju');
       if(_need.length){
         S.__summonGateTurn=(S.turnN||1);
         if(_need.indexOf('agyo')>=0) S.agyoPend=0;   /* 已交给闸门，原流程不再重复召唤 */
@@ -17164,15 +17310,15 @@ function sukunaTurn(){
      颚吐：宿傩生命低于 130 后，下一回合自动召唤（v594 由 85% 调整）。 */
   if(typeof sukCeTick==='function') sukCeTick();
   /* ★ v50 已预约的颚吐：放在最前面结算，避免被世界斩 / 其他提前 return 的路径吞掉 */
-  if(!S.agyo && (S.agyoPend||0)>0){
+  if(!sukuInOtherDomain() && !S.agyo && (S.agyoPend||0)>0){
     S.agyoPend--;
     if(S.agyoPend<=0 && typeof summonAgyo==='function') summonAgyo(true,true);
   }
   if(!S.trueForm){
     /* ★ v131 用户要求：魔虚罗不再「第 2 回合默认召唤」—— 改为「宿傩血量低于 100 时」才召唤（v594 由 90% 调整）。
        其余召唤路径（阶段 3 / 领域对拼后击碎领域）不受影响，维持原样。 */
-    if(S.suk.hp<100 && !S.maha && !S.mahaDead && !S.mahaSummoning && typeof summonMaha==='function') summonMaha(true);   /* ★ v653 去掉 sukuBurn 门：熔断只封术式，十种影法术照常召唤（否则血量到了也不出场） */   /* ★ v594 用户指定：90%(135) → 血量<100；阶段 3 兜底 / 领域对拼外侧召唤两条路径保留 */   /* ★ v131 触发条件改为血量<100（v594；原：90% ← turnN>=1 第二回合默认）；★ v92 熔断期间无法召唤式神 */
-    if(!S.agyo && !S.agyoUsed && !S.agyoPend && S.suk.hp<SUK_MAXHP*0.2){
+    if(!sukuInOtherDomain() && S.suk.hp<100 && !S.maha && !S.mahaDead && !S.mahaSummoning && typeof summonMaha==='function') summonMaha(true);   /* ★ v653 去掉 sukuBurn 门：熔断只封术式，十种影法术照常召唤（否则血量到了也不出场） */   /* ★ v594 用户指定：90%(135) → 血量<100；阶段 3 兜底 / 领域对拼外侧召唤两条路径保留 */   /* ★ v131 触发条件改为血量<100（v594；原：90% ← turnN>=1 第二回合默认）；★ v92 熔断期间无法召唤式神 */
+    if(!sukuInOtherDomain() && !S.agyo && !S.agyoUsed && !S.agyoPend && S.suk.hp<SUK_MAXHP*0.2){
       S.agyoPend=1;
       say('suku','「……召唤。嵌合兽——颚吐。」');
     }
@@ -17186,7 +17332,7 @@ function sukunaTurn(){
   /* ★ v644 用户指定：玉犬回合去掉宿傩自身打出的红色线条攻击，只保留影子出场／咬杀两段。
      预警用的是通用 fxRedSlash（三道红针芒），并非玉犬素材，所以只对 type==='yugyo' 关掉整道预警。 */
   const _wsHp=(S.trueForm?50:25);   /* ★ v1029 用户指定：世界斩按绝对血量触发 —— 附身<25、原身<50（原为 25%/40% 比例） */
-  if(!_hard && !_higuGate && !_stun && !S.worldUsed && !S.sukuBurn && !S.pendingTrueForm && S.suk.hp>0 && S.suk.hp<_wsHp){
+  if(!_hard && !_higuGate && !_stun && !S.worldUsed && !S.sukuBurn && !S.pendingTrueForm && !sukuSummonTurn() && !sukuStage1Suppressed() && S.suk.hp>0 && S.suk.hp<_wsHp){
     if(S.wsWarn){
       S.wsWarn=false;
       castWorldSlash();
@@ -17206,7 +17352,7 @@ function sukunaTurn(){
     try{ const _st=document.getElementById('stage'); if(_st){ _st.classList.remove('wsWarnVig'); void _st.offsetWidth; _st.classList.add('wsWarnVig'); } }catch(e){}   /* ★ v349 预警：四边闪黑，不出文字 */
     syncHud();
   }
-  if(S.trueForm){
+  if(S.trueForm && !sukuSummonTurn()){
     /* ★ v1028 用户指定：读仪式不再占出招池；出招后的 30% 判定统一在 sukunaTurnTail 里追加 */
     if(S.worldUsed){
       S.wsWarn=false; S.wsCast=false;   /* ★ v217：用过一次后清掉残留掌印标记，只走仪式条 */
@@ -17270,7 +17416,7 @@ function sukunaTurn(){
       say('sys','★ '+DOMNAME+' —— '+(ISOKKO
         ? '剑林绞杀之下，术式熔断的宿傩只能动用反转术式。'
         : '无限的情报灌入宿傩脑内：术式熔断的宿傩只能动用反转术式。'));
-      sukunaRCT();
+      sukuBurnRecoverRoll();
     }else if(S.mahaDead && S.trueForm && misagoTurn){
       S.suk.pose='cast'; S.suk.poseT=0.8;
       S.sukLast='';                       /* 笼罩回合没有出招：术式复制无从参考 */
@@ -17278,6 +17424,11 @@ function sukunaTurn(){
       if(typeof fxMisago==='function') fxMisago();
       try{ renderSukIntent('sit'); }catch(e){}
       say('sys','★ '+DOMNAME+' —— 宿傩以「弥须葛笼」护住己身，本回合无法发动攻击。');
+    }else if(S.mahaDead && S.trueForm && sukuSummonTurn()){
+      S.suk.pose='cast'; S.suk.poseT=0.8;
+      S.sukLast='';
+      addFx({type:DOMWORD,dur:0.9});
+      say('sys','★ 本回合已召唤式神——宿傩本体不发动攻击。');
     }else if(S.mahaDead && S.trueForm){
       /* ★ v452 用户指定：宿傩在无量空处中若是原身形态，在「能正常活动的回合」
          每回合 25% 机率直接展开「伏魔御厨子」，从外侧粉碎五条悟的无量空处。
@@ -17298,7 +17449,7 @@ function sukunaTurn(){
         if(!ISOKKO) say('sys','★ 无量空处 —— 宿傩使用「领域展延」：以领域包裹己身，强行挣脱，恢复行动。');
         say('sys','★ '+DOMNAME+' —— 原身宿傩在非笼罩回合强行维持咒力输出，照常发动攻击！');
         const pool=['melee','wave','melee'];
-        if(S.sukUsedWave||S.sukUsedMelee) pool.push('flame','flame');   /* ★ v1029 与常规池同一门槛 */
+        if((S.sukUsedWave||S.sukUsedMelee) && !sukuInOtherDomain()) pool.push('flame','flame');   /* ★ v1029 与常规池同一门槛 */   /* ★ v1066 他人领域内禁灶·开 */
         if(S.trueForm && !S.sukuNoShinbu) pool.push('bolt');   /* ★ v214 原身新增「神武解：雷击」 */
         /* ★ v452：原身宿傩「展开领域粉碎无量空处」改走分支开头的独立机率 VOID_DOM_BREAK_P，
            不再混进这条随机池被稀释成 1/8；乙骨「真赝相爱」内不给这个选项。 */
@@ -17341,9 +17492,13 @@ function sukunaTurn(){
       S.voidMahaT--;
       /* ★ v295 用户指定：只负责召唤上场，不再当场擃碎——领域寿命统一由 domMahaCollapse 管（撑两回合） */
       if(!S.voidMahaT && !S.mahaDead && !S.maha){
-        summonMaha(true);
-        say('comm','日下部：「魔虚罗现身了——它在结界外面！」');
-        say('sys','★ 魔虚罗登场，开始从外侧削切「无量空处」——撑满两回合后崩碎。');
+        if(sukuInOtherDomain()){
+          say('sys','★ 无量空处内——十种影法术被压制，魔虚罗无法从外侧现身。');
+        }else{
+          summonMaha(true);
+          say('comm','日下部：「魔虚罗现身了——它在结界外面！」');
+          say('sys','★ 魔虚罗登场，开始从外侧削切「无量空处」——撑满两回合后崩碎。');
+        }
       }
     }
   }
@@ -17360,8 +17515,14 @@ function sukunaTurn(){
     say('sys','★ 灵魂损伤 3/3 —— 灵魂受损：宿傩无法行动（再打中他一次，层数就会归零）。'); }
   else if(_down){ S.suk.pose='hurt'; S.suk.poseT=0.9; S.sukLast=''; fxText(SX()-20*SC,GY-206*SC,'灵魂错位','#7c3aed',true,0,{sz:0.9});   /* ★ v644 0.9× */ say('sys','★ 灵魂·解·共鸣留下的错位还没平复 —— 宿傩这一回合完全无法行动（式神同样不动）。'); }
   else if(_stun){ S.suk.pose='cast'; S.suk.poseT=0.8; S.sukLast=''; say('sys','★ 言灵术式「不许动」——宿傩被定住，这一回合完全无法行动。'); }
-  else if(S.sukuBurn){ sukunaRCT(); }   /* ★ v653 熔断优先于僵直：被打碎领域/对拼落败后，下一回合必定先以反转术式修复 */
+  else if(S.sukuBurn){ sukuBurnRecoverRoll(); }   /* ★ v1067 熔断回合：50% 反转术式修复，50% 继续熔断无从出手 */
   else if(_hard){ S.suk.pose='hurt'; S.suk.poseT=0.9; S.sukLast=''; fxText(SX()-10*SC,GY-206*SC,'僵直','#C20001',true); say('sys','★ 僵直还没退 —— 宿傩这一回合无法发动攻击。'); }   /* ★ v92 熔断回合：反转术式是唯一可用术式（不在无量空处内的兜底） */
+  else if(sukuSummonTurn()){
+    /* ★ v1067 用户指定：触发召唤的回合，宿傩本体不能再发动攻击（回血仍可） */
+    S.suk.pose='cast'; S.suk.poseT=0.8; S.sukLast='';
+    if(rctRandom) sukunaRCT();
+    else say('sys','★ 本回合已召唤式神——宿傩本体不发动攻击。');
+  }
   else if(_P.dom && sukuCanOpenDomain()){ sukunaOpenDomain(); }   /* ★ v510 用计划里的结果，不再二次掷骰 */   /* ★ v192 需求③：领域展开进随机池（与其余技能同权） */
   else if(rctRandom){ sukunaRCT(); }    /* ★ v92 随机池：血量偏低时宿傩也会自行发动反转术式 */
   else if(type==='shadow') sukuShadowCast();   /* ★ v652 影遁（一阶段常驻技能） */
@@ -17370,7 +17531,7 @@ function sukunaTurn(){
   else if(type==='bolt') sukuShinbu();   /* ★ v214 原身「神武解：雷击」 */
   else if(type==='flame' && !(S.sukLost&&S.sukLost.flame)) fireFlame();
   else if(type==='yugyo'){   /* ★ v715 玉犬池：一阶段随机换成「贯牛」（一次性·可打断） */
-    if(!S.trueForm && !S.kanju && !S.kanjuUsed && typeof summonKanju==='function' && Math.random()<0.45) summonKanju(true);
+    if(!S.trueForm && !S.kanju && !S.kanjuUsed && !S.kanjuDead && typeof summonKanju==='function' && Math.random()<0.45) summonKanju(true);
     else yugyoAttack();
   }
   else{
@@ -17379,14 +17540,14 @@ function sukunaTurn(){
     S.sukLast='';
     say('sys','★ 宿傩的技能已被「处刑人之剑」没收殆尽——这一回合无从出手。');
   }
-  /* ★ v81/v192 伏魔御厨子：领域内必中斩击「解」「捌」——
-     伤害 ＝ (解 15% ＋ 捌 15%) × 0.7 ＝ 21% 最大生命（用户指定，原为固定 10%）；
+  /* ★ v81/v192/v1067 伏魔御厨子：领域内必中斩击「解」「捌」——
+     伤害 ＝ 固定 10 点（v1067 用户指定；旧版曾按百分比结算）；
      动画 ＝ ★ v192 用户指定：**展开的当回合播「解＋捌」双发**（去掉原本每回合都播的红条捌），
      之后每回合只落「解」的墨痕。 */
-  if(!_higuGate && !_hard && S.sukuDom>0 && S.phase==='fight'){   /* ★ v653 僵直回合连领域必中也不落 —— 旧版这里照打，玩家会以为「僵直了还被打」 */
+  if(!_higuGate && !_hard && S.sukuDom>0 && S.phase==='fight' && !sukuStage1Suppressed()){   /* ★ v653 僵直回合连领域必中也不落 —— 旧版这里照打，玩家会以为「僵直了还被打」 */   /* ★ v1068 一阶段被无量空处/真赝相爱压制时也不落 */
     /* ★ v1028 用户指定：领域必中固定 10~20 点
        （原身 ×1.2、街道破坏度 +5%/级 仍在 hurtHero 内照常叠加）。 */
-    const sd=ri(10,20);   /* ★ v1028 用户指定：领域必中改为 10~20 */
+    const sd=10;   /* ★ v1067 用户指定：伏魔御厨子每回合必中伤害改为固定 10 点 */
     /* ★ v995 用户指定：领域内每回合对玩家的必中斩击改为**只显示「捌」**的动画（原来落「解」的墨痕） */
     try{ fxKaiText(true); }catch(e){}
     setTimeout(function(){ if(S.phase!=='fight') return; try{ fxBatsuNet(GX()+26*SC, GY-140*SC); }catch(e){} }, 190);
@@ -17508,7 +17669,7 @@ function sukunaTurn(){
   /* ★ v1038 用户指定：无限制·茈 的解锁条件改为**场上存在引力锚点，或「赫」的残留点**。
      有 ⇒ 茈自动变为无限制茈；没有 ⇒ 就是普通茈。旧的「连续 3 回合不用」计数器作废。 */
   if(S.hero==='gojo' && S.phase==='fight'){
-    const _unl = ((S.anchor||0)>0) || ((S.heTrap||0)>0);
+    const _unl = gojoHollowUnlimitedReady();
     if(_unl !== !!S.hollowFree){
       S.hollowFree=_unl;
       if(_unl){ try{ flash('fPurple'); }catch(e){} }
@@ -18372,7 +18533,7 @@ function vowChoose(id){
     /* ★ v1038 用户更正：省略咒词 —— 立下即送一发茈（CD 清零），那一发 +60%；
        之后所有茈 −25%、冷却 +1。+60% 不是全局输出加成。 */
     S.vowPub=1; S.vowPubPend=1;
-    S.hollowCd=0; S.hollowFree=false;
+    S.hollowCd=0; S.hollowFree=gojoHollowUnlimitedReady();   /* ★ v1066：不覆盖场上的无限制状态 */
     try{ say('sys','省略咒词：茈冷却已清零，下一发「茈」伤害 +60% —— 代价：此后每发「茈」伤害 −25%、冷却 +1。'); }catch(e){}
   }else if(id==='noguard'){
     S.vowNoGuard=VP; S.vowNoLimit=VP;   /* ★ v1000 同时禁用「无下限」 */
@@ -33112,6 +33273,8 @@ const SUK_INTENT={
   deal: {t:'世界を断つ斬撃', d:'下一回合', c:'#8b1a1a'},   /* ★ v684 用户指定：去掉「结印」，「下一拍」改「下一回合」，世界斩文字改日文（同仪式条） */
   cut:  {t:'世界を断つ斬撃', d:'必中·不可回避', c:'#8b1a1a'},
   shadow:{t:'影遁',     d:'潜影·回避',     c:'#8b5cf6'},
+  summon:{t:'召唤式神',  d:'本体不攻击',   c:'#5b6673'},
+  burn: {t:'术式熔断',  d:'50%反转／否则空过', c:'#7a1f1f'},
   sit:  {t:'按兵不动',  d:'本回合不出手',  c:'#6b7280'},
   none: {t:'无从出手',  d:'技能已被没收',  c:'#6b7280'}
 };
@@ -33120,6 +33283,7 @@ const SUK_INTENT={
 /* ★ v652 影遁（十种影法术）：宿傩花一个回合沉进影子 ——
    下一个玩家回合里，打向本体的一切攻击（含黑闪）全部落空，也打不出硬直。 */
 function sukuShadowCast(){
+  if(sukuInOtherDomain()) return;   /* ★ v1066 在他人领域内不能使用十种影法术 */
   if(S.trueForm) return;   /* ★ v653 原身（二阶段）不玩影子，绝不进影遁 */
   S.sukuShadowUsed=true;
   S.shadowTurnN=(S.turnN||1)+1;   /* 下一个玩家回合 */
@@ -33133,6 +33297,18 @@ function sukuShadowCast(){
   say('narr','旁白：宿傩沉入脚下的影子');
   say('sys','★ 影遁：宿傩沉入影子 —— 下一回合你的攻击会落空');
   syncHud();
+}
+/* ★ v1066 用户指定：宿傩在他人领域内不能使用灶·开与十种影法术类技能。
+   意图/计划里若掷到 flame／yugyo／shadow，改成当前可用的普通斩击（或斩击波），
+   保证意图条与实际出手一致。 */
+function sukuApplyDomainRestriction(p){
+  if(!p || !sukuInOtherDomain()) return false;
+  if(p.type==='flame'||p.type==='yugyo'||p.type==='shadow'){
+    const SL=S.sukLost||{};
+    p.type = !SL.melee ? 'melee' : (!SL.wave ? 'wave' : 'none');
+    return true;
+  }
+  return false;
 }
 function sukuPlanMake(){
   const p={n:(S.turnN||1), type:'melee', rct:false, dom:false};
@@ -33153,13 +33329,15 @@ function sukuPlanMake(){
   if(type==='flame'&&SL.flame) type='none';
   if(type==='bolt'&&SL.bolt) type='none';
   p.type=type;
+  try{ sukuApplyDomainRestriction(p); }catch(e){}
   p.rct = !S.sukuBurn && !(SL&&SL.rct) && S.suk.hp<SUK_MAXHP*0.75 && Math.random()<0.18;
   try{ p.dom=(typeof sukuSelfDomainRoll==='function')&&sukuSelfDomainRoll(); }catch(e){ p.dom=false; }
   return p;
 }
 function sukuPlanForTurn(){
-  if(S.sukPlan && S.sukPlan.n===(S.turnN||1)) return S.sukPlan;
+  if(S.sukPlan && S.sukPlan.n===(S.turnN||1)){ try{ sukuApplyDomainRestriction(S.sukPlan); }catch(e){} return S.sukPlan; }
   const p=sukuPlanMake();
+  try{ sukuApplyDomainRestriction(p); }catch(e){}
   S.sukPlan=p;
   return p;
 }
@@ -33167,9 +33345,11 @@ function sukuPlanForTurn(){
 function sukuIntentOf(p){
   try{
     if(S.phase!=='fight' || !S.suk) return 'sit';
+    if(sukuSummonTurn()) return 'summon';   /* ★ v1067 召唤回合本体不攻击 */
     if((S.copyStun||0)>0 || (S.soulStun||0)>0 || (S.sukuDown||0)>0) return 'sit';
     if(higuBanActive()) return 'sit';
-    if(S.sukuBurn) return 'rct';
+    if(S.sukuBurn) return 'burn';
+    if(sukuStage1Suppressed()) return 'sit';   /* ★ v1068 一阶段在无量空处/真赝相爱内无法发动攻击 */
     /* ★ v1029 用户指定：世界斩改为绝对血量 —— 附身（一阶段）<25、原身（二阶段）<50 */
     const _wsHp=(S.trueForm?50:25);
     if(!S.worldUsed && !S.pendingTrueForm && S.suk.hp>0 && S.suk.hp<_wsHp) return S.wsWarn?'cut':'deal';
@@ -33282,6 +33462,10 @@ function syncHud(){
       }
       /* ★ v510 新回合 ⇒ 重掷宿傩意图（按当前血量/状态），并刷新意图条 */
       if(window.__intentN!==_n){ window.__intentN=_n; S.sukPlan=null; renderSukIntent(sukuIntentOf(sukuPlanForTurn())); }
+      else if(S.sukPlan && S.sukPlan.n===_n){
+        /* ★ v1066：玩家在回合中展开领域后，立刻把已被限制的意图改成当前合法招式 */
+        if(sukuApplyDomainRestriction(S.sukPlan)) renderSukIntent(sukuIntentOf(S.sukPlan));
+      }
     }else{
       /* ★ v510 非战斗阶段（标题/选人/结算）隐藏意图条，不留残影 */
       const _ir=document.getElementById('intentRow'); if(_ir) _ir.style.display='none';
@@ -33489,7 +33673,8 @@ function syncHud(){
       else{
         /* ★ v1044 用户指定：无限制·茈与普通茈共用冷却 —— 冷却中一样置灰、一样显示 CD 回合数。 */
         if(S.hollowCd>0) dim=true;   /* ★ v512 六眼：不判咒力，只看 CD */
-        const unl=!!S.hollowFree;
+        const unl=gojoHollowUnlimitedReady();
+        try{ S.hollowFree=unl; }catch(e){}
         const k=(unl?'U':'N')+S.hollowCd;
         if(b.__hl!==k){
           b.__hl=k;
@@ -33829,7 +34014,8 @@ const StateHub=(function(){
     'muLimit','voidMax','rikaCd','rikaCopyCd','rikaRevCd','okkoRevCd','sukuShadowUsed','sukuShadowCd','shadowTurnN','higuBanFirst','higuBanT0','higuBanOver',
     'sukuVoided','sukuBurn','gojoBurn','okkBurn','total','guardUp','blockT','maxHp','custom','sukuDomUsed','sukuDomFirst','higuDom','higuDomVerdict',
     'hollowCd','heCd','revCd','makiCd','makiInoGcd','makiGcd','i68BloodCd','i68JieCd','i68BfCd','i68ImmCd','i68RevCd','i68PhysImm','anchorCd',
-    'yugyoBonus','kanjuUsed','agyoUsed','mahaDead','mahaBornTurn','agyoBornTurn','soulWound','vowPub','vowPubCd','vowNoGuard','vowNoLimit'];
+    'yugyoBonus','kanjuUsed','kanjuDead','agyoUsed','mahaDead','mahaBornTurn','agyoBornTurn','soulWound','vowPub','vowPubCd','vowNoGuard','vowNoLimit',
+    'gojo2Rev','__sukuSummonTurnN'];
   function serializeBattle(){
     const o={};
     try{
@@ -34044,7 +34230,7 @@ const InputRouter=(function(){
   function dispatch(e){
     if(!e || !e.target || !e.target.closest) return;
     /* 角标（切换苍 / 苍·拳 / 束缚）自己处理，不能冒泡成出招 */
-    if(e.target.closest('#atkSwap') || e.target.closest('#vowSwap')) return;
+    if(e.target.closest('#atkSwap') || e.target.closest('#vowSwap') || e.target.closest('#grdSwap')) return;
     const el=e.target.closest('.btn'); if(!el) return;
     const act=el.dataset&&el.dataset.act; if(!act) return;
     if(e.cancelable){ try{ e.preventDefault(); }catch(_){} }
@@ -34829,7 +35015,7 @@ const HERO_BTN={
   ita68:{atk:['black','解·御厨子',S=>S.i68JieCd>0?('CD '+S.i68JieCd):(S.i68Boost.jie?'40 · 网格斩击':'30 伤害')], guard:['black','黑闪',S=>(S.i68BfCd>0?('CD '+S.i68BfCd):((10+5*(S.i68BlackN||0))*2+' · 必中'+(S.i68Boost.jie&&S.i68Boost.blood?' · 已臻完美':'' )))], ult:['blood','穿血·裂变',S=>S.i68BloodCd>0?('CD '+S.i68BloodCd):(S.i68Boost.blood?'25 · 剧毒3回合':'20 · 剧毒2回合')], vow:['spark','反转术式',S=>S.i68RevCd>0?('CD '+S.i68RevCd):'回20＋下回合20']},
   gojo:{atk:['kai','术式顺转·苍',S=>{ let fist=false; try{ fist=(typeof gojoFistMode==='function')&&gojoFistMode(); }catch(e){}
           return fist?'15~21 · 苍·拳':'13~15 · 留引力标记'; }],
-        guard:['spark',S=>S.gojo2Rev?'反转术式':'无下限术式',S=>(S.vowNoLimit>0?'已封印 · 仅反转':(S.revCd>0?('CD '+S.revCd+' 回合'):(S.gojo2Rev?'双击切回无下限':'双击切换 · 回 37.5'))) ]},   /* ★ v1000 二技能双形态可切换 */
+        guard:['spark',S=>S.gojo2Rev?'反转术式':'无下限术式',S=>(S.vowNoLimit>0?'已封印 · 仅反转':(S.revCd>0?('CD '+S.revCd+' 回合'):(S.gojo2Rev?'点角标切回无下限':'点角标切到反转'))) ]},   /* ★ v1068 二技能角标切换 */
   kashimo:{atk:['bolt','咒力电击·雷',S=>'电荷 '+(S.charge||0)+'/5 · 每层 +5%'],   /* ★ v718 校正：+10% → +5% */
         guard:['spark','电荷放出',S=>{ const c=Math.min(3,S.charge||0); return c>0?(c+' 层 · '+Math.round(12*c*10)/10+' · 减伤 '+Math.round((0.15+0.15*c)*100)+'%'):'无电荷 · 使用雷蓄电'; }],   /* ★ v718 校正：12 点×层，去掉「放光全部」 */
         ult:['bolt','幻兽琥珀·解放',S=>S.amberOn?('续命 '+Math.max(0,S.amber)+' 回合'):(S.amberUsed?'已使用':((S.kashimo.hp>S.maxHp*0.40)?'需生命 ≤40':'续命 3 回合'))]},   /* ★ v718 校正续命 3 回合、去星号 */
@@ -37032,8 +37218,35 @@ function prewarmList(){
 function pwUI(){
   try{
     var e=document.getElementById('lsWarm'); if(!e) return;
-    var st=window.__pwState; if(!st) return;
+    var apk=!!(document.documentElement.classList&&document.documentElement.classList.contains('jjk-app'));
+    var st=window.__pwState; if(!st && !apk) return;
     var is=window.__imgState||{ok:0,total:0,done:false};
+    /* ★ v1065 APK 开场加载把「开场影片缓冲」「素材预热」「选人卡面预热」一起列出来。
+       网页/Toy 保持原有的两段式文案。 */
+    if(apk){
+      var vs=window.__videoPrewarm||{pct:0,ready:false};
+      var ss=window.__selPrewarmState||null;
+      var vTxt='影片预热 <b>'+Math.max(0,Math.min(100,Math.round(vs.pct||0)))+'%</b>'+(vs.ready?' 就绪':'');
+      var aTxt='音源预热 <b>0/0</b>';
+      if(st){
+        if(st.finished) aTxt=st.fail
+          ? '音源预热 <b>'+st.ok+'/'+st.total+'</b>（'+st.fail+' 条解码失败·已放行）'
+          : '音源预热 <b>'+st.ok+'/'+st.total+'</b> 就绪';
+        else aTxt='音源预热 <b>'+st.ok+'/'+st.total+'</b>';
+      }
+      var iTxt=(is.total>0?('素材预热 <b>'+is.ok+'/'+is.total+'</b>'+(is.done?' 就绪':'')):'');
+      var lines=[vTxt, aTxt + (iTxt?('　·　'+iTxt):'')];
+      if(ss && ss.total>0){
+        lines.push('选人卡面 <b>'+ss.done+'/'+ss.total+'</b>'
+          + (ss.finished?(' '+(ss.failed?ss.failed+' 项失败':'就绪')):''));
+      }
+      e.innerHTML=lines.join('<br>');
+      try{ window.__loadWarmText=e.innerHTML; }catch(_e){}
+      var allOk=!!vs.ready && !!st && !!st.finished && !st.fail && !!is.done
+        && (!ss || (!!ss.finished && !ss.failed));
+      e.className=allOk?'ok':'';
+      return;
+    }
     var _imgTxt=(is.total>0?('　·　立绘预热 <b>'+is.ok+'/'+is.total+'</b>'+(is.done?' 就绪':'')):'');
     if(st.finished){
       e.className = st.fail ? '' : 'ok';
@@ -37044,7 +37257,50 @@ function pwUI(){
       e.className='';
       e.innerHTML='音源预热 <b>'+st.ok+'/'+st.total+'</b>' + _imgTxt;
     }
+    try{ window.__loadWarmText=e.innerHTML; }catch(_e){}
   }catch(e){}
+}
+/* ★ v1065 选人卡面（原来只在标题页 open 后预热）提前到开场加载期间；
+   仅在 APK 使用新开场加载时启动，网页/Toy 仍保持原来的标题期预热。 */
+function selectPrewarmList(){
+  return [
+    {key:'gojoSel',src:(typeof IMG!=='undefined'&&IMG.gojoSel),priority:10},
+    {key:'kashSel',src:(typeof IMG!=='undefined'&&IMG.kashSel),priority:9},
+    {key:'itaSel',src:(typeof IMG!=='undefined'&&IMG.itaSel),priority:9},
+    {key:'makiEnd',src:(typeof IMG!=='undefined'&&(IMG.makiEnd||IMG.makiLow)),priority:8},
+    {key:'higuEnd',src:(typeof IMG!=='undefined'&&(IMG.higuEnd||IMG.higuOld)),priority:8},
+    {key:'okkoCut',src:(typeof IMG!=='undefined'&&IMG.okkoCut),priority:7},
+    {key:'bgCity',src:(typeof IMG!=='undefined'&&IMG.bgCity),priority:6}
+  ];
+}
+function prewarmSelectCards(){
+  try{
+    if(window.__selPrewarmState) return window.__selPrewarmState;
+    if(typeof AssetLoader==='undefined') return null;
+    var list=selectPrewarmList().filter(function(it){ return it && it.src; });
+    var base=AssetLoader.stats()||{loaded:0,failed:0};
+    var st=window.__selPrewarmState={total:list.length,done:0,failed:0,finished:false,
+      baseLoaded:base.loaded||0,baseFailed:base.failed||0};
+    AssetLoader.preload(list);
+    selectPrewarmTick();
+    return st;
+  }catch(e){ return null; }
+}
+function selectPrewarmTick(){
+  var st=window.__selPrewarmState; if(!st) return false;
+  try{
+    var a=AssetLoader.stats()||{};
+    var ld=Math.max(0,(a.loaded||0)-(st.baseLoaded||0));
+    var fl=Math.max(0,(a.failed||0)-(st.baseFailed||0));
+    var done=Math.min(st.total,ld+fl);
+    var changed=false;
+    if(st.done!==done){ st.done=done; changed=true; }
+    if(st.failed!==fl){ st.failed=fl; changed=true; }
+    var fin=((a.queued||0)===0 && (a.active||0)===0);
+    if(st.finished!==fin){ st.finished=fin; changed=true; }
+    if(changed){ try{ pwUI(); }catch(e){} }
+    return fin;
+  }catch(e){ return false; }
 }
 /* ★ v993 用户指定：立绘／特效这些图片也在开场一起预热。
    原来图片队列要等「进难度页」才放行，第一次进战斗时容易卡一下。
@@ -39384,6 +39640,13 @@ function playTitleOpen(){
   window.__loadGateDone=false;
   window.__loadGate=new Promise(function(res){ window.__loadResolve=res; });
   if(!scr){ window.__loadGateDone=true; try{ window.__loadResolve(); }catch(e){} return; }
+  const _apk=!!(document.documentElement.classList&&document.documentElement.classList.contains('jjk-app'));
+  if(_apk){
+    /* ★ v1065 APK 开场加载：除了音源/立绘，明确等待并显示开场影片与选人卡面 */
+    window.__videoPrewarm={pct:0,ready:false};
+    try{ prewarmSelectCards(); }catch(e){}
+    try{ pwUI(); }catch(e){}
+  }
   const t0=performance.now(), MIN_MS=1500, MAX_MS=6000, IMG_CAP_MS=40000;
   /* ★ v1030 资源计时缓冲默认只有 250 条，素材 250+ 会被挤掉 ⇒ 这里先扩容，后面的"网络静默"判据才准 */
   try{ if(performance && performance.setResourceTimingBufferSize) performance.setResourceTimingBufferSize(2000); }catch(e){}
@@ -39419,6 +39682,17 @@ function playTitleOpen(){
     if(done) return;
     const el=performance.now()-t0;
     const tgt=ready();
+    if(_apk){
+      try{
+        const _vp=Math.round(tgt*100), _vr=tgt>=1;
+        const _old=window.__videoPrewarm||{};
+        if(_old.pct!==_vp || _old.ready!==_vr){
+          window.__videoPrewarm={pct:_vp,ready:_vr};
+          pwUI();
+        }
+      }catch(e){}
+      try{ selectPrewarmTick(); }catch(e){}
+    }
     /* ★ v985 预热验收：整个预热的完成度也计入进度条，玩家能看见「音源预热 16/16」 */
     let _pw=0;
     try{
@@ -39450,7 +39724,15 @@ function playTitleOpen(){
       _imgOk = !!(_is2 && _is2.done) && _rn>0 && (el-_rcAt)>1200;
     }catch(e){ _imgOk=true; }
     if(el>IMG_CAP_MS) _imgOk=true;
-    if((tgt>=1 || el>MAX_MS) && el>MIN_MS && _pwOk && _imgOk){ finish(); return; }
+    let _selOk=true;
+    if(_apk){
+      _selOk=false;
+      try{
+        const _ss=window.__selPrewarmState;
+        _selOk = !_ss || !!_ss.finished || el>20000;
+      }catch(e){ _selOk=true; }
+    }
+    if((tgt>=1 || el>MAX_MS) && el>MIN_MS && _pwOk && _imgOk && _selOk){ finish(); return; }
     requestAnimationFrame(tick);
   };
   try{ requestAnimationFrame(tick); }catch(e){ finish(); }
