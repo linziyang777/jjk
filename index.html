@@ -14109,6 +14109,10 @@ try{
     adaptLevel: function(){ try{ return adaptLevel(); }catch(e){ return 'ERR:'+e.message; } },
     grantExtraAct: function(){ try{ return grantExtraActChance(); }catch(e){ return 'ERR:'+e.message; } },
     domainShiftResolve: function(){ try{ domainShiftResolve(); return 'ok'; }catch(e){ return 'ERR:'+e.message; } },
+    sukunaOpenDomain: function(force){ try{ sukunaOpenDomain(!!force); return 'ok'; }catch(e){ return 'ERR:'+e.message; } },
+    sukunaTurnTail: function(){ try{ sukunaTurnTail(); return 'ok'; }catch(e){ return 'ERR:'+e.message; } },
+    padShouldShow: function(){ try{ return padShouldShow(); }catch(e){ return 'ERR:'+e.message; } },
+    syncStageChrome: function(){ try{ syncStageChrome(); return 'ok'; }catch(e){ return 'ERR:'+e.message; } },
     sukuSummonTurn: function(){ try{ return sukuSummonTurn(); }catch(e){ return 'ERR:'+e.message; } },
     sukuMarkSummonTurn: function(){ try{ sukuMarkSummonTurn(); return 'ok'; }catch(e){ return 'ERR:'+e.message; } },
     sukuIntentOf: function(p){ try{ return sukuIntentOf(p); }catch(e){ return 'ERR:'+e.message; } },
@@ -40245,7 +40249,15 @@ function syncStageChrome(){
   /* ★ v523 引导期间倒计时要看得见（第 1 步就框住它），所以不把 GUIDE_ON 当覆盖态 */
   const _guideOn=!!(typeof GUIDE_ON!=='undefined'&&GUIDE_ON);
   const _domAnn = ((S.domAnnUntil||0)>performance.now()) || !!($('itaDomIn') && $('itaDomIn').classList.contains('on'));
-  if((S.cutin>0 || _domAnn || S.__ziOn || (S.okkoRelT||0)>0) && !_guideOn) covered=true;   /* ★ v1004 茈／咒力放出全程收起数值条与技能栏 */
+  /* ★ v1071 用户指定：领域展开／对拼动画期间也隐藏 HUD。
+     动画标记齐了之后才收：五条结印（gojoVoidT）、宿傩独立展开（sukuOpenT）、
+     乙骨展开（okkoDomCast）、双方领域对拼推挤（domClash）。
+     若此刻玩家已经拿到可操作回合（padShouldShow），不再继续隐藏，避免动画尾巴吃掉操作。 */
+  const _domCine = !!S.domClash || (S.gojoVoidT||0)>0 || (S.sukuOpenT||0)>0 || !!S.okkoDomCast;
+  const _canActNow = (typeof padShouldShow==='function') && !!padShouldShow();
+  /* 日车登场自动展开「诛伏赐死」：3.25s 的领域展开动画完整吃完（读秒由 leadUntil 冻结）。 */
+  const _higuCine = (S.fx||[]).some(function(f){ return f && f.type==='higuDomIntro' && f.t<f.dur; });
+  if((S.cutin>0 || _domAnn || S.__ziOn || (S.okkoRelT||0)>0 || (_domCine && !_canActNow) || _higuCine) && !_guideOn) covered=true;   /* ★ v1004 茈／咒力放出全程收起数值条与技能栏 */
   if(_chromeCov===covered) return;
   _chromeCov=covered;
   st.classList.toggle('screenOn',covered);
@@ -40782,7 +40794,7 @@ html.land .nametag,html.rot .nametag,.nametag{box-shadow:0 0 0 2px rgba(255,255,
 }
 /* ★ v261 用户反馈：选人页底部露出战斗技能条 ⇒ 整屏页面显示时把技能栏与 HUD 收掉，
    同时把卡面加大吃满画面，「直接结算」也放大一号。 */
-#stage.screenOn #pad,#stage.screenOn #stage>.hud,#stage.screenOn .hud{opacity:0 !important;pointer-events:none !important;}
+#stage.screenOn #pad,#stage.screenOn #stage>.hud,#stage.screenOn .hud,#stage.screenOn #tgtRow{opacity:0 !important;pointer-events:none !important;}
 #selectUI{--selw:clamp(170px,calc(var(--aw)*0.31),380px);}
 #selectUI .selRow{width:100%;justify-content:center;justify-items:center;}
 #selectUI .selRow{row-gap:calc(var(--selw)*0.06);}
