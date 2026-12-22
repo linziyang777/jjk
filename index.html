@@ -38140,8 +38140,10 @@ function unlockVoiceEls(){
   }catch(e){}
 }
 try{
-  document.addEventListener('pointerdown',unlockVoiceEls,{once:true,capture:true});
-  document.addEventListener('touchstart',unlockVoiceEls,{once:true,capture:true});
+/* ★ v1094：不能只解锁首次手势时已经存在的元素；提前放行后 domAudioEls 可能在首个手势之后才建好。
+   改成每次手势都检查，已解锁的元素有 __unlocked 标记会跳过，新元素会被及时解锁。 */
+document.addEventListener('pointerdown',unlockVoiceEls,{capture:true});
+document.addEventListener('touchstart',unlockVoiceEls,{capture:true});
 }catch(e){}
 
 /* ★ v775 用户报：五条「无限制·茈」的语音被宿傎二阶段登场动画打断。
@@ -39899,8 +39901,11 @@ function layoutTitleCrack(){
 }
 /* ★ v160 开场：先播影片，影片结束/跳过/超时才触发标题「两图拼合」动画 */
 function playTitleOpen(){
-  const ts=$('titleScreen'); if(ts) ts.classList.add('open');
-  /* ★ P2：标题期按优先级预热选人卡面，不抢开场视频的首屏带宽 */
+const ts=$('titleScreen'); if(ts) ts.classList.add('open');
+/* ★ v1094：提前放行载入闸门时，bgmBootRetry 可能在语音预热完成前就因 BGM 已起播而停止；
+   进标题时补一次 DOM 语音队列，防止 domAudioEls 一直没建、首次技能语音被自动播放策略拦住。 */
+try{ queuePrepDomAudio(); }catch(e){}
+/* ★ P2：标题期按优先级预热选人卡面，不抢开场视频的首屏带宽 */
   try{
     setTimeout(function(){
       try{ AssetLoader.preload([
