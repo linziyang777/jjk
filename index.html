@@ -6526,19 +6526,12 @@ const QTE={active:false,t:0,dur:1.5,g0:0,g1:0,cb:null};
 let IS_TOUCH=false;
 try{ window.addEventListener('touchstart',function(){ IS_TOUCH=true; },{once:true,passive:true}); }catch(e){}   /* ★ v140 cb＝黑闪结算回调 */
 
-/* ★ v1084 镜像模式：玩家宿傩固定左侧、AI 对手固定右侧（美术层也随镜头对调）。 */
-const _mirView=()=>!!(typeof S!=='undefined'&&S&&S.mirror&&S.mirror.on);
-const GX0=()=>W*(_mirView()?0.79:0.225), SX0=()=>W*(_mirView()?0.225:0.79);
+const GX0=()=>W*0.225, SX0=()=>W*0.79;
 /* ★ v1004 茈：平时不外推；缩小的发射立绘重现时，双方直接落在两端 */
-const GX=()=>GX0()+(_mirView()?1:-1)*((window.__ziCharScale&&window.__ziCharScale!==1)?W*0.06:0);
-const SX=()=>SX0()-(_mirView()?1:-1)*((window.__ziCharScale&&window.__ziCharScale!==1)?W*0.06:0);
-/* 镜像时锚点已对调：角色立绘本身也要绕各自锚点水平翻转，才会面向对手、出招向场内。 */
-function mirrorArtWrap(anchor,fn){
-  if(!_mirView()){ fn(); return; }
-  ctx.save();
-  try{ ctx.translate(anchor,0); ctx.scale(-1,1); ctx.translate(-anchor,0); fn(); }
-  finally{ ctx.restore(); }
-}
+const GX=()=>GX0()-((window.__ziCharScale&&window.__ziCharScale!==1)?W*0.06:0);
+const SX=()=>SX0()+((window.__ziCharScale&&window.__ziCharScale!==1)?W*0.06:0);
+/* ★ v1086 取消镜像站位：恢复对手在左、宿傩在右；保留封装以免大范围改动绘制调用。 */
+function mirrorArtWrap(anchor,fn){ fn(); }
 /* ★ v574 引力锚点位置（玩家立绘右上、朝敌一侧） */
 /* ★ v992 用户指定：引力锚点移到「场中」（原来贴在玩家立绘右上） */
 function anchorPos(){ return {x:W*0.50, y:GY-gojoHeight()*0.55}; }
@@ -6835,11 +6828,7 @@ function flushSay(){
       }
     }catch(e){}
     const info=WHO[w]||WHO.narr;
-let side=SAY_SIDE[w]||'p-mid';
-/* ★ v1084 镜像模式玩家宿傩在左、对手在右：气泡也跟着说话人所在侧对调。 */
-if(typeof _mirView==='function' && _mirView()){
-  if(side==='p-hero') side='p-suku'; else if(side==='p-suku') side='p-hero';
-}
+const side=SAY_SIDE[w]||'p-mid';
     const ent = side==='p-hero' ? 'in-l'
               : (side==='p-suku' ? (w==='judge'?'in-stamp':'in-r')
               : (w==='narr'?'in-fade':'in-up'));
@@ -16404,7 +16393,7 @@ function sukuConfiscateOne(){
   if(!S.sukLost.melee) cand.push('melee');
   if(!S.sukLost.wave) cand.push('wave');
   if((S.sukUsedWave||S.sukUsedMelee) && !S.sukLost.flame) cand.push('flame');
-  if(S.trueForm && !S.sukuNoShinbu && !S.sukLost.bolt) cand.push('bolt');
+ if(!S.sukuNoShinbu && !S.sukLost.bolt) cand.push('bolt');   /* ★ v1086 神武解在受肉阶段同样可用，因此没收池两个阶段都包含它 */
   if(!cand.length){ say('sys','★ 邪去侮天梯——但宿傩的常规技能已被没收殆尽。'); return; }
   const sk=cand[Math.floor(Math.random()*cand.length)];
   S.sukLost[sk]=1;
@@ -17621,7 +17610,7 @@ function sukunaTurn(){
         say('sys','★ '+DOMNAME+' —— 原身宿傩在非笼罩回合强行维持咒力输出，照常发动攻击！');
         const pool=['melee','wave','melee'];
         if((S.sukUsedWave||S.sukUsedMelee) && !sukuInOtherDomain()) pool.push('flame','flame');   /* ★ v1029 与常规池同一门槛 */   /* ★ v1066 他人领域内禁灶·开 */
-        if(S.trueForm && !S.sukuNoShinbu) pool.push('bolt');   /* ★ v214 原身新增「神武解：雷击」 */
+ if(!S.sukuNoShinbu) pool.push('bolt');   /* ★ v1086 与 sukuPlanMake／sukuShinbu 对齐：受肉阶段也可使用神武解·雷击 */
         /* ★ v452：原身宿傩「展开领域粉碎无量空处」改走分支开头的独立机率 VOID_DOM_BREAK_P，
            不再混进这条随机池被稀释成 1/8；乙骨「真赝相爱」内不给这个选项。 */
         if(rctRandom) pool.push('rct');
@@ -40785,13 +40774,14 @@ function mirrorEnsureUI(){
         +'<div class="hud" id="mirrorTopHud">'
         +'<div class="row merged"><div class="nametag" id="mhOppName">对手<small>AI</small></div>'
         +'<div class="bar hp"><i id="mhOppHp"></i><b id="mhOppHpTxt"></b></div>'
-        +'<div class="nametag" id="mhOppTag">咒力</div>'
-        +'<div class="bar ce pips" id="mhOppCe"><i></i><i></i><i></i><i></i><i></i><b id="mhOppCeTxt"></b></div></div>'
+        +'<div class="nametag" id="mhOppTag">咒力<small>CE</small></div>'
+        +'<div class="bar ce thin pips" id="mhOppCe"><i></i><i></i><i></i><i></i><i></i><b id="mhOppCeTxt"></b></div></div>'
         +'<div class="row"><div class="hint" id="mhOppStatus"></div></div></div>'
         +'<div id="mirrorBottomWrap"><div class="hud bottom" id="mirrorBottomHud">'
         +'<div class="row merged"><div class="mhSukId"><div id="mhSukForm">受肉</div><div class="nametag sk" id="mhSukName">两面宿傩<small>SUKUNA</small></div></div>'
         +'<div class="bar hp"><i id="mhSukHp"></i><b id="mhSukHpTxt"></b></div>'
-        +'<div class="bar ce pips" id="mhSukCe"><i></i><i></i><i></i><i></i><i></i><b id="mhSukCeTxt"></b></div></div>'
+        +'<div class="nametag" id="mhSukAdaptTag" style="display:none;background:#fff;color:#111">适应<small>ADAPT</small></div>'
+        +'<div class="bar adapt" id="mhSukAdaptBar" style="display:none"><i></i><b id="mhSukAdTxt">—</b></div></div>'
         +'<div class="row"><div class="hint" id="mhSukStatus"></div></div></div>'
         +'<div id="mirrorPad" role="group" aria-label="宿傩技能"></div></div>';
       stage.appendChild(ui);
@@ -40847,13 +40837,14 @@ function mirrorSkillState(id){
   let ok=base, sub='', cls='';
   try{
     const burn=!!S.sukuBurn;
-    if(id==='kai'){ sub='近身 · 17~21'; ok=base&&!burn; }
-    else if(id==='wave'){ sub='远斩 · 15'; ok=base&&!burn; }
-    else if(id==='flame'){ sub=(S.flameCd<=1?'可发动':'冷却 '+Math.max(0,S.flameCd||0)); ok=base&&!burn&&!sukuInOtherDomain()&&(S.sukUsedMelee||S.sukUsedWave)&&(S.flameCd||0)<=1; }
-    else if(id==='bolt'){ sub=S.trueForm?(S.sukuNoShinbu?'已封印':'雷击'):'原身专属'; ok=base&&!burn&&S.trueForm&&!S.sukuNoShinbu; }
-    else if(id==='rct'){ sub=S.sukuBurn?'修复熔断':'回复 20%'; ok=base&&(S.sukuBurn||S.suk.hp<SUK_MAXHP); }
+    const SL=S.sukLost||{};
+    if(id==='kai'){ sub=SL.melee?'已没收':'近身 · 17~21'; ok=base&&!burn&&!SL.melee; }
+    else if(id==='wave'){ sub=SL.wave?'已没收':'远斩 · 15'; ok=base&&!burn&&!SL.wave; }
+    else if(id==='flame'){ sub=SL.flame?'已没收':(S.flameCd<=1?'可发动':'冷却 '+Math.max(0,S.flameCd||0)); ok=base&&!burn&&!sukuInOtherDomain()&&!SL.flame&&(S.sukUsedMelee||S.sukUsedWave)&&(S.flameCd||0)<=1; }
+    else if(id==='bolt'){ sub=(S.sukuNoShinbu||SL.bolt)?'已封印':'雷击'; ok=base&&!burn&&!S.sukuNoShinbu&&!SL.bolt; }   /* ★ v1086 受肉／原身都可使用神武解·雷击 */
+    else if(id==='rct'){ sub=SL.rct?'已没收':(S.sukuBurn?'修复熔断':'回复 20%'); ok=base&&!SL.rct&&(S.sukuBurn||S.suk.hp<SUK_MAXHP); }
     else if(id==='shadowtech'){ sub=S.trueForm?'原身禁用':'召唤 / 影遁'; ok=base&&!burn&&!S.trueForm&&!sukuInOtherDomain(); }
-    else if(id==='domain'){ sub=S.sukuDom>0?('持续 '+Math.max(0,6-(S.sukuDomTurns||0))+' 回合'):('余 '+Math.max(0,(typeof sukuDomMax==='function'?sukuDomMax():3)-(S.sukuDomUsed||0))+' 次'); ok=base&&!burn&&S.sukuDom<=0&&(typeof sukuCanOpenDomain==='function'&&sukuCanOpenDomain()); }
+    else if(id==='domain'){ sub=SL.dom?'已没收':(S.sukuDom>0?('持续 '+Math.max(0,6-(S.sukuDomTurns||0))+' 回合'):('余 '+Math.max(0,(typeof sukuDomMax==='function'?sukuDomMax():3)-(S.sukuDomUsed||0))+' 次')); ok=base&&!burn&&!SL.dom&&S.sukuDom<=0&&(typeof sukuCanOpenDomain==='function'&&sukuCanOpenDomain()); }
     else if(id==='world'){
       const full=(typeof RITE_BASE!=='undefined'?RITE_BASE.length:4);
       if(!S.worldUsed){
@@ -40919,7 +40910,7 @@ function mirrorSyncHud(){
     const ce=Math.max(0,Math.min(100,+(h==='kashimo'?S.kashimo.ce:S.gojo.ce)||0));
     const ceInf=(h==='gojo')||(h==='okkotsu'&&!!S.rika);
     const ceEl=document.getElementById('mhOppCe'), ceT=document.getElementById('mhOppCeTxt'), tag=document.getElementById('mhOppTag');
-    if(tag) tag.textContent=(h==='maki')?'体力':'咒力';
+    if(tag) tag.innerHTML=(h==='maki')?'体力<small>PHY</small>':'咒力<small>CE</small>';
     mirrorPaintCe(ceEl,ceT,ce,ceInf,h==='ita68',(h==='maki')?'体力':'咒力');
     let os='';
     if(h==='gojo'){ os='无下限'+(S.muLimit>0?(' · 不可侵 '+S.muLimit+' 回合'):'')+(S.gojoBurn?' · 熔断':'')+(S.gojoDom>0?' · 无量空处 '+(S.gojoDomTurns||0)+'/6':''); }
@@ -40940,9 +40931,22 @@ function mirrorSyncHud(){
     if(shpEl) shpEl.style.width=Math.max(0,Math.min(100,shp/sm*100))+'%';
     if(shpT) shpT.textContent=String(Math.max(0,Math.ceil(shp)));
     const sf=document.getElementById('mhSukForm'); if(sf) sf.textContent=S.trueForm?'原身':'受肉';
-    const sce=Math.max(0,Math.min(100,+S.suk.ce||0));
-    const sceEl=document.getElementById('mhSukCe'), sceT=document.getElementById('mhSukCeTxt');
-    mirrorPaintCe(sceEl,sceT,sce,false,false,'咒力');
+    /* ★ v1086 宿傩不显示咒力条；只有适应／解析阶段才在血条右边出现原版同款条。 */
+    const aph=(typeof adaptPhase==='function')?adaptPhase():'off';
+    const aTag=document.getElementById('mhSukAdaptTag'), aBar=document.getElementById('mhSukAdaptBar');
+    const av=(aph==='off')?'none':'block';
+    if(aTag && aTag.style.display!==av) aTag.style.display=av;
+    if(aBar && aBar.style.display!==av) aBar.style.display=av;
+    if(aTag){
+      const tn=aTag.firstChild; if(tn&&tn.nodeType===3) tn.nodeValue=(aph==='analyze'?'适应·解析':'适应');
+      const sm=aTag.querySelector('small'); if(sm) sm.textContent=(aph==='analyze'?'ANALYZE':'ADAPT');
+    }
+    if(aBar){
+      const af=aBar.querySelector('i');
+      const apct=(aph==='analyze')?((typeof analyzePct==='function')?analyzePct():0):((aph==='adapt'&&typeof adaptLevel==='function')?adaptLevel()/3*100:0);
+      if(af) af.style.width=Math.max(0,Math.min(100,apct))+'%';
+      const at=document.getElementById('mhSukAdTxt'); if(at) at.textContent=String(Math.round(apct));
+    }
     const ss=[];
     if(S.higuDom>0 && typeof higuBanActive==='function' && higuBanActive()) ss.push('庭上禁止暴力');
     if(S.sukuDom>0) ss.push('伏魔御厨子 · 余 '+(6-(S.sukuDomTurns||0))+' 回合');
@@ -43326,14 +43330,17 @@ html.rot #rsNavDown.on, html.rot #rsNavUp.on{ display:flex !important; }
   border:calc(1px*var(--k)) solid #fff;box-shadow:2px 2px 0 rgba(0,0,0,.35);
   transform:skewX(-8deg);white-space:nowrap;pointer-events:none;}
 #mhSukStatus:empty{display:none !important;}
-/* 镜像咒力五格沿用高专众人玩家 HUD 的青蓝色阶；68 为红色。 */
-#mirrorUI .bar.ce.pips i:nth-child(1).on{background:#9be2ff !important;}
-#mirrorUI .bar.ce.pips i:nth-child(2).on{background:#558bb6 !important;}
-#mirrorUI .bar.ce.pips i:nth-child(3).on{background:#10346e !important;}
-#mirrorUI .bar.ce.pips i:nth-child(4).on{background:#1d508f !important;}
-#mirrorUI .bar.ce.pips i:nth-child(5).on{background:#2b6cb0 !important;}
+/* v1086：对照原作高专玩家 HUD 的实际计算样式——普通五格是统一亮蓝渐变，不是五段异色；
+   「咒力／体力」名牌也是同一套青蓝渐变底＋白字。68 仍为红色。 */
+#mhOppTag{background:linear-gradient(135deg,#9be2ff,#10346e 50%,#2b6cb0) !important;color:#fff !important;text-shadow:0 1px 2px rgba(4,20,40,.55);}
+#mhOppTag small{color:#eaf6ff !important;opacity:.92;}
+#mirrorUI .bar.ce.pips i.on{background:linear-gradient(180deg,#3ea6ff,#0485f2) !important;}
 #mirrorUI .bar.ce.pips.ceRed i{border-color:#8e1410 !important;}
 #mirrorUI .bar.ce.pips.ceRed i.on{background:linear-gradient(180deg,#e0574f,#b30a0a) !important;}
+/* 宿傩适应／解析条：沿用高专模式顶部宿傩的白色填充、浅米底、白底黑字名牌。 */
+#mhSukAdaptTag{background:#fff !important;color:#111 !important;box-shadow:3px 3px 0 rgba(0,0,0,.35),inset 0 0 0 2px #111 !important;}
+#mhSukAdaptTag small{color:#111 !important;opacity:.75;}
+#mhSukAdaptBar b{display:none !important;}
 /* 倒计时按钮组在镜像 HUD 下整体上移 20px。 */
 #stage.mirrorMode #turnBar{transform:translateY(-20px);}
 @media (max-height:500px){
