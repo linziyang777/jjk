@@ -10848,7 +10848,7 @@ if(S.gojoBurn){ say('sys', S.mirror?'五条悟术式熔断——无法发动「�
         bfText();   /* ★ v575 用户指定：所有黑闪文字统一走同一套演出 */
         if(typeof fxBlackCrack==='function') fxBlackCrack();
       }else{
-        say('gojo',pick(['「术式顺转·苍。」','「术式顺转·苍，术式反转·赫。」','「看不见吧。」','「无限无处不在。」']));
+ say('gojo',pick(['「术式顺转·苍。」','「术式顺转·苍，术式反转·赫。」','「无限无处不在。」']));
       }
       hitSukuna(d,doBlack,doBlack?'black':'atk',false,false, doBlack?'gojo_black':'gojo_cang');
       if(!doBlack && !_muOff){
@@ -12293,7 +12293,7 @@ function kashUlt(){
     /* ★ v541 用户指定：幻兽琥珀**不再造成任何伤害** —— 它换的不是输出，是活命。
        原「必中」大字＋雷光贯穿＋50% 最大生命一击整段撤除，第二拍只做「电自脚下升起」。 */
     addFx({type:'kashAura',dur:0.95,x:GX(),y:GY-92*SC});
-    say('kash',pick(['「——雷，还没停。」','「这一招，我准备了太久。」']));
+ say('kash',pick(['「——还没结束。」','「这一招，我准备了太久。」']));
     say('narr','旁白：四百年前的强者 —— 这一次，赌上一切');
     say('sys','★ 幻兽琥珀·解放 —— 接下来 3 回合生命不会被清空，每回合额外 +1 层电荷。');
     syncHud();
@@ -17258,7 +17258,7 @@ S.sukUsedWave=true;   /* ★ v1029 用户指定：灶·开的解锁条件是「�
       fxText(GX()+rnd(-12,12),GY-170*SC,'-'+heroLoss(15),'#111',false,0,{dmg:true});
       fxShards(GX()+20*SC,GY-130*SC,'163,38,45',false);
       SFX.hurt(); shake();
-      say('suku',pick(['「解——够不着吧。」','「这一刀，看得见吗。」']));
+ say('suku',pick(['「解——去死吧。」']));
       const chp=S.hero==='kashimo'?S.kashimo.hp:(S.hero==='itadori'?S.itadori.hp:(S.hero==='ita68'?S.ita68.hp:S.gojo.hp));
       if(chp<=0){
         syncHud(); heroDown(); return;
@@ -23241,7 +23241,7 @@ const black=_aiMirrorHero ? (Math.random()<blackP) : blackHit(blackP);
           },320);
         }
       }   /* ★ v204 音效已提到 QTE 点中瞬间 */
-      else say('ita',pick(['「径庭拳！」','「重量，跟得上吗。」','「还没完——」']));
+ else say('ita',pick(['「径庭拳！」','「还没完——」']));
       /* 黑闪动画与「径庭拳」的技能动画同拍出现（特效在上面一行已经起来） */
       if(doBlack && typeof fxBlackCrack==='function') fxBlackCrack();
       hitSukuna(doBlack?d1*2:d1, doBlack, doBlack?'black':'atk',false,false,doBlack?'ita_black':'ita_atk');
