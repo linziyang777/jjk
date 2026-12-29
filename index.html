@@ -2125,8 +2125,8 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 /* ★ v734 用户指定：改用「领域展开」字图，渐显淡入 */
 #itaDomIn.txtOnly.on .idiTxt img{animation:idiWord 2s ease-out forwards;}   /* ★ v738 只对非虎杖生效，2 秒 */
 @keyframes idiWord{0%{opacity:0;transform:scale(.94)}12%{opacity:.9;transform:scale(1)}86%{opacity:.9;transform:scale(1)}100%{opacity:0}}   /* ★ v747 整体透明度 0.9 */   /* ★ v737 点击即现，保持到 1.7s，2s 收尾 */
-#itaDomIn .idiTxt b{display:block;font-size:clamp(24px,6.8vw,48px);letter-spacing:10px;margin:4px 0 3px;}
-#itaDomIn .idiTxt i{display:block;font-style:normal;font-size:clamp(9px,2.4vw,13px);opacity:.85;letter-spacing:3px;}
+#itaDomIn .idiTxt b{display:block;font-size:clamp(22px,6.5vw,46px);letter-spacing:10px;margin:4px 0 3px;}
+#itaDomIn .idiTxt i{display:block;font-style:normal;font-size:clamp(9px,2.2vw,11px);opacity:.85;letter-spacing:3px;}
 @keyframes idiTxt{0%,30%{opacity:0}42%{opacity:1}78%{opacity:1}96%{opacity:0}}
 /* ★ v79 领域展开字样通用化：任何角色开领域都显示大字；小字仅虎杖 */
 #itaDomIn.txtOnly .idiBall,#itaDomIn.txtOnly .idiHands{display:none;}
@@ -2339,7 +2339,7 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
   transform:scaleX(0);transform-origin:left center;box-shadow:0 0 18px #fff,0 0 34px var(--red);z-index:3;}
 #split.go #cutline{transform:scaleX(1);transition:transform .28s ease-out;}
 #deadText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:4;
-  opacity:0;transition:opacity .5s ease .7s;}
+  opacity:0;transition:opacity .24s ease .32s;}
 #split.go #deadText{opacity:1;}
 #deadText span{
   font-size:clamp(30px,9vw,64px);font-weight:900;letter-spacing:10px;color:#fff;
@@ -2359,11 +2359,11 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
   font-size:clamp(26px,7.5vw,54px);font-weight:900;letter-spacing:10px;color:#fff;
   transform:rotate(-3deg);text-shadow:0 0 34px #000,6px 6px 0 #000;   /* ★ v443 用户指定：白黑配色 */
   border:none;padding:5px 12px;background:rgba(0,0,0,.55);   /* ★ v243g 去掉上下两条线 */
-  animation:dtin .6s cubic-bezier(.2,1.4,.4,1) .35s both;}
+  animation:dtin .28s cubic-bezier(.2,1.4,.4,1) .16s both;}
 @keyframes dtin{from{opacity:0;transform:rotate(-3deg) scale(2.4)}to{opacity:1;transform:rotate(-3deg) scale(1)}}
 #deathCut .dcDeath{display:inline-block;color:#e23b3b;font-size:1.16em;
   text-shadow:0 0 20px rgba(226,59,59,.65),4px 4px 0 #000;
-  animation:dcDeathPop .6s cubic-bezier(.18,1.6,.35,1) .55s both;}
+  animation:dcDeathPop .28s cubic-bezier(.18,1.6,.35,1) .26s both;}
 @keyframes dcDeathPop{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.15)}80%{transform:scale(.98)}100%{opacity:1;transform:scale(1)}}
 
 /* ---------- 阶段切换闪光 ---------- */
@@ -3011,12 +3011,12 @@ html.rot .tContent .rule{columns:1;max-height:calc(var(--ah,100vh)*0.56);}   /* 
 #kashFall{position:absolute;inset:0;z-index:19;display:none;flex-direction:column;
   align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.9);}
 #kashFall.on{display:flex;animation:dmIn .5s ease-out;}
-#kashFall .kf{white-space:nowrap;max-width:96vw;font-size:clamp(20px,4.6vw,46px);font-weight:900;letter-spacing:3px;color:#f0c33c;
+#kashFall .kf{white-space:nowrap;max-width:96vw;font-size:clamp(20px,4.6vw,46px);font-weight:900;letter-spacing:3px;color:#fff;
   display:flex;align-items:baseline;justify-content:center;gap:.02em;
-  text-shadow:3px 3px 0 #000,0 0 24px rgba(240,195,60,.55);}
+  text-shadow:3px 3px 0 #000,0 0 24px rgba(255,255,255,.55);}
 #kashFall .kf .kfDeath{display:inline-block;font-size:1.22em;color:#e23b3b;letter-spacing:5px;
   text-shadow:3px 3px 0 #000,0 0 18px rgba(226,59,59,.75);transform-origin:center bottom;
-  animation:kfDeathFade .72s ease-out both;}
+  animation:kfDeathFade .32s ease-out both;}
 @keyframes kfDeathFade{
   0%{opacity:0;}
   100%{opacity:1;}
@@ -4665,7 +4665,7 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     <p><b>近身斩击／斩击波</b>　两型普攻（三阶段后斩击波概率提高）。<b>出手前没有任何预警</b>，靠他的起手动作与读秒判断。</p>
     <p><b>影遁（十种影法术）</b>　一阶段常驻技能，随机发动、3 回合冷却：宿傩放弃本回合的攻击沉入影子，<b>下一回合你的攻击全部落空</b>；此时黑闪也打不出僵直。看到「攻击落进影子里」就是这一招被躲掉了。</p>
     <p><b>「解」／「捌」</b>　宿傩主动打出「捌」＝<b>17~21 点</b>（原身形态 ×1.2、街道崩坏 +5%/级 照常叠加）。伏魔御厨子成立后的领域必中改为<b>固定 10 点</b>（不再按最大生命百分比）：「解」把领域内无咒力之物斩成粉碎，「捌」把有咒力的一切持续切割；「落花之情」可抵消后续连击。</p>
-    <p><b>灶·开</b>　本局用过「解」或「捌」后即可进入出招池，直击 <b>15 点</b>（<b>领域内 25 点</b>），并点燃场地（<b>2 回合</b> × 每回合 5 点灼烧）；每 5 个宿傩回合触发一次。虎杖的简易领域可灭火。</p>
+    <p><b>灶·开</b>　本局用过「解」或「捌」后即可进入出招池，直击 <b>20 点</b>（<b>领域内 30 点</b>），并点燃场地（<b>2 回合</b> × 每回合 5 点灼烧）；每 5 个宿傩回合触发一次。虎杖的简易领域可灭火。</p>
     <p><b>神武解：雷击</b>　受肉／原身均可使用（动画与鹿紫云一的「雷」相同，<b>同样自手臂／指尖射出</b>，只是打向玩家角色）：造成 <b>10 点</b>伤害，并使我方<b>麻痹 1 回合</b>（纯粹无法行动，不因受伤提前解除）。<b>鹿紫云一免疫伤害及麻痹</b>（伤害归零、麻痹无效，电荷吸收 +1 层）。被日车宽见的束缚「没收·神武解」或「处刑人之剑」首次命中后，宿傩本局永久失去此技能（附身／原身皆然）。</p>
     <p><b>世界斩</b>　首发之后的续放不再限定原身：受肉／原身都可通过仪式条再次释放（见共通机制）。</p>
     <p><b>式神召唤</b>　魔虚罗（宿傩生命 &lt;100 后）／颚吐（生命低于 20%，默认 &lt;30）／贯牛（生命低于 60%，默认 &lt;90，一阶段且不在他人领域内）。<b>触发召唤的那个回合，宿傩本体不能发动攻击</b>。贯牛被打死过之后，本局不能再使用贯牛技能。</p>
@@ -5106,7 +5106,6 @@ html.rot #eggTip,html.land #eggTip{bottom:calc(88px + env(safe-area-inset-bottom
     </div>
     <button class="cta ctaShare" id="btnShare">分享战绩<span class="ctaSub">存成一张图，发给朋友</span></button>
     <button class="cta" id="btnAgain">世界线跳跃<span class="ctaSub">再来一局</span></button>
-    <button class="cta" id="btnResultHome">返回主页<span class="ctaSub">回到标题页</span></button>
     <div class="resDisc">同人粉丝向非官方作品 · 无任何收费与商业用途 · 仅供个人学习交流；角色、名称、图像与音乐之权利均归原作者及权利方所有，侵权即删。</div>
   </div>
   <!-- ★ v481 手机端结算页浮动滚动钮（放在 #resultScreen 之外，才不会随内容滚走） -->
@@ -5603,7 +5602,7 @@ try{ window.__assets=AssetLoader; }catch(e){}
 const BattleStageManager=(function(){
   'use strict';
   const STAGE_KEYS=[null,'bgCity','bgCityL1','bgCityL2','bgCityL3'];
-  const DURATION_BY_INTENSITY=[0,1.30,1.70,2.20];   /* 轻／中／最强，单位秒 */
+  const DURATION_BY_INTENSITY=[0,0.65,0.85,1.10];   /* ★ v1130 用户指定：场景切换黑幕整体提速 1 倍（原 1.30/1.70/2.20） */
   const SWAP_AT=0.68;                                /* 墨迹覆盖最大瞬间换图 */
   const MAX_PARTICLES=100;
   const LIMITS=[null,
@@ -6615,6 +6614,13 @@ function streetCheck(){
                 魔虚罗护卫回血 40%）一律按 SUK_MAXHP 等比换算，保证文案里的百分数仍然成立；
              ③ 被动 / 附带伤害（里香反伤、血契侵蚀、完美格挡反伤、脆弱追击）不参与系数下调。 */
 let SUK_MAXHP=150;
+/* ★ v1130 用户指定：二阶段（原身）宿傩血量升级为 200；世界斩阈值与反转回复点数保持原值。 */
+function sukPhaseMax(){
+  try{
+    if(!(typeof S!=='undefined' && S && S.trueForm)) return SUK_MAXHP;
+    return S.custom ? Math.max(200,SUK_MAXHP) : 200;
+  }catch(e){ return SUK_MAXHP; }
+}
 /* ★ v1000 用户指定：伤害点数固定按原作基准 150 计算，不随自定义上限放大。
    仅「灵魂·解」「处刑人之剑」仍走百分比（用户明确保留）。 */
 const SUK_REF=150;   /* ★ v600 改 let：自定义对局可调 */   /* ★ v393 用户指定：宿傩单管血回到 150 点＝100%（v99 曾加至 165，现还原为基准值） */
@@ -7572,6 +7578,7 @@ function resetBattle(){
   S.guilt=0; S.okoUsed=false; S.okkoDomCast=false; S.makiCd=0; S.sukLast='';
   S.stage=1; S.maha=false; S.mahaFade=0; S.mahaDead=false; S.shikKilled=0; S.sukuSummonForm=false; S.yujiEndAt=0;   /* ★ v291 换装／结局背景重置 */
   S.sukUsedWave=false; S.sukUsedMelee=false;   /* ★ v1029 灶·开解锁标记（本局是否已用过解／捌） */
+  S.sukuKaiBonus=0;   /* ★ v1130 宿傩「解」每次使用后基础伤害 +2（本场战斗累计） */
   S.__sukuSummonTurnN=0;
   S.anaPct=0; S.anaHero='';               /* ★ v484 魔虚罗死后的解析进度 */
   S.sukArtHide=0; S.target='sukuna'; S.agyo=false; S.agyoHp=0; S.agyoMax=0; S.agyoCd=0; S.agyoPend=0; S.agyoUsed=false; S.mahaBornTurn=-1; S.agyoBornTurn=-1; S.yugyoBonus=0; S.kanju=false; S.kanjuHp=0; S.kanjuMax=0; S.kanjuPhase=''; S.kanjuUsed=false; S.kanjuDead=false; S.okkoDom=0; S.okkoSummonArt=0; S.okkoSummonTurn=-1;  S.misagoT=0;   /* v713 召唤姿立绘复位 */ S.rikaDomNote=0; S.gojoDom=0; S.gojoVoidT=0; S.gojoVoidCnt=0; S.gojoVoiceN=0; S.gojoHeUntil=0; S.voidDomBroken=false; S.okkoVoiceUntil=0; S.deathVoiceUntil=0; S.voidMax=1; S.sukuDom=0; S.domClash=null; S.voidMahaT=0; S.sukuOpenT=0; S.sukuDomIn=0; S.makiBlinkT=0; S.higuVerdictN=0; S.higuDomVerdict=0; S.shikWait=0; S.higuExecUsed=false; S.sukuBurn=false; S.sukuBurnFail=false; S.gojoBurn=false; S.sukuVoided=false;   /* ★ v81 对拼状态一并清空／★ v92 熔断状态重置 */ S.okkoRelT=0; S.amberTagHide=0; S.rika=false;   S.rikaT=0; S.rikaCopy=''; S.ceCap=100;  S.rikaCd=0; S.rikaCopyCd=0; S.rikaRevCd=0; S.okkoRevCd=0; S.rikaCopyKeep=false; S.rikaCopyPend=''; S.rikaCopyNext=''; S.rikaPool=null; S.copyStun=0; S.copySpent={};   /* ★ v303 一次性招式全局只能用一次 */ S.domLife=0; S.higuDom=0; S.higuJudge=0; S.higuExtend=0; S.makiRead=0; S.makiParry=0; S.makiW=0; S.makiBrace=0; S.makiCharge=0; S.soulWound=0; S.makiAwaken=0; S.makiFull=0; S.makiUsed=0; S.makiGSel=null; S.yunN=0; S.makiGcd=0; S.makiStanceT=0; S.makiBraceT=0; S.makiInoshiro=0; S.makiCounterDmg=0; S.makiInoGcd=0; S.makiInoUsed=0;   /* ★ v2 不知火型 */ stopOkkoDomainBgm();   /* ★ v387 重开一局清掉新机制残留 */
@@ -9646,6 +9653,8 @@ function fxText(x,y,txt,col,big,dir,opt){
   /* ★ v412 停留时间拉长：小字 1.0s（原 0.7）、大字 1.30s（原 1.0），配合入场/停留/退场三段 */
   /* ★ v419 第 7 参 opt：{sz 字号倍数／dur 覆盖停留时间／stamp 印章式落地（大字用）} */
   opt=opt||{};
+  /* ★ v1129 东堂援助期间：所有伤害飘字统一静音（包含绕过 hurtHero 的延迟多段飘字）。 */
+  if(opt.dmg && todoPlayerAidOn()) return;
   /* ★ v491 新增 opt.inkOnly：只留黑色粗勾边（不再加白细边），供「蓝字 + 黑边」用 */
   addFx({type:'text',dur:opt.dur||(big?1.55:1.25),x:x,y:y,txt:txt,col:col||'#111',big:!!big,dir:dir||0,sz:opt.sz||1,stamp:!!opt.stamp,inkOnly:!!opt.inkOnly,dmg:!!opt.dmg,rise:!!opt.rise,inkW:opt.inkW||0,risePx:opt.risePx||0,top:!!opt.top,z:opt.z||0,rot:opt.rot||0,edge:opt.edge||'',heal:!!opt.heal});   /* ★ v643 edge：自定义描边色；★ v644 heal：回血数字统一米白渐变 */   /* ★ v587 opt.top/z：置顶层（咏唱词） */   /* ★ v498 opt.rise：自下而上显现 */
 }   /* ★ v407 第 6 参数 dir：+1 往右消散、−1 往左消散 */
@@ -10630,8 +10639,30 @@ const ICO=n=>'<svg class="ico" aria-hidden="true"><use href="#ic-'+n+'"></use></
 
 /* 当前操控角色的血量 / 统一受伤入口（带成就计数 + 虎杖共鸣） */
 function curHp(){ return S.hero==='kashimo'?S.kashimo.hp:(S.hero==='itadori'?S.itadori.hp:(S.hero==='ita68'?S.ita68.hp:S.gojo.hp)); }
+/* ★ v1129 东堂·葵援助：玩家支援期间全免伤（含式神、领域、灼烧、自伤与处决），且不产生任何伤害数字。
+   仅普通模式玩家发动的支援生效；镜像模式 AI 东堂的演出不改变玩家宿傩的伤害判定。 */
+function todoPlayerAidOn(){
+  try{
+    if(!S || !S.todo || S.todo.owner!=='player' || (S.mirror && S.mirror.on)) return false;
+    if(S.todo.active) return true;
+    /* ★ v1129 收尾保护：宿傩回合结束时可能有延迟落地/多段攻击尚未结算，留 1.5s 全免伤尾巴，避免清标后漏伤。 */
+    return !!(S.todo.aidLingerUntil && performance.now() < S.todo.aidLingerUntil);
+  }catch(e){ return false; }
+}
+function todoPlayerAidBlock(){
+  if(!todoPlayerAidOn()) return false;
+  try{ S.hurtLast=0; }catch(e){}
+  try{
+    if(S.todo.aidSeenTurn!==S.turnN){
+      S.todo.aidSeenTurn=S.turnN;
+      fxText(GX()+rnd(-8,8),GY-196*SC,'不义游戏·回避','#111',true,0,{inkOnly:true});
+    }
+  }catch(e){}
+  return true;
+}
 /* ★ v26 束缚用：自伤（不会把自己打死，最低留 1）与治疗 */
 function heroSelfDmg(v){
+  if(todoPlayerAidOn()){ try{ syncHud(); }catch(e){} return; }   /* ★ v1129 援助期全免伤：自损类代价同样不扣血 */
   if(S.hero==='kashimo') S.kashimo.hp=Math.max(1,S.kashimo.hp-v);
   else if(S.hero==='itadori') S.itadori.hp=Math.max(1,S.itadori.hp-v);
   else if(S.hero==='ita68') S.ita68.hp=Math.max(1,S.ita68.hp-v);
@@ -10649,6 +10680,8 @@ function healHero(v){
   syncHud();
 }
 function hurtHero(d,kind){
+  /* ★ v1129 东堂援助全免伤：在倍率、音效、受击红闪、伤害数字之前统一拦截。 */
+  if(todoPlayerAidBlock()) return;
   /* ★ v1075 镜像自定义：原「宿傩伤害倍率」随着角色互换成为玩家宿傩的输出倍率。 */
   try{ if(S && S.mirror && S.custom && d>0) d*=Math.max(1,Math.min(2,+CUSTOM.dmg||1)); }catch(e){}
   /* ★ v942 用户指定：魔虚罗／颚吐攻击出伤时加「蓄力厚重」音效
@@ -11370,12 +11403,12 @@ function fireFlame(){
         SFX.block();
         if(S.hero==='gojo') showGuardFace();
       }else{
-        var _flameDmg = (typeof S!=='undefined' && S && (S.sukuDom||0)>0) ? 25 : 15;   /* ★ v1067 用户指定：灶开直击伤害 −5 */
+        var _flameDmg = (typeof S!=='undefined' && S && (S.sukuDom||0)>0) ? 30 : 20;   /* ★ v1130 用户指定：灶开基础伤害 +5（领域内 25→30，平时 15→20） */
         hurtHero(_flameDmg);
         S.gojo.pose='hurt'; S.gojo.poseT=0.45; S.gojo.hurtFx=0.55;
         fxText(GX()+rnd(-12,12),GY-170*SC,'-'+heroLoss(_flameDmg),'#111',false,0,{dmg:true});
         fxImpact(GX()+20*SC,GY-130*SC,false,true);
-        SFX.hurt(); shake();
+        SFX.hurt(); shake(1.9); flash('fHit'); try{ __haptic(55); }catch(e){} S.hitStop=Math.max(S.hitStop||0,0.13);
         say('narr','旁白：火焰？——是宿傩的「灶·开」！');
       }
       if(S.hero==='itadori'&&blocked){
@@ -12453,12 +12486,16 @@ function hollowUnlimited(){
     /* ★ v2：群伤结算完成之后，再抹除魔虚罗与颚吐 */
     try{ if(S.maha) killMaha(); }catch(e){}     /* ★ 抹除魔虚罗（渐隐退场） */
     try{ if(S.agyo) agyoDown(); }catch(e){}     /* ★ 无限制茈连颚吐一起抹除 */
-    /* ★ v1067 用户指定：无限制·茈对自身的打击伤害改为固定 15 点 */
+    /* ★ v1067 用户指定：无限制·茈对自身的打击伤害改为固定 15 点；★ v1129 东堂援助期全免伤。 */
     const back=15;
-    S.gojo.hp=Math.max(1,S.gojo.hp-back);
-    S.gojo.hurtFx=0.5;
-    fxText(GX()+26*SC,GY-206*SC,'-'+back,'#111',false,0,{dmg:true});
-    say('sys','无限制的代价——五条悟被自己的术式波及，失去 '+back+' 点生命。');
+    if(todoPlayerAidBlock()){
+      say('sys','★ 不义游戏 —— 无限制·茈的余波被换位避开，五条悟没有受到伤害。');
+    }else{
+      S.gojo.hp=Math.max(1,S.gojo.hp-back);
+      S.gojo.hurtFx=0.5;
+      fxText(GX()+26*SC,GY-206*SC,'-'+back,'#111',false,0,{dmg:true});
+      say('sys','无限制的代价——五条悟被自己的术式波及，失去 '+back+' 点生命。');
+    }
     syncHud();
     say('narr','旁白：没有上限的虚构质量，把式神连同它的适应一起碾成了粉末。');
   },4150);   /* ★ v987 用户指定：出伤与普通茈同一时刻（引擎 T.blast 4.15s）；原来 900ms 太早 */
@@ -12724,6 +12761,10 @@ return;
   }
   fxShards(_hx-22*SC,_hy-140*SC,'215,38,61',_heavy);
   flash('fHit'); shake(_heavy); if(!S.__i68NoHitSfx){ SFX.hit(_heavy); }   /* ★ v3 68「解」期间连命中音效也让位 */
+  /* ★ v1130 用户指定：灵魂解、赫、茈、电荷放出、日车审判、真希奇袭等命中时补上与里香重拳同级的强震反馈。 */
+  if(/^(ita_soul|gojo_he|gojo_hollow|kash_discharge|higu_verdict|higuExec|maki_ult)/.test(String(sid||''))){
+    try{ shake(1.9); flash('fHit'); __haptic(55); S.hitStop=Math.max(S.hitStop||0,0.13); }catch(e){}
+  }
   /* ★ 伤害飘字分色：适应减半=紫 ／ 重击=金 ／ 普攻=红（动作游戏的分色惯例，一眼分辨伤害来源） */
   /* ★ v451 用户指定：招式动画里已经有百分比大字（如「灵魂 30%」）时，
      不再在宿傩身上重复飘同一组数字 —— 由呼叫端传 noNum=true 关掉。 */
@@ -13677,7 +13718,7 @@ function sukunaTrueForm(){
   /* ★ v392 定案：受肉崩坏照常「满血」—— 灵魂损伤不改血条。
      它改的是「灵魂与新肉体的同步」：满 3 层时，原身站起来的第一回合动不了。 */
   const _ssT=Math.min(3,S.soulStack||0);
-  S.suk.hp=SUK_MAXHP;                       /* 恢复满血（★v38：每阶段 150） */
+  S.suk.hp=sukPhaseMax();                   /* ★ v1130 第二阶段（原身）200 血；一阶段仍为 SUK_MAXHP */
   if(_ssT>=3) S.soulStun=1;                 /* 灵魂损伤 3/3：灵魂被切开，换了身体也接不上 */
   S.suk.pose='cast'; S.suk.poseT=1.1;
   S.hitStop=Math.max(S.hitStop,0.18);
@@ -15139,6 +15180,16 @@ try{
     dbgc: function(){ return window.__dbgCounter; },
     actHe: function(){ return actHe(); },
     actHollow: function(){ return actHollow(); },
+    /* ★ v1129 自动化探针：验证东堂援助全免伤与无伤害数字 */
+    hurtHero: function(d,k){ try{ hurtHero(d,k); return JSON.stringify({hp:curHp(),hurtLast:S.hurtLast}); }catch(e){ return 'ERR:'+e.message; } },
+    selfDmg: function(v){ try{ heroSelfDmg(v); return curHp(); }catch(e){ return 'ERR:'+e.message; } },
+    worldSlash: function(instant){ try{ castWorldSlash(instant); return true; }catch(e){ return 'ERR:'+e.message; } },
+    /* ★ v1130 自动化探针 */
+    sukPhase: function(){ try{ return JSON.stringify({hp:S.suk.hp,max:sukPhaseMax(),trueForm:!!S.trueForm,kai:S.sukuKaiBonus||0,heal:Math.round(sukunaRctHealAmount()),bar:(document.getElementById('skHpTxt')||{}).textContent||''}); }catch(e){ return 'ERR:'+e.message; } },
+    sukTrueForm: function(){ try{ sukunaTrueForm(); syncHud(); return JSON.stringify({hp:S.suk.hp,max:sukPhaseMax(),trueForm:!!S.trueForm,bar:(document.getElementById('skHpTxt')||{}).textContent||''}); }catch(e){ return 'ERR:'+e.message; } },
+    fireFlame: function(){ try{ fireFlame(); return true; }catch(e){ return 'ERR:'+e.message; } },
+    fireWave: function(){ try{ fireWave(); return true; }catch(e){ return 'ERR:'+e.message; } },
+    soloVoice: function(k){ try{ window.playSoloVoice(k,0,5.8,0.92); return true; }catch(e){ return 'ERR:'+e.message; } },
     itaDomain: function(){ return itaDomain(); },
     itaSoulCut: function(){ return itaSoulCut(); },
     /* ★ v1075 镜像模式自动化探针 */
@@ -16663,7 +16714,7 @@ S.sukUsedMelee=true;   /* ★ v1029 用户指定：灶·开的解锁条件是「
       S.gojo.pose='hurt'; S.gojo.poseT=0.4; S.gojo.hurtFx=0.5;
       fxText(GX()+rnd(-12,12),GY-170*SC,'-'+heroLoss(d),'#111',false,0,{dmg:true});
       fxShards(GX()+20*SC,GY-130*SC,'163,38,45',false);
-      SFX.hurt(); shake();
+      SFX.hurt(); shake(1.9); flash('fHit'); try{ __haptic(55); }catch(e){} S.hitStop=Math.max(S.hitStop||0,0.13);
       /* ★ v747 用户指定：和 68 虎杖对战时不能再说「容器／生在没有我的时代」那套 —— 他不是容器，是练了六十八年的人 */
       if(S.hero==='ita68'){
         say('suku',pick(['「那就让我看看，你这六十八年练出了什么。」','「解。」','「不够。」']));
@@ -16714,7 +16765,7 @@ S.sukuBoltCd=2;
     hurtHero(d,'zap');   /* ★ v2 用户指定：标为电击类，鹿紫云一免疫 */
     if((S.hurtLast||0)>0) fxText(GX()+rnd(-10,10),GY-176*SC,'-'+heroLoss(d),'#111',false,0,{dmg:true});
     fxImpact(GX()+20*SC,GY-130*SC,false,true);   /* ★ v461 soft：同上 */
-    SFX.hurt(); shake();
+    SFX.hurt(); shake(1.9); flash('fHit'); try{ __haptic(55); }catch(e){} S.hitStop=Math.max(S.hitStop||0,0.13);
     if(S.hero==='kashimo'){
       say('sys','★ 电荷吸收 —— 神武解的电击被身体吸收：伤害归零，麻痹无效，电荷 +1。');
     }else if(gojoMuOn()){
@@ -17946,6 +17997,9 @@ function summonMaha(withLog){
 function fireWave(){
 /* ★ v1090 远斩斩击波是「解」：单发 15，不进入冷却。 */
 S.sukUsedWave=true;   /* ★ v1029 用户指定：灶·开的解锁条件是「本局用过解或捌」 */
+  /* ★ v1130 用户指定：宿傩的「解」每次使用后基础伤害 +2（本场累计；伤害计算用使用前层数）。 */
+  const _kaiDmg=15+(S.sukuKaiBonus||0);
+  S.sukuKaiBonus=(S.sukuKaiBonus||0)+2;
   /* ★ v968 用户指定：「解」的音效最多只能有一个。
      旧版这里额外挂了五条『苍』的音效（v799），和下面的 sukuKai 人声叠在一起就是两声。
      现在只保留人声，斩击质感交给 SFX.slash()。 */
@@ -17977,11 +18031,11 @@ S.sukUsedWave=true;   /* ★ v1029 用户指定：灶·开的解锁条件是「�
       /* ★ v646 格挡机制已删除（完美格挡窗口与 blockT 全部移除），此分支不再可达 */
     }else{
       S.hitStop=Math.max(S.hitStop,0.09);      /* ★ 被斩击波命中：同样定格 */
-      hurtHero(15,'kai');         /* ★ v191 斩击波＝宿傩「解」（真希架势下伤害减半） */
+      hurtHero(_kaiDmg,'kai');         /* ★ v191 斩击波＝宿傩「解」（真希架势下伤害减半）；★ v1130 叠伤后基础值 */
       S.gojo.pose='hurt'; S.gojo.poseT=0.4; S.gojo.hurtFx=0.5;
-      fxText(GX()+rnd(-12,12),GY-170*SC,'-'+heroLoss(15),'#111',false,0,{dmg:true});
+      fxText(GX()+rnd(-12,12),GY-170*SC,'-'+heroLoss(_kaiDmg),'#111',false,0,{dmg:true});
       fxShards(GX()+20*SC,GY-130*SC,'163,38,45',false);
-      SFX.hurt(); shake();
+      SFX.hurt(); shake(1.9); flash('fHit'); try{ __haptic(55); }catch(e){} S.hitStop=Math.max(S.hitStop||0,0.13);
  say('suku',pick(['「解——去死吧。」']));
       const chp=S.hero==='kashimo'?S.kashimo.hp:(S.hero==='itadori'?S.itadori.hp:(S.hero==='ita68'?S.ita68.hp:S.gojo.hp));
       if(chp<=0){
@@ -18022,7 +18076,7 @@ S.suk.pose='cast'; S.suk.poseT=0.8;
   /* ★ v1070 治疗术式熔断时不回血；只有不处于熔断的独立发动才回血 */
 const gain=wasBurn ? 0 : sukunaRctHealAmount();
 if(gain>0){
-S.suk.hp=Math.min(SUK_MAXHP,S.suk.hp+gain);
+S.suk.hp=Math.min(sukPhaseMax(),S.suk.hp+gain);
 }
 S.sukuBurn=false; S.sukuBurnFail=false;
 /* ★ v1100 宿傩（AI／镜像玩家）也统一 68 同款反转术式动画；不回血的熔断修复只播光带与大字。 */
@@ -18159,7 +18213,7 @@ S.sukuOpenT = _domAlreadyOn ? 0 : 3.4;   /* ★ v1099 场景扩散在 3.40s 完�
     SFX.glass(); addFx({type:'domBreak',dur:1.5,x:W/2,y:H/2});
     addFx({type:'domShatter',dur:0.9});
   }
-  flash('fWhite'); shake(); SFX.hollow();
+  flash('fWhite'); shake(1.8); SFX.hollow();
   say('suku','「领域展开——伏魔御厨子。」');
   say('sys','★ 伏魔御厨子展开——领域必中「捌」每回合造成 10~20 点伤害（本局剩余可展开 '+Math.max(0,SUKU_DOM_MAX-S.sukuDomUsed)+' 次）。');
   /* ★ v459 startSukuBgm 内部一律 currentTime=0，故此处即「语音毕 → 从头播」；
@@ -18290,6 +18344,12 @@ function kashAmberTick(){
   }
   S.amberOn=0; S.amberTagHide=0;
   if(S.amberLethal){
+    if(todoPlayerAidOn()){
+      S.amberLethal=0;
+      try{ say('sys','★ 不义游戏 —— 换位避开消散前的致命余波，生命维持。'); }catch(e){}
+      syncHud();
+      return false;
+    }
     S.kashimo.hp=0;
     syncHud();
     /* ★ v784 用户指定：这条删除，统一用下面那条措辞 */
@@ -19511,6 +19571,20 @@ function worldSlashVoiceThenGlass(){
 }
 function castWorldSlash(instant){
   if(S.phase!=='fight') return;
+  /* ★ v1129 东堂援助全免伤：世界斩属于必中处决，不走 hurtHero，需在此单独让「不义游戏」换位回避。
+     斩击本身仍消耗本局世界斩与已读仪式；不进入死亡演出，并在演出拍后照常推进宿傩回合。 */
+  if(todoPlayerAidOn()){
+    S.hurtLast=0;
+    try{ S.todo.aidSeenTurn=S.turnN; }catch(e){}
+    S.worldUsed=true; S.rite=0; S.wsWarn=false; S.wsCast=false; S.riteJust=null; S.__laugh1=0; S.__laugh4=0;
+    try{ renderRite(); }catch(e){}
+    try{ fxText(SX()-20*SC,GY-186*SC,'不义游戏·落空','#111',true,0,{inkOnly:true}); }catch(e){}
+    try{ say('suku','「……被换走了？」'); }catch(e){}
+    try{ say('sys','★ 不义游戏 —— 世界斩落进了换位后的空处，没有造成伤害。'); }catch(e){}
+    try{ syncHud(); }catch(e){}
+    setTimeout(function(){ try{ if(S.phase==='fight') sukunaTurnTail(); }catch(e){} }, 900);
+    return;
+  }
   const first=!S.worldUsed;
   S.worldUsed=true; 
   S.rite=0;  S.wsWarn=false; S.wsCast=false; S.riteJust=null; S.__laugh1=0; S.__laugh4=0; renderRite();   /* ★ v41 一轮结束，进度归零；★ v218 清掉「刚读亮」标记；★ v995 狂笑标记复位 */
@@ -21207,6 +21281,10 @@ function isBgmEl(e){
 }
 /* 把「语音层」全部硬停：切回来不续播任何一句话，避免三句话同时开讲 */
 function hardStopVoices(){
+  /* ★ v1130 用户报「暂停后再切回来会出现宿傩的语音」：暂停/后台时必须连领域语音守卫一起强制停机，
+     否则守卫期内的语音会被守卫巡检重新 play()。 */
+  let _forceStop=false;
+  try{ _forceStop=!!(document.hidden || window.__appHidden || (typeof S!=='undefined' && S && S.paused)); }catch(e){}
   try{
     const els=[];
     try{ document.querySelectorAll('audio,video').forEach(function(a){ els.push(a); }); }catch(_){}
@@ -21220,16 +21298,20 @@ function hardStopVoices(){
            visibilitychange / focus 都会触发 autoResumeOnShow → hardStopVoices，
            所以每次开场都可能「重播」。开场期间整段跳过。 */
         if(a.id==='bootVideoEl') return;
-        if(a.__guardUntil && a.__guardUntil>Date.now()) return;   /* ★ v479 领域语音守卫期内不硬停 */
+        if(!_forceStop && a.__guardUntil && a.__guardUntil>Date.now()) return;   /* ★ v479 领域语音守卫期内不硬停；暂停/后台强制停 */
         if(a.tagName==='VIDEO' && (window.__bootPlaying || (a.closest && a.closest('#bootVideo')))) return;
         if(!a.paused) a.pause();
         try{ if(a.currentTime>0.02) a.currentTime=0; }catch(_){}
+        if(_forceStop){ try{ a.__guardUntil=0; a.__domainVoice=0; a.__live=0; }catch(_){} }
       }catch(_){}
     });
   }catch(e){}
   try{ domCur=null; }catch(_){}
   try{ _sfxLive=[]; }catch(_){}
   try{ window.__lastSoloVoice=null; }catch(_){}
+  if(_forceStop){
+    try{ window.__domVoiceEls={}; window.__domVoiceUntil=0; }catch(_){}
+  }
 }
 /* BGM 层互斥：按优先序只保留一条在响，其余 pause（同时保证该响的那条在响） */
 function enforceBgmLayer(){
@@ -22741,8 +22823,8 @@ function drawClashShatter(d){
   }
 
   /* ⑥ 玻璃碎片（前景，朝镜头冲出）；满格时不画，避免定格残影 */
-  /* ★ v468 用户指定：乙骨「真赝相爱」对拼胜利不再播击碎（玻璃碎片），只留吞噬 */
-  const _noShatter=false; /* ★ v471c 乙骨领域对拼玻璃破碎加回 */
+  /* ★ v1130 用户指定：领域对拼获胜不再出现破碎玻璃碎片动画，只保留领域前沿吞噬。 */
+  const _noShatter=true;
   for(const s of ((p>=1||_noShatter)?[]:F.shards)){
     const local=Math.max(0,Math.min(1,(p-s.delay)/(1-s.delay)));
     if(local<=0) continue;
@@ -22887,6 +22969,24 @@ function nightTickDraw(){
   ctx.restore();
 }
 
+/* ★ v1130 场景切换同源的不规则墨迹轮廓：用于宿傩领域展开的边界（取代正圆）。 */
+function traceInkBlob(cx,cy,R,tt){
+  const steps=56;
+  ctx.beginPath();
+  for(let i=0;i<steps;i++){
+    const ang=i/steps*Math.PI*2;
+    const wob=0.80
+      +0.11*Math.sin(ang*3+tt*1.15+0.7)
+      +0.075*Math.sin(ang*5-tt*1.65)
+      +0.045*Math.sin(ang*9+tt*2.35+1.3);
+    const rr=R*Math.max(0.68,Math.min(1.16,wob));
+    const hx=cx+Math.cos(ang)*rr;
+    const hy=cy+Math.sin(ang)*rr*0.94;
+    if(i===0) ctx.moveTo(hx,hy); else ctx.lineTo(hx,hy);
+  }
+  ctx.closePath();
+}
+
 function drawBg(){
   if(S.worldBlack){ drawNightScene(1); return; }   /* ★ v471 世界斩期间背景压黑；★ v990 改「墨染夜景」 */
   /* ★ v990 用户指定：式神召唤定格演出（S.cine）期间，只要台面还是普通街景，
@@ -22991,14 +23091,14 @@ function drawBg(){
       /* ★ v763 用户指定：扩散过程中圆外必须是黑色，不能透出底色发白 */
       ctx.fillStyle='#050308'; ctx.fillRect(0,0,W,H);
       const _cx=SX(), _cy=GY-(typeof sukHeight==='function'?sukHeight()*0.52:H*0.22);
-      const _R=Math.hypot(W,H)*1.06*(1-Math.pow(1-Math.max(0,Math.min(1,_dp)),2.1));
+      const _R=Math.hypot(W,H)*1.15*(1-Math.pow(1-Math.max(0,Math.min(1,_dp)),2.1));
       ctx.save();
-      ctx.beginPath(); ctx.arc(_cx,_cy,Math.max(1,_R),0,Math.PI*2); ctx.clip();
+      traceInkBlob(_cx,_cy,Math.max(1,_R),S.t); ctx.clip();
       drawSukuDomBg();
       ctx.restore();
       /* 圆外压一层余温暗边，让扩散的边界更实（不是硬切口） */
       ctx.save();
-      ctx.beginPath(); ctx.arc(_cx,_cy,Math.max(1,_R),0,Math.PI*2);
+      traceInkBlob(_cx,_cy,Math.max(1,_R),S.t);
       ctx.lineWidth=Math.max(6,26*SC); ctx.strokeStyle='rgba(120,10,16,.55)'; ctx.stroke();
       ctx.restore();
       return;
@@ -23314,7 +23414,7 @@ if(window.__ziHideChars || window.__ziHideGojo) return;   /* ★ v1099 汇聚立
   cut=portraitTone(cut);   /* ★ v1127 统一立绘亮度 */
   if(gojoNegOn()) cut=negOf(cut);   /* ★ v471 世界斩：玩家（五条悟）负片 */
   cut=smartFeather(cut);   /* ★ v538 四边虚化 */
-  const s=SC, gy=GY, p=S.gojo.pose;
+  const s=SC, gy=GY+10*SC, p=S.gojo.pose;   /* ★ v1130 双方立绘与脚下影子整体下移 10px */
   if(!cut){ drawGojoBody(); return; }
   const bob=pupKey?0:Math.sin(S.t*1.9)*9*s;   /* ★ v686 木偶动画接管待机浮动 */
   let lunge=0, rot=0;
@@ -23736,7 +23836,7 @@ function drawSukuna(){
   else if(_domArt) cut=domCutFeather(cut);
   else if(S.sukuSummonForm && !tfNow) cut=domCutFeather4(cut); /* ★ v472 召唤式神立绘四边虚化 */
   if(sukuNegOn()) cut=negOf(cut);   /* ★ v468 灵魂解命中 ⇒ 宿傩立绘负片 */
-  const s=SC, gy=GY, p=S.suk.pose;
+  const s=SC, gy=GY+10*SC, p=S.suk.pose;   /* ★ v1130 双方立绘与脚下影子整体下移 10px */
   /* ★ v266 十种影法术：本回合宿傩隐入脚下的影子（只画一滩黑影） */
   if((S.shadowTurnN||0)>0 && S.shadowTurnN===S.turnN){
     ctx.save(); ctx.globalAlpha=0.9; ctx.fillStyle='#101018';
@@ -23806,7 +23906,7 @@ function kashHeight(){ return Math.min(H*0.64,435*SC)*ART_S; }   /* ★ v322 用
 function kashCut(){ return (S.amberOn&&IMGS.kashBeast)?kashBeastFeathered(IMGS.kashBeast)   /* ★ v371 幻兽姿羽化；★ v1092 改椭圆虚化 */:IMGS.kashimo; }   /* ★v39 术式解放后切换琥珀形态 */
 function kashW(){ const g=kashCut(); return kashHeight()*(g?g.width/g.height:(S.amberOn?1.062:0.887)); }
 function drawKashimo(){
-  const s=SC, gy=GY, p=S.gojo.pose;
+  const s=SC, gy=GY+10*SC, p=S.gojo.pose;   /* ★ v1130 立绘与影子下移 10px */
   const _pupK=(!(S.amberOn&&IMGS.kashBeast))?'kashimo':null;   /* ★ v686 木偶动画（琥珀兽形姿不入表） */
   const bob=_pupK?0:Math.sin(S.t*2.1)*9*s;   /* ★ v686 木偶动画接管待机浮动 */
   let lunge=0, rot=0;
@@ -23952,7 +24052,7 @@ function drawKashimo(){
 function itaHeight(){ return Math.min(H*0.71,410*SC)*ART_S; }   /* ★ v39c 0.68→0.71, 385→410 放大 */
 function drawItadori(){
   if(drawYujiImg()) return;   /* ★ 有立绘就走立绘，否则回落到下面的剪影 */
-  const s=SC, gy=GY, p2=S.gojo.pose;
+  const s=SC, gy=GY+10*SC, p2=S.gojo.pose;   /* ★ v1130 立绘与影子下移 10px */
   const bob=Math.sin(S.t*2.2)*9*s;
   let lunge=0, rot=0;
   if(p2==='atk'){ lunge=28*s; }
@@ -24537,7 +24637,7 @@ function drawIta68Art(){
     if(!im || !im.width) return;
     if(_ch) { /* 穿血图没就绪：先用常态立绘顶上，别让画面空着 */ }
   }
-  const gx=GX(), gy=GY, scv=SC;
+  const gx=GX(), gy=GY+10*SC, scv=SC;   /* ★ v1130 68 立绘随双方统一下移 10px */
   /* ★ v683 用户指定：68 待机由「上下浮动」改为「左右轻微浮动」（幅度 4px，比原来 5px 更收敛）。
      仅在「非黑闪窗口 / 非穿血窗口 / 非瞬身中」叠加，避免干扰既有校准位。 */
   const _idleSway=(!_bfW&&!_ch&&(!('number'===typeof S.i68DashAt)||((_now-S.i68DashAt)/1000)>=(S.i68DashDur||1.15)))?(Math.sin(S.t*1.9)*0.9*scv):0;   /* ★ v2 用户指定：上下浮动再收小（各 2px → 各 0.9px，共 1.8px） */
@@ -25207,7 +25307,7 @@ function limb(pts,w,col,out){
   ctx.strokeStyle=col; ctx.lineWidth=w; ctx.stroke();
 }
 function drawGojoBody(){
-  const s=SC, gy=GY, p=S.gojo.pose;
+  const s=SC, gy=GY+10*SC, p=S.gojo.pose;   /* ★ v1130 兜底剪影同步下移 10px */
   const bob=Math.sin(S.t*1.9)*9*s;
   let lunge=0, lean=0, armF=0;
   if(p==='atk'){ lunge=22*s; armF=1; }
@@ -25273,7 +25373,7 @@ function drawGojoBody(){
   ctx.restore();
 }
 function drawSukunaBody(){
-  const s=SC, gy=GY-(tfNow?15*SC:0), p=S.suk.pose;   /* ★ v1000 原身立绘上移 15px */
+  const s=SC, gy=GY+10*SC-(tfNow?15*SC:0), p=S.suk.pose;   /* ★ v1000 原身立绘上移 15px；★ v1130 统一下移 10px */
   const bob=Math.sin(S.t*2.2+1.1)*9*s;
   let lunge=0;
   if(p==='atk') lunge=-24*s;
@@ -29061,8 +29161,8 @@ else if(f.type==='lightPillar'){
             const drop=(1-jp)*-40*s2;
             ctx.save(); ctx.translate(0,i*sz*1.06+drop);
             ctx.lineWidth=sz*0.16; ctx.strokeStyle='rgba(12,10,14,.9)'; ctx.strokeText(ch[i],0,0);
-            ctx.lineWidth=sz*0.06; ctx.strokeStyle='#b4232b'; ctx.strokeText(ch[i],0,0);
-            ctx.fillStyle='#d7263d'; ctx.fillText(ch[i],0,0);
+            ctx.lineWidth=sz*0.06; ctx.strokeStyle='#ffffff'; ctx.strokeText(ch[i],0,0);
+            ctx.fillStyle='#111111'; ctx.fillText(ch[i],0,0);
             ctx.restore();
           }
           ctx.restore();
@@ -29314,7 +29414,7 @@ else if(f.type==='lightPillar'){
       const k=f.t/f.dur, im=IMGS.gojoVoidWord;
       if(im){
         const aIn=Math.min(1,k/0.16), aOut=Math.min(1,(1-k)/0.22);
-        const h=H*0.55, w=h*im.width/im.height;
+        const h=H*0.64, w=h*im.width/im.height;   /* ★ v1130 竖向领域名字图案加大 */
         /* ★ v83 位置改为靠近角色：贴五条立绘（GX()=W*0.225）左外侧 */
         const x=(f.ox!=null?f.ox:GX()-W*0.115), y=(f.oy!=null?f.oy:H*0.285+10*SC)+Math.sin(k*Math.PI)*(-6*SC);   /* ★ v995 下移 10px */
         ctx.save();
@@ -29332,7 +29432,7 @@ else if(f.type==='lightPillar'){
       const k=f.t/f.dur, im=IMGS.okkoDomWord;
       if(im){
         const aIn=Math.min(1,k/0.16), aOut=Math.min(1,(1-k)/0.22);
-        const h=H*0.44, w=h*im.width/im.height;
+        const h=H*0.51, w=h*im.width/im.height;   /* ★ v1130 竖向领域名字图案加大 */
         const x=GX()-W*0.115, y=H*0.40+Math.sin(k*Math.PI)*(-6*SC);
         ctx.save();
         ctx.globalAlpha=Math.min(1,Math.min(aIn,aOut)*1.45);
@@ -29351,7 +29451,7 @@ else if(f.type==='lightPillar'){
       const k=f.t/f.dur, im=IMGS.sukuDomWord;
       if(im){
         const aIn=Math.min(1,k/0.16), aOut=Math.min(1,(1-k)/0.22);
-        const h=H*0.55, w=h*im.width/im.height;
+        const h=H*0.64, w=h*im.width/im.height;   /* ★ v1130 竖向领域名字图案加大 */
         /* ★ v83 位置改为靠近角色：贴宿傩立绘（SX()=W*0.79）右外侧 */
         const x=SX()+W*0.115, y=H*0.40+10*SC+Math.sin(k*Math.PI)*(-6*SC);   /* ★ v995 下移 10px */
         ctx.save();
@@ -29369,7 +29469,7 @@ else if(f.type==='lightPillar'){
       const k=f.t/f.dur;
       const aIn=Math.min(1,k/0.14), aOut=Math.min(1,(1-k)/0.20);
       /* ★ v419 用户指定：领域名加上竖排引号「」、整体再缩小一档（0.104H → 0.094H）。 */
-      const fs=H*0.072, ch='诛伏赐死', step=fs*1.06;   /* ★ v459 用户指定：字号再小一档 0.094H → 0.072H */   /* ★ v428 用户指定：领域展开文字改「诛伏赐死」（v429 统一繁体字形） */
+      const fs=H*0.083, ch='诛伏赐死', step=fs*1.06;   /* ★ v459 用户指定：字号再小一档 0.094H → 0.072H；★ v1130 再加大 */
       const x=GX()-W*0.125;
       const y0=H*0.50-ch.length*step*0.5+Math.sin(k*Math.PI)*(-7*SC);
       ctx.save();
@@ -33596,7 +33696,8 @@ function drawCutHero(key,o){
   o=o||{};
   const cut=smartFeather(portraitTone(o.cut||IMGS[key]));   /* ★ v538 四边虚化统一入口；★ v1127 先统一亮度 */
   if(!cut) return false;
-  const s=SC, gy=GY, p2=S.gojo.pose;
+  /* ★ v1130 所有通用立绘与脚下影子下移 10px；普通虎杖残血一阶段（itaLow）例外：反而上移 10px。 */
+  const s=SC, gy=GY+(key==='itaLow'?-10:10)*SC, p2=S.gojo.pose;
   const bob=PUP[key]?0:Math.sin(S.t*(o.bob||2.0))*9*s;   /* ★ v686 木偶动画接管待机浮动 */
   let lunge=0, rot=0;
   if(p2==='atk'){ lunge=(o.lunge||26)*s; }
@@ -33713,7 +33814,7 @@ function drawHiguruma(){
   if((S.higuVerdictN||0)>=2 && IMGS.higuSword)
     return drawCutHero('higuSword',{h:()=>itaHeight()*0.98,sink:()=>H*0.135,glow:'rgba(200,147,10,.46)'});
   return drawCutHero('higuruma',
-    {h:()=>itaHeight()*0.78,sink:()=>-itaHeight()*0.105,shadowGy:()=>GY,glow:'rgba(43,108,176,.55)'}); }   /* ★ v415 半身持槌立绘：下缘（膝）浮在地面线上方 */   /* ★ v274 日车立绘缩小 */   /* 日车：全身立绘 + 审判蓝光环 */
+    {h:()=>itaHeight()*0.78,sink:()=>-itaHeight()*0.105,shadowGy:()=>GY+10*SC,glow:'rgba(43,108,176,.55)'}); }   /* ★ v415 半身持槌立绘：下缘（膝）浮在地面线上方 */   /* ★ v274 日车立绘缩小 */   /* 日车：全身立绘 + 审判蓝光环 */   /* ★ v1130 影子随立绘下移 10px */
 /* ★ v224 用户指定：在「真赝相爱」领域内使用「无限制咒力解放」时，立绘也要切换 ——
    原判断是领域图优先（okkoDomArt），解放立绘永远看不到；现改为**解放立绘优先**。 */
 function drawOkkotsu(){
@@ -33825,7 +33926,7 @@ function drawMakiBlink(){
 
 function drawFighter(){
   const ACC={higuruma:'#2b6cb0',okkotsu:'#7c3aed',maki:'#3a3f45'}[S.hero]||'#111111';
-  const s=SC, gy=GY, p2=S.gojo.pose;
+  const s=SC, gy=GY+10*SC, p2=S.gojo.pose;   /* ★ v1130 立绘与影子下移 10px */
   const bob=Math.sin(S.t*2.0)*3*s;
   let lunge=0, rot=0;
   if(p2==='atk'){ lunge=26*s; }
@@ -34284,9 +34385,18 @@ function todoCanUse(){
     if(!S || S.phase!=='fight' || (S.mirror && S.mirror.on)) return false;
     if(S.hero==='ita68') return false;
     if(!S.todo || S.todo.used || S.todo.active) return false;
-    /* ★ v1124 用户指定：东堂支援不依赖自身术式，麻痹（S.para）或术式熔断（gojoBurn/okkBurn）时仍可主动发动。 */
-    if(S.acted || !S.turnCtl || S.turnHold) return false;
+    /* ★ v1130 用户指定：按钮只在玩家真正可以选择技能时出现；麻痹时例外——进入玩家回合就出现，
+       让玩家仍能发动东堂支援（同时不依赖被麻痹锁住的技能栏）。 */
+    if(S.acted) return false;
+    if(S.para>0){
+      if(!S.turnCtl || S.paused || QTE.active || S.cine || S.domClash || (S.ceCtl&&S.ceCtl.on)) return false;
+      if(typeof GUIDE_ON!=='undefined' && GUIDE_ON) return false;
+      try{ var _gv=document.getElementById('guideOv'); if(_gv && !_gv.classList.contains('hide')) return false; }catch(e){}
+      return true;
+    }
+    if(!S.turnCtl || S.turnHold) return false;
     if(typeof playerCanAct==='function' && !playerCanAct()) return false;
+    if(typeof padShouldShow==='function' && !padShouldShow()) return false;
     return true;
   }catch(e){ return false; }
 }
@@ -34337,6 +34447,7 @@ function todoUse(){
   S.todo.owner='player';
   S.todo.phase='cast';
   S.todo.t0=performance.now();
+  S.todo.aidLingerUntil=0;
   /* ★ v1123 每次主动发动都重新进入同一个共享冷却：等待2个完整玩家回合，概率从25%档重新开始。 */
   S.todo.everUsed=true;
   S.todo.useCount=Math.max(0,S.todo.useCount|0)+1;
@@ -34366,7 +34477,7 @@ function todoClearRuntime(){
     if(!S || !S.todo) return;
     S.todo.tok=(S.todo.tok||0)+1;
     clearTimeout(S.todo.swapTimer); S.todo.swapTimer=0;
-    S.todo.active=false; S.todo.phase='idle'; S.todo.t0=0;
+    S.todo.active=false; S.todo.phase='idle'; S.todo.t0=0; S.todo.aidLingerUntil=0;
     todoHideCast();
   }catch(e){}
 }
@@ -34379,6 +34490,7 @@ function todoResetBattle(){
       S.todo.owner='player';
       S.todo.waitLeft=0; S.todo.chanceStep=0; S.todo.lastTurn=0;
       S.todo.pulseUntil=0; S.todo.lastRoll=null;
+      S.todo.aidLingerUntil=0;
     }
     const _tb=document.getElementById('todoBtn');
     if(_tb){ _tb.__todoShown=false; _tb.classList.remove('todoEnter'); }
@@ -34536,6 +34648,7 @@ function todoFinishSukunaTurn(){
     if(!S || !S.todo || !S.todo.active) return false;
     S.todo.tok=(S.todo.tok||0)+1;
     clearTimeout(S.todo.swapTimer); S.todo.swapTimer=0;
+    if(S.todo.owner==='player') S.todo.aidLingerUntil=performance.now()+1500;
     S.todo.active=false; S.todo.phase='done'; S.todo.t0=0;
     todoHideCast();
     return true;
@@ -35485,7 +35598,8 @@ S.turn=turnSec(); S.turnWarn=false; S.perfectOn=false;
   /* ★ v224 用户指定：鹿紫云一没有防御技能 —— 直接把 2 号位（防御技能框）整个隐藏，不留灰框 */
   if(document.body) document.body.classList.toggle('kashimo-noGuard', S.hero==='kashimo');
   const sh=Math.max(0,S.suk.hp);
-  const shp=Math.max(0,Math.min(100,sh/SUK_MAXHP*100));   /* ★v38：血条按上限换算成百分比 */
+  const _sukPhaseMax=sukPhaseMax();   /* ★ v1130 一阶段 150 / 二阶段 200 */
+  const shp=Math.max(0,Math.min(100,sh/Math.max(1,_sukPhaseMax)*100));   /* ★v38：血条按当前阶段上限换算成百分比 */
   $('skHp').style.width=shp+'%';
   /* ★ v573 用户报「二阶段写着 200 多，却被 66 伤害的茈打死」：旧式 = sh/S.maxHp*100 + (原身?150:0)，
      既把两条血累加、又拿「玩家当前血量上限」当分母（立过魂之代偿会把分母拉低，读数更虚高）。
@@ -35493,7 +35607,7 @@ S.turn=turnSec(); S.turnWarn=false; S.perfectOn=false;
   /* ★ v1000 用户指定：宿傩血条也显示「当前/上限」绝对值，自定义血量（100~300）才看得出来。
      二阶段（原身）上限翻倍，分母跟着变。 */
   try{
-    var _sukCap=SUK_MAXHP*(S.trueForm?2:1);
+    var _sukCap=_sukPhaseMax;
     $('skHpTxt').textContent=Math.round(sh)+'/'+Math.round(_sukCap);
   }catch(e){ $('skHpTxt').textContent=String(Math.round(sh/SUK_MAXHP*150)); }
   (function(){ var ab=$('adaptBar'); if(!ab) return; var ps=ab.querySelectorAll('i');
@@ -37777,9 +37891,7 @@ function okkoDomainClash(){
       if(winner==='okko'){
         /* ★ v475 用户指定：对拼结束后，立绘与剑林场景才一起切到领域形态 */
         if(typeof okkoDomShow==='function') okkoDomShow();
-        /* ★ v196 需求④：伏魔御厨子被乙骨「真赝相爱」压碎 ⇒ 补破碎动画，中心＝屏幕中心 */
-        SFX.glass(); addFx({type:'domBreak',dur:2.3,x:W/2,y:H/2});   /* ★ v466 放慢 */
-        addFx({type:'domShatter',dur:1.5});
+        /* ★ v1130 用户指定：乙骨对拼获胜不再播放领域破碎碎片动画（连玻璃碎裂音一并取消）。 */
         flash('fWhite');
         S.sukuBurn=true; S.sukuBurnFail=false; S.misagoT=2;   /* ★ v99 宿傩熔断；魔虚罗击碎逻辑同五条线 */
         fxBurnTag('suku');   /* ★ v2 统一熔断字样：与五条对拼线同一套墨黑＋朱红描边 */
@@ -39916,7 +40028,8 @@ function playSoloVoice(key, lead, fallbackSec, vol){
       });
     }
   }catch(e){}
-  if(document.hidden || (!_domV && (typeof S!=='undefined' && S && S.paused))) return new Promise(function(r){ setTimeout(r,(fallbackSec||0)*1000); });
+  /* ★ v1130 暂停/后台时任何语音都不再起播（包括领域语音）；避免恢复页面时补播宿傩语音。 */
+  if(document.hidden || window.__appHidden || (typeof S!=='undefined' && S && S.paused)) return new Promise(function(r){ setTimeout(r,(fallbackSec||0)*1000); });
   let el=null, src='';
   try{
     prepDomAudio();
@@ -39943,6 +40056,8 @@ function playSoloVoice(key, lead, fallbackSec, vol){
            const _gvT=setInterval(function(){
              try{
                if(_gvEl.ended || Date.now()>_gvEnd){ clearInterval(_gvT); return; }
+               /* ★ v1130 暂停/后台期间绝不自动续播领域语音（否则暂停后再切回来会冒出宿傩语音）。 */
+               if(document.hidden || window.__appHidden || (typeof S!=='undefined' && S && S.paused)) return;
                if(_gvEl.paused && (_gvEl.__guardUntil||0)>Date.now()){ var _gp=_gvEl.play(); if(_gp&&_gp.catch) _gp.catch(function(){}); }
              }catch(e){ clearInterval(_gvT); }
            },220);
@@ -40024,7 +40139,7 @@ function playSoloVoice(key, lead, fallbackSec, vol){
        这里补 canplay 监听 + 150/420/1200ms 三次重试，并保留 pointerdown 手势兜底。 */
     const _kickVoice=function(){
       try{
-        if(done||el.ended||document.hidden) return;
+        if(done||el.ended||document.hidden||window.__appHidden||(typeof S!=='undefined'&&S&&S.paused)) return;
         /* ★ v506 手机切前后台会让 _audGen++，旧版据此把全部重试废掉 ⇒ 整句静音。
            守卫期内的领域语音不受代次影响，继续补播。 */
         if(_audStale(_ag) && !(el.__domainVoice && (el.__guardUntil||0)>Date.now())) return;
@@ -40132,6 +40247,7 @@ function playSoloVoice(key, lead, fallbackSec, vol){
            且不受代次变更影响；旧版只挂一次 once，点一次没救回来就永远静音 */
         const onGesture=function(){
           if(done||el.ended) return;
+          if(document.hidden||window.__appHidden||(typeof S!=='undefined'&&S&&S.paused)) return;
           if(_audStale(_ag) && !(el.__domainVoice && (el.__guardUntil||0)>Date.now())) return;
           try{ const q=el.play(); if(q&&q.catch) q.catch(function(){}); }catch(e){}
         };
@@ -41190,7 +41306,6 @@ $('btnSelBack').addEventListener('click',function(){ try{ enterDiff('selectUI');
     try{ if(typeof syncStageChrome==='function') syncStageChrome(); }catch(e){}
   }catch(e){}
 }); }
-{ const _rHome=document.getElementById('btnResultHome'); if(_rHome) _rHome.addEventListener('click',backToTitleFromResult); }
 /* ★ v475 修「宿傩领域音乐播放中点世界线跳跃，BGM 没变回普通背景音乐」：
    旧版只 stopExtraBgm + startBGM，但宿傩／乙骨的领域音轨是**独立元素**（sukuBgmEl／domAudioEls.okkoDomain），
    · startBGM 会被 isDomainBgmPlaying() 挡掉（sukuBgmOn 仍是 true）⇒ 主 BGM 根本没起来；
@@ -42590,7 +42705,7 @@ function mirrorEnsureUI(){
         +'<div class="mrStats">'
         +'<div class="mrStat"><span>已狩猎</span><b id="mirrorStatCleared">0 / 6</b></div>'
         +'<div class="mrStat"><span>用时 · 回合</span><b id="mirrorStatTurns">0</b></div>'
-        +'<div class="mrStat"><span>剩余生命</span><b id="mirrorStatHp">0 / 150</b></div>'
+        +'<div class="mrStat"><span>剩余生命</span><b id="mirrorStatHp">0 / 200</b></div>'
         +'<div class="mrStat"><span>领域展开</span><b id="mirrorStatDomain">0</b></div>'
         +'<div class="mrStat"><span>式神召唤</span><b id="mirrorStatSummon">0</b></div>'
         +'<div class="mrStat"><span>反转术式</span><b id="mirrorStatRct">0</b></div>'
@@ -42602,13 +42717,10 @@ function mirrorEnsureUI(){
         +'<button class="mrBtn primary" id="mirrorRetry" type="button">再启狩猎<span>同难度再来</span></button>'
         +'<button class="mrBtn share" id="mirrorShare" type="button">分享战报<span>生成狩猎名簿</span></button>'
         +'<button class="mrBtn" id="mirrorAgain" type="button">世界线跳跃<span>重新选择难度</span></button>'
-        +'<button class="mrBtn" id="mirrorHome" type="button">返回主页<span>回到标题页</span></button>'
         +'</div></div>';
         app.appendChild(r);
         const again=document.getElementById('mirrorAgain');
         if(again) again.addEventListener('click',mirrorAgainToDiff);
-        const home=document.getElementById('mirrorHome');
-        if(home) home.addEventListener('click',backToTitleFromResult);
         const retry=document.getElementById('mirrorRetry');
         if(retry) retry.addEventListener('click',mirrorRetrySame);
         const share=document.getElementById('mirrorShare');
@@ -42660,13 +42772,13 @@ function mirrorSkillState(id){
     const burn=!!S.sukuBurn;
     const SL=S.sukLost||{};
     if(id==='kai'){ sub=SL.melee?'已没收':((S.sukuHatsuCd||0)>0?('CD '+S.sukuHatsuCd):'连续斩击 · 17~21'); ok=base&&!burn&&!SL.melee&&(S.sukuHatsuCd||0)<=0; }
-    else if(id==='wave'){ sub=SL.wave?'已没收':'斩击 · 15'; ok=base&&!burn&&!SL.wave; }
+    else if(id==='wave'){ sub=SL.wave?'已没收':('斩击 · '+(15+(S.sukuKaiBonus||0))); ok=base&&!burn&&!SL.wave; }   /* ★ v1130 显示叠伤后的下一发基础伤害 */
     else if(id==='flame'){ sub=SL.flame?'已没收':(S.flameCd<=1?'可发动':'冷却 '+Math.max(0,S.flameCd||0)); ok=base&&!burn&&!sukuInOtherDomain()&&!SL.flame&&(S.sukUsedMelee||S.sukUsedWave)&&(S.flameCd||0)<=1; }
     else if(id==='bolt'){ sub=(S.sukuNoShinbu||SL.bolt)?'已封印':((S.sukuBoltCd||0)>0?('CD '+S.sukuBoltCd):'造成麻痹'); ok=base&&!burn&&!S.sukuNoShinbu&&!SL.bolt&&(S.sukuBoltCd||0)<=0; }   /* ★ v1086 受肉／原身都可使用神武解·雷击 */
 else if(id==='rct'){
 const _rh=Math.round(sukunaRctHealAmount());
 sub=SL.rct?'已没收':(S.sukuBurn?'修复熔断':(_rh>0?('回复 '+_rh):'无法回复'));
-ok=base&&!SL.rct&&(S.sukuBurn||S.suk.hp<SUK_MAXHP);
+ok=base&&!SL.rct&&(S.sukuBurn||S.suk.hp<sukPhaseMax());
 }
     else if(id==='shadowtech'){ sub=S.trueForm?'原身禁用':'召唤 / 影遁'; ok=base&&!burn&&!S.trueForm&&!sukuInOtherDomain(); }
     else if(id==='domain'){ sub=SL.dom?'已没收':(S.sukuDom>0?('持续 '+Math.max(0,6-(S.sukuDomTurns||0))+' 回合'):('余 '+Math.max(0,(typeof sukuDomMax==='function'?sukuDomMax():3)-(S.sukuDomUsed||0))+' 次')); ok=base&&!burn&&!SL.dom&&S.sukuDom<=0&&(typeof sukuCanOpenDomain==='function'&&sukuCanOpenDomain()); }
@@ -42920,7 +43032,7 @@ window.__mirrorLastAch=got.slice(); window.__mirrorFreshAch=fresh.slice();
 }catch(e){}
 
 const _stats={rct:st.rct||0,summons:st.summons||0,domain:st.domain||0,bolt:st.bolt||0,flame:st.flame||0};
-const _hp=Math.max(0,Math.ceil(+S.suk.hp||0)), _mx=Math.max(1,SUK_MAXHP||150), _turns=Math.max(0,S.turnN||0);
+const _hp=Math.max(0,Math.ceil(+S.suk.hp||0)), _mx=Math.max(1,sukPhaseMax()||150), _turns=Math.max(0,S.turnN||0);
 const _result={win:!!win,diff:S.diff||'normal',diffLabel:diffLabel,cleared:cleared,total:total,
 blocked:blocked||'',blockedName:blockedName,roster:roster.slice(),stats:_stats,turns:_turns,hp:_hp,maxHp:_mx,
 got:got.slice(),fresh:fresh.slice()};
@@ -43191,6 +43303,7 @@ function mirrorStartOpponent(h){
     }catch(e){ try{ console.error('[mirror start opponent]',e); }catch(_e){} }
     try{ Object.assign(S.suk,snapSuk); }catch(e){}
     keys.forEach(function(k){ try{ S[k]=snap[k]; }catch(e){} });
+    S.sukuKaiBonus=0;   /* ★ v1130 新对手＝新战斗，解的基础伤害叠层从 0 重新累计 */
     if(!ok){ S.mirror.transitioning=false; S.phase='over'; return; }
     try{
       const mx=S.custom?Math.max(20,Math.min(999,CUSTOM.my||100)):(h==='ita68'?200:100);
@@ -43273,7 +43386,7 @@ try{ if(typeof renderRite==='function') renderRite(); }catch(e){}
         if(S.hero==='itadori' && (S.itaSimpleDom||0)>0){
           say('sys','简易领域中和了伏魔御厨子的必中斩击。');
         }else{
-          try{ hurtHero(10,'dom'); }catch(e){}
+          try{ hurtHero(10,'dom'); shake(1.9); flash('fHit'); try{__haptic(55);}catch(e){} S.hitStop=Math.max(S.hitStop||0,0.13); }catch(e){}
           if(S.phase!=='fight'||!S.mirror) return;
           say('sys','伏魔御厨子——必中斩击命中，造成 10 点伤害。');
         }
@@ -43417,6 +43530,8 @@ try{ clearTurnHold(); }catch(e){}
     }catch(e){}
     try{ if(S.hero==='gojo' && (S.muLimit||0)>0) S.muLimit--; }catch(e){}
     let _aiDelay=260;
+    /* ★ v1130 用户指定：刚进入宿傩模式战斗时先略停顿，再让先手的 AI 出招。 */
+    if((S.turnN||0)===0 && (S.mirror.cleared||0)===0) _aiDelay=1000;
     try{
       if(S.hero==='maki' && S.makiInoshiro && typeof makiInoshiroCounter==='function'){
         const _had=makiInoshiroCounter();
@@ -43719,7 +43834,7 @@ function mirrorOpponentDefeated(){
       S.itaDom=0; S.itaSimpleDom=0; S.itaDomOk=0; S.resUsed=false; S.res=0;
     }catch(e){}
     S.mirror.cleared=(S.mirror.cleared||0)+1;
-if(S.suk.hp>0){ const before=S.suk.hp; S.suk.hp=Math.min(SUK_MAXHP,S.suk.hp+Math.round(SUK_MAXHP*0.10)); if(S.suk.hp>before) say('sys','狩猎成功——宿傩回复了 10% 生命。'); }
+if(S.suk.hp>0){ const before=S.suk.hp; S.suk.hp=Math.min(sukPhaseMax(),S.suk.hp+Math.round(SUK_MAXHP*0.10)); if(S.suk.hp>before) say('sys','狩猎成功——宿傩回复了 10% 生命。'); }
     try{ syncHud(); }catch(e){}
     setTimeout(function(){
       try{
@@ -43860,17 +43975,26 @@ mirrorRefreshLockUI();
 if(_locked && !silent){ window.__mirrorPendingOn=1; mirrorShowUnlockCard(); }
 }catch(e){}
 }
+/* ★ v1129 难度页阵营面板点击：短暂颜色爆发，不改变任何模式/难度逻辑。 */
+function modePanelBurst(el){
+  try{
+    if(!el) return;
+    el.classList.remove('modeBurst'); void el.offsetWidth; el.classList.add('modeBurst');
+    clearTimeout(el.__modeBurstT);
+    el.__modeBurstT=setTimeout(function(){ try{ el.classList.remove('modeBurst'); }catch(e){} },220);
+  }catch(e){}
+}
 function mirrorInitUI(){
   try{
     const b=document.getElementById('btnMirror');
     if(b && !b.__mBound){
       b.__mBound=1;
-      b.addEventListener('click',function(ev){ try{ ev.stopPropagation(); }catch(e){} mirrorToggle(!MIRROR_ON); try{ bgmGesture(); }catch(e){} });
+      b.addEventListener('click',function(ev){ try{ ev.stopPropagation(); }catch(e){} modePanelBurst(b); mirrorToggle(!MIRROR_ON); try{ bgmGesture(); }catch(e){} });
     }
     const sb=document.getElementById('btnSchool');
     if(sb && !sb.__mBound){
       sb.__mBound=1;
-      sb.addEventListener('click',function(ev){ try{ ev.stopPropagation(); }catch(e){} mirrorToggle(false); try{ bgmGesture(); }catch(e){} });
+      sb.addEventListener('click',function(ev){ try{ ev.stopPropagation(); }catch(e){} modePanelBurst(sb); mirrorToggle(false); try{ bgmGesture(); }catch(e){} });
     }
     mirrorToggle(MIRROR_ON,true);
     mirrorEggCapture();
@@ -44023,7 +44147,7 @@ const SND_ITA_RAGE='data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzL
 #deathBlack .dbArt.winArt[data-art="i68win"]{left:2.2%;right:auto;margin:0;bottom:8%;max-width:min(42vw,520px);max-height:80%;}
 #deathBlack .dbTxt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translateY(12px);
   width:min(86vw,980px);text-align:center;color:#fff;font-weight:800;
-  font-size:clamp(20px,4.6vw,44px);line-height:1.66;letter-spacing:.02em;
+  font-size:clamp(18px,4.4vw,42px);line-height:1.66;letter-spacing:.02em;
   text-wrap:balance;   /* ★ v244 均衡折行：不留「几个字单独一行」的孤行 */
   word-break:normal;line-break:strict;
   opacity:0;transition:opacity .3s ease,transform .3s ease;text-shadow:0 2px 18px rgba(255,255,255,.12);}
@@ -45117,7 +45241,7 @@ html.toy-pack:not(.rot):not(.land) #app{
 </style>
 <style id="v1126ui">
 /* ★ v1127 东堂「不义游戏」：尺寸参考技能框；左侧贴屏幕边界，右侧白框按名牌 -8° 斜切，纯黑底、每次左滑入。 */
-#heroRow{position:relative;--todoW:calc(204px*var(--k));--todoH:max(calc(68px*var(--k)),44px);--todoGap:calc(5px*var(--k));--todoSlant:calc(var(--todoH) * 0.1405);}
+#heroRow{position:relative;--todoW:calc(204px*var(--k));--todoH:max(calc(48px*var(--k)),34px);--todoGap:calc(5px*var(--k));--todoSlant:calc(var(--todoH) * 0.1405);}
 #heroRow #gjHpTxt{right:4px;}
 #heroRow.todoOn #gjHpTxt{right:4px;}
 #todoBtn{
@@ -45236,6 +45360,19 @@ html.toy-pack:not(.rot):not(.land) #app{
 /* ★ v1128 用户指定：对话气泡的红色标记/说话人红字统一改为黑色。 */
 #bubble .who,#bubble .who.w-ita,#bubble .who.w-suku{color:#111 !important;border-right-color:#111 !important;}
 #bubble{border-left-color:#111 !important;}
+
+/* ★ v1129 用户指定：技能框纵向收紧、内容间距缩小；双箭头切换标缩小并收回框内右上角，不再被上方数值条干扰。 */
+#pad{gap:calc(7px*var(--k));padding:calc(3px*var(--k)) 10px calc(4px*var(--k));}
+#pad.five{gap:calc(5px*var(--k));padding-left:8px;padding-right:8px;}
+#pad .btn{min-height:calc(56px*var(--k));padding:calc(5px*var(--k)) 4px calc(4px*var(--k));gap:calc(1px*var(--k));line-height:1.08;}
+#pad.five .btn{min-height:calc(51px*var(--k));padding:calc(3.5px*var(--k)) 2px calc(3px*var(--k));}
+#pad .btn .ico{width:calc(17px*var(--k));height:calc(17px*var(--k));margin-bottom:0;}
+#pad .btn small{line-height:1.02;}
+#pad #atkSwap,#pad #vowSwap,#pad #grdSwap{
+  top:1.5px;right:1.5px;left:auto;width:18px;height:18px;border-width:1.5px;
+  box-shadow:0 0 6px rgba(34,211,238,.65),0 0 2px rgba(255,255,255,.45) inset;
+}
+#pad #atkSwap svg,#pad #vowSwap svg,#pad #grdSwap svg{width:10px;height:10px;stroke-width:2.1;}
 </style>
 </body>
 <style id="rsPhoneFix674">
@@ -45806,4 +45943,218 @@ transform:skewX(-8deg);white-space:nowrap;pointer-events:none;}
 @media(max-width:620px){ #mirrorResult .mrBody{grid-template-columns:1fr;gap:6px} #mirrorResult .mrSukArt{display:none} }
 </style>
 </body>
+<style id="v1129ui">
+/* ============================================================
+   ★ v1129 首页「进入『帐』」：降低白底亮度，加入暗红描边、角标与扫光细节。
+   ============================================================ */
+#titleScreen #btnStart.cta{
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.52) 0%,rgba(255,255,255,0) 38%),
+    linear-gradient(180deg,#e9e4dd 0%,#d9d2c9 56%,#c7beb4 100%) !important;
+  color:#1a1210 !important;
+  border-color:#3c0b0f !important;
+  box-shadow:7px 7px 0 rgba(43,7,9,.74),inset 0 0 0 2px rgba(255,255,255,.38),inset 0 -4px 0 rgba(86,13,18,.42) !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.58);
+  isolation:isolate;
+  animation:ctaBreathDark 2.8s ease-in-out infinite;
+}
+#titleScreen #btnStart.cta::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(90deg,#7c1017 0 4px,rgba(124,16,23,0) 4px),
+    linear-gradient(90deg,rgba(124,16,23,0) calc(100% - 4px),rgba(124,16,23,.86) calc(100% - 4px)),
+    linear-gradient(180deg,rgba(124,16,23,.9) 0 2px,transparent 2px),
+    linear-gradient(0deg,rgba(124,16,23,.9) 0 2px,transparent 2px),
+    linear-gradient(135deg,transparent 0 78%,rgba(124,16,23,.2) 78% 81%,transparent 81%),
+    radial-gradient(circle at 18% 84%,rgba(124,16,23,.24) 0 1.5px,transparent 1.8px),
+    radial-gradient(circle at 82% 22%,rgba(124,16,23,.2) 0 1.2px,transparent 1.5px);
+}
+#titleScreen #btnStart.cta .ctaSub{color:#6d1117;opacity:.95;text-shadow:none;}
+#titleScreen #btnStart.cta::after{
+  background:linear-gradient(100deg,transparent,rgba(124,16,23,.10) 45%,rgba(124,16,23,.23) 50%,rgba(124,16,23,.10) 55%,transparent);
+}
+#titleScreen #btnStart.cta:hover{
+  box-shadow:10px 11px 0 rgba(43,7,9,.74),inset 0 0 0 2px rgba(255,255,255,.42),inset 0 -4px 0 rgba(112,18,24,.56) !important;
+}
+@keyframes ctaBreathDark{
+  0%,100%{box-shadow:7px 7px 0 rgba(43,7,9,.74),inset 0 0 0 2px rgba(255,255,255,.38),inset 0 -4px 0 rgba(86,13,18,.42);}
+  50%{box-shadow:7px 7px 0 rgba(43,7,9,.74),inset 0 0 0 2px rgba(255,255,255,.38),inset 0 -4px 0 rgba(86,13,18,.42),0 0 0 4px rgba(104,14,20,.13),0 0 18px rgba(126,14,22,.2);}
+}
+
+/* ============================================================
+   ★ v1129 难度页双阵营：苍蓝术式 vs 猩红斩击（漫画质感）
+   保留原 DOM、标题、文案与基本排版，只重做面板视觉与交互反馈。
+   ============================================================ */
+#diffScreen #diffModeRow{width:min(86%,560px);}
+#diffScreen #diffModeRow .diffBtn.modeBtn{
+  --tex:.34;
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:clamp(86px,13vh,108px);
+  padding:clamp(14px,2.7vh,22px) clamp(14px,3vw,28px);
+  border:0 !important;border-radius:0 !important;box-shadow:none !important;
+  transition:background .2s ease,color .18s ease,filter .18s ease,opacity .18s ease,transform .16s ease;
+}
+#diffScreen #diffModeRow .diffBtn.modeBtn::before,
+#diffScreen #diffModeRow .diffBtn.modeBtn::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  opacity:var(--tex);transition:opacity .18s ease,transform .24s ease;
+}
+/* 左侧：深蓝 → 电光蓝，放射线、细碎光点与蓝白能量裂纹。 */
+#diffScreen #diffModeRow #btnSchool.modeBtn{
+  background:
+    radial-gradient(ellipse 48% 92% at 10% 0%,rgba(150,228,255,.42),rgba(150,228,255,0) 68%),
+    radial-gradient(ellipse 58% 105% at 98% 100%,rgba(32,142,255,.42),rgba(32,142,255,0) 70%),
+    linear-gradient(114deg,#030b19 0%,#061a3b 24%,#0a2c66 48%,#0b479a 72%,#1477de 100%);
+  color:#fff;
+  text-shadow:0 1px 2px rgba(0,6,18,.95),0 0 15px rgba(72,178,255,.42);
+}
+#diffScreen #diffModeRow #btnSchool.modeBtn::before{
+  background:
+    repeating-conic-gradient(from 198deg at 12% 114%,rgba(160,230,255,0) 0deg 5.8deg,rgba(160,230,255,.22) 5.8deg 6.6deg,rgba(160,230,255,0) 6.6deg 13deg),
+    radial-gradient(ellipse 52% 86% at 12% 114%,rgba(64,170,255,.42),rgba(64,170,255,0) 72%),
+    radial-gradient(circle at 74% 20%,rgba(220,247,255,.55) 0 1.1px,transparent 1.6px),
+    radial-gradient(circle at 86% 72%,rgba(220,247,255,.4) 0 .9px,transparent 1.4px),
+    repeating-linear-gradient(125deg,rgba(180,232,255,.07) 0 1px,transparent 1px 13px);
+  background-size:100% 100%,100% 100%,23px 23px,31px 31px,100% 100%;
+  -webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.62) 58%,#000 100%);
+  mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.62) 58%,#000 100%);
+}
+#diffScreen #diffModeRow #btnSchool.modeBtn::after{
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27320%27%20height%3D%27150%27%20viewBox%3D%270%200%20320%20150%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23d6f4ff%27%20stroke-width%3D%271.2%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.9%27%3E%3Cpath%20d%3D%27M6%20132%20L28%20118%20L22%20104%20L48%2094%20L43%2078%20L66%2072%27%2F%3E%3Cpath%20d%3D%27M28%20118%20L52%20122%20L48%20136%27%2F%3E%3Cpath%20d%3D%27M306%2018%20L282%2032%20L288%2048%20L264%2058%20L270%2074%27%2F%3E%3Cpath%20d%3D%27M282%2032%20L252%2026%20L258%2012%27%2F%3E%3Cpath%20d%3D%27M150%20142%20L170%20130%20L166%20116%20L188%20108%27%2F%3E%3Cpath%20d%3D%27M226%20144%20L246%20130%20L242%20118%20L258%20112%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%23e8f8ff%27%3E%3Ccircle%20cx%3D%2734%27%20cy%3D%2732%27%20r%3D%271.5%27%2F%3E%3Ccircle%20cx%3D%2776%27%20cy%3D%2716%27%20r%3D%271%27%2F%3E%3Ccircle%20cx%3D%27274%27%20cy%3D%27102%27%20r%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27298%27%20cy%3D%2782%27%20r%3D%271.1%27%2F%3E%3Ccircle%20cx%3D%27114%27%20cy%3D%27132%27%20r%3D%271.2%27%2F%3E%3Ccircle%20cx%3D%27198%27%20cy%3D%2726%27%20r%3D%271%27%2F%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2760%27%20r%3D%27.9%27%2F%3E%3Ccircle%20cx%3D%27252%27%20cy%3D%2792%27%20r%3D%27.9%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size:100% 100%;background-repeat:no-repeat;
+}
+/* 右侧：黑底为主，深绯红／血红层次、斩击裂纹与黑红墨迹飞溅。 */
+#diffScreen #diffModeRow #btnMirror.modeBtn{
+  background:
+    radial-gradient(ellipse 56% 104% at 94% 8%,rgba(164,15,33,.46),rgba(164,15,33,0) 64%),
+    radial-gradient(ellipse 44% 86% at 6% 100%,rgba(88,7,18,.52),rgba(88,7,18,0) 72%),
+    linear-gradient(122deg,#040102 0%,#0a0204 32%,#160407 56%,#2e0710 80%,#070203 100%);
+  color:#ff4d5a;
+  text-shadow:0 1px 2px rgba(0,0,0,.98),0 0 15px rgba(255,42,58,.4);
+}
+#diffScreen #diffModeRow #btnMirror.modeBtn::before{
+  background:
+    radial-gradient(ellipse 62% 82% at 88% 18%,rgba(255,36,58,.28),rgba(255,36,58,0) 68%),
+    radial-gradient(circle at 20% 74%,rgba(255,57,72,.42) 0 2px,transparent 2.6px),
+    radial-gradient(circle at 28% 62%,rgba(255,57,72,.28) 0 1.3px,transparent 1.8px),
+    repeating-linear-gradient(126deg,rgba(255,55,70,.085) 0 2px,transparent 2px 14px),
+    repeating-linear-gradient(58deg,rgba(0,0,0,.34) 0 1px,transparent 1px 7px);
+  background-size:100% 100%,25px 25px,17px 17px,100% 100%,100% 100%;
+  -webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.55) 46%,#000 100%);
+  mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.55) 46%,#000 100%);
+}
+#diffScreen #diffModeRow #btnMirror.modeBtn::after{
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27320%27%20height%3D%27150%27%20viewBox%3D%270%200%20320%20150%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23ff4050%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M10%20132%20L74%2094%20L102%2098%20L168%2044%27%20stroke-width%3D%272.2%27%20opacity%3D%27.9%27%2F%3E%3Cpath%20d%3D%27M42%20122%20L110%2082%27%20stroke-width%3D%271%27%20opacity%3D%27.55%27%2F%3E%3Cpath%20d%3D%27M218%20142%20L250%20108%20L246%2094%20L292%2062%27%20stroke-width%3D%272.8%27%20opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M250%20108%20L278%20114%20L266%20132%27%20stroke-width%3D%271.2%27%20opacity%3D%27.65%27%2F%3E%3Cpath%20d%3D%27M290%2018%20L262%2038%20L268%2050%27%20stroke-width%3D%271.4%27%20opacity%3D%27.55%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%23070304%27%20opacity%3D%27.7%27%3E%3Ccircle%20cx%3D%2758%27%20cy%3D%2764%27%20r%3D%277%27%2F%3E%3Ccircle%20cx%3D%2772%27%20cy%3D%2752%27%20r%3D%272.5%27%2F%3E%3Ccircle%20cx%3D%2744%27%20cy%3D%2778%27%20r%3D%272%27%2F%3E%3Ccircle%20cx%3D%2790%27%20cy%3D%2744%27%20r%3D%271.4%27%2F%3E%3Ccircle%20cx%3D%27286%27%20cy%3D%27124%27%20r%3D%278%27%2F%3E%3Ccircle%20cx%3D%27302%27%20cy%3D%27110%27%20r%3D%273%27%2F%3E%3Ccircle%20cx%3D%27268%27%20cy%3D%27136%27%20r%3D%272%27%2F%3E%3Ccircle%20cx%3D%27230%27%20cy%3D%2724%27%20r%3D%274%27%2F%3E%3Ccircle%20cx%3D%27242%27%20cy%3D%2714%27%20r%3D%271.8%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%23c3142a%27%20opacity%3D%27.75%27%3E%3Ccircle%20cx%3D%2718%27%20cy%3D%2748%27%20r%3D%272.2%27%2F%3E%3Ccircle%20cx%3D%27132%27%20cy%3D%27124%27%20r%3D%271.8%27%2F%3E%3Ccircle%20cx%3D%27204%27%20cy%3D%27140%27%20r%3D%272.4%27%2F%3E%3Ccircle%20cx%3D%27160%27%20cy%3D%2722%27%20r%3D%271.5%27%2F%3E%3Ccircle%20cx%3D%2794%27%20cy%3D%27132%27%20r%3D%271.3%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size:100% 100%;background-repeat:no-repeat;
+}
+/* 文字保持清晰：主标题粗体白／猩红，副标题弱白／低饱和浅灰红。 */
+#diffScreen #diffModeRow #btnSchool.modeBtn small{color:rgba(224,240,255,.76) !important;opacity:1 !important;}
+#diffScreen #diffModeRow #btnMirror.modeBtn small{color:#c99a9e !important;opacity:1 !important;}
+#diffScreen #diffModeRow #btnSchool.modeBtn,
+#diffScreen #diffModeRow #btnSchool.modeBtn[aria-pressed="true"]{color:#fff;}
+#diffScreen #diffModeRow #btnMirror.modeBtn,
+#diffScreen #diffModeRow #btnMirror.modeBtn[aria-pressed="true"]{color:#ff4d5a;}
+/* 选中侧保持低调呼吸；未选侧静止压暗，但红蓝主题仍可辨认。 */
+#diffScreen #diffModeRow #btnSchool.modeBtn[aria-pressed="true"],
+#diffScreen #diffModeRow #btnMirror.modeBtn[aria-pressed="true"]{--tex:.5;filter:none;opacity:1;}
+#diffScreen #diffModeRow #btnSchool.modeBtn:not([aria-pressed="true"]){--tex:.27;color:#d7eaff;filter:brightness(.86) saturate(.82);opacity:1;}
+#diffScreen #diffModeRow #btnMirror.modeBtn:not([aria-pressed="true"]){--tex:.27;color:#b87880;filter:brightness(.86) saturate(.82);opacity:1;}
+#diffScreen #diffModeRow #btnMirror.modeBtn.mirrorLocked{filter:grayscale(.45) brightness(.78) !important;opacity:1;}
+/* 中央分界线：黑色不规则裂缝，左缘只带蓝、右缘只带红，不混成紫。 */
+#diffScreen #diffModeRow::after{
+  width:8px;margin-left:-4px;
+  background:linear-gradient(90deg,
+    rgba(92,196,255,.95) 0%,rgba(92,196,255,.55) 14%,#070707 28%,
+    #171717 42%,#030303 56%,#171717 70%,#070707 84%,rgba(255,72,86,.55) 88%,rgba(255,72,86,.95) 100%);
+  filter:none;
+}
+/* 悬停：仅精细指针设备；触屏反馈不依赖 hover。 */
+@media (hover:hover) and (pointer:fine){
+  #diffScreen #diffModeRow #btnSchool.modeBtn:hover{--tex:.88;transform:scale(1.018);filter:brightness(1.12) saturate(1.08);}
+  #diffScreen #diffModeRow #btnMirror.modeBtn:hover{--tex:.9;transform:scale(1.018);filter:brightness(1.14) saturate(1.12);}
+}
+/* 按压／触摸：立即增强对应阵营纹理并轻微缩放，重要反馈不依赖 hover。 */
+#diffScreen #diffModeRow #btnSchool.modeBtn:active,
+#diffScreen #diffModeRow #btnMirror.modeBtn:active{
+  --tex:.96;transform:translateY(1px) scale(.982);filter:brightness(1.2) saturate(1.14);box-shadow:none !important;
+}
+#diffScreen #diffModeRow #btnSchool.modeBtn:focus-visible,
+#diffScreen #diffModeRow #btnMirror.modeBtn:focus-visible{outline:3px solid #1a1a1a;outline-offset:3px;}
+/* 点击：短暂阵营颜色爆发（由 app.js 在点击时加 modeBurst 类，随后继续原有切换逻辑）。 */
+#diffScreen #diffModeRow #btnSchool.modeBtn.modeBurst{animation:modeBurstBlue .2s ease-out both;}
+#diffScreen #diffModeRow #btnMirror.modeBtn.modeBurst{animation:modeBurstRed .2s ease-out both;}
+@keyframes modeBurstBlue{
+  0%{filter:brightness(1) saturate(1);transform:scale(1);}
+  35%{filter:brightness(1.55) saturate(1.45) drop-shadow(0 0 18px rgba(55,168,255,.9));transform:scale(1.035);}
+  100%{filter:brightness(1) saturate(1);transform:scale(1);}
+}
+@keyframes modeBurstRed{
+  0%{filter:brightness(1) saturate(1);transform:scale(1);}
+  35%{filter:brightness(1.45) saturate(1.55) drop-shadow(0 0 18px rgba(255,38,58,.9));transform:scale(1.035);}
+  100%{filter:brightness(1) saturate(1);transform:scale(1);}
+}
+/* 选中侧呼吸保持极轻，不持续强闪。 */
+@keyframes modeBreath{
+  0%,100%{filter:brightness(1) saturate(1);}
+  50%{filter:brightness(1.06) saturate(1.04);}
+}
+@media (prefers-reduced-motion:reduce){
+  #diffScreen #diffModeRow #btnSchool.modeBtn.modeBurst,
+  #diffScreen #diffModeRow #btnMirror.modeBtn.modeBurst{animation:none !important;}
+}
+
+/* ★ v1130 首页进入按钮：恢复白底黑边，暗红仅作为边框阴影。 */
+#titleScreen #btnStart.cta{
+  background:#fff !important;color:var(--ink) !important;border-color:var(--ink) !important;
+  box-shadow:7px 7px 0 rgba(107,14,23,.82) !important;text-shadow:none !important;
+  animation:ctaBreathDark 2.8s ease-in-out infinite;
+}
+#titleScreen #btnStart.cta::before{content:none !important;display:none !important;}
+#titleScreen #btnStart.cta .ctaSub{color:var(--ink) !important;opacity:.72 !important;text-shadow:none !important;}
+#titleScreen #btnStart.cta::after{background:linear-gradient(100deg,transparent,rgba(0,0,0,.10) 45%,rgba(0,0,0,.18) 50%,rgba(0,0,0,.10) 55%,transparent);}
+#titleScreen #btnStart.cta:hover{box-shadow:10px 11px 0 rgba(107,14,23,.82) !important;}
+@keyframes ctaBreathDark{
+  0%,100%{box-shadow:7px 7px 0 rgba(107,14,23,.82);}
+  50%{box-shadow:7px 7px 0 rgba(107,14,23,.92),0 0 0 4px rgba(107,14,23,.08);}
+}
+
+/* ★ v1130 模式栏：去掉点阵/纹理与发光，只保留颜色；未选侧为黑白。 */
+#diffScreen #diffModeRow #btnSchool.modeBtn,
+#diffScreen #diffModeRow #btnMirror.modeBtn{
+  text-shadow:none !important;box-shadow:none !important;filter:none !important;opacity:1 !important;
+  animation:none !important;transition:background .16s ease,color .16s ease,transform .12s ease;
+}
+#diffScreen #diffModeRow #btnSchool.modeBtn::before,
+#diffScreen #diffModeRow #btnSchool.modeBtn::after,
+#diffScreen #diffModeRow #btnMirror.modeBtn::before,
+#diffScreen #diffModeRow #btnMirror.modeBtn::after{content:none !important;display:none !important;opacity:0 !important;}
+#diffScreen #diffModeRow #btnSchool.modeBtn:not([aria-pressed="true"]),
+#diffScreen #diffModeRow #btnMirror.modeBtn:not([aria-pressed="true"]){
+  background:#111 !important;color:#fff !important;filter:none !important;opacity:1 !important;
+}
+#diffScreen #diffModeRow #btnSchool.modeBtn:not([aria-pressed="true"]) small,
+#diffScreen #diffModeRow #btnMirror.modeBtn:not([aria-pressed="true"]) small{color:#d8d8d8 !important;}
+#diffScreen #diffModeRow #btnSchool.modeBtn[aria-pressed="true"]{
+  background:#1558b8 !important;color:#fff !important;filter:none !important;opacity:1 !important;
+}
+#diffScreen #diffModeRow #btnMirror.modeBtn[aria-pressed="true"]{
+  background:#7e111b !important;color:#fff !important;filter:none !important;opacity:1 !important;
+}
+#diffScreen #diffModeRow #btnSchool.modeBtn[aria-pressed="true"] small,
+#diffScreen #diffModeRow #btnMirror.modeBtn[aria-pressed="true"] small{color:rgba(255,255,255,.82) !important;}
+#diffScreen #diffModeRow #btnMirror.modeBtn.mirrorLocked{filter:none !important;opacity:1 !important;}
+@media (hover:hover) and (pointer:fine){
+  #diffScreen #diffModeRow #btnSchool.modeBtn:hover,
+  #diffScreen #diffModeRow #btnMirror.modeBtn:hover{transform:scale(1.012);filter:brightness(1.05) !important;}
+}
+#diffScreen #diffModeRow #btnSchool.modeBtn:active,
+#diffScreen #diffModeRow #btnMirror.modeBtn:active{transform:translateY(1px) scale(.985);filter:brightness(1.08) !important;}
+#diffScreen #diffModeRow #btnSchool.modeBtn.modeBurst,
+#diffScreen #diffModeRow #btnMirror.modeBtn.modeBurst{animation:modeBurstPlain .18s ease-out both !important;}
+@keyframes modeBurstPlain{
+  0%{filter:brightness(1);}
+  40%{filter:brightness(1.35);}
+  100%{filter:brightness(1);}
+}
+</style>
 </html>
